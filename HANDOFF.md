@@ -2,76 +2,99 @@
 
 Last updated December 29, 2026.
 
-## What we're making
+## Where this stands
 
-A TV in the browser that feels like an old DirecTV box. We make our own stations out of folders of mp4s. You flip channels or click a program in the guide, and it plays.
+This is a proof of concept. It's a TV in the browser that feels like an old DirecTV box, with our own stations. The point of this version is to have something real to click on while we work out what we actually want. **Nothing here is final, including the channels in it now.**
 
-**It works today:** the guide, channel banner, program details, channel flipping, mp4 playback, real episode synopses, picking any episode to watch, and four free stations that stream from the web. What it needs next is our own stations and polish.
+This is a shared project. Nobody has a fixed job: build whatever you see fit, in any part of it. Most of the work so far has gone into the UI, so the channels are the most open part, but that's a pointer and not an assignment. Everything below is ideas and background to use or ignore.
 
-## Start here
+## Try it first
 
 1. Install [Node.js](https://nodejs.org) 20 or newer.
 2. Clone the repo, run `npm start`, and open <http://localhost:4206>. There's nothing else to install.
 3. Click the screen, then press G for the guide. All the keys are in [README.md](README.md#controls).
-4. Mark up the [free shows list](#free-shows-to-keep-or-drop). It's the quickest thing you can do.
-5. Start on your first task below.
 
-You need to be added as a collaborator on GitHub before you can push. Send over your GitHub username.
+To push changes, you need to be added as a collaborator on GitHub. Send over your username.
 
-## Who does what
+## Open questions about the channels
 
-The split is by file, so we can both work at once without conflicts.
+We haven't decided any of this. Add your thoughts here, or just build something and see how it feels.
 
-| | Chris | Repo owner |
-| --- | --- | --- |
-| **Files** | `public/schedule.js`, `test/schedule.test.js` | `public/app.js`, `public/style.css`, `server.js`, `lib/`, `stations/` |
-| **First** | Mark the free shows list keep or drop | Remove whatever we drop |
-| **Next** | Commercials and bumpers | Real station names, numbers and logos |
-| **Then** | Time blocks | Group short clips in the guide, then sounds |
+### Which channels do we want?
 
-Both of us add shows. That's only files in the shared folder, so it can't conflict with code.
+A place to drop ideas, even half ones. The first row is only an example.
 
-### Chris: commercials and bumpers
+| Number | Name | What's on it | Where the videos come from | Sure or maybe? |
+| --- | --- | --- | --- | --- |
+| 720 | Classic Cartoons | 1940s Superman, Popeye | Streams from the web | Maybe |
+| | | | | |
+| | | | | |
+| | | | | |
 
-Shows run back to back now, so they start at odd times like 7:52. We want them to start on the hour and half hour, like the real thing.
+There's also a list of [free shows](#free-shows-we-could-use) you can mark keep or drop.
 
-1. In `airings()` in `schedule.js`, after each episode, fill the time up to the next half hour with clips from the station's commercials.
-2. Mark those entries `filler: true`. The player already plays whatever `airings()` returns.
-3. Assume `station.fillers` is a list shaped like `station.episodes`. The owner will fill it from a `Commercials` folder inside each station, and hide `filler` entries in the guide.
-4. If a station has no commercials, keep today's back-to-back behavior.
-5. Add tests: no gaps or overlaps, and episodes start on a half hour.
+### What can we use?
 
-### Chris: time blocks
+| Source | In the app today? | Good for | Watch out for |
+| --- | --- | --- | --- |
+| Our own mp4 files | Yes | Shows we already have | Big files. We'd each need a copy, or a shared folder |
+| Web links straight to an mp4 | Yes | Free and public domain shows | Links can die, and some files use formats browsers can't play |
+| Live streams | No | News, weather, real live channels | Needs new code, and permission to use the stream |
+| YouTube videos | No | Clips, old commercials | Has to use YouTube's own player, so ads and its controls may show |
+| A media server like Jellyfin or Plex | No | A big library that one of us hosts | One computer has to stay on, plus new code to connect it |
 
-Cartoons in the morning, movies at night. Suggested shape for `station.json`:
+The "No" rows are only things we haven't built. Any of them is fair game if you want to try it.
 
-```json
-{ "blocks": [{ "from": "06:00", "to": "12:00", "shows": ["Show Name"] }] }
-```
+### How do we put them in?
 
-Blocks go by local time. If we're in different time zones, we'd see different things, so agree on that first.
+What works now, both described in the [README](README.md#add-a-station):
 
-### Working together
+- **A folder of mp4s** in `media/`, named like `101 Cartoons`.
+- **A file in `stations/`** that lists web links, named like `720 Classic Cartoons.json`. Copy an existing one to start.
 
-- One branch per task, then a pull request. Run `npm test` before you push.
-- If you need a change in the other person's file, ask for it rather than making it.
+Either way, the guide, schedule and episode list pick it up on their own.
 
-## Sharing shows so they appear on both TVs
+Still open:
 
-GitHub shares the code, not the videos: mp4s are huge and the repo is public, so git ignores them. To have a show one of us adds appear for both of us, we both point the app at the same synced folder. **We haven't tried this yet.**
+- **Where our own videos live.** GitHub can't hold them: they're huge and the repo is public. The main idea so far is a [shared folder](#idea-one-shared-folder).
+- **Commercials.** Do we want them between shows? They'd also let shows start on the hour and half hour. Right now shows run back to back.
+- **Time blocks.** Should a channel change through the day, like cartoons in the morning and movies at night? Or does each channel always play its own mix?
+- **Order.** Shuffled or in episode order? Each station can already do either.
 
-1. Set up one folder that syncs between our PCs. [Syncthing](https://syncthing.net) is free with no storage limit. Dropbox or Google Drive work too, but free space runs out fast.
-2. With Dropbox or Google Drive, set the folder to stay available offline. The app needs the actual files on the disk.
-3. Tell the app where it is, once, then open a new terminal and run `npm start`:
+## Working at the same time
+
+Any file is open to either of us. To avoid overwriting each other:
+
+- Use a branch for each change and open a pull request.
+- If you're starting something big, say so first, so we don't both build it.
+- Run `npm test` before you push.
+
+Where to look for what you want to change:
+
+| To change | Look in |
+| --- | --- |
+| Channels and shows | `stations/`, `media/` |
+| How videos and their details are found | `lib/`, `server.js` |
+| What plays when | `public/schedule.js` |
+| How it looks and what the keys do | `public/app.js`, `public/style.css`, `public/blocks.js` |
+
+There's more detail in [how the code fits together](#how-the-code-fits-together).
+
+## Idea: one shared folder
+
+If we both point the app at the same synced folder, a show either of us adds appears on both TVs. **We haven't tried this yet.**
+
+1. Set up one folder that syncs between our PCs. [Syncthing](https://syncthing.net) is free with no storage limit. Dropbox or Google Drive work too, but free space runs out fast, and the folder has to be set to stay available offline.
+2. Tell the app where it is, once, then open a new terminal and run `npm start`:
    - Windows: `setx MEDIA_DIR "D:\OldschoolTV"`
    - Mac: `echo 'export MEDIA_DIR="$HOME/OldschoolTV"' >> ~/.zshrc`
-4. Put station folders in it, laid out as in [the README](README.md#add-a-station).
+3. Put station folders in it, laid out as in [the README](README.md#add-a-station).
 
 A new show appears within 30 seconds of finishing its sync. With the same files, we see the same program at the same moment.
 
-## Free shows to keep or drop
+## Free shows we could use
 
-These are in the app now, on channels 710 to 740. They stream from the Internet Archive, so nobody has to store them. Write `keep` or `drop` in the last column. To drop one yourself, delete its entry from the file in `stations/`.
+These are placeholders so there's something to watch while we figure out the real lineup. They're in the app now, on channels 710 to 740. They stream from the Internet Archive, so nobody has to store them. Write `keep` or `drop` in the last column. To drop one yourself, delete its entry from the file in `stations/`.
 
 The license is what the Archive page or the film's makers state; we haven't checked it any further than that.
 
@@ -98,7 +121,7 @@ The Superman cartoons were made during World War II. Some, such as Japoteurs, El
 | Title | Length | License | Keep? |
 | --- | --- | --- | --- |
 | [Superman, the 1940s cartoons](https://archive.org/details/superman-the-complete-collection-fleischerfamous-studios) (17 episodes) | 8 to 10 min each | Marked public domain | |
-| [Popeye Meets Sindbad the Sailor](https://archive.org/details/POPEYEMeetsSindbadTheSailor1936) (1936) | 17 min | Marked public domain | |
+| [Popeye Meets Sindbad the Sailor](https://archive.org/details/popeye-the-sailor-meets-sindbad-the-sailor-1936) (1936) | 17 min | Marked public domain | |
 
 ### Channel 730: Classic Movies
 
@@ -109,7 +132,7 @@ The Superman cartoons were made during World War II. Some, such as Japoteurs, El
 | [Carnival of Souls](https://archive.org/details/CarnivalofSouls) (1962) | 83 min | Marked public domain | |
 | [Charade](https://archive.org/details/charade-1963-cary-grant-audrey-hepburn-comedy-mystery-romance-thriller-full-movie) (1963) | 113 min | Marked public domain | |
 | [His Girl Friday](https://archive.org/details/his_girl_friday) (1940) | 92 min | Marked public domain | |
-| [The General](https://archive.org/details/TheGeneral_201312) (1926) | 79 min | None stated; old enough to be public domain in the US | |
+| [The General](https://archive.org/details/TheGeneral_201312) (1926, silent, and this copy has no music) | 79 min | None stated; old enough to be public domain in the US | |
 | [Nosferatu](https://archive.org/details/Nosferatu1922) (1922) | 92 min | CC0 | |
 
 ### Channel 740: Retro Reels
@@ -118,7 +141,7 @@ Old educational and promo films from the Prelinger collection, all marked public
 
 | Title | Length | Keep? |
 | --- | --- | --- |
-| [Duck and Cover](https://archive.org/details/DuckandC1951) (1951) | 9 min | |
+| [Duck and Cover](https://archive.org/details/gov.ntis.ava11109vnb1) (1951) | 9 min | |
 | [Design for Dreaming](https://archive.org/details/Designfo1956) (1956) | 9 min | |
 | [Are You Popular?](https://archive.org/details/AreYouPo1947) (1947) | 10 min | |
 | [A Date with Your Family](https://archive.org/details/DateWith1950) (1950) | 10 min | |
@@ -127,12 +150,15 @@ Old educational and promo films from the Prelinger collection, all marked public
 
 **Left out on purpose:** The Beverly Hillbillies, Dragnet, One Step Beyond and Betty Boop. Episodes are on the Archive, but it isn't clear they're free to use.
 
-## Things we've already decided
+## What we've asked for so far
 
-- **Descriptions are never made up.** Synopses come from [TVmaze](https://www.tvmaze.com), matched on show name plus episode title or number. If there's no confident match, the description stays blank. The free shows use text copied from Wikipedia and the Internet Archive.
+These came up while building the proof of concept. They can change.
+
+- **Real descriptions only.** Nothing written by AI. Synopses come from [TVmaze](https://www.tvmaze.com), matched on show name plus episode title or number. The free shows use text copied from Wikipedia and the Internet Archive. If there's no confident match, it stays blank.
 - **Nothing is locked to its time slot.** Stations run on the PC's clock, but any episode can be played from the start at any time.
-- **No on-screen remote.** We had one and cut it because it looked bad. Control is by clicking programs and using the arrow keys.
-- **No real DirecTV or network logos in the app.** Those are other people's trademarks.
+- **No on-screen remote.** We tried one and it looked bad. Control is by clicking programs and using the arrow keys.
+
+One suggestion we haven't talked about: keep the real DirecTV and network logos out of the app, since they're trademarks and the repo is public.
 
 ## How the code fits together
 
@@ -145,6 +171,7 @@ Old educational and promo films from the Prelinger collection, all marked public
 | `lib/mp4.js` | Reads how long an mp4 is, so we don't need ffmpeg |
 | `public/schedule.js` | Decides what is on, for any station at any time |
 | `public/app.js` | Everything you see and press: player, banner, guide, details |
+| `public/blocks.js` | Lets very short shows share a guide cell so their names can be read |
 | `public/style.css` | The look |
 | `public/icons.js`, `public/demo.js` | Icon drawings, and made-up stations that only show if there are no real ones |
 
@@ -171,15 +198,15 @@ More footage we haven't gone through: [2003 menus](https://www.youtube.com/watch
 
 Similar projects, for ideas (none of their code is in here):
 
-- [FieldStation42](https://github.com/shane-mason/FieldStation42): fake cable system for Raspberry Pi and Linux. The best place to look before starting on commercials and time blocks.
+- [FieldStation42](https://github.com/shane-mason/FieldStation42): fake cable system for Raspberry Pi and Linux. The best place to look for how others handle channels, commercials and time blocks.
 - [Television Simulator '99](https://github.com/zshall/program-guide): browser-based, 90s cable guide look.
 - [RetroIPTVGuide](https://github.com/thehack904/RetroIPTVGuide): retro guide for people who already have IPTV feeds.
 
 ## What hasn't been tested
 
-Everything above was tried in one browser on Windows, using short generated clips and the free web stations. Still to try:
+Everything here was tried in one browser on Windows, using short generated clips and the free web stations. Still to try:
 
 - Our own full-length episodes, and large libraries.
 - How it sounds. The audio plays without errors, but nobody has listened to it yet.
 - Firefox, Safari, phones and smart TVs.
-- The synced folder.
+- The shared folder.

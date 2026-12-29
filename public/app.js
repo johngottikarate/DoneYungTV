@@ -1,4 +1,5 @@
 import { airings, nowPlaying } from './schedule.js';
+import { blockLabel, toBlocks } from './blocks.js';
 import { icons } from './icons.js';
 import { demoStations } from './demo.js';
 
@@ -46,6 +47,46 @@ function about(e) {
 const episodeName = (e) => [e.show, e.season != null && `S${e.season} E${e.episode}`, e.title].filter(Boolean).join('  ');
 const logo = (s) => `<div class="logo" style="--c:${esc(s.color ?? PALETTE[s.number % PALETTE.length])}">${s.logo ? `<img src="${esc(s.logo)}" alt="">` : `<b>${esc(s.callsign)}</b>`}</div>`;
 
+/** How wide text is, in units of its own font size. */
+const pen = document.createElement('canvas').getContext('2d');
+const widths = new Map();
+function textWidth(text) {
+  if (!widths.has(text)) {
+    pen.font = `500 100px ${getComputedStyle(document.body).fontFamily}`;
+    widths.set(text, pen.measureText(text).width / 100);
+  }
+  return widths.get(text);
+}
+/** The first [font size, line count] that shows all of the text in `width` rem, or null. */
+function fitText(text, width, sizes) {
+  return sizes.find(([size, maxLines]) => {
+    const room = width / size / 1.03; // a little slack for rounding
+    let lines = 1;
+    let line = '';
+    for (const word of text.split(' ')) {
+      if (textWidth(word) > room) return false;
+      const longer = line ? `${line} ${word}` : word;
+      if (textWidth(longer) > room) { lines++; line = word; } else line = longer;
+    }
+    return lines <= maxLines;
+  }) ?? null;
+}
+/** Can you tell what this is? True if it fits, or if two lines show a good part of it before the "...". */
+const MIN_LETTERS = 12;
+function legible(text, width) {
+  if (fitText(text, width, CELL_SIZES)) return true;
+  let shown = '';
+  for (const word of text.split(' ')) {
+    const more = shown ? `${shown} ${word}` : word;
+    if (!fitText(more, width, CELL_SIZES)) break;
+    shown = more;
+  }
+  return shown.length >= MIN_LETTERS;
+}
+const CELL_SIZES = [[1.35, 1], [1.15, 2], [1.05, 2]];
+const CELL_PADDING = 1.7;
+const fitStyle = (text, width, sizes) => { const [size, lines] = fitText(text, width, sizes) ?? sizes.at(-1); return `font-size:${size}rem;-webkit-line-clamp:${lines}`; };
+
 /** Only touch the page when something changed, so clicks are never lost to a redraw. */
 function paint(el, html) {
   if (el.painted !== html) { el.innerHTML = html; el.painted = html; }
@@ -88,6 +129,7 @@ function play(airing, live = true) {
   picture.searching = setTimeout(() => setNotice('Searching for satellite signal...', 'Please stand by. (771)'), 2500);
   video.src = src;
 }
+const WRONG_FORMAT = ['This program cannot be shown. (721)', 'The browser could not play this file. It needs to be an mp4 with H.264 video and AAC audio.'];
 const playLive = () => play(nowPlaying(current, now()));
 
 video.addEventListener('loadedmetadata', () => {
@@ -96,13 +138,14 @@ video.addEventListener('loadedmetadata', () => {
 });
 video.addEventListener('playing', () => {
   clearTimeout(picture.searching);
-  setNotice(null);
+  // Sound but no picture: the browser knows the audio format and not the video one.
+  if (video.videoWidth) setNotice(null); else setNotice(...WRONG_FORMAT);
   picture.classList.remove('tuning');
 });
 video.addEventListener('error', () => {
   if (!video.getAttribute('src')) return;
   clearTimeout(picture.searching);
-  setNotice('This program cannot be shown. (721)', /^https:/.test(playing?.episode.src) ? 'It streams from the web, and the site did not answer. Check your internet connection.' : 'The browser could not play this file. It needs to be an mp4 with H.264 video and AAC audio.');
+  setNotice(WRONG_FORMAT[0], /^https:/.test(playing?.episode.src) ? 'It streams from the web, and the site did not answer. Check your internet connection.' : WRONG_FORMAT[1]);
 });
 video.addEventListener('ended', () => { if (playing && !playing.live) playLive(); });
 
@@ -147,7 +190,7 @@ function drawBanner() {
     <div class="side">${logo(current)}<div>${esc(current.callsign)}</div><div>${current.number}</div></div>
     <div class="main">
       <div class="line"><span>${esc(current.name)}</span><span>${weekday(now())}</span><span>${clock(now())}</span></div>
-      <h1>${esc(e?.show ?? 'Off the air')}</h1>
+      <h1 style="${fitStyle(e?.show ?? '', 44, [[2.1, 1], [1.8, 1], [1.5, 1]])}">${esc(e?.show ?? 'Off the air')}</h1>
       <div class="line sub"><span>${esc(e?.rating ?? 'No Rating')}</span><span>${time}</span></div>
       <div class="icons">${ACTIONS.map(([icon, label], i) => `<button type="button" tabindex="-1" data-action="${i}" title="${label}" aria-label="${label}" class="${i === bannerIcon ? 'on' : ''}">${icons[icon]}</button>`).join('')}</div>
     </div>
@@ -214,8 +257,17 @@ function guideMove(dx, dy) {
 }
 /** Nothing is locked to its time slot: on now joins in progress, anything else plays from the start. */
 function guideSelect() {
-  if (!guide.airing || guide.airing.start <= now()) { show('tv'); tune(guide.station); }
+  const a = guide.airing;
+  if (!a || (a.start <= now() && now() < a.end)) { show('tv'); tune(guide.station); }
   else watch(guide.station, guide.airing.episode);
+}
+
+/** The program under the mouse. A shared cell holds several, so go by position. */
+function pointAt(cell, x) {
+  const box = cell.parentElement.getBoundingClientRect();
+  const { channel, time, end } = cell.dataset;
+  const t = guide.from + ((x - box.left) / box.width) * WINDOW;
+  focusGuide(stations.find((s) => s.number === Number(channel)), end ? Math.max(Number(time) + 0.01, Math.min(t, Number(end) - 0.01)) : now());
 }
 
 function drawGuide() {
@@ -225,13 +277,26 @@ function drawGuide() {
   const at = (t) => ((t - from) / WINDOW) * 100;
   const e = airing?.episode;
   const rows = list.slice(guide.top, guide.top + ROWS).map((s) => {
-    const cells = airings(s, from, to).map((a) => {
-      const left = Math.max(0, at(a.start));
-      const width = Math.min(100, at(a.end)) - left;
-      const cls = ['cell', a.start < from - 1 && 'from-before', a.end > to + 1 && 'goes-on', width < 6 && 'tiny', s === station && sameAiring(a, airing) && 'on'];
-      return `<button type="button" tabindex="-1" class="${cls.filter(Boolean).join(' ')}" data-channel="${s.number}" data-time="${a.start}" style="left:${left}%;width:${width}%">${width < 6 ? '' : esc(a.episode.show)}</button>`;
+    const rem = (seconds) => (seconds / WINDOW) * 46.4;
+    const readable = (label, seconds) => legible(label, rem(seconds) - CELL_PADDING);
+    const cells = toBlocks(airings(s, from, to), from, to, now(), readable).map((block) => {
+      const first = block[0];
+      const last = block.at(-1);
+      const picked = s === station ? block.find((a) => sameAiring(a, airing)) : null;
+      const left = Math.max(0, at(first.start));
+      const width = Math.min(100, at(last.end)) - left;
+      const room = (width / 100) * WINDOW;
+      const counted = blockLabel(block, now(), picked);
+      const label = !picked || readable(counted, room) ? counted : picked.episode.show;
+      const cls = ['cell', first.start < from - 1 && 'from-before', last.end > to + 1 && 'goes-on', picked && 'on'];
+      // Marks along the bottom show where each program in a shared cell begins and ends.
+      const parts = block.length < 2 ? '' : block.map((a) => {
+        const l = Math.max(0, at(a.start));
+        return `<i class="part ${a === picked ? 'on' : ''}" style="left:${((l - left) / width) * 100}%;width:${((Math.min(100, at(a.end)) - l) / width) * 100}%"></i>`;
+      }).join('');
+      return `<button type="button" tabindex="-1" class="${cls.filter(Boolean).join(' ')}" data-channel="${s.number}" data-time="${first.start}" data-end="${last.end}" style="left:${left}%;width:${width}%"><span style="${fitStyle(label, rem(room) - CELL_PADDING, CELL_SIZES)}">${esc(label)}</span>${parts}</button>`;
     });
-    const line = cells.join('') || `<button type="button" tabindex="-1" class="cell ${s === station ? 'on' : ''}" data-channel="${s.number}" data-time="0" style="left:0;width:100%">Off the air</button>`;
+    const line = cells.join('') || `<button type="button" tabindex="-1" class="cell ${s === station ? 'on' : ''}" data-channel="${s.number}" data-time="0" style="left:0;width:100%"><span>Off the air</span></button>`;
     return `<div class="row-line ${s === station ? 'on' : ''}"><button type="button" tabindex="-1" class="chan" data-tune="${s.number}"><span>${s.number}</span><span>${esc(s.callsign)}</span></button><div class="cells">${line}</div></div>`;
   });
   const marker = 13.2 + 0.464 * at(now());
@@ -307,7 +372,7 @@ function drawDetails() {
   if (pick != null) {
     const list = station.episodes;
     const top = Math.max(0, Math.min(pick - 3, list.length - LIST_ROWS));
-    const rows = list.slice(top, top + LIST_ROWS).map((x, i) => `<button type="button" tabindex="-1" class="cell ${top + i === pick ? 'on' : ''}" data-pick="${top + i}">${esc(episodeName(x))}</button>`);
+    const rows = list.slice(top, top + LIST_ROWS).map((x, i) => `<button type="button" tabindex="-1" class="cell ${top + i === pick ? 'on' : ''}" data-pick="${top + i}"><span style="${fitStyle(episodeName(x), 32, [[1.35, 1], [1.15, 1], [1, 1]])}">${esc(episodeName(x))}</span></button>`);
     return drawPanel(`<div class="episodes">${rows.join('')}</div><p class="clip">${esc(about(list[pick]))}</p>${credit(list[pick])}`, `${pick + 1} of ${list.length}`);
   }
   const body = times
@@ -322,7 +387,7 @@ function drawPanel(body, corner) {
   const e = airing.episode;
   paint(detailsEl, `
     <h1>${esc(e.show)}</h1>
-    <ol>${MENU.map(([label], i) => `<li><i>${i}</i><button type="button" tabindex="-1" data-item="${i}" class="cell ${i === item ? 'on' : ''}">${esc(label ?? e.show)}</button></li>`).join('')}</ol>
+    <ol>${MENU.map(([label], i) => `<li><i>${i}</i><button type="button" tabindex="-1" data-item="${i}" class="cell ${i === item ? 'on' : ''}"><span style="${fitStyle(label ?? e.show, 13.6, [[1.35, 1], [1.05, 2]])}">${esc(label ?? e.show)}</span></button></li>`).join('')}</ol>
     ${logo(station)}
     <div class="panel"><header><span>${esc(station.callsign)} - ${station.number}</span><span>${corner}</span></header>${body}</div>`);
 }
@@ -468,20 +533,20 @@ tv.addEventListener('click', (e) => {
   if (hit('item')) return menuSelect(Number(hit('item')));
   if (hit('category')) return setCategory(hit('category'));
   if (hit('tune')) { show('tv'); return tune(station(hit('tune'))); }
-  if (hit('channel')) { focusGuide(station(hit('channel')), Number(hit('time')) + 0.01); return guideSelect(); }
+  if (hit('channel')) { pointAt(e.target.closest('[data-channel]'), e.clientX); return guideSelect(); }
   if (e.target.closest('#picture')) return screen === 'tv' ? openGuide() : show('tv');
 });
 guideEl.addEventListener('mousemove', (e) => {
   const cell = e.target.closest('[data-channel]');
-  if (!cell || cell.classList.contains('on')) return;
-  focusGuide(stations.find((s) => s.number === Number(cell.dataset.channel)), Number(cell.dataset.time) + 0.01);
+  if (!cell) return;
+  pointAt(cell, e.clientX);
   drawGuide();
 });
 guideEl.addEventListener('contextmenu', (e) => {
   const cell = e.target.closest('[data-channel]');
   if (!cell) return;
   e.preventDefault();
-  focusGuide(stations.find((s) => s.number === Number(cell.dataset.channel)), Number(cell.dataset.time) + 0.01);
+  pointAt(cell, e.clientX);
   if (guide.airing) openDetails(guide.station, guide.airing);
 });
 tv.addEventListener('wheel', (e) => {

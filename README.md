@@ -96,6 +96,8 @@ Click the picture to open the guide. Click any program to watch it: one that is 
 
 Anywhere: P previous channel, M mute, + and - volume, F full screen, V picture format, S old TV look, O power off.
 
+Very short programs share a cell in the guide, shown like "Superman: 2 episodes" or "Duck and Cover +1". Left and Right still step through each one, and clicking picks the one under the mouse.
+
 ## Options
 
 Set these as environment variables: `PORT` (default 4206), `MEDIA_DIR` (default `media/`), and `HOST`. `HOST=0.0.0.0` lets other devices on your home network watch. There is no password, so don't expose it to the internet.
