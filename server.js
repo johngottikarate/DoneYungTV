@@ -6,6 +6,7 @@ import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scanMedia } from './lib/scan.js';
 import { createSynopses } from './lib/synopsis.js';
+import { createLiveCheck } from './lib/live.js';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const PUBLIC = join(HERE, 'public');
@@ -29,6 +30,7 @@ const TYPES = {
 };
 
 const synopses = createSynopses(join(HERE, '.cache', 'synopses.json'));
+const live = createLiveCheck();
 let files = new Map();
 let lastWarnings = '';
 
@@ -38,9 +40,10 @@ async function lineup() {
   const text = result.warnings.join('\n');
   if (text && text !== lastWarnings) console.warn(text);
   lastWarnings = text;
-  await synopses.apply(result.stations);
-  synopses.refresh(result.stations); // runs in the background; the page picks up what it finds
-  return { stations: result.stations, warnings: result.warnings };
+  const stations = await live.watchable(result.stations); // leaves out YouTube channels that are offline
+  await synopses.apply(stations);
+  synopses.refresh(stations); // runs in the background; the page picks up what it finds
+  return { stations, warnings: result.warnings };
 }
 
 /** Sends a file, honouring Range so the browser can jump into the middle of an episode. */

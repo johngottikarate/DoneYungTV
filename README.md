@@ -76,6 +76,17 @@ Files in `stations/` work like station folders, but each episode is a web addres
 
 `duration` is in seconds. The descriptions in these files are copied from Wikipedia ([CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/)) and from the Internet Archive's catalog. Each entry links to its source.
 
+A station can also be a YouTube live stream. Use the 11 characters after `v=` in the link:
+
+```json
+{
+  "category": "kids",
+  "episodes": [{ "show": "Gravity Falls", "youtube": "eE1L08hNdW8" }]
+}
+```
+
+It plays in YouTube's own player, so ads and YouTube's branding can appear, and the stream's owner has to allow embedding. Channels are hidden while their stream is offline. If a stream ends for good, put the new link's id in the file.
+
 ### Episode descriptions
 
 Synopses are looked up on [TVmaze](https://www.tvmaze.com) from the show name plus the episode title or number, and saved so each show is only looked up once. TVmaze's data is licensed [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/).

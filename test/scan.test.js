@@ -56,9 +56,13 @@ test('scans a media folder', async () => {
       const episode = (url) => ({ show: 'Web Show', url, duration: 60 });
       await writeFile(join(web, '202 Movies.json'), JSON.stringify({ episodes: [episode('https://example.org/a.mp4'), episode('file:///secret')] }));
       await writeFile(join(web, '700 Free TV.json'), JSON.stringify({ category: 'movies', episodes: [episode('https://example.org/b.mp4')] }));
+      await writeFile(join(web, '750 Live.json'), JSON.stringify({ episodes: [{ show: 'Live Show', youtube: 'abcdefghi_-' }, { show: 'Bad id', youtube: 'nope' }] }));
       const both = await scanMedia(root, web);
-      assert.deepEqual(both.stations.map((s) => [s.number, s.name, s.episodes.length]), [[101, 'Cartoon Zone', 1], [202, 'Movies', 2], [700, 'Free TV', 1]]);
+      assert.deepEqual(both.stations.map((s) => [s.number, s.name, s.episodes.length]), [[101, 'Cartoon Zone', 1], [202, 'Movies', 2], [700, 'Free TV', 1], [750, 'Live', 1]]);
       assert.equal(both.stations[2].episodes[0].src, 'https://example.org/b.mp4');
+      const live = both.stations[3].episodes[0];
+      assert.equal(live.youtube, 'abcdefghi_-');
+      assert.ok(live.duration > 0);
     } finally {
       await rm(web, { recursive: true, force: true });
     }

@@ -1,0 +1,69 @@
+// Shows a YouTube live stream in YouTube's own player. Nothing is downloaded or re-hosted.
+// https://developers.google.com/youtube/iframe_api_reference
+
+export function createYouTube(box, on) {
+  let api = null; //    YouTube's player script, fetched the first time a YouTube station is tuned
+  let player = null;
+  let ready = false;
+  let current = null; // id of the video being shown
+  let sound = { volume: 0.7, muted: false };
+
+  const load = () => (api ??= new Promise((resolve, reject) => {
+    window.onYouTubeIframeAPIReady = () => resolve(window.YT);
+    const script = document.createElement('script');
+    script.src = 'https://www.youtube.com/iframe_api';
+    script.onerror = () => { api = null; script.remove(); reject(new Error('YouTube did not answer')); };
+    document.head.append(script);
+  }));
+
+  function applySound() {
+    if (!ready) return;
+    player.setVolume(Math.round(sound.volume * 100));
+    if (sound.muted) player.mute(); else player.unMute();
+  }
+
+  function stop() {
+    current = null;
+    ready = false;
+    player?.destroy();
+    player = null;
+    box.replaceChildren();
+    box.hidden = true;
+  }
+
+  async function play(id) {
+    if (id === current) return;
+    stop();
+    current = id;
+    const mine = (fn) => (event) => { if (current === id) fn(event); }; // ignore a player we already left
+    try {
+      const YT = await load();
+      if (current !== id) return;
+      const spot = document.createElement('div');
+      box.replaceChildren(spot);
+      box.hidden = false;
+      player = new YT.Player(spot, {
+        videoId: id,
+        width: '100%',
+        height: '100%',
+        playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, playsinline: 1, rel: 0 },
+        events: {
+          onReady: mine(() => { ready = true; applySound(); player.playVideo(); on.ready(); }),
+          onStateChange: mine((e) => { if (e.data === YT.PlayerState.ENDED) on.ended(); }),
+          onError: mine((e) => on.error(e.data)),
+          onAutoplayBlocked: mine(() => on.blocked()),
+        },
+      });
+    } catch {
+      if (current === id) on.error(null);
+    }
+  }
+
+  return {
+    play,
+    stop,
+    showing: (id) => id != null && id === current,
+    resume() { if (ready) player.playVideo(); },
+    setSound(volume, muted) { sound = { volume, muted }; applySound(); },
+  };
+}

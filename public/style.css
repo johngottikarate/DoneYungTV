@@ -33,6 +33,9 @@ body.idle { cursor: none; }
 #video[data-format="fill"] { object-fit: cover; }
 #video[data-format="stretch"] { object-fit: fill; }
 #picture.tuning #video { visibility: hidden; }
+#youtube { position: absolute; inset: 0; }
+#youtube iframe { display: block; width: 100%; height: 100%; border: 0; }
+[data-screen="guide"] #youtube, [data-screen="details"] #youtube { pointer-events: none; } /* a click on the small picture goes back to TV */
 #pig-channel { display: none; }
 [data-screen="guide"] #picture, [data-screen="details"] #picture { z-index: 2; left: 4.4rem; top: 4rem; right: auto; bottom: auto; width: 15.3rem; height: 11.5rem; }
 [data-screen="guide"] #pig-channel, [data-screen="details"] #pig-channel { display: block; position: absolute; right: .5rem; bottom: .1rem; text-shadow: .1rem .1rem 0 #000; }

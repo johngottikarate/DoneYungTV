@@ -37,8 +37,9 @@ A place to drop ideas, even half ones. The first row is only an example.
 | Number | Name | What's on it | Where the videos come from | Sure or maybe? |
 | --- | --- | --- | --- | --- |
 | 720 | Classic Cartoons | 1940s Superman, Popeye | Streams from the web | Maybe |
-| | | | | |
-| | | | | |
+| 750 | Phineas and Ferb | Season 1, around the clock | YouTube live stream | Added by Chris |
+| 751 | Super Hero Squad | The Super Hero Squad Show | YouTube live stream | Added by Chris |
+| 752 | Gravity Falls | Season 1, around the clock | YouTube live stream | Added by Chris |
 | | | | | |
 
 There's also a list of [free shows](#free-shows-we-could-use) you can mark keep or drop.
@@ -49,18 +50,20 @@ There's also a list of [free shows](#free-shows-we-could-use) you can mark keep 
 | --- | --- | --- | --- |
 | Our own mp4 files | Yes | Shows we already have | Big files. We'd each need a copy, or a shared folder |
 | Web links straight to an mp4 | Yes | Free and public domain shows | Links can die, and some files use formats browsers can't play |
-| Live streams | No | News, weather, real live channels | Needs new code, and permission to use the stream |
-| YouTube videos | No | Clips, old commercials | Has to use YouTube's own player, so ads and its controls may show |
+| YouTube live streams | Yes | Shows, news and weather that run around the clock | Has to use YouTube's own player, so ads may show. Streams can go offline |
+| Other live streams | No | Real live channels | Needs new code, and permission to use the stream |
+| Regular YouTube videos | No | Clips, old commercials | Has to use YouTube's own player, so ads and its controls may show |
 | A media server like Jellyfin or Plex | No | A big library that one of us hosts | One computer has to stay on, plus new code to connect it |
 
 The "No" rows are only things we haven't built. Any of them is fair game if you want to try it.
 
 ### How do we put them in?
 
-What works now, both described in the [README](README.md#add-a-station):
+What works now, all described in the [README](README.md#add-a-station):
 
 - **A folder of mp4s** in `media/`, named like `101 Cartoons`.
 - **A file in `stations/`** that lists web links, named like `720 Classic Cartoons.json`. Copy an existing one to start.
+- **A YouTube live stream**, also a file in `stations/`. See [channels 750 to 752](#channels-750-to-752-youtube-live-streams).
 
 Either way, the guide, schedule and episode list pick it up on their own.
 
@@ -158,6 +161,24 @@ Old educational and promo films from the Prelinger collection, all marked public
 | [Leave It to Roll-Oh](https://archive.org/details/LeaveItt1940) (1940) | 9 min | |
 | [Century 21 Calling](https://archive.org/details/Century21964) (1964) | 14 min | |
 
+### Channels 750 to 752: YouTube live streams
+
+Unlike the shows above, these aren't free to copy. They play in YouTube's own player, from channels that allow embedding. All three were playing in the app on December 29, 2026. 752 had dropped offline for a few minutes earlier that day, on YouTube's side.
+
+| Channel | Show | Streamed by |
+| --- | --- | --- |
+| 750 | [Phineas and Ferb](https://www.youtube.com/watch?v=_HviSyC7zSU) | Disney Channel Animation |
+| 751 | [The Super Hero Squad Show](https://www.youtube.com/watch?v=YwcYohyLl54) | Marvel HQ |
+| 752 | [Gravity Falls](https://www.youtube.com/watch?v=eE1L08hNdW8) | Disney Channel Animation |
+
+- There's no episode schedule to read, so the guide shows the series name in two-hour blocks.
+- **Only add streams that are online.** Tune to the channel and watch the picture move first. YouTube can label a stream live while it's offline.
+- **Offline channels hide themselves.** The app checks every stream when it starts and about every 2 minutes while it's open. A channel disappears while its stream is offline and returns when it's back. If you're watching one that goes offline, the TV moves to the first channel.
+- If a stream ends for good, its channel stays hidden until someone puts the new video id in its file in `stations/`. The terminal says which channels are offline.
+- The check reads YouTube's normal watch page, so a change on YouTube's side could break it. If it can't understand the page, it leaves the channel as it was.
+- YouTube's ads and branding can appear. Leave them alone.
+- **Still to check:** our banner and pop-ups draw over YouTube's player, and the guide's small picture can be under the 200x200 pixels YouTube asks for in a small window. We should compare both with YouTube's rules before sharing the app more widely.
+
 **Left out on purpose:** The Beverly Hillbillies, Dragnet, One Step Beyond and Betty Boop. Episodes are on the Archive, but it isn't clear they're free to use.
 
 ## What we've asked for so far
@@ -180,10 +201,12 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `lib/scan.js` | Turns station folders and `stations/` files into a lineup, and reads episode names |
 | `stations/*.json` | The free stations: web addresses, lengths and descriptions |
 | `lib/synopsis.js` | Looks up synopses on TVmaze and saves them in `.cache/` |
+| `lib/live.js` | Checks which YouTube streams are online |
 | `lib/mp4.js` | Reads how long an mp4 is, so we don't need ffmpeg |
 | `public/schedule.js` | Decides what is on, for any station at any time |
 | `public/app.js` | Everything you see and press: player, banner, guide, details |
 | `public/blocks.js` | Lets very short shows share a guide cell so their names can be read |
+| `public/youtube.js` | YouTube's player, for stations that are live streams |
 | `public/style.css` | The look |
 | `public/icons.js`, `public/demo.js` | Icon drawings, and made-up stations that only show if there are no real ones |
 

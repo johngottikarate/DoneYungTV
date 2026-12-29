@@ -2,6 +2,7 @@ import { airings, nowPlaying } from './schedule.js';
 import { blockLabel, toBlocks } from './blocks.js';
 import { icons } from './icons.js';
 import { demoStations } from './demo.js';
+import { createYouTube } from './youtube.js';
 
 const $ = (id) => document.getElementById(id);
 const [tv, picture, video, testcard, notice, guideEl, detailsEl, banner, entry, volumeEl, toastEl] =
@@ -115,7 +116,17 @@ function play(airing, live = true) {
   setNotice(null);
   testcard.hidden = true;
   $('pig-channel').textContent = current.number;
-  const src = airing?.episode.src;
+  const { src, youtube: stream } = airing?.episode ?? {};
+  if (stream) {
+    video.removeAttribute('src');
+    video.load();
+    picture.classList.remove('tuning');
+    if (youtube.showing(stream)) return; // a new block in the guide, but the same stream
+    picture.searching = setTimeout(() => setNotice('Searching for satellite signal...', 'Please stand by. (771)'), 4000);
+    youtube.play(stream);
+    return;
+  }
+  youtube.stop();
   if (!src) {
     video.removeAttribute('src');
     video.load();
@@ -151,11 +162,36 @@ function allowSound() {
   silenced = video.muted = false;
   soundOnAt = performance.now();
   toastEl.hidden = true;
+  applySettings();
   if (video.readyState) startVideo();
 }
 // Capture, so the sound is on before the key or click does its own job.
 addEventListener('keydown', (e) => { if (!['Escape', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) allowSound(); }, true);
 addEventListener('click', allowSound, true);
+
+const youtube = createYouTube($('youtube'), {
+  ready() { clearTimeout(picture.searching); setNotice(null); },
+  blocked() { // same rule as for videos: start silent, and add the sound at the first key or click
+    if (video.muted) return toast('Press any key to start the picture', 6000);
+    silenced = video.muted = true;
+    applySettings();
+    youtube.resume();
+    toast('Press any key for sound', 6000);
+  },
+  ended() { setNotice('This station is off the air.', 'The YouTube stream has ended. It may have moved to a new link.'); },
+  error(code) {
+    clearTimeout(picture.searching);
+    setNotice('This program cannot be shown. (721)', code == null ? 'YouTube did not answer. Check your internet connection.' : `YouTube could not play this stream. It may have ended or moved. (${code})`);
+  },
+});
+// Clicking YouTube's player hands it the keyboard. Take it back so the remote keeps working.
+addEventListener('blur', () => setTimeout(() => {
+  if (document.activeElement?.closest?.('#youtube') == null) return;
+  document.activeElement.blur();
+  window.focus();
+  allowSound();
+  showBanner(false);
+}, 200));
 
 video.addEventListener('loadedmetadata', () => {
   if (playing?.live) video.currentTime = Math.min(Math.max(0, now() - playing.start), Math.max(0, video.duration - 0.2));
@@ -210,7 +246,7 @@ const ACTIONS = [
 
 function drawBanner() {
   const e = playing?.episode;
-  const time = !playing ? '' : playing.live ? `${clock(playing.start)} to ${clock(playing.end)}` : 'From the beginning';
+  const time = !playing ? '' : e.youtube ? 'Live on YouTube' : playing.live ? `${clock(playing.start)} to ${clock(playing.end)}` : 'From the beginning';
   paint(banner, `
     <div class="side">${logo(current)}<div>${esc(current.callsign)}</div><div>${current.number}</div></div>
     <div class="main">
@@ -358,6 +394,7 @@ function watch(station, episode) {
   if (!episode) return;
   if (!episode.src) return toast('Demo program. Add your own mp4s to watch something');
   show('tv');
+  if (episode.youtube) return tune(station); // a live stream has no beginning to go back to
   if (station !== current) { previous = current.number; current = station; settings.channel = station.number; save(); }
   play({ episode, start: now(), end: now() + episode.duration }, false);
   bannerIcon = 0;
@@ -402,7 +439,7 @@ function drawDetails() {
   }
   const body = times
     ? `<p>${times.length ? times.map((a) => `${weekday(a.start)} &nbsp; ${clock(a.start)}`).join('<br>') : 'No other showings in the next 7 days.'}</p>`
-    : `<dl><dt>Rating:</dt><dd>${esc(e.rating ?? 'No Rating')}</dd><dt>Start:</dt><dd>${clock(airing.start)}</dd><dt>Length:</dt><dd>${length(e.duration)}</dd></dl><p class="clip long">${esc(about(e))}</p>${credit(e)}`;
+    : `<dl><dt>Rating:</dt><dd>${esc(e.rating ?? 'No Rating')}</dd><dt>Start:</dt><dd>${clock(airing.start)}</dd><dt>Length:</dt><dd>${e.youtube ? 'Live stream' : length(e.duration)}</dd></dl><p class="clip long">${esc(about(e))}</p>${credit(e)}`;
   drawPanel(body, day(airing.start));
 }
 const credit = (e) => (e.source ? `<a class="credit" href="${esc(e.source)}" target="_blank" rel="noopener" tabindex="-1">Synopsis from ${sourceName(e.source)}</a>` : '');
@@ -439,6 +476,7 @@ function enterNumber() {
 
 function applySettings() {
   video.volume = settings.volume;
+  youtube.setSound(settings.volume, video.muted);
   video.dataset.format = settings.format;
   $('scanlines').hidden = !settings.scanlines;
 }
@@ -469,6 +507,7 @@ function power() {
     playing = null;
     entry.hidden = volumeEl.hidden = toastEl.hidden = true;
     clearTimeout(picture.searching);
+    youtube.stop();
     video.removeAttribute('src');
     video.load();
   }
@@ -477,6 +516,7 @@ function power() {
 function press(key) {
   if (screen === 'off') return power();
   if (video.paused && playing?.episode.src && video.readyState > 1 && !video.ended) video.play().catch(() => {});
+  if (playing?.episode.youtube) youtube.resume();
 
   if (key === 'episodes') return openEpisodes(screen === 'guide' ? guide.station : screen === 'details' ? details.station : current);
   if (/^\d$/.test(key)) return screen === 'details' ? menuSelect(Number(key)) : digit(key);
@@ -486,6 +526,7 @@ function press(key) {
     case 'mute':
       // If this same press just turned the sound on, don't turn it straight back off.
       if (performance.now() - soundOnAt > 300) video.muted = !video.muted;
+      applySettings();
       return drawVolume();
     case 'louder': return setVolume(0.05);
     case 'quieter': return setVolume(-0.05);
@@ -627,7 +668,10 @@ async function loadLineup() {
   stations = demo ? demoStations : real;
   if (!current || screen === 'off') return;
   // Files were added or removed while the TV is on: stay on the same channel number.
+  const gone = !stations.some((s) => s.number === current.number);
+  if (gone) toast(`Channel ${current.number} went offline`);
   current = stations.find((s) => s.number === current.number) ?? stations[0];
+  if (gone) showBanner(true);
   const fresh = (s, e) => s.episodes.find((x) => x.id === e?.id) ?? e;
   if (playing) playing.episode = fresh(current, playing.episode);
   if (playing?.live !== false && nowPlaying(current, now())?.episode.id !== playing?.episode.id) playLive();
