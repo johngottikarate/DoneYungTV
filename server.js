@@ -102,6 +102,6 @@ const server = createServer(async (req, res) => {
 server.listen(PORT, HOST, async () => {
   const { stations } = await lineup();
   const count = stations.reduce((n, s) => n + s.episodes.length, 0);
-  console.log(`TV is ON (new build):  http://localhost:${PORT}`);
+  console.log(`TV is on:  http://localhost:${PORT}`);
   console.log(`${stations.length} stations, ${count} episodes. Your own videos go in ${MEDIA}`);
 });

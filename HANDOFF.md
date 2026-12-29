@@ -8,11 +8,21 @@ This is a proof of concept. It's a TV in the browser that feels like an old Dire
 
 This is a shared project. Nobody has a fixed job: build whatever you see fit, in any part of it. Most of the work so far has gone into the UI, so the channels are the most open part, but that's a pointer and not an assignment. Everything below is ideas and background to use or ignore.
 
+## This changes often, so stay up to date
+
+We're updating this all the time, so what you saw last time may already be different. `npm start` gets the newest version from GitHub before it turns the TV on, and lists what changed. **Start it that way each time you check on the project, and you're looking at the current build.**
+
+- **Don't see "Checking for updates..." when it starts?** Your copy is from before this was added. Run `git pull` once, and after that `npm start` does it.
+- **Already running?** Stop it with Ctrl+C, run `npm start` again, then refresh the page.
+- **It only updates the `main` branch.** On your own branch, bring in the newest version with `git pull origin main`.
+- **It never overwrites your work.** If your changes clash with an update, it tells you and starts the version you have.
+- **It works both ways.** Once your change is on `main`, everyone else gets it the next time they start. Test before you put something there.
+
 ## Try it first
 
 1. Install [Node.js](https://nodejs.org) 20 or newer.
 2. Clone the repo, run `npm start`, and open <http://localhost:4206>. There's nothing else to install.
-3. Click the screen, then press G for the guide. All the keys are in [README.md](README.md#controls).
+3. It starts playing by itself. If there's no sound, press any key. Press G for the guide. All the keys are in [README.md](README.md#controls).
 
 To push changes, you need to be added as a collaborator on GitHub. Send over your username.
 
@@ -156,6 +166,7 @@ These came up while building the proof of concept. They can change.
 
 - **Real descriptions only.** Nothing written by AI. Synopses come from [TVmaze](https://www.tvmaze.com), matched on show name plus episode title or number. The free shows use text copied from Wikipedia and the Internet Archive. If there's no confident match, it stays blank.
 - **Nothing is locked to its time slot.** Stations run on the PC's clock, but any episode can be played from the start at any time.
+- **No "click to start" screen.** Whatever is on starts playing when the page opens. Browsers can block sound until the first key or click, so it starts silent where that happens.
 - **No on-screen remote.** We tried one and it looked bad. Control is by clicking programs and using the arrow keys.
 
 One suggestion we haven't talked about: keep the real DirecTV and network logos out of the app, since they're trademarks and the repo is public.
@@ -165,6 +176,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | File | Job |
 | --- | --- |
 | `server.js` | Serves the page, the lineup (`/api/lineup`) and the videos (`/file/<id>`) |
+| `start.js`, `lib/update.js` | What `npm start` runs: gets the newest version, then starts the server |
 | `lib/scan.js` | Turns station folders and `stations/` files into a lineup, and reads episode names |
 | `stations/*.json` | The free stations: web addresses, lengths and descriptions |
 | `lib/synopsis.js` | Looks up synopses on TVmaze and saves them in `.cache/` |
