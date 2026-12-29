@@ -10,6 +10,7 @@ import { createSynopses } from './lib/synopsis.js';
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const PUBLIC = join(HERE, 'public');
 const MEDIA = process.env.MEDIA_DIR || join(HERE, 'media');
+const STATIONS = join(HERE, 'stations');
 const PORT = Number(process.env.PORT || 4206);
 const HOST = process.env.HOST || '127.0.0.1'; // HOST=0.0.0.0 opens it to your home network
 
@@ -32,7 +33,7 @@ let files = new Map();
 let lastWarnings = '';
 
 async function lineup() {
-  const result = await scanMedia(MEDIA);
+  const result = await scanMedia(MEDIA, STATIONS);
   files = result.files;
   const text = result.warnings.join('\n');
   if (text && text !== lastWarnings) console.warn(text);
@@ -102,5 +103,5 @@ server.listen(PORT, HOST, async () => {
   const { stations } = await lineup();
   const count = stations.reduce((n, s) => n + s.episodes.length, 0);
   console.log(`TV is on:  http://localhost:${PORT}`);
-  console.log(count ? `${stations.length} stations, ${count} episodes from ${MEDIA}` : `No mp4s in ${MEDIA} yet, showing the demo lineup`);
+  console.log(`${stations.length} stations, ${count} episodes. Your own videos go in ${MEDIA}`);
 });

@@ -1,0 +1,55 @@
+{
+  "callsign": "RETRO",
+  "category": "variety",
+  "color": "#ffd23f",
+  "episodes": [
+    {
+      "show": "Duck and Cover",
+      "description": "Famous Civil Defense film for children in which Bert the Turtle shows what to do in case of atomic attack.",
+      "source": "https://archive.org/details/DuckandC1951",
+      "url": "https://archive.org/download/DuckandC1951/DuckandC1951.mp4",
+      "duration": 554.95,
+      "license": "Public domain (as marked on the Internet Archive)"
+    },
+    {
+      "show": "Design for Dreaming",
+      "description": "Set at the 1956 General Motors Motorama, this is one of the key Populuxe films of the 1950s, showing futuristic dream cars and Frigidaire's \"Kitchen of the Future.\"",
+      "source": "https://archive.org/details/Designfo1956",
+      "url": "https://archive.org/download/Designfo1956/Designfo1956.mp4",
+      "duration": 556.79,
+      "license": "Public domain (as marked on the Internet Archive)"
+    },
+    {
+      "show": "Are You Popular?",
+      "description": "One of the best examples of post-World War II social guidance films, with examples of \"good\" and \"bad\" girls, proper and improper dating etiquette, courtesy to parents, and an analysis of what makes some people popular and others not.",
+      "source": "https://archive.org/details/AreYouPo1947",
+      "url": "https://archive.org/download/AreYouPo1947/AreYouPo1947.mp4",
+      "duration": 592.86,
+      "license": "Public domain (as marked on the Internet Archive)"
+    },
+    {
+      "show": "A Date with Your Family",
+      "description": "Advises children to do whatever is necessary -- even lie -- to achieve harmonious family relations.",
+      "source": "https://archive.org/details/DateWith1950",
+      "url": "https://archive.org/download/DateWith1950/DateWith1950.mp4",
+      "duration": 600.13,
+      "license": "Public domain (as marked on the Internet Archive)"
+    },
+    {
+      "show": "Leave It to Roll-Oh",
+      "description": "Tongue-in-cheek film showing a domestic robot freeing housewives of their chores (and intimating that their work is hardly necessary); actually a promo showing how relays and switches function in the modern automobile.",
+      "source": "https://archive.org/details/LeaveItt1940",
+      "url": "https://archive.org/download/LeaveItt1940/LeaveItt1940.mp4",
+      "duration": 522.72,
+      "license": "Public domain (as marked on the Internet Archive)"
+    },
+    {
+      "show": "Century 21 Calling",
+      "description": "Romp through the futuristic landscape of the Seattle World's Fair, centered in the Bell System pavilion.",
+      "source": "https://archive.org/details/Century21964",
+      "url": "https://archive.org/download/Century21964/Century21964.mp4",
+      "duration": 836.57,
+      "license": "Public domain (as marked on the Internet Archive)"
+    }
+  ]
+}

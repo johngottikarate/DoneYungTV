@@ -14,7 +14,7 @@ cd oldschool-ui
 npm start
 ```
 
-Open <http://localhost:4206>. Until you add videos, you get a made-up demo lineup with color bars for a picture.
+Open <http://localhost:4206>. Four free stations (channels 710 to 740) stream from the [Internet Archive](https://archive.org), so there's something on right away. You need an internet connection for those.
 
 ## Add a station
 
@@ -53,11 +53,26 @@ New files show up within 30 seconds, without a restart. Show, season, episode an
 - `category`: `movies`, `sports`, `kids`, `comedy`, `music`, `news` or `variety`. These are the icons along the bottom of the guide.
 - `order`: `shuffle` or `sequential`.
 
+### Stations that stream from the web
+
+Files in `stations/` work like station folders, but each episode is a web address instead of a file. To drop a show, delete its entry. To drop a station, delete its file. If a folder in `media/` has the same channel number, your videos join that station.
+
+```json
+{
+  "category": "movies",
+  "episodes": [
+    { "show": "Charade", "url": "https://archive.org/download/.../Charade_READY.mp4", "duration": 6785 }
+  ]
+}
+```
+
+`duration` is in seconds. The descriptions in these files are copied from Wikipedia ([CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/)) and from the Internet Archive's catalog. Each entry links to its source.
+
 ### Episode descriptions
 
 Synopses are looked up on [TVmaze](https://www.tvmaze.com) from the show name plus the episode title or number, and saved so each show is only looked up once. TVmaze's data is licensed [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/).
 
-If there's no confident match, the description stays blank and the terminal says why. To point a show at the right entry, add its TVmaze number to `station.json`: `"shows": { "Space Dogs": { "tvmaze": 123 } }`. Movies aren't on TVmaze, so they stay blank unless you write a description yourself.
+If there's no confident match, the description stays blank and the terminal says why. To point a show at the right entry, add its TVmaze number to `station.json`: `"shows": { "Space Dogs": { "tvmaze": 123 } }`. Movies aren't on TVmaze, so your own movie files stay blank unless you add a description yourself.
 
 ### Video format
 

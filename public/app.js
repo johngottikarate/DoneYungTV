@@ -102,7 +102,7 @@ video.addEventListener('playing', () => {
 video.addEventListener('error', () => {
   if (!video.getAttribute('src')) return;
   clearTimeout(picture.searching);
-  setNotice('This program cannot be shown. (721)', 'The browser could not play this file. It needs to be an mp4 with H.264 video and AAC audio.');
+  setNotice('This program cannot be shown. (721)', /^https:/.test(playing?.episode.src) ? 'It streams from the web, and the site did not answer. Check your internet connection.' : 'The browser could not play this file. It needs to be an mp4 with H.264 video and AAC audio.');
 });
 video.addEventListener('ended', () => { if (playing && !playing.live) playLive(); });
 
@@ -315,7 +315,8 @@ function drawDetails() {
     : `<dl><dt>Rating:</dt><dd>${esc(e.rating ?? 'No Rating')}</dd><dt>Start:</dt><dd>${clock(airing.start)}</dd><dt>Length:</dt><dd>${length(e.duration)}</dd></dl><p class="clip long">${esc(about(e))}</p>${credit(e)}`;
   drawPanel(body, day(airing.start));
 }
-const credit = (e) => (e.source ? `<a class="credit" href="${esc(e.source)}" target="_blank" rel="noopener" tabindex="-1">Synopsis from TVmaze</a>` : '');
+const credit = (e) => (e.source ? `<a class="credit" href="${esc(e.source)}" target="_blank" rel="noopener" tabindex="-1">Synopsis from ${sourceName(e.source)}</a>` : '');
+const sourceName = (url) => ({ 'www.tvmaze.com': 'TVmaze', 'en.wikipedia.org': 'Wikipedia', 'archive.org': 'the Internet Archive' })[new URL(url).hostname] ?? 'the web';
 function drawPanel(body, corner) {
   const { station, airing, item } = details;
   const e = airing.episode;

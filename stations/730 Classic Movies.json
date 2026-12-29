@@ -1,0 +1,63 @@
+{
+  "callsign": "REEL",
+  "category": "movies",
+  "color": "#e2483d",
+  "episodes": [
+    {
+      "show": "Night of the Living Dead",
+      "description": "Siblings Barbra and Johnny drive to a cemetery in rural Pennsylvania to visit their father's grave, where a pale man in a tattered suit kills Johnny and attacks Barbra. Fleeing to a nearby farmhouse, she finds the resident's corpse lying half-eaten on the stairs. A growing horde of strangers surrounds the house as a stranger, Ben, arrives and initially mistakes Barbra for the homeowner. After driving back several attackers, he boards the windows and doors.",
+      "source": "https://en.wikipedia.org/wiki/Night_of_the_Living_Dead",
+      "url": "https://archive.org/download/NightOfTheLivingDead1968-Restored/Notld1968Restoration-desktop.mp4",
+      "duration": 5750.47,
+      "license": "Public domain (as marked on the Internet Archive)"
+    },
+    {
+      "show": "House on Haunted Hill",
+      "description": "Millionaire Frederick Loren invites five people to a party he is throwing for his fourth wife, Annabelle, in an allegedly haunted house he has rented. He promises to give each guest $10,000 with the stipulation that they stay the entire night in the house after the doors are locked at midnight. All the windows are barred, there is no electricity and no phones or radios to use. The guests are test pilot Lance Schroeder; newspaper columnist Ruth Bridges; psychiatrist Dr.",
+      "source": "https://en.wikipedia.org/wiki/House_on_Haunted_Hill",
+      "url": "https://archive.org/download/The_House_On_Haunted_Hill/The_House_On_Haunted_Hill.mp4",
+      "duration": 4483.15,
+      "license": "Public domain (as marked on the Internet Archive)"
+    },
+    {
+      "show": "Carnival of Souls",
+      "description": "In Kansas, Mary Henry is riding in a car with two other women when two men challenge them to a road race. During the race, the women's car is nudged by the men's car and plunges off a bridge into a muddy river. Three hours after the police start dredging the water to look for them, Mary miraculously surfaces on the river bank, but cannot remember how she survived.",
+      "source": "https://en.wikipedia.org/wiki/Carnival_of_Souls",
+      "url": "https://archive.org/download/CarnivalofSouls/CarnivalOfSouls.mp4",
+      "duration": 4979.58,
+      "license": "Public domain (as marked on the Internet Archive)"
+    },
+    {
+      "show": "Charade",
+      "description": "Charles Voss's body is tossed off the Paris-Bordeaux train. Unaware, on holiday in the French Alps, Regina \"Reggie\" Lampert, an American expatriate, tells her friend Sylvie that she is divorcing her secretive and deceitful husband, Charles Lampert. Peter Joshua, a charming American, flirts with her at the resort.",
+      "source": "https://en.wikipedia.org/wiki/Charade_(1963_film)",
+      "url": "https://archive.org/download/charade-1963-cary-grant-audrey-hepburn-comedy-mystery-romance-thriller-full-movie/Charade_READY.mp4",
+      "duration": 6785.01,
+      "license": "Public domain (as marked on the Internet Archive)"
+    },
+    {
+      "show": "His Girl Friday",
+      "description": "Sly newspaper editor Walter Burns learns that his ex-wife and former star reporter, Hildy Johnson, is about to marry insurance man Bruce Baldwin and settle down as a housewife in Albany. Determined to sabotage these plans, Walter convinces a reluctant Hildy to cover one last story: the pending execution of Earl Williams, who has been convicted of murdering a black policeman.",
+      "source": "https://en.wikipedia.org/wiki/His_Girl_Friday",
+      "url": "https://archive.org/download/his_girl_friday/his_girl_friday.mp4",
+      "duration": 5504.57,
+      "license": "Public domain (as marked on the Internet Archive)"
+    },
+    {
+      "show": "The General",
+      "description": "After arriving in Marietta, Georgia, Western & Atlantic Railroad train engineer Johnnie Gray visits Annabelle Lee, one of the two loves of his life, the other being his locomotive, The General. News arrives that the American Civil War has broken out, and Annabelle's brother and father rush to enlist in the Confederate Army. To please Annabelle, Johnnie hurries to be first in line to enlist, but is rejected because he is more valuable as an engineer, although he is not told that reason.",
+      "source": "https://en.wikipedia.org/wiki/The_General_(1926_film)",
+      "url": "https://archive.org/download/TheGeneral_201312/The-General-v2.mp4",
+      "duration": 4714.31,
+      "license": "Public domain in the US by age (1926)"
+    },
+    {
+      "show": "Nosferatu",
+      "description": "In 1838, in the fictional German town of Wisborg, Thomas Hutter is sent to Transylvania by his employer, the eccentric estate agent Herr Knock, to visit a new client, Count Orlok, who is planning to buy a derelict house across from Hutter's own residence. As Hutter studies the route on a map, Knock secretly studies a mysterious correspondence in cabalistic symbols. While embarking on his journey, Hutter stops at an inn in which the locals are terrified by the mere mention of Orlok's name.",
+      "source": "https://en.wikipedia.org/wiki/Nosferatu",
+      "url": "https://archive.org/download/Nosferatu1922/Nosferatu.mp4",
+      "duration": 5514.18,
+      "license": "Public domain in the US by age (1922)"
+    }
+  ]
+}

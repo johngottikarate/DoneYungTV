@@ -6,14 +6,14 @@ Last updated December 29, 2026.
 
 A TV in the browser that feels like an old DirecTV box. We make our own stations out of folders of mp4s. You flip channels or click a program in the guide, and it plays.
 
-**It works today:** the guide, channel banner, program details, channel flipping, mp4 playback, real episode synopses, and picking any episode to watch. What it needs next is real stations and polish.
+**It works today:** the guide, channel banner, program details, channel flipping, mp4 playback, real episode synopses, picking any episode to watch, and four free stations that stream from the web. What it needs next is our own stations and polish.
 
 ## Start here
 
 1. Install [Node.js](https://nodejs.org) 20 or newer.
 2. Clone the repo, run `npm start`, and open <http://localhost:4206>. There's nothing else to install.
 3. Click the screen, then press G for the guide. All the keys are in [README.md](README.md#controls).
-4. Mark up the [free shows list](#free-shows-to-keep-or-drop). It's the quickest thing you can do, and it unblocks the web stations.
+4. Mark up the [free shows list](#free-shows-to-keep-or-drop). It's the quickest thing you can do.
 5. Start on your first task below.
 
 You need to be added as a collaborator on GitHub before you can push. Send over your GitHub username.
@@ -24,8 +24,8 @@ The split is by file, so we can both work at once without conflicts.
 
 | | Chris | Repo owner |
 | --- | --- | --- |
-| **Files** | `public/schedule.js`, `test/schedule.test.js` | `public/app.js`, `public/style.css`, `server.js`, `lib/` |
-| **First** | Mark the free shows list keep or drop | Add the kept shows as web stations |
+| **Files** | `public/schedule.js`, `test/schedule.test.js` | `public/app.js`, `public/style.css`, `server.js`, `lib/`, `stations/` |
+| **First** | Mark the free shows list keep or drop | Remove whatever we drop |
 | **Next** | Commercials and bumpers | Real station names, numbers and logos |
 | **Then** | Time blocks | Group short clips in the guide, then sounds |
 
@@ -71,9 +71,11 @@ A new show appears within 30 seconds of finishing its sync. With the same files,
 
 ## Free shows to keep or drop
 
-These stream from the Internet Archive, so nobody has to store them. **They aren't in the app yet.** Write `keep` or `drop` in the last column. The license is what the Archive page or the film's makers state; we haven't checked it any further than that.
+These are in the app now, on channels 710 to 740. They stream from the Internet Archive, so nobody has to store them. Write `keep` or `drop` in the last column. To drop one yourself, delete its entry from the file in `stations/`.
 
-### Open movies
+The license is what the Archive page or the film's makers state; we haven't checked it any further than that.
+
+### Channel 710: Open Movies
 
 | Title | Length | License | Keep? |
 | --- | --- | --- | --- |
@@ -89,14 +91,16 @@ These stream from the Internet Archive, so nobody has to store them. **They aren
 | [Caminandes 3: Llamigos](https://archive.org/details/CaminandesLlamigos) | 3 min | CC BY | |
 | [Sita Sings the Blues](https://archive.org/details/Sita_Sings_the_Blues) | 82 min | CC0 | |
 
-### Classic cartoons
+### Channel 720: Classic Cartoons
+
+The Superman cartoons were made during World War II. Some, such as Japoteurs, Eleventh Hour, Jungle Drums and Electric Earthquake, have plots built on racial stereotypes of the time. Decide whether you want those in.
 
 | Title | Length | License | Keep? |
 | --- | --- | --- | --- |
 | [Superman, the 1940s cartoons](https://archive.org/details/superman-the-complete-collection-fleischerfamous-studios) (17 episodes) | 8 to 10 min each | Marked public domain | |
 | [Popeye Meets Sindbad the Sailor](https://archive.org/details/POPEYEMeetsSindbadTheSailor1936) (1936) | 17 min | Marked public domain | |
 
-### Classic movies
+### Channel 730: Classic Movies
 
 | Title | Length | License | Keep? |
 | --- | --- | --- | --- |
@@ -108,24 +112,24 @@ These stream from the Internet Archive, so nobody has to store them. **They aren
 | [The General](https://archive.org/details/TheGeneral_201312) (1926) | 79 min | None stated; old enough to be public domain in the US | |
 | [Nosferatu](https://archive.org/details/Nosferatu1922) (1922) | 92 min | CC0 | |
 
-### Retro reels
+### Channel 740: Retro Reels
 
-Old educational and promo films from the Prelinger collection, all marked public domain. These could also work as filler between shows. Only Duck and Cover's length and mp4 have been checked.
+Old educational and promo films from the Prelinger collection, all marked public domain. These could also work as filler between shows.
 
 | Title | Length | Keep? |
 | --- | --- | --- |
 | [Duck and Cover](https://archive.org/details/DuckandC1951) (1951) | 9 min | |
-| [Design for Dreaming](https://archive.org/details/Designfo1956) (1956) | | |
-| [Are You Popular?](https://archive.org/details/AreYouPo1947) (1947) | | |
-| [A Date with Your Family](https://archive.org/details/DateWith1950) (1950) | | |
-| [Leave It to Roll-Oh](https://archive.org/details/LeaveItt1940) (1940) | | |
-| [Century 21 Calling](https://archive.org/details/Century21964) (1964) | | |
+| [Design for Dreaming](https://archive.org/details/Designfo1956) (1956) | 9 min | |
+| [Are You Popular?](https://archive.org/details/AreYouPo1947) (1947) | 10 min | |
+| [A Date with Your Family](https://archive.org/details/DateWith1950) (1950) | 10 min | |
+| [Leave It to Roll-Oh](https://archive.org/details/LeaveItt1940) (1940) | 9 min | |
+| [Century 21 Calling](https://archive.org/details/Century21964) (1964) | 14 min | |
 
 **Left out on purpose:** The Beverly Hillbillies, Dragnet, One Step Beyond and Betty Boop. Episodes are on the Archive, but it isn't clear they're free to use.
 
 ## Things we've already decided
 
-- **Descriptions are never made up.** Synopses come from [TVmaze](https://www.tvmaze.com), matched on show name plus episode title or number. If there's no confident match, the description stays blank.
+- **Descriptions are never made up.** Synopses come from [TVmaze](https://www.tvmaze.com), matched on show name plus episode title or number. If there's no confident match, the description stays blank. The free shows use text copied from Wikipedia and the Internet Archive.
 - **Nothing is locked to its time slot.** Stations run on the PC's clock, but any episode can be played from the start at any time.
 - **No on-screen remote.** We had one and cut it because it looked bad. Control is by clicking programs and using the arrow keys.
 - **No real DirecTV or network logos in the app.** Those are other people's trademarks.
@@ -135,13 +139,14 @@ Old educational and promo films from the Prelinger collection, all marked public
 | File | Job |
 | --- | --- |
 | `server.js` | Serves the page, the lineup (`/api/lineup`) and the videos (`/file/<id>`) |
-| `lib/scan.js` | Turns station folders into a lineup and reads episode names |
+| `lib/scan.js` | Turns station folders and `stations/` files into a lineup, and reads episode names |
+| `stations/*.json` | The free stations: web addresses, lengths and descriptions |
 | `lib/synopsis.js` | Looks up synopses on TVmaze and saves them in `.cache/` |
 | `lib/mp4.js` | Reads how long an mp4 is, so we don't need ffmpeg |
 | `public/schedule.js` | Decides what is on, for any station at any time |
 | `public/app.js` | Everything you see and press: player, banner, guide, details |
 | `public/style.css` | The look |
-| `public/icons.js`, `public/demo.js` | Icon drawings, and the made-up stations used when there are no videos |
+| `public/icons.js`, `public/demo.js` | Icon drawings, and made-up stations that only show if there are no real ones |
 
 - **No build step.** Edit a file in `public/` and refresh. Restart `npm start` after editing `server.js` or `lib/`.
 - **The schedule is calculated, not saved.** `schedule.js` lays a station's episodes end to end from a fixed date in 2006 and works out where "now" lands. The guide and the player both ask it, so they can't disagree. Adding or removing files changes that station's schedule.
@@ -172,9 +177,9 @@ Similar projects, for ideas (none of their code is in here):
 
 ## What hasn't been tested
 
-Everything above was tried in one browser on Windows, with short clips we generated. Still to try:
+Everything above was tried in one browser on Windows, using short generated clips and the free web stations. Still to try:
 
-- Sound. The test clips were silent.
-- Full-length episodes and large libraries.
+- Our own full-length episodes, and large libraries.
+- How it sounds. The audio plays without errors, but nobody has listened to it yet.
 - Firefox, Safari, phones and smart TVs.
 - The synced folder.

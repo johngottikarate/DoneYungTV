@@ -48,6 +48,20 @@ test('scans a media folder', async () => {
     assert.equal(stations[1].episodes[0].duration, 6); // 3 fragments of 60 samples at 20/600s
     assert.equal(files.size, 2);
     assert.equal(warnings.length, 2);
+
+    // web stations: a new number is a new station, a shared number joins the folder's station
+    const web = join(root, '..', `${root.split(/[\\/]/).pop()}-web`);
+    await mkdir(web);
+    try {
+      const episode = (url) => ({ show: 'Web Show', url, duration: 60 });
+      await writeFile(join(web, '202 Movies.json'), JSON.stringify({ episodes: [episode('https://example.org/a.mp4'), episode('file:///secret')] }));
+      await writeFile(join(web, '700 Free TV.json'), JSON.stringify({ category: 'movies', episodes: [episode('https://example.org/b.mp4')] }));
+      const both = await scanMedia(root, web);
+      assert.deepEqual(both.stations.map((s) => [s.number, s.name, s.episodes.length]), [[101, 'Cartoon Zone', 1], [202, 'Movies', 2], [700, 'Free TV', 1]]);
+      assert.equal(both.stations[2].episodes[0].src, 'https://example.org/b.mp4');
+    } finally {
+      await rm(web, { recursive: true, force: true });
+    }
   } finally {
     await rm(root, { recursive: true, force: true });
   }
