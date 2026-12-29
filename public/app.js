@@ -1,0 +1,554 @@
+import { airings, nowPlaying } from './schedule.js';
+import { icons } from './icons.js';
+import { demoStations } from './demo.js';
+
+const $ = (id) => document.getElementById(id);
+const [tv, picture, video, testcard, notice, guideEl, detailsEl, banner, entry, volumeEl, toastEl] =
+  ['tv', 'picture', 'video', 'testcard', 'notice', 'guide', 'details', 'banner', 'entry', 'volume', 'toast'].map($);
+
+const HALF_HOUR = 1800;
+const WINDOW = 3 * HALF_HOUR; // the guide shows 90 minutes at a time...
+const ROWS = 5; //              ...and five channels
+const PALETTE = ['#ff8a1f', '#5aa9ff', '#4fc36b', '#e2483d', '#ffd23f', '#c86bff', '#35c9c0'];
+const CATEGORIES = ['all', 'movies', 'sports', 'kids', 'comedy', 'music', 'news', 'variety'];
+
+const saved = JSON.parse(localStorage.getItem('oldschool-tv') ?? '{}');
+const settings = { channel: null, volume: 0.7, format: 'fit', scanlines: false, ...saved };
+const save = () => localStorage.setItem('oldschool-tv', JSON.stringify(settings));
+
+let stations = [];
+let demo = false;
+let current = null; //  the station we are tuned to
+let previous = null; // number of the channel before it, for PREV
+let playing = null; //  { episode, start, end, live } being shown
+let screen = 'off';
+const guide = { from: 0, station: null, airing: null, top: 0, category: 'all' };
+let details = null; //  { station, airing, item, times, pick }; pick is the row in All Episodes
+let bannerIcon = 0;
+
+// ---- helpers ---------------------------------------------------------------
+
+const now = () => Date.now() / 1000;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const clock = (t) => new Date(t * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+const day = (t) => { const d = new Date(t * 1000); return `${d.getMonth() + 1}/${d.getDate()}`; };
+const weekday = (t) => `${new Date(t * 1000).toLocaleDateString('en-US', { weekday: 'short' })} ${day(t)}`;
+const length = (s) => { const m = Math.max(1, Math.round(s / 60)); return [m >= 60 && `${Math.floor(m / 60)} hr${m >= 120 ? 's' : ''}`, m % 60 && `${m % 60} min`].filter(Boolean).join(' '); };
+const sameAiring = (a, b) => Boolean(a && b) && a.episode.id === b.episode.id && Math.abs(a.start - b.start) < 0.5;
+
+/** One line of guide copy, worded the way the old guide did it. */
+function about(e) {
+  const aired = e.airdate && new Date(`${e.airdate}T12:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const facts = [e.season != null && `Season ${e.season}, Episode ${e.episode}`, aired].filter(Boolean).join(', ');
+  return [`${e.show}.`, e.title && `"${e.title}"`, facts && `(${facts})`, e.description].filter(Boolean).join(' ');
+}
+/** How an episode is listed when you are choosing one. */
+const episodeName = (e) => [e.show, e.season != null && `S${e.season} E${e.episode}`, e.title].filter(Boolean).join('  ');
+const logo = (s) => `<div class="logo" style="--c:${esc(s.color ?? PALETTE[s.number % PALETTE.length])}">${s.logo ? `<img src="${esc(s.logo)}" alt="">` : `<b>${esc(s.callsign)}</b>`}</div>`;
+
+/** Only touch the page when something changed, so clicks are never lost to a redraw. */
+function paint(el, html) {
+  if (el.painted !== html) { el.innerHTML = html; el.painted = html; }
+}
+function flash(el, ms) {
+  el.hidden = false;
+  clearTimeout(el.timer);
+  el.timer = setTimeout(() => { el.hidden = true; }, ms);
+}
+function toast(text) { volumeEl.hidden = true; toastEl.textContent = text; flash(toastEl, 1800); }
+function show(name) {
+  screen = tv.dataset.screen = name;
+  if (name !== 'tv') banner.hidden = true;
+}
+
+// ---- picture ---------------------------------------------------------------
+
+function setNotice(title, text = '') {
+  notice.hidden = !title;
+  if (title) paint(notice, `<b>${esc(title)}</b>${esc(text)}`);
+}
+
+function play(airing, live = true) {
+  playing = airing && { ...airing, live };
+  clearTimeout(picture.searching);
+  setNotice(null);
+  testcard.hidden = true;
+  $('pig-channel').textContent = current.number;
+  const src = airing?.episode.src;
+  if (!src) {
+    video.removeAttribute('src');
+    video.load();
+    picture.classList.remove('tuning');
+    testcard.hidden = false;
+    const hint = demo ? `Demo station. Add mp4s to media/${current.number} ${current.name}/ to go live.` : `No episodes yet. Add mp4s to this station's folder in media/.`;
+    paint(testcard, `<div><b>${esc(airing?.episode.show ?? 'Off the air')}</b><small>${esc(hint)}</small></div>`);
+    return;
+  }
+  picture.classList.add('tuning'); // black until the first frame is ready
+  picture.searching = setTimeout(() => setNotice('Searching for satellite signal...', 'Please stand by. (771)'), 2500);
+  video.src = src;
+}
+const playLive = () => play(nowPlaying(current, now()));
+
+video.addEventListener('loadedmetadata', () => {
+  if (playing?.live) video.currentTime = Math.min(Math.max(0, now() - playing.start), Math.max(0, video.duration - 0.2));
+  video.play().catch((err) => { if (err.name === 'NotAllowedError') toast('Press any key to start the picture'); });
+});
+video.addEventListener('playing', () => {
+  clearTimeout(picture.searching);
+  setNotice(null);
+  picture.classList.remove('tuning');
+});
+video.addEventListener('error', () => {
+  if (!video.getAttribute('src')) return;
+  clearTimeout(picture.searching);
+  setNotice('This program cannot be shown. (721)', 'The browser could not play this file. It needs to be an mp4 with H.264 video and AAC audio.');
+});
+video.addEventListener('ended', () => { if (playing && !playing.live) playLive(); });
+
+function tune(station) {
+  if (!station) return;
+  if (station !== current) {
+    if (current) previous = current.number;
+    current = station;
+    settings.channel = station.number;
+    save();
+    playLive();
+  } else if (!playing?.live) {
+    playLive();
+  }
+  bannerIcon = 0;
+  showBanner(true);
+}
+
+function channelStep(step) {
+  const i = stations.indexOf(current);
+  tune(stations[(i + step + stations.length) % stations.length]);
+}
+
+// ---- channel banner --------------------------------------------------------
+
+const ACTIONS = [
+  ['guide', 'Guide', () => openGuide()],
+  ['info', 'Program details', () => playing && openDetails(current, playing)],
+  ['episodes', 'All episodes', () => openEpisodes(current)],
+  ['previous', 'Previous channel', () => press('previous')],
+  ['restart', 'Watch from the beginning', () => watch(current, playing?.episode)],
+  ['sound', 'Mute', () => press('mute')],
+  ['format', 'Picture format', () => press('format')],
+  ['scanlines', 'Old TV look', () => press('scanlines')],
+  ['fullscreen', 'Full screen', () => press('fullscreen')],
+];
+
+function drawBanner() {
+  const e = playing?.episode;
+  const time = !playing ? '' : playing.live ? `${clock(playing.start)} to ${clock(playing.end)}` : 'From the beginning';
+  paint(banner, `
+    <div class="side">${logo(current)}<div>${esc(current.callsign)}</div><div>${current.number}</div></div>
+    <div class="main">
+      <div class="line"><span>${esc(current.name)}</span><span>${weekday(now())}</span><span>${clock(now())}</span></div>
+      <h1>${esc(e?.show ?? 'Off the air')}</h1>
+      <div class="line sub"><span>${esc(e?.rating ?? 'No Rating')}</span><span>${time}</span></div>
+      <div class="icons">${ACTIONS.map(([icon, label], i) => `<button type="button" tabindex="-1" data-action="${i}" title="${label}" aria-label="${label}" class="${i === bannerIcon ? 'on' : ''}">${icons[icon]}</button>`).join('')}</div>
+    </div>
+    ${banner.full && e ? `<div class="more"><p>${esc(about(e))}</p></div>` : ''}`);
+}
+function showBanner(full) {
+  if (screen !== 'tv') return;
+  banner.full = full;
+  drawBanner();
+  flash(banner, full ? 9000 : 5000);
+}
+
+// ---- guide -----------------------------------------------------------------
+
+const listed = () => (guide.category === 'all' ? stations : stations.filter((s) => s.category === guide.category));
+const earliest = () => Math.floor(now() / HALF_HOUR) * HALF_HOUR;
+
+function focusGuide(station, time) {
+  guide.station = station;
+  guide.airing = station ? nowPlaying(station, time) : null;
+  const row = listed().indexOf(station);
+  if (row < guide.top) guide.top = Math.max(0, row);
+  if (row >= guide.top + ROWS) guide.top = row - ROWS + 1;
+}
+function openGuide() {
+  if (!listed().includes(current)) guide.category = 'all';
+  guide.from = earliest();
+  guide.top = Math.max(0, Math.min(listed().indexOf(current) - 1, listed().length - ROWS));
+  focusGuide(current, now());
+  show('guide');
+  drawGuide();
+}
+function setCategory(category) {
+  if (category !== 'all' && !stations.some((s) => s.category === category)) return toast('No stations in this category');
+  guide.category = category;
+  guide.top = 0;
+  focusGuide(listed().includes(guide.station) ? guide.station : listed()[0], Math.max(now(), guide.from));
+  drawGuide();
+}
+/** The moment that up/down lines up on: the visible start of the selected program. */
+const guideTime = () => Math.max(guide.airing?.start ?? 0, guide.from, guide.from === earliest() ? now() : 0) + 0.01;
+
+function guideMove(dx, dy) {
+  const list = listed();
+  if (dy) {
+    const row = list.indexOf(guide.station) + dy;
+    focusGuide(list[Math.abs(dy) > 1 ? Math.max(0, Math.min(row, list.length - 1)) : (row + list.length) % list.length], guideTime());
+  } else if (guide.airing) {
+    const a = guide.airing;
+    if (dx > 0) {
+      if (a.end > guide.from + WINDOW) guide.from += HALF_HOUR;
+      else {
+        focusGuide(guide.station, a.end + 0.01);
+        while (guide.airing.start >= guide.from + WINDOW - 60) guide.from += HALF_HOUR;
+      }
+    } else if (a.start < guide.from) {
+      guide.from = Math.max(earliest(), guide.from - HALF_HOUR);
+    } else if (a.start > earliest()) {
+      focusGuide(guide.station, a.start - 0.01);
+      while (guide.airing.end <= guide.from + 60 && guide.from > earliest()) guide.from -= HALF_HOUR;
+    }
+  }
+  drawGuide();
+}
+/** Nothing is locked to its time slot: on now joins in progress, anything else plays from the start. */
+function guideSelect() {
+  if (!guide.airing || guide.airing.start <= now()) { show('tv'); tune(guide.station); }
+  else watch(guide.station, guide.airing.episode);
+}
+
+function drawGuide() {
+  const { from, station, airing } = guide;
+  const to = from + WINDOW;
+  const list = listed();
+  const at = (t) => ((t - from) / WINDOW) * 100;
+  const e = airing?.episode;
+  const rows = list.slice(guide.top, guide.top + ROWS).map((s) => {
+    const cells = airings(s, from, to).map((a) => {
+      const left = Math.max(0, at(a.start));
+      const width = Math.min(100, at(a.end)) - left;
+      const cls = ['cell', a.start < from - 1 && 'from-before', a.end > to + 1 && 'goes-on', width < 6 && 'tiny', s === station && sameAiring(a, airing) && 'on'];
+      return `<button type="button" tabindex="-1" class="${cls.filter(Boolean).join(' ')}" data-channel="${s.number}" data-time="${a.start}" style="left:${left}%;width:${width}%">${width < 6 ? '' : esc(a.episode.show)}</button>`;
+    });
+    const line = cells.join('') || `<button type="button" tabindex="-1" class="cell ${s === station ? 'on' : ''}" data-channel="${s.number}" data-time="0" style="left:0;width:100%">Off the air</button>`;
+    return `<div class="row-line ${s === station ? 'on' : ''}"><button type="button" tabindex="-1" class="chan" data-tune="${s.number}"><span>${s.number}</span><span>${esc(s.callsign)}</span></button><div class="cells">${line}</div></div>`;
+  });
+  const marker = 13.2 + 0.464 * at(now());
+  paint(guideEl, `
+    <div class="status">${station ? logo(station) : ''}
+      <span class="list">${guide.category === 'all' ? 'All Channels' : guide.category[0].toUpperCase() + guide.category.slice(1)}</span>
+      <span class="date">${weekday(now())}</span><span class="clock">${clock(now())}</span>
+      <span class="station">${station ? `${esc(station.name)} ${station.number}` : ''}</span><span class="slot">${airing ? `${clock(airing.start)} to ${clock(airing.end)}` : ''}</span></div>
+    <div class="about"><p>${e ? `${esc(e.show)}. [${esc(e.rating ?? 'No Rating')}] ${esc(about(e).slice(e.show.length + 2))}` : 'Nothing is scheduled on this station.'}</p></div>
+    <div class="times"><span class="day">${day(from)}</span>${[0, 1, 2].map((i) => `<span style="left:${8.8 + (i * 46.4) / 3}rem">${clock(from + i * HALF_HOUR)}</span>`).join('')}</div>
+    <div class="rows">${rows.join('')}</div>
+    ${marker > 59.6 || now() < from ? '' : `<i class="now top" style="left:${marker.toFixed(1)}rem"></i><i class="now bottom" style="left:${marker.toFixed(1)}rem"></i>`}
+    <div class="icons">${CATEGORIES.map((c) => `<button type="button" tabindex="-1" data-category="${c}" title="${c}" aria-label="${c}" class="${c === guide.category ? 'on' : ''} ${c === 'all' || stations.some((s) => s.category === c) ? '' : 'none'}">${icons[c]}</button>`).join('')}</div>`);
+}
+
+// ---- program details -------------------------------------------------------
+
+function openDetails(station, airing) {
+  details = { station, airing, item: 1, times: null, pick: null, back: screen };
+  show('details');
+  drawDetails();
+}
+function openEpisodes(station) {
+  const airing = station === current && playing ? playing : nowPlaying(station, now());
+  if (!airing) return toast('No episodes on this station yet');
+  openDetails(station, airing);
+  menuSelect(EPISODES);
+}
+function closeDetails() {
+  if (details.back === 'guide') { show('guide'); drawGuide(); } else show('tv');
+}
+/** Plays any episode from the beginning, whatever the clock says. */
+function watch(station, episode) {
+  if (!episode) return;
+  if (!episode.src) return toast('Demo program. Add your own mp4s to watch something');
+  show('tv');
+  if (station !== current) { previous = current.number; current = station; settings.channel = station.number; save(); }
+  play({ episode, start: now(), end: now() + episode.duration }, false);
+  bannerIcon = 0;
+  showBanner(true);
+}
+const MENU = [
+  ['Go Back', closeDetails],
+  [null, () => { details.times = details.pick = null; drawDetails(); }],
+  ['View Channel', () => { show('tv'); tune(details.station); }],
+  ['Watch From Start', () => watch(details.station, details.airing.episode)],
+  ['All Episodes', () => {
+    details.times = null;
+    details.pick = Math.max(0, details.station.episodes.findIndex((e) => e.id === details.airing.episode.id));
+    drawDetails();
+  }],
+  ['Other Times', () => {
+    const { station, airing } = details;
+    details.pick = null;
+    details.times = airings(station, now(), now() + 7 * 86400).filter((a) => a.episode.id === airing.episode.id && !sameAiring(a, airing)).slice(0, 11);
+    drawDetails();
+  }],
+];
+const EPISODES = 4; // where All Episodes sits in MENU
+const LIST_ROWS = 8;
+function pickMove(step) {
+  details.pick = Math.max(0, Math.min(details.pick + step, details.station.episodes.length - 1));
+  drawDetails();
+}
+function menuSelect(i) {
+  if (!MENU[i]) return;
+  details.item = i;
+  MENU[i][1]();
+}
+function drawDetails() {
+  const { station, airing, item, times, pick } = details;
+  const e = airing.episode;
+  if (pick != null) {
+    const list = station.episodes;
+    const top = Math.max(0, Math.min(pick - 3, list.length - LIST_ROWS));
+    const rows = list.slice(top, top + LIST_ROWS).map((x, i) => `<button type="button" tabindex="-1" class="cell ${top + i === pick ? 'on' : ''}" data-pick="${top + i}">${esc(episodeName(x))}</button>`);
+    return drawPanel(`<div class="episodes">${rows.join('')}</div><p class="clip">${esc(about(list[pick]))}</p>${credit(list[pick])}`, `${pick + 1} of ${list.length}`);
+  }
+  const body = times
+    ? `<p>${times.length ? times.map((a) => `${weekday(a.start)} &nbsp; ${clock(a.start)}`).join('<br>') : 'No other showings in the next 7 days.'}</p>`
+    : `<dl><dt>Rating:</dt><dd>${esc(e.rating ?? 'No Rating')}</dd><dt>Start:</dt><dd>${clock(airing.start)}</dd><dt>Length:</dt><dd>${length(e.duration)}</dd></dl><p class="clip long">${esc(about(e))}</p>${credit(e)}`;
+  drawPanel(body, day(airing.start));
+}
+const credit = (e) => (e.source ? `<a class="credit" href="${esc(e.source)}" target="_blank" rel="noopener" tabindex="-1">Synopsis from TVmaze</a>` : '');
+function drawPanel(body, corner) {
+  const { station, airing, item } = details;
+  const e = airing.episode;
+  paint(detailsEl, `
+    <h1>${esc(e.show)}</h1>
+    <ol>${MENU.map(([label], i) => `<li><i>${i}</i><button type="button" tabindex="-1" data-item="${i}" class="cell ${i === item ? 'on' : ''}">${esc(label ?? e.show)}</button></li>`).join('')}</ol>
+    ${logo(station)}
+    <div class="panel"><header><span>${esc(station.callsign)} - ${station.number}</span><span>${corner}</span></header>${body}</div>`);
+}
+
+// ---- channel number entry --------------------------------------------------
+
+function digit(d) {
+  entry.value = (entry.hidden ? '' : entry.value) + d;
+  entry.textContent = entry.value;
+  entry.hidden = false;
+  clearTimeout(entry.timer);
+  entry.timer = setTimeout(enterNumber, entry.value.length >= 4 ? 300 : 1600);
+}
+function enterNumber() {
+  clearTimeout(entry.timer);
+  entry.hidden = true;
+  const wanted = Number(entry.value);
+  const pool = screen === 'guide' ? listed() : stations;
+  const nearest = pool.reduce((a, b) => (Math.abs(b.number - wanted) < Math.abs(a.number - wanted) ? b : a), pool[0]);
+  if (screen === 'guide') { focusGuide(nearest, guideTime()); drawGuide(); } else if (screen === 'tv') tune(nearest);
+}
+
+// ---- sound and picture settings --------------------------------------------
+
+function applySettings() {
+  video.volume = settings.volume;
+  video.dataset.format = settings.format;
+  $('scanlines').hidden = !settings.scanlines;
+}
+function drawVolume() {
+  const lit = video.muted ? 0 : Math.round(settings.volume * 20);
+  toastEl.hidden = true;
+  paint(volumeEl, `<b>${video.muted ? 'Mute' : 'Volume'}</b>${Array.from({ length: 20 }, (_, i) => `<i class="${i < lit ? 'lit' : ''}"></i>`).join('')}`);
+  flash(volumeEl, 1800);
+}
+function setVolume(step) {
+  video.muted = false;
+  settings.volume = Math.max(0, Math.min(1, Math.round((settings.volume + step) * 20) / 20));
+  applySettings();
+  save();
+  drawVolume();
+}
+
+// ---- every button, from the keyboard or the mouse ----
+
+function power() {
+  if (screen === 'off') {
+    if (!stations.length) return; // still starting up
+    show('tv');
+    current = null;
+    tune(stations.find((s) => s.number === settings.channel) ?? stations[0]);
+  } else {
+    show('off');
+    playing = null;
+    entry.hidden = volumeEl.hidden = toastEl.hidden = true;
+    clearTimeout(picture.searching);
+    video.removeAttribute('src');
+    video.load();
+  }
+}
+
+function press(key) {
+  if (screen === 'off') return power();
+  if (video.paused && playing?.episode.src && video.readyState > 1 && !video.ended) video.play().catch(() => {});
+
+  if (key === 'episodes') return openEpisodes(screen === 'guide' ? guide.station : screen === 'details' ? details.station : current);
+  if (/^\d$/.test(key)) return screen === 'details' ? menuSelect(Number(key)) : digit(key);
+  switch (key) {
+    case 'power': return power();
+    case 'guide': return screen === 'guide' ? show('tv') : openGuide();
+    case 'mute': video.muted = !video.muted; return drawVolume();
+    case 'louder': return setVolume(0.05);
+    case 'quieter': return setVolume(-0.05);
+    case 'previous': {
+      const back = stations.find((s) => s.number === previous);
+      if (back) { show('tv'); tune(back); }
+      return;
+    }
+    case 'format': {
+      const modes = ['fit', 'fill', 'stretch'];
+      settings.format = modes[(modes.indexOf(settings.format) + 1) % modes.length];
+      applySettings(); save();
+      return toast(`Picture: ${{ fit: 'Original', fill: 'Zoom', stretch: 'Stretch' }[settings.format]}`);
+    }
+    case 'scanlines': settings.scanlines = !settings.scanlines; applySettings(); return save();
+    case 'fullscreen': return document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => toast('Full screen is blocked here'));
+  }
+
+  if (key === 'select' && !entry.hidden) return enterNumber();
+
+  if (screen === 'tv') {
+    const step = { up: 1, 'page-up': 1, down: -1, 'page-down': -1 }[key];
+    if (step) return channelStep(step);
+    if (key === 'exit') banner.hidden = true;
+    if (key === 'info') return banner.hidden || !banner.full ? showBanner(true) : (banner.hidden = true);
+    if (key === 'select') return banner.hidden ? showBanner(false) : ACTIONS[bannerIcon][2]();
+    if (key === 'left' || key === 'right') {
+      if (!banner.hidden) bannerIcon = (bannerIcon + (key === 'right' ? 1 : -1) + ACTIONS.length) % ACTIONS.length;
+      showBanner(!banner.hidden && banner.full);
+    }
+  } else if (screen === 'guide') {
+    const move = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0], 'page-up': [0, -ROWS], 'page-down': [0, ROWS] }[key];
+    if (move) return guideMove(...move);
+    if (key === 'select') return guideSelect();
+    if (key === 'info' && guide.airing) return openDetails(guide.station, guide.airing);
+    if (key === 'exit') return show('tv');
+    if (key === 'category') {
+      const open = CATEGORIES.filter((c) => c === 'all' || stations.some((s) => s.category === c));
+      return setCategory(open[(open.indexOf(guide.category) + 1) % open.length]);
+    }
+  } else if (screen === 'details' && details.pick != null) {
+    const step = { up: -1, down: 1, 'page-up': -LIST_ROWS, 'page-down': LIST_ROWS }[key];
+    if (step) return pickMove(step);
+    if (key === 'select') return watch(details.station, details.station.episodes[details.pick]);
+    if (key === 'exit' || key === 'left') { details.pick = null; return drawDetails(); }
+  } else if (screen === 'details') {
+    if (key === 'up' || key === 'down') { details.item = (details.item + (key === 'down' ? 1 : -1) + MENU.length) % MENU.length; drawDetails(); }
+    if (key === 'select' || key === 'right') return menuSelect(details.item);
+    if (key === 'exit' || key === 'left' || key === 'info') return closeDetails();
+  }
+}
+
+const KEYS = {
+  ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'select', ' ': 'select',
+  Escape: 'exit', Backspace: 'exit', PageUp: 'page-up', PageDown: 'page-down',
+  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', v: 'format', s: 'scanlines', o: 'power',
+  '+': 'louder', '=': 'louder', '-': 'quieter', _: 'quieter',
+};
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const key = /^\d$/.test(e.key) ? e.key : KEYS[e.key] ?? KEYS[e.key.toLowerCase()];
+  if (screen === 'off' ? !['Tab', 'Shift'].includes(e.key) : key) {
+    e.preventDefault();
+    press(key);
+  }
+});
+tv.addEventListener('click', (e) => {
+  if (screen === 'off') return power();
+  const hit = (name) => e.target.closest(`[data-${name}]`)?.dataset[name];
+  const station = (n) => stations.find((s) => s.number === Number(n));
+  if (hit('action')) { bannerIcon = Number(hit('action')); return ACTIONS[bannerIcon][2](); }
+  if (hit('pick')) return watch(details.station, details.station.episodes[hit('pick')]);
+  if (hit('item')) return menuSelect(Number(hit('item')));
+  if (hit('category')) return setCategory(hit('category'));
+  if (hit('tune')) { show('tv'); return tune(station(hit('tune'))); }
+  if (hit('channel')) { focusGuide(station(hit('channel')), Number(hit('time')) + 0.01); return guideSelect(); }
+  if (e.target.closest('#picture')) return screen === 'tv' ? openGuide() : show('tv');
+});
+guideEl.addEventListener('mousemove', (e) => {
+  const cell = e.target.closest('[data-channel]');
+  if (!cell || cell.classList.contains('on')) return;
+  focusGuide(stations.find((s) => s.number === Number(cell.dataset.channel)), Number(cell.dataset.time) + 0.01);
+  drawGuide();
+});
+guideEl.addEventListener('contextmenu', (e) => {
+  const cell = e.target.closest('[data-channel]');
+  if (!cell) return;
+  e.preventDefault();
+  focusGuide(stations.find((s) => s.number === Number(cell.dataset.channel)), Number(cell.dataset.time) + 0.01);
+  if (guide.airing) openDetails(guide.station, guide.airing);
+});
+tv.addEventListener('wheel', (e) => {
+  if (!e.deltaY) return;
+  if (screen === 'guide') guideMove(0, Math.sign(e.deltaY));
+  if (screen === 'details' && details.pick != null) pickMove(Math.sign(e.deltaY));
+}, { passive: true });
+
+let idle;
+function awake() {
+  document.body.classList.remove('idle');
+  clearTimeout(idle);
+  idle = setTimeout(() => document.body.classList.add('idle'), 4000);
+}
+addEventListener('mousemove', awake);
+awake();
+
+// ---- the clock that runs it all --------------------------------------------
+
+function tick() {
+  if (screen === 'off' || !current) return;
+  if (playing?.live && now() >= playing.end) playLive();
+  // Catch up after the computer slept or the stream stalled.
+  if (playing?.live && video.readyState > 2 && !video.seeking && !video.ended) {
+    const expected = now() - playing.start;
+    if (Math.abs(video.currentTime - expected) > 20 && expected < video.duration - 1) video.currentTime = expected;
+  }
+  if (!banner.hidden) drawBanner();
+  if (screen === 'guide') {
+    if (guide.from < earliest()) guide.from = earliest();
+    if (guide.airing && guide.airing.end <= guide.from) focusGuide(guide.station, now());
+    drawGuide();
+  }
+}
+
+let lineupText = '';
+async function loadLineup() {
+  let text = '{"stations":[]}'; // with no server (GitHub Pages, say) the demo still runs
+  try {
+    const res = await fetch('/api/lineup');
+    if (res.ok) text = await res.text();
+    else if (lineupText) return;
+  } catch {
+    if (lineupText) return;
+  }
+  if (text === lineupText) return;
+  lineupText = text;
+  const real = JSON.parse(text).stations;
+  demo = !real.some((s) => s.episodes.length);
+  stations = demo ? demoStations : real;
+  if (!current || screen === 'off') return;
+  // Files were added or removed while the TV is on: stay on the same channel number.
+  current = stations.find((s) => s.number === current.number) ?? stations[0];
+  const fresh = (s, e) => s.episodes.find((x) => x.id === e?.id) ?? e;
+  if (playing) playing.episode = fresh(current, playing.episode);
+  if (playing?.live !== false && nowPlaying(current, now())?.episode.id !== playing?.episode.id) playLive();
+  if (screen === 'details') {
+    const picked = details.pick != null && details.station.episodes[details.pick].id;
+    details.station = stations.find((s) => s.number === details.station.number) ?? current;
+    details.airing = { ...details.airing, episode: fresh(details.station, details.airing.episode) };
+    if (picked) details.pick = Math.max(0, details.station.episodes.findIndex((x) => x.id === picked));
+    if (details.station.episodes.length) drawDetails(); else show('tv');
+  }
+  if (!stations.some((s) => s.category === guide.category)) guide.category = 'all';
+  if (screen === 'guide') { focusGuide(stations.find((s) => s.number === guide.station?.number) ?? current, guideTime()); drawGuide(); }
+}
+
+applySettings();
+await loadLineup();
+setInterval(tick, 250);
+setInterval(loadLineup, 30000);

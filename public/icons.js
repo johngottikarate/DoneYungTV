@@ -1,0 +1,25 @@
+// Small silver pictograms in the spirit of the old guide's icon row. 24x24.
+const svg = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
+const solid = 'fill="currentColor" stroke="none"';
+
+export const icons = {
+  // guide categories
+  all: svg('<rect x="3" y="5" width="18" height="12" rx="1"/><path d="M8 21h8M12 17v4"/>'),
+  movies: svg(`<circle cx="12" cy="12" r="9"/><g ${solid}><circle cx="12" cy="7.2" r="2"/><circle cx="16.6" cy="10.5" r="2"/><circle cx="14.8" cy="15.9" r="2"/><circle cx="9.2" cy="15.9" r="2"/><circle cx="7.4" cy="10.5" r="2"/></g>`),
+  sports: svg('<ellipse cx="12" cy="12" rx="10" ry="6" transform="rotate(-35 12 12)"/><path d="M8.5 14.5l7-5M10 11.5l1.8 2.4M12.6 9.8l1.8 2.4"/>'),
+  kids: svg('<rect x="8" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/><path d="M10.5 9L12 5l1.5 4M5.5 15v4M17 15v4"/>'),
+  comedy: svg('<path d="M4 4c5 2 11 2 16 0v8c0 5-4 8-8 9-4-1-8-4-8-9z"/><path d="M8 9.5h2M14 9.5h2M8 13.5c2 3 6 3 8 0"/>'),
+  music: svg(`<path d="M9 18V5l11-2v13"/><g ${solid}><ellipse cx="6.5" cy="18" rx="3" ry="2.4"/><ellipse cx="17.5" cy="16" rx="3" ry="2.4"/></g>`),
+  news: svg('<path d="M3 5h15v14H5a2 2 0 0 1-2-2zM18 9h3v8a2 2 0 0 1-2 2"/><path d="M6 9h9M6 12.5h4M6 15.5h4M13 12.5h2v3h-2z"/>'),
+  variety: svg('<path d="M12 2l9 4.5v11L12 22l-9-4.5v-11zM3 6.5l9 4.5 9-4.5M12 11v11"/>'),
+  // banner actions
+  guide: svg(`<g ${solid}><rect x="3" y="4" width="5" height="4"/><rect x="10" y="4" width="11" height="4"/><rect x="3" y="10" width="5" height="4"/><rect x="10" y="10" width="6" height="4"/><rect x="17.5" y="10" width="3.5" height="4"/><rect x="3" y="16" width="5" height="4"/><rect x="10" y="16" width="11" height="4"/></g>`),
+  info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.1"/>'),
+  episodes: svg('<path d="M8 6h13M8 12h13M8 18h13M3 6h1.5M3 12h1.5M3 18h1.5"/>'),
+  previous: svg('<path d="M9 5L3 11l6 6"/><path d="M3 11h11a6 6 0 0 1 0 9h-3"/>'),
+  restart: svg(`<path d="M5 5v14" /><path d="M20 5L9 12l11 7z" ${solid}/>`),
+  sound: svg(`<path d="M3 9h4l6-5v16l-6-5H3z" ${solid}/><path d="M16.5 8.5c2 2 2 5 0 7M19 6c3.5 3.5 3.5 8.5 0 12"/>`),
+  format: svg('<rect x="2.5" y="5" width="19" height="14" rx="1"/><path d="M7 5v14M17 5v14"/>'),
+  scanlines: svg('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M6 8h12M6 12h12M6 16h12"/>'),
+  fullscreen: svg('<path d="M3 9V4h6M15 4h6v5M21 15v5h-6M9 20H3v-5"/>'),
+};

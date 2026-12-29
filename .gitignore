@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Video files stay on your own machine: they are huge, and this repo is public.
+# station.json and logo files in media/ ARE shared.
+*.mp4
+*.m4v
+
+# Synopses fetched from TVmaze
+.cache/
