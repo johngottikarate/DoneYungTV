@@ -96,7 +96,7 @@ function flash(el, ms) {
   clearTimeout(el.timer);
   el.timer = setTimeout(() => { el.hidden = true; }, ms);
 }
-function toast(text) { volumeEl.hidden = true; toastEl.textContent = text; flash(toastEl, 1800); }
+function toast(text, ms = 1800) { volumeEl.hidden = true; toastEl.textContent = text; flash(toastEl, ms); }
 function show(name) {
   screen = tv.dataset.screen = name;
   if (name !== 'tv') banner.hidden = true;
@@ -132,9 +132,34 @@ function play(airing, live = true) {
 const WRONG_FORMAT = ['This program cannot be shown. (721)', 'The browser could not play this file. It needs to be an mp4 with H.264 video and AAC audio.'];
 const playLive = () => play(nowPlaying(current, now()));
 
+// Browsers don't let a page make sound until you press or click something. So the TV
+// starts with sound where that's allowed, and otherwise starts silent and turns the
+// sound on at the first key or click.
+let silenced = false;
+let soundOnAt = -Infinity;
+function startVideo() {
+  video.play().catch((err) => {
+    if (err.name !== 'NotAllowedError') return;
+    if (video.muted) return toast('Press any key to start the picture', 6000);
+    silenced = video.muted = true;
+    toast('Press any key for sound', 6000);
+    startVideo();
+  });
+}
+function allowSound() {
+  if (!silenced) return;
+  silenced = video.muted = false;
+  soundOnAt = performance.now();
+  toastEl.hidden = true;
+  if (video.readyState) startVideo();
+}
+// Capture, so the sound is on before the key or click does its own job.
+addEventListener('keydown', (e) => { if (!['Escape', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) allowSound(); }, true);
+addEventListener('click', allowSound, true);
+
 video.addEventListener('loadedmetadata', () => {
   if (playing?.live) video.currentTime = Math.min(Math.max(0, now() - playing.start), Math.max(0, video.duration - 0.2));
-  video.play().catch((err) => { if (err.name === 'NotAllowedError') toast('Press any key to start the picture'); });
+  startVideo();
 });
 video.addEventListener('playing', () => {
   clearTimeout(picture.searching);
@@ -424,7 +449,7 @@ function drawVolume() {
   flash(volumeEl, 1800);
 }
 function setVolume(step) {
-  video.muted = false;
+  silenced = video.muted = false;
   settings.volume = Math.max(0, Math.min(1, Math.round((settings.volume + step) * 20) / 20));
   applySettings();
   save();
@@ -458,7 +483,10 @@ function press(key) {
   switch (key) {
     case 'power': return power();
     case 'guide': return screen === 'guide' ? show('tv') : openGuide();
-    case 'mute': video.muted = !video.muted; return drawVolume();
+    case 'mute':
+      // If this same press just turned the sound on, don't turn it straight back off.
+      if (performance.now() - soundOnAt > 300) video.muted = !video.muted;
+      return drawVolume();
     case 'louder': return setVolume(0.05);
     case 'quieter': return setVolume(-0.05);
     case 'previous': {
@@ -616,5 +644,6 @@ async function loadLineup() {
 
 applySettings();
 await loadLineup();
+power(); // on as soon as the page opens
 setInterval(tick, 250);
 setInterval(loadLineup, 30000);

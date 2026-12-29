@@ -14,7 +14,15 @@ cd oldschool-ui
 npm start
 ```
 
-Open <http://localhost:4206>. Four free stations (channels 710 to 740) stream from the [Internet Archive](https://archive.org), so there's something on right away. You need an internet connection for those.
+Open <http://localhost:4206> and it starts playing. Four free stations (channels 710 to 740) stream from the [Internet Archive](https://archive.org), so there's something on right away. You need an internet connection for those.
+
+### Sound when it opens
+
+Browsers don't let a page make sound until you press or click something. If yours blocks it, the picture starts right away and the sound comes on at your first key or click. To get sound from the start, open your browser's settings for this site (the icon left of the address) and allow sound or autoplay.
+
+### Updates
+
+`npm start` gets the newest version from GitHub before it turns the TV on, and lists what changed. It only does this on the `main` branch, and it never overwrites your own changes: if they clash, it says so and starts the version you have. To skip it, run `node server.js` instead.
 
 ## Add a station
 
