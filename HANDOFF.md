@@ -104,19 +104,17 @@ Built December 29, 2026. Press W, type your name, and it's on. See what the othe
 
 **The sound and reactions.** R opens the row, Left and Right pick, and R or Enter sends. A reaction travels as a normal message like `:laugh:`, and shows on the screen instead of in the chat. One that takes over 2 minutes to arrive is skipped. If a message comes in at the same moment, it goes above the bar. Nobody has listened to how the sounds come across yet.
 
-**GIFs.** The GIF button in the chat opens a search bar with two tabs. Click a result to send it, or press Down, pick with the arrow keys and press Enter.
+**GIFs.** The GIF button in the chat opens a search bar with two tabs. Click a result to send it, or press Down, pick with the arrow keys and press Enter. **Nobody has to sign in or get a key, and it should stay that way.**
 
-| Tab | From | Needs |
-| --- | --- | --- |
-| Modern | [Giphy](https://developers.giphy.com/docs/api/), rated PG-13 or lower | A free Giphy key |
-| Old school | [GifCities](https://gifcities.org), the Internet Archive's GIFs from old GeoCities pages | Nothing |
+| Tab | From |
+| --- | --- |
+| Modern | [Tenor](https://tenor.com). Shows what's popular until you type |
+| Old school | [GifCities](https://gifcities.org), the Internet Archive's GIFs from old GeoCities pages |
 
-- **The Giphy key is shared.** One of us makes a free account at developers.giphy.com, creates an API key and pastes it in under Modern. It's kept in `.together/giphy.json` in our shared folder, so the other TV has it too. **Never put a key in this project: it's public.**
-- **Giphy allows 100 requests an hour** on a free key. Searching counts, and so does showing a GIF someone sent.
-- **Giphy's rules shape the code:** the page asks Giphy itself and not through our server, their GIFs don't share a grid with others, nothing of theirs is stored, and "Powered By GIPHY" is shown.
-- **How they're sent:** as a message like `:giphy:<code>:`. Only the GIF's code is sent, never a web address, so a message can't make the other TV load something from elsewhere.
-- **Nobody checks the Old school ones.** Results from pages with an obvious adult address are left out, but others can still show up. GifCities has no official API, so `lib/gifs.js` reads its search page, and a change there could break it.
-- **Tested** with two copies on one PC, at 640x480 and larger. Modern was tested with pretend Giphy answers, real Giphy pictures and a made-up key that Giphy turned down. **Not tried:** a real key, and two homes.
+- **These are unofficial.** Tenor closed its way in for apps in June 2026, and GifCities never had one. `lib/gifs.js` reads their public search pages, one page per search, and remembers each search for 10 minutes. If a site changes its pages or blocks this, that tab stops finding GIFs until someone fixes it. GIFs you already sent keep showing as long as their pictures stay online.
+- **How they're sent:** as a message like `:tenor:<code>:`. Only the GIF's code is sent, never a web address, so a message can't make the other TV load something from elsewhere.
+- **Nobody checks these GIFs for us.** Ones with an obvious adult word are left out, but others can still show up.
+- **Tested** with two copies on one PC, sending both ways, with live searches. Not tried between two homes.
 
 **The look:** the chat follows [the rule: one look](#the-rule-one-look), so it has the same textures as the guide and changes along with it.
 

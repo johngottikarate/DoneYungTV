@@ -1,65 +1,50 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { createGifs, createGiphyKey, readResults } from '../lib/gifs.js';
-import { giphyAddresses, readGif } from '../public/gifs.js';
+import { createGifs, readGifCities, readTenor } from '../lib/gifs.js';
+import { gifPicture, readGif } from '../public/gifs.js';
 
 const id = (letter) => letter.repeat(32);
-const result = (code, page = 'http://geocities.com/fun/') => `<div class="result"><a href="https://web.archive.org/web/2009/${page}"><img width="95" height="87" src="https://blob.gifcities.org/gifcities/${code}.gif"></a></div>`;
+const old = (code, page = 'http://geocities.com/fun/') => `<div class="result"><a href="https://web.archive.org/web/2009/${page}"><img width="95" height="87" src="https://blob.gifcities.org/gifcities/${code}.gif"></a></div>`;
+const modern = (code, alt = 'a cat') => `<figure><img src="https://media.tenor.com/${code}AAAAM/some-cat.gif" width="180" height="136.6" alt="${alt}" loading="lazy"></figure>`;
 
-test('reads the results, once each, and leaves out obvious adult pages', () => {
-  const html = result(id('A')) + result(id('A')) + result(id('B'), 'http://geocities.com/xxxpics/') + result('../../evil') + result(id('C'));
-  assert.deepEqual(readResults(html), [{ id: id('A'), width: 95, height: 87 }, { id: id('C'), width: 95, height: 87 }]);
-  assert.deepEqual(readResults('<html>changed</html>'), []);
+test('reads GifCities results, once each, and leaves out obvious adult pages', () => {
+  assert.deepEqual(readGifCities(old(id('A')) + old(id('A')) + old(id('B'), 'http://geocities.com/xxxpics/') + old('../../evil') + old(id('C'))), [id('A'), id('C')]);
+  assert.deepEqual(readGifCities('<html>changed</html>'), []);
 });
 
-test('searches once for the same words, and says what went wrong', async () => {
+test('reads Tenor results, and not its topic pictures', () => {
+  const topic = '<img class="img" src="https://media.tenor.com/topic_topicAAAAM/breakfast.gif" loading="lazy">';
+  assert.deepEqual(readTenor(topic + modern('RyWAaP5mSwI') + modern('RyWAaP5mSwI') + modern('a4sm-hD7_xM') + modern('nudenudenud', 'nsfw') + modern('../evil')), ['RyWAaP5mSwI', 'a4sm-hD7_xM']);
+  assert.deepEqual(readTenor('<html>changed</html>'), []);
+  assert.equal(readTenor(Array.from({ length: 60 }, (_, i) => modern(`code_${String(i).padStart(6, '0')}`)).join('')).length, 24);
+});
+
+test('searches the right place, once for the same words, and says what went wrong', async () => {
   const asked = [];
-  let answer = { ok: true, text: async () => result(id('A')) };
+  let answer = { ok: true, text: async () => old(id('A')) + modern('RyWAaP5mSwI') };
   let offline = false;
-  const search = createGifs({ fetch: async (url) => { asked.push(new URL(url).searchParams.get('q')); if (!answer) throw new Error('timed out'); return answer; }, offline: () => offline });
-  assert.equal((await search('  Dancing   Baby ')).gifs.length, 1);
-  assert.equal((await search('dancing baby')).gifs.length, 1);
-  assert.deepEqual(asked, ['dancing baby']);
-  for (const nothing of ['', '  ', undefined, { a: 1 }]) assert.deepEqual(await search(nothing), { gifs: [] });
+  const search = createGifs({ fetch: async (url) => { asked.push(url); if (!answer) throw new Error('timed out'); return answer; }, offline: () => offline });
+  assert.deepEqual(await search('  Dancing   Baby ', 'gif'), { gifs: [id('A')] });
+  assert.deepEqual(await search('dancing baby', 'gif'), { gifs: [id('A')] });
+  assert.deepEqual(await search("What's up? 50% /né", 'tenor'), { gifs: ['RyWAaP5mSwI'] });
+  assert.deepEqual(await search('', 'tenor'), { gifs: ['RyWAaP5mSwI'] });
+  assert.deepEqual(asked, ['https://gifcities.org/search?q=dancing+baby&offset=0&page_size=40', 'https://tenor.com/search/whats-up-50-n%C3%A9-gifs', 'https://tenor.com/']);
+  for (const nothing of ['', '  ', '?!', undefined, { a: 1 }]) assert.deepEqual(await search(nothing, 'gif'), { gifs: [] });
+  for (const place of ['elsewhere', 'constructor', undefined]) assert.ok((await search('cat', place)).problem);
   answer = { ok: false, status: 429 };
-  assert.match((await search('cat')).problem, /busy/);
+  assert.match((await search('cat', 'tenor')).problem, /Tenor is busy/);
   answer = null;
-  assert.match((await search('cat')).problem, /did not answer/);
+  assert.match((await search('cat', 'gif')).problem, /did not answer/);
   offline = true;
-  assert.match((await search('dog')).problem, /internet/);
+  assert.match((await search('dog', 'tenor')).problem, /internet/);
 });
 
 test('a message only counts as a GIF if it is exactly a GIF code', () => {
   assert.deepEqual(readGif(`:gif:${id('Z')}:`), { kind: 'gif', id: id('Z') });
-  assert.deepEqual(readGif(':giphy:3o7TKSjRrfIPjeiVyM:'), { kind: 'giphy', id: '3o7TKSjRrfIPjeiVyM' });
-  for (const text of ['hello', ':gif:', ':gif:https://example.com/a.gif:', `:gif:${id('a')}:`, `:gif:${id('Z')}: hi`, `:gif:${id('Z').slice(1)}":`, ':giphy:../../x:', ':giphy:abc"def:', ':giphy::', ':laugh:', null]) assert.equal(readGif(text), null);
-});
-
-test('only shows addresses that are Giphy\'s own', () => {
-  const gif = (url) => ({ id: 'abcde12345', images: { fixed_width: { url }, fixed_width_small: { url } } });
-  assert.equal(giphyAddresses(gif('https://media2.giphy.com/media/abc/200w.gif?cid=1&ct=g')).big, 'https://media2.giphy.com/media/abc/200w.gif?cid=1&ct=g');
-  for (const bad of ['https://example.com/a.gif', 'https://giphy.com.example.com/a.gif', 'http://media.giphy.com/a.gif', 'javascript:alert(1)', undefined]) assert.equal(giphyAddresses(gif(bad)), null);
-  assert.equal(giphyAddresses({ ...gif('https://media.giphy.com/a.gif'), id: 'no/good' }), null);
-  assert.equal(giphyAddresses(undefined), null);
-});
-
-test('the Giphy key goes in the shared folder, or on this PC without one', async (t) => {
-  const dir = await mkdtemp(join(tmpdir(), 'tv-key-'));
-  t.after(() => rm(dir, { recursive: true, force: true }));
-  let folder = join(dir, 'drive');
-  const mine = createGiphyKey({ cacheFile: join(dir, 'a', 'giphy.json'), folder: () => folder });
-  const theirs = createGiphyKey({ cacheFile: join(dir, 'b', 'giphy.json'), folder: () => folder });
-  const key = 'aB3'.repeat(10);
-  assert.deepEqual(await mine({}), { key: null });
-  for (const bad of ['', 'short', `${key} x`, '../../etc/passwd/aaaaaaaaaa', 5, null]) assert.ok((await mine({ key: bad })).problem);
-  assert.deepEqual(await mine({ key: ` ${key} ` }), { key });
-  assert.deepEqual(await theirs({}), { key }, 'the other TV has it too');
-  assert.equal(JSON.parse(await readFile(join(folder, '.together', 'giphy.json'), 'utf8')).key, key);
-  folder = null;
-  assert.deepEqual(await mine({}), { key: null });
-  assert.deepEqual(await mine({ key }), { key });
-  assert.deepEqual(await mine({}), { key });
+  assert.deepEqual(readGif(':tenor:a4sm-hD7_xM:'), { kind: 'tenor', id: 'a4sm-hD7_xM' });
+  assert.match(gifPicture(':tenor:a4sm-hD7_xM:'), / src="https:\/\/media\.tenor\.com\/a4sm-hD7_xMAAAA1\/gif\.webp"/);
+  for (const text of ['hello', ':gif:', ':gif:https://example.com/a.gif:', `:gif:${id('a')}:`, `:gif:${id('Z')}: hi`, ':tenor:../../../x:', ':tenor:a4sm"hD7_xM:', ':tenor:a4sm-hD7_xMM:', ':tenor::', ':laugh:', null]) {
+    assert.equal(readGif(text), null);
+    assert.equal(gifPicture(text), null);
+  }
 });
