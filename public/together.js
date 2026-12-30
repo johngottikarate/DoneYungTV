@@ -25,6 +25,7 @@ function cleanState(s, me) {
     name: text(s?.name, 20) || 'Someone',
     picture: readPicture(s?.picture),
     added: s?.friends && Object.hasOwn(s.friends, me) && Number.isFinite(s.friends[me]) && s.friends[me] > 0 ? s.friends[me] : null, // when they added us as a friend
+    live: text(s?.live, 40) || null, // the stream they are sending (golive.js)
     chat: text(s?.chat, 60) || null, // these three are for chat.js
     ask: ask && ['invite', 'join'].includes(ask.what) ? { what: ask.what, at: ask.at } : null,
     answer: answer && { at: answer.at, yes: answer.yes === true },
@@ -44,9 +45,10 @@ function cleanState(s, me) {
  * `profile()` gives this TV's profile for friends, or null, and `heardProfile(id, profile)` gets theirs, unchecked.
  * `changed()` is called when something about the others changed, `message(note)` for each message, and
  * `rename(why)` when our username can't be ours: 'taken', or 'rule' if it isn't a proper one.
+ * `heardLive(id, data)` gets what a friend's TV says about a stream, unchecked, and `tellLive(id, data)` answers.
  * `named(name)` is called when it was changed in another window on this PC.
  */
-export function createTogether({ state, friends, chat, changed, message, rename = () => {}, named = () => {}, profile = () => null, heardProfile = () => {} }) {
+export function createTogether({ state, friends, chat, changed, message, rename = () => {}, named = () => {}, profile = () => null, heardProfile = () => {}, heardLive = () => {} }) {
   const page = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`; // this visit to the page
   let me = null; //          this PC's id
   let status = 'off'; //     off, busy (another window has it), no-folder, or on
@@ -67,7 +69,7 @@ export function createTogether({ state, friends, chat, changed, message, rename 
     const newest = !last || (!direct && file?.at > last.at) ? file : direct || Date.now() - last.here < LINGER ? last.state : null;
     if (!newest) return null;
     const p = { id, direct, at: (newest === file ? file : last).at, ...cleanState(newest, me) };
-    return friends.is(id) ? p : { ...p, picture: isPhoto(p.picture) ? '' : p.picture, chat: null, ask: null, answer: null, following: null, watching: null };
+    return friends.is(id) ? p : { ...p, picture: isPhoto(p.picture) ? '' : p.picture, chat: null, ask: null, answer: null, following: null, watching: null, live: null };
   }).filter(Boolean);
   const others = () => everyone().filter((p) => friends.is(p.id));
   let profiles = []; // of everyone else with a username, whether their TV is on or not
@@ -135,6 +137,7 @@ export function createTogether({ state, friends, chat, changed, message, rename 
       if (data && 'state' in data && Number.isFinite(data.at)) { heard.set(link.id, { at: data.at, here: Date.now(), state: data.state }); check(); }
       if (data?.note) receive(link.id, data.note);
       if (data?.profile && friends.is(link.id)) heardProfile(link.id, data.profile);
+      if (data?.live && friends.is(link.id)) heardLive(link.id, data.live);
     };
   }
   /** Our side of the connection as one piece of text, with every address we can be reached at. */
@@ -242,6 +245,7 @@ export function createTogether({ state, friends, chat, changed, message, rename 
       check();
       poll();
     },
+    tellLive: (id, data) => { const link = links.get(id); return Boolean(link?.open) && friends.is(id) && send(link, { live: data }); },
     /** Call when this TV's profile changed. */
     tellProfile() {
       if (state()) for (const link of links.values()) if (link.open) send(link, { profile: profile() });

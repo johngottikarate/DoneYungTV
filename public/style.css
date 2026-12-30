@@ -277,6 +277,7 @@ body.idle { cursor: none; }
 #together .friend .face { width: 2.2rem; height: 2.2rem; font-size: 1.2rem; }
 #together .friend-name span { min-width: 0; line-height: 1.15; } #together .friend-name :is(b, small) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #together .friend-name b { font-weight: 500; font-size: 1.1rem; } #together .friend-name small { font-size: .9rem; color: var(--dim); }
 #together .tile { flex: none; width: 2.7rem; margin: 0; padding: .5rem; color: var(--text); background: var(--panel-clear); border: .15rem solid var(--edge); } #together .tile.on, #together .tile:hover { color: var(--on); background: var(--highlight); border-color: var(--select-edge); }
+#together .friend-name small.live { color: var(--status); }
 #together .friend-more { padding: .3rem .4rem .4rem; background: var(--panel-clear); font-size: 1rem; }
 #who { max-height: 55%; flex-shrink: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--edge) var(--black); }
 #together h3 { display: flex; justify-content: space-between; align-items: center; margin: .5rem 0 .15rem; padding: .1rem .3rem .1rem .7rem; font-size: 1.05rem; font-weight: 500; color: var(--status); background: var(--black); }

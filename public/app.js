@@ -14,6 +14,7 @@ import { logo as ourLogo } from './logo.js';
 import { genreName, genreOf, genresOf } from './genres.js';
 import { createPictures, isPhoto, pictureOf, readPicture } from './pictures.js';
 import { createCopies, createCounter, createProfile } from './profiles.js';
+import { createGoLive, createLiveStations } from './golive.js';
 import { createProfileScreen } from './profile-screen.js';
 import { createReactions, readReaction } from './reactions.js';
 import { SOUND_SETTING, playSound } from './sounds.js';
@@ -37,7 +38,8 @@ const saved = JSON.parse(localStorage.getItem('oldschool-tv') ?? '{}');
 const settings = { channel: null, volume: 0.7, format: 'fit', scanlines: false, name: '', lastName: '', picture: '', photo: '', size: 'classic', look: 'original', colors: {}, shape: 'keep', edges: saved.size === 'crt' ? 'medium' : 'none', ...saved };
 const save = () => localStorage.setItem('oldschool-tv', JSON.stringify(settings));
 
-let stations = [];
+let stations = []; //  every channel: the lineup, and friends who are live
+let lineup = [];
 let demo = false;
 let cloud = {}; // { drive, found, videos, reading } for the folder we share in Google Drive
 let update = null; // the newest change that's waiting for a restart
@@ -224,7 +226,21 @@ function play(airing, live = true, joined = false) {
   setNotice(null);
   testcard.hidden = true;
   $('pig-channel').textContent = current.number;
-  const { src, youtube: stream } = airing?.episode ?? {};
+  const { src, youtube: stream, live: from } = airing?.episode ?? {};
+  if (from) {
+    if (playingLive === airing.episode.stream) return; // a new block in the guide, but the same stream
+    stopLiveVideo();
+    youtube.stop();
+    video.removeAttribute('src');
+    video.load();
+    picture.classList.add('tuning');
+    picture.searching = setTimeout(() => setNotice('Searching for satellite signal...', 'Please stand by. (771)'), 2500);
+    playingLive = airing.episode.stream;
+    if (from === together.me) showLive(from, new MediaStream(goLive.media.getVideoTracks())); // you hear it from the window itself
+    else goLive.watch(from, airing.episode.stream);
+    return;
+  }
+  stopLiveVideo();
   if (stream) {
     video.removeAttribute('src');
     video.load();
@@ -250,6 +266,17 @@ function play(airing, live = true, joined = false) {
 }
 const WRONG_FORMAT = ['This program cannot be shown. (721)', 'The browser could not play this file. It needs to be an mp4 with H.264 video and AAC audio.'];
 const playLive = () => play(nowPlaying(current, now()));
+let playingLive = null; // id of the friend's stream that's on, or yours
+function stopLiveVideo() {
+  if (!playingLive) return;
+  playingLive = null;
+  goLive.leave();
+  video.srcObject = null;
+}
+function showLive(from, stream) {
+  if (playing?.episode.live !== from || video.srcObject === stream) return;
+  video.srcObject = stream;
+}
 
 // Browsers don't let a page make sound until you press or click something. So the TV
 // starts with sound where that's allowed, and otherwise starts silent and turns the
@@ -306,7 +333,7 @@ addEventListener('blur', () => setTimeout(() => {
 }, 200));
 
 video.addEventListener('loadedmetadata', () => {
-  if (playing?.live || playing?.joined) video.currentTime = Math.min(Math.max(0, now() - playing.start), Math.max(0, video.duration - 0.2));
+  if (!video.srcObject && (playing?.live || playing?.joined)) video.currentTime = Math.min(Math.max(0, now() - playing.start), Math.max(0, video.duration - 0.2));
   startVideo();
 });
 video.addEventListener('playing', () => {
@@ -329,8 +356,7 @@ function tune(station) {
   if (station !== current) {
     if (current) previous = current.number;
     current = station;
-    settings.channel = station.number;
-    save();
+    if (!station.stream) { settings.channel = station.number; save(); } // a stream is gone tomorrow
     playLive();
   } else if (!playing?.live) {
     playLive();
@@ -363,7 +389,7 @@ const ACTIONS = [
 
 function drawBanner() {
   const e = playing?.episode;
-  const time = !playing ? '' : e.youtube ? 'Live on YouTube' : playing.live ? `${clock(playing.start)} to ${clock(playing.end)}` : 'From the beginning';
+  const time = !playing ? '' : e.youtube ? 'Live on YouTube' : e.live ? 'Live' : playing.live ? `${clock(playing.start)} to ${clock(playing.end)}` : 'From the beginning';
   paint(banner, `
     <div class="side">${logo(current)}<div>${esc(current.callsign)}</div><div>${current.number}</div></div>
     <div class="main">
@@ -461,8 +487,9 @@ function iconRow(open) {
   const asks = settings.name ? together.people().filter((p) => friends.status(p.id) === 'asks').length : 0;
   const size = `<button type="button" tabindex="-1" data-size title="Screen size: ${sizeOf(settings.size).name}" aria-label="Screen size">${icons.size}</button>`;
   const star = `<button type="button" tabindex="-1" data-open="favorites" title="Favorites, ratings and reviews (U)" aria-label="Favorites, ratings and reviews" class="${open === 'favorites' ? 'on' : ''}">${icons.rate}</button>`;
+  const golive = `<button type="button" tabindex="-1" data-live="key" title="${goLive.id ? "You're live. Stop streaming (L)" : 'Go live: share your screen with friends (L)'}" aria-label="Go live" class="${goLive.id ? 'on' : ''}">${icons.live}</button>`;
   const genre = `<button type="button" tabindex="-1" data-open="genres" title="Genres (C)" class="genre ${open === 'guide' ? 'on' : ''}">${icons[guide.category] ?? icons.variety}<span>${esc(genreName(guide.category))}</span></button>`;
-  return `${genre}${size}${star}
+  return `${genre}${size}${star}${golive}
     <button type="button" tabindex="-1" data-open="friends" title="Friends (A)" aria-label="Friends" class="${open === 'friends' ? 'on' : ''}">${icons.together}${asks ? `<b class="count">${asks}</b>` : ''}</button><button type="button" tabindex="-1" data-open="settings" title="Settings" aria-label="Settings">${icons.settings}</button>`;
 }
 function drawGuide() {
@@ -529,10 +556,10 @@ function closeDetails() {
 /** Plays any episode from the beginning, whatever the clock says. */
 function watch(station, episode) {
   if (!episode) return;
-  if (!episode.src) return toast('Demo program. Add your own mp4s to watch something');
+  if (!episode.src && !episode.live) return toast('Demo program. Add your own mp4s to watch something');
   stopFollowing();
   show('tv');
-  if (episode.youtube) return tune(station); // a live stream has no beginning to go back to
+  if (episode.youtube || episode.live) return tune(station); // a live stream has no beginning to go back to
   if (station !== current) { previous = current.number; current = station; settings.channel = station.number; save(); }
   play({ episode, start: now(), end: now() + episode.duration }, false);
   bannerIcon = 0;
@@ -578,7 +605,7 @@ function drawDetails() {
   }
   const body = times
     ? `<p>${times.length ? times.map((a) => `${weekday(a.start)} &nbsp; ${clock(a.start)}`).join('<br>') : 'No other showings in the next 7 days.'}</p>`
-    : `<dl><dt>Rating:</dt><dd>${esc(e.rating ?? 'No Rating')}</dd><dt>Start:</dt><dd>${clock(airing.start)}</dd><dt>Length:</dt><dd>${e.youtube ? 'Live stream' : length(e.duration)}</dd></dl><p class="clip long">${esc(about(e))}</p>${credit(e)}`;
+    : `<dl><dt>Rating:</dt><dd>${esc(e.rating ?? 'No Rating')}</dd><dt>Start:</dt><dd>${clock(airing.start)}</dd><dt>Length:</dt><dd>${e.youtube || e.live ? 'Live stream' : length(e.duration)}</dd></dl><p class="clip long">${esc(about(e))}</p>${credit(e)}`;
   drawPanel(body, day(airing.start));
 }
 const credit = (e) => (e.source ? `<a class="credit" href="${esc(e.source)}" target="_blank" rel="noopener" tabindex="-1">Description from ${esc(new URL(e.source).hostname)}</a>` : '');
@@ -845,10 +872,11 @@ const together = createTogether({
     const alone = !friends.ids().length;
     const mine = { name: settings.name, picture: alone && isPhoto(settings.picture) ? '' : readPicture(settings.picture), friends: friends.told() };
     if (alone) return mine; // nobody to show it to, so it doesn't leave this PC
-    return { ...mine, ...chat.told(), following, watching: { channel: current.number, station: current.name, episode: e.id, show: e.show, title: e.title ?? '', live: playing.live, start } };
+    return { ...mine, ...chat.told(), live: goLive.id, following, watching: { channel: current.number, station: current.name, episode: e.id, show: e.show, title: e.title ?? '', live: playing.live, start } };
   },
   profile: () => (friends.ids().length ? profile.told() : null),
   heardProfile(id, theirs) { if (copies.hear(id, theirs)) profileScreen.refresh(); },
+  heardLive: (id, data) => goLive.hear(id, data),
   changed: othersChanged,
   named(name) { Object.assign(settings, { name, lastName: name }); save(); drawTogether(); friendsScreen.draw(); },
   rename(why) {
@@ -874,7 +902,69 @@ const shareState = () => together.tell();
 const isWith = (p) => chat.isIn(p) && (following === p.id || (p.following && p.following === together.me));
 const ASKS = { invite: 'invites you to chat', join: 'wants to join you' };
 const asksUs = (p) => Object.hasOwn(ASKS, chat.status(p));
-const place = (w) => (w ? `${w.channel} ${w.station}` : 'nothing');
+const isStream = (w) => Boolean(w?.episode.startsWith('live-'));
+const place = (w) => (!w ? 'nothing' : isStream(w) ? w.station : `${w.channel} ${w.station}`); // a stream has another number on every TV
+
+// ---- going live: sharing your screen with friends ----
+const goLive = createGoLive({
+  send: (id, data) => together.tellLive(id, data),
+  stream: showLive,
+  failed(id, why) {
+    if (playing?.episode.live !== id) return;
+    clearTimeout(picture.searching);
+    setNotice(...(why === 'full' ? ['This stream is full.', 'Too many people are watching already. Try again later.']
+      : why === 'gone' ? ['This station is off the air.', 'The stream has ended.']
+        : ['The stream does not come through.', 'Change the channel and come back to try again.']));
+  },
+  changed() { liveChanged(); shareState(); drawTogether(); if (screen === 'guide') drawGuide(); if (!banner.hidden) drawBanner(); },
+});
+const liveStations = createLiveStations();
+const liveFriends = () => together.others().filter((p) => p.live && (p.direct || goLive.watching === p.id));
+const withLive = () => [...lineup, ...liveStations([
+  ...(goLive.id && together.me ? [{ id: together.me, name: settings.name, live: goLive.id, mine: true }] : []), ...liveFriends(),
+], (n) => lineup.some((s) => s.number === n))];
+/** Adds and removes the channels of whoever is live. */
+function liveChanged() {
+  const next = withLive();
+  if (next.length === stations.length && next.every((s, i) => s === stations[i])) return;
+  stations = next;
+  if (!current || screen === 'off') return;
+  if (guide.station && !stations.includes(guide.station)) focusGuide(stations.find((s) => s.number === guide.station.number) ?? stations[0], now());
+  if (screen === 'details' && !stations.includes(details.station)) show('tv');
+  if (!stations.some((s) => genreOf(s) === guide.category)) guide.category = 'all';
+  if (guide.menu !== null) guide.menu = Math.min(guide.menu, genresOf(stations).length - 1);
+  if (!current.stream || stations.includes(current)) return;
+  const gone = current;
+  current = stations.find((s) => s.number === gone.number) ?? stations.find((s) => s.number === previous) ?? stations[0];
+  if (!current.stream) toast(gone.episodes[0].live === together.me ? 'You stopped streaming' : `${gone.who} stopped streaming`, 5000);
+  playLive();
+  if (screen === 'tv') showBanner(false);
+}
+let stopAsked = 0;
+/** The L key and the button in the guide. Stopping asks once more, because people are watching. */
+async function liveKey() {
+  if (goLive.id) {
+    if (Date.now() - stopAsked < 5000) return goLive.stop();
+    stopAsked = Date.now();
+    return toast(`You're live. Press L again to stop`, 5000);
+  }
+  if (!settings.name) { openTogether(); return toast('Pick a username first, so friends can see that it\'s you', 5000); }
+  if (internet.mode === 'offline' || !together.me) return toast('Going live needs the internet and the shared folder', 5000);
+  if (!friends.ids().length) return toast('Add a friend first. Press A', 5000);
+  if (!await goLive.start()) return toast('Nothing was picked, so you\'re not live', 4000);
+  show('tv');
+  tune(stations.find((s) => s.stream === goLive.id));
+  toast(goLive.media.getAudioTracks().length ? 'You\'re live. Your friends can watch now' : 'You\'re live, but without sound. To share it, stop and turn on the sound where you pick', 7000);
+}
+/** On to the channel of a friend who is live. */
+function watchLive(p) {
+  const station = stations.find((s) => s.episodes[0]?.live === p.id);
+  if (!station) return toast(`Still connecting to ${p.name}. Try again in a moment`, 4000);
+  if (screen !== 'tv') show('tv');
+  tune(station);
+}
+const announced = new Set();
+setInterval(() => { if (goLive.id && (screen === 'off' || !settings.name || internet.mode === 'offline')) goLive.stop(); }, 1000);
 
 let restarting = false;
 /** Gets the update. The page loads again by itself once the new version is on. */
@@ -895,7 +985,7 @@ function whoLine() {
   const asks = !p && settings.name && together.people().find((x) => friends.status(x.id) === 'asks');
   if (asks) return `<button type="button" tabindex="-1" class="who-line" data-open="friends">${esc(asks.name)} wants to be friends</button>`;
   if (!p) return '';
-  return `<button type="button" tabindex="-1" class="who-line" data-open="together">${esc(p.name)} ${ASKS[chat.status(p)] ?? (isWith(p) ? 'is watching with you' : chat.isIn(p) ? 'is in your chat' : p.watching ? `is watching ${esc(place(p.watching))}` : 'is on')}</button>`;
+  return `<button type="button" tabindex="-1" class="who-line" data-open="together">${esc(p.name)} ${ASKS[chat.status(p)] ?? (isWith(p) ? 'is watching with you' : p.live ? 'is live' : chat.isIn(p) ? 'is in your chat' : p.watching ? `is watching ${esc(place(p.watching))}` : 'is on')}</button>`;
 }
 function stopFollowing() {
   if (!following || matching) return;
@@ -908,8 +998,8 @@ function stopFollowing() {
 /** Puts on what they are watching, at the moment they are at. */
 function match(p) {
   const w = p.watching;
-  const station = w && stations.find((s) => s.number === w.channel);
-  if (!station) { toast(w ? `Your TV doesn't have channel ${w.channel}` : `${p.name} isn't watching anything`); return false; }
+  const station = w && stations.find((s) => (isStream(w) ? s.episodes[0]?.id === w.episode : s.number === w.channel));
+  if (!station) { toast(isStream(w) ? `You can't see that stream: you aren't friends with who is live, or still connecting` : w ? `Your TV doesn't have channel ${w.channel}` : `${p.name} isn't watching anything`); return false; }
   const episode = station.episodes.find((e) => e.id === w.episode);
   matching = true;
   try {
@@ -945,6 +1035,7 @@ function chatAction(what, id) {
   const p = together.others().find((x) => x.id === id);
   if (what === 'leave') { leaveChat(); return drawTogether(); }
   if (!p) return;
+  if (what === 'live') return watchLive(p);
   if (what === 'watch') { watchWith(p); return openTogether(); }
   if (what === 'yes') { const invited = chat.status(p) === 'invite'; chat.accept(p); toast(`You said yes to ${p.name}`, 3000); if (invited) { following = null; note(`You're in a chat with ${p.name}`); } }
   if (what === 'no') { chat.decline(p); toast(`You said no to ${p.name}`, 3000); }
@@ -968,6 +1059,8 @@ function mainAction() {
   const people = together.others();
   const p = people.find(asksUs);
   if (p) return ['yes', p.id];
+  const live = liveFriends().find((x) => playing?.episode.live !== x.id);
+  if (live && !following) return ['live', live.id];
   const watch = people.find((x) => following === x.id) ?? members().find((x) => x.watching && !isWith(x));
   if (watch) return ['watch', watch.id];
   const free = members().length ? [] : people.filter((x) => chat.status(x) === 'none');
@@ -1011,12 +1104,20 @@ function chatNews() {
   if (toastEl.classList.contains('ask') && !together.others().some((p) => p.id === toastEl.dataset.from && asksUs(p))) toastEl.hidden = true; // answered, or taken back
   if (JSON.stringify(chat.told()) !== told) setTimeout(shareState);
 }
-const sameThing = (a, b) => a && b && a.channel === b.channel && a.live === b.live && (a.live || (a.episode === b.episode && Math.abs(a.start - b.start) < 3));
+const sameThing = (a, b) => a && b && a.channel === b.channel && isStream(a) === isStream(b) && (!isStream(a) || a.episode === b.episode) && a.live === b.live && (a.live || (a.episode === b.episode && Math.abs(a.start - b.start) < 3));
 function othersChanged() {
   const news = friends.hear(together.people());
   if (together.status === 'off') { chat.leave(); following = null; } // our own TV went off
   copies.only(friends.ids());
   const people = together.others();
+  goLive.only(friends.ids());
+  liveChanged();
+  for (const p of liveFriends()) {
+    if (announced.has(p.live)) continue;
+    announced.add(p.live);
+    setTimeout(() => toast(`${p.name} is live. Press J to watch`, 9000)); // after the other news about them
+    playSound('message', { volume: settings.volume, muted: video.muted });
+  }
   for (const p of people) {
     const before = seen.get(p.id);
     if (!before) toast(news.some((n) => n.id === p.id) ? `You and ${p.name} are friends now. Press W` : `${p.name} is ${p.watching ? `watching ${place(p.watching)}` : 'on'}. Press W`, 5000);
@@ -1133,13 +1234,14 @@ function drawTogether() {
   const isMain = (what, id) => main?.[0] === what && main[1] === id;
   const tile = (what, icon, label, id) => `<button type="button" tabindex="-1" class="tile ${isMain(what, id) ? 'on' : ''}" data-chat="${what}" data-who="${esc(id)}" title="${esc(label)}${isMain(what, id) ? ' (J)' : ''}" aria-label="${esc(label)}">${icons[icon]}</button>`;
   const more = (data, label) => `<button type="button" tabindex="-1" class="cell goes-on" ${data}><span>${label}</span></button>`;
-  const line = (p) => ({ invite: 'Invites you', join: 'Wants to join', asked: 'Waiting...' }[chat.status(p)] ?? (isWith(p) ? 'Watching with you' : p.watching ? place(p.watching) : 'Online'));
+  const line = (p) => ({ invite: 'Invites you', join: 'Wants to join', asked: 'Waiting...' }[chat.status(p)] ?? (isWith(p) ? 'Watching with you' : p.live ? (p.direct ? 'Live now' : 'Live, connecting...') : p.watching ? place(p.watching) : 'Online'));
   const tiles = (p) => ({
     in: p.watching && (following === p.id || !isWith(p)) ? (following === p.id ? tile('watch', 'stop', 'Stop watching', p.id) : tile('watch', 'watch', `Watch with ${p.name}`, p.id)) : '',
     asked: tile('take-back', 'no', 'Take back', p.id),
     none: tile('invite', 'invite', `Invite ${p.name}`, p.id),
   }[chat.status(p)] ?? tile('yes', 'yes', 'Accept', p.id) + tile('no', 'no', 'Decline (N)', p.id));
-  const friendRow = (p) => `<div class="friend"><button type="button" tabindex="-1" class="friend-name" data-row="${esc(p.id)}" title="${esc(p.name)}: more">${pictureOf(p.picture, p.name)}<span><b>${esc(p.name)}</b><small>${esc(line(p))}</small></span></button>${tiles(p)}</div>${rowOpen === p.id ? `<div class="friend-more">
+  const liveTile = (p) => (p.live && p.direct && playing?.episode.live !== p.id && !asksUs(p) ? tile('live', 'live', `Watch ${p.name} live`, p.id) : '');
+  const friendRow = (p) => `<div class="friend"><button type="button" tabindex="-1" class="friend-name" data-row="${esc(p.id)}" title="${esc(p.name)}: more">${pictureOf(p.picture, p.name)}<span><b>${esc(p.name)}</b><small class="${p.live ? 'live' : ''}">${esc(line(p))}</small></span></button>${liveTile(p)}${tiles(p)}</div>${rowOpen === p.id ? `<div class="friend-more">
       ${p.watching?.title ? `<p>${esc(p.watching.show)}: ${esc(p.watching.title)}</p>` : ''}${p.direct ? '' : '<p>Still connecting, so messages take longer.</p>'}
       ${chat.status(p) === 'none' ? more(`data-chat="ask" data-who="${esc(p.id)}"`, 'Ask to join') : ''}${more(`data-profile="${esc(p.id)}"`, 'See profile')}</div>` : ''}`;
   const inChat = people.filter(chat.isIn);
@@ -1151,6 +1253,7 @@ function drawTogether() {
   paint(whoEl, !settings.name
     ? `${title()}<p>Pick a username</p><p class="small" role="status">${esc(nameProblem)}</p><p class="small">Only one person can have it. Everyone with the shared folder can find you by it and add you. Once you are friends, they see what you watch, and your two PCs connect directly. For that they learn each other's internet address, with help from a Google server.</p>`
     : [title(),
+      !friends.ids().length ? '' : goLive.id ? `<h3><span>Live: ${goLive.viewers().length} watching</span><button type="button" tabindex="-1" data-live="stop" title="Stop streaming (L)">Stop</button></h3>` : '<h3><span>Your screen</span><button type="button" tabindex="-1" data-live="key" title="Go live (L)">Go live</button></h3>',
       inChat.length ? `<h3><span>In your chat</span><button type="button" tabindex="-1" data-chat="leave" title="Leave the chat">Leave</button></h3>${inChat.map(friendRow).join('')}` : '',
       online.length ? `<h3><span>Online (${online.length})</span></h3>${online.map(friendRow).join('')}` : '',
       people.length ? '' : `<p class="small">${none}</p>`,
@@ -1318,6 +1421,7 @@ function power() {
     tune(stations.find((s) => s.number === settings.channel) ?? stations[0]);
   } else {
     following = null;
+    goLive.stop();
     closeTogether();
     reactions.close();
     show('off');
@@ -1326,6 +1430,7 @@ function power() {
     entry.hidden = volumeEl.hidden = toastEl.hidden = true;
     clearTimeout(picture.searching);
     youtube.stop();
+    stopLiveVideo();
     video.removeAttribute('src');
     video.load();
   }
@@ -1388,12 +1493,14 @@ function press(key) {
     case 'rate': case 'favorite': { // whatever you're looking at, or else what's on
       const e = (screen === 'guide' ? guide.airing : screen === 'details' ? details.airing : playing)?.episode;
       if (!e) return toast('Nothing is on right now');
+      if (e.live) return toast('This is a live stream, not a show', 3000);
       if (key === 'rate') return rateShow(e.show);
       toast(profile.favorite(e.show) ? `${e.show} is a favorite now` : `${e.show} is off your favorites`, 3000);
       return together.tellProfile();
     }
     case 'join': return joinKey();
     case 'decline': return declineKey();
+    case 'live': return liveKey();
     case 'friends': return friendsKey();
     case 'size': return screen === 'settings' && sizing ? closeSizes() : openSizes();
     case 'scanlines': settings.scanlines = !settings.scanlines; applySettings(); return save();
@@ -1445,7 +1552,7 @@ function press(key) {
 const KEYS = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'select', ' ': 'select',
   Escape: 'exit', Backspace: 'exit', PageUp: 'page-up', PageDown: 'page-down',
-  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', d: 'update', v: 'format', s: 'scanlines', z: 'size', w: 'together', j: 'join', n: 'decline', a: 'friends', r: 'react', u: 'profile', y: 'rate', h: 'favorite', t: 'settings', o: 'power',
+  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', d: 'update', v: 'format', s: 'scanlines', z: 'size', w: 'together', j: 'join', n: 'decline', l: 'live', a: 'friends', r: 'react', u: 'profile', y: 'rate', h: 'favorite', t: 'settings', o: 'power',
   '+': 'louder', '=': 'louder', '-': 'quieter', _: 'quieter',
 };
 addEventListener('keydown', (e) => {
@@ -1479,6 +1586,7 @@ tv.addEventListener('click', (e) => {
   if (hit('item')) return menuSelect(Number(hit('item')));
   if (e.target.closest('.icons [data-size]')) return openSizes();
   if (hit('pick-size')) return sizeSelect(Number(hit('pick-size')));
+  if (hit('live')) return hit('live') === 'stop' ? goLive.stop() : liveKey();
   if (hit('chat')) return chatAction(hit('chat'), hit('who'));
   if (hit('row')) { rowOpen = rowOpen === hit('row') ? null : hit('row'); return drawTogether(); }
   if (hit('picture')) return pics.toggle();
@@ -1533,7 +1641,7 @@ function tick() {
   if (screen === 'off' || !current) return;
   if (playing?.live && now() >= playing.end) playLive();
   // Catch up after the computer slept or the stream stalled.
-  if ((playing?.live || playing?.joined) && video.readyState > 2 && !video.seeking && !video.ended) {
+  if (!video.srcObject && (playing?.live || playing?.joined) && video.readyState > 2 && !video.seeking && !video.ended) {
     const expected = now() - playing.start;
     if (Math.abs(video.currentTime - expected) > (following ? 3 : 20) && expected < video.duration - 1) video.currentTime = expected;
   }
@@ -1569,8 +1677,9 @@ async function loadLineup() {
   const switched = mode !== internet.mode;
   internet = { mode, chosen };
   demo = !real.some((s) => s.episodes.length);
-  stations = demo ? demoStations : real;
-  if (demo && mode === 'offline') stations = [{ number: 100, name: 'Offline Mode', callsign: 'OFFLN', category: 'variety', episodes: [] }];
+  lineup = demo ? demoStations : real;
+  if (demo && mode === 'offline') lineup = [{ number: 100, name: 'Offline Mode', callsign: 'OFFLN', category: 'variety', episodes: [] }];
+  stations = withLive();
   if (!current || screen === 'off') return;
   // Files were added or removed while the TV is on: stay on the same channel number.
   const gone = !stations.some((s) => s.number === current.number);

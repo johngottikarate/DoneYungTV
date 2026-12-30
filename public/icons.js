@@ -11,6 +11,7 @@ export const icons = {
   music: svg(`<path d="M9 18V5l11-2v13"/><g ${solid}><ellipse cx="6.5" cy="18" rx="3" ry="2.4"/><ellipse cx="17.5" cy="16" rx="3" ry="2.4"/></g>`),
   news: svg('<path d="M3 5h15v14H5a2 2 0 0 1-2-2zM18 9h3v8a2 2 0 0 1-2 2"/><path d="M6 9h9M6 12.5h4M6 15.5h4M13 12.5h2v3h-2z"/>'),
   variety: svg('<path d="M12 2l9 4.5v11L12 22l-9-4.5v-11zM3 6.5l9 4.5 9-4.5M12 11v11"/>'),
+  live: svg(`<circle cx="12" cy="12" r="3" ${solid}/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.5 4.5a10.6 10.6 0 0 0 0 15M19.5 4.5a10.6 10.6 0 0 1 0 15"/>`), // also the Go live button
   // banner actions
   guide: svg(`<g ${solid}><rect x="3" y="4" width="5" height="4"/><rect x="10" y="4" width="11" height="4"/><rect x="3" y="10" width="5" height="4"/><rect x="10" y="10" width="6" height="4"/><rect x="17.5" y="10" width="3.5" height="4"/><rect x="3" y="16" width="5" height="4"/><rect x="10" y="16" width="11" height="4"/></g>`),
   info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.1"/>'),

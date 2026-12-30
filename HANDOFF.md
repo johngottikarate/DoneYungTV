@@ -149,12 +149,23 @@ Built December 29, 2026. Press W, pick a username, and it's on. See what the oth
 | A sound when a message comes in, with an off switch | `public/sounds.js` | Elijah, done and connected |
 | Quick reactions, like a laugh or a wow, on one key | `public/reactions.js`, `public/reactions.css` | Elijah, done and connected |
 | Trying it between two homes | It connects. What is left to try is on the [card](https://github.com/johngottikarate/DoneYungTV/issues/2) | Both |
+| Go live: sharing your screen | `public/golive.js` | Chris, done |
 | GIF search | `lib/gifs.js`, `public/gifs.js` | Elijah, done |
 | Friends list | `public/friends.js` | Chris, done |
 | Friends tab in the guide, usernames and search | `public/people.js`, `public/names.js`, `lib/people.js` | Elijah, done |
 | Profile pictures | `public/pictures.js` | Chris, done |
 | Profiles, watched list, ratings and reviews | `public/profiles.js`, `public/profile-screen.js`, `public/profiles.css` | Chris, done |
 | "Elijah is typing" | `public/together.js` | Free, on [the to-do list](https://github.com/johngottikarate/DoneYungTV/issues/14) |
+
+**Go live.** Chris wanted to share what's on a PC with friends, the way Discord does. L, the button in the guide's bottom row, or **Go live** in the Watch Together panel opens Chrome's own "choose what to share" window. Friends get "Chris is live. Press J to watch", and the stream is a channel in their guide while it's on, from 901 up. L twice, **Stop**, or closing the shared window ends it.
+
+- **How:** `public/golive.js`. The TV sends the picked window straight to each friend who watches (WebRTC), set up over the direct connection they already have. It doesn't go through the shared folder or a server, and the app doesn't record it.
+- **Only friends can watch,** at most 5 at a time (`MAX_VIEWERS`). Everyone gets their own copy, up to 2.5 Mbps each and 720p, so the upload speed of who is live decides how good it looks.
+- **You see your own stream without sound,** because you already hear it from the window itself.
+- **Not a way around copy protection.** It shares what's on the screen and nothing else. A player that protects its picture shows up black for friends, and that should stay so. It never reads a disc. Please don't add ripping or decrypting.
+- **A stream isn't a permanent channel,** so it needs no approval. Its number can differ per TV, so it's recognized by whose it is.
+- **Both TVs need this version.** An older one doesn't show who is live.
+- **Tested** with two copies on one PC and a made-up test picture with a tone: watching, sound, the guide, zapping away and back, stopping in each way, picking nothing, and turning the TV off. The limit of 5 and lost connections only in the unit tests. **Not tried:** Chrome's real window for picking what to share, a real video player or game, and two homes.
 
 **Friends.** Everyone starts with an empty list, also the two of us, so we have to add each other once. Press A (or the people icon at the bottom of the guide), search for a username under **Find people** and add them. They get a request and say yes or no. Until both said yes, the other TV only shows a name: no channel, no Join, no messages and no direct connection.
 
@@ -465,6 +476,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `lib/together.js`, `public/together.js` | Watching together: finding each other through the shared folder, then the direct connection |
 | `public/reactions.js`, `public/reactions.css`, `public/sounds.js` | Quick reactions and chat sounds |
 | `public/chat.js` | Who is in the chat with you: invites, asking to join, accept and decline |
+| `public/golive.js` | Going live: sending your screen to friends, watching theirs, and their channels |
 | `public/friends.js` | The friends list: who added who, and since when |
 | `public/people.js` | The Friends tab: friends, requests, search and username |
 | `public/names.js` | What a username can be, when two are the same, and searching |
