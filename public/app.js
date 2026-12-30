@@ -546,7 +546,7 @@ const SETTINGS = [
       : 'Share channels through a free Google Drive folder. They stream, so they don\'t fill this PC. The steps are in HANDOFF.md.')],
   ['Picture', () => FORMATS[settings.format], () => openSettings(PICTURE), () => 'Picture shape, fitting a CRT or another screen, and the old TV look.'],
   ['Watch together', () => settings.name || 'Off', () => { if (settings.name) { Object.assign(settings, { name: '', lastName: settings.name }); save(); shareState(); } else if (settings.lastName) { settings.name = settings.lastName; save(); shareState(); } else openFriends(); }, () => (settings.name
-    ? `On, as ${esc(settings.name)}. Your friends can see what you watch, join you and write to you. Others with the shared folder can find you by your username. Press Enter to turn it off. Your username stays yours.`
+    ? `On, as ${esc(settings.name)}. Your friends can see what you watch, invite you and ask to join you. Others with the shared folder can find you by your username. Press Enter to turn it off. Your username stays yours.`
     : `Add friends, see what they are watching, join them, and write to each other. ${settings.lastName ? `Press Enter to turn it on as ${esc(settings.lastName)}.` : 'Off until you pick a username.'}`)],
   SOUND_SETTING,
   ['Check again', () => '', () => { show('startup'); order('/api/startup'); }, () => 'Runs the startup checks again: internet, updates, shows and which YouTube streams are online.'],

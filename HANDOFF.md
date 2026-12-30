@@ -387,6 +387,7 @@ These aren't free to copy. They play in YouTube's own player, from channels that
 - Once while testing, 750 was hidden at startup while YouTube had it live, and it was back after a restart. The cause isn't known.
 
 - There's no episode schedule to read, so the guide shows the series name in two-hour blocks.
+- **The list of streams in Settings** has two columns, so it stays inside its box. With a lot more streams it scrolls.
 - **Only add streams that are online.** Tune to the channel and watch the picture move first. YouTube can label a stream live while it's offline.
 - **Offline channels hide themselves.** The app checks every stream when it starts and about every 2 minutes while it's open. A channel disappears after two bad checks in a row, and returns when its stream is back. After the first bad one it checks again about 20 to 30 seconds later, so one slow answer from YouTube no longer hides a channel. A stream that is already off when the TV starts is hidden right away. If you're watching one that goes offline, the TV moves to the first channel.
 - If a stream ends for good, its channel stays hidden until someone puts the new video id in its file in `stations/`. The terminal says which channels are offline.
