@@ -86,6 +86,7 @@ Built December 29, 2026. Press W, type your name, and it's on. See what the othe
 - **How it connects:** each TV keeps one small file in `Oldschool TV/.together`. Google Drive passes those on, and they hold what the two browsers need to connect directly (WebRTC). After that, messages and channel changes go straight from PC to PC. If a home network blocks that, messages still go through the shared folder, slower.
 - **Joining** means you follow the other person until you change the channel yourself.
 - **Off until you type your name,** on each PC separately. Nothing is shared before that. Turn it off again in Settings.
+- **The panel is for watching and talking only:** who is on, Join or Leave, and the chat. Chris wants the friends list kept apart, so adding, answering and removing friends is only in the Friends tab (A). Please don't put it back in the panel.
 - **The panel is small and closes** with W, Esc or its X. While it's closed, messages pop up at the bottom.
 - **What was tested:** two copies of the app on one PC, with a pretend Google Drive that took 15 seconds per file. They saw each other, connected in 51 seconds, and stayed in step on live channels and on Watch From Start. Nothing covered YouTube's player. Reactions and sounds were tried the same way, also muted, with Chat sounds off, and at 640x480.
 - **Tried between our two homes** on December 29, 2026, over the real Google Drive: we saw each other, joining worked, messages went both ways, and the PCs connected directly. Elijah's messages were slow at first and quick after that.
@@ -129,7 +130,7 @@ Built December 29, 2026. Press W, type your name, and it's on. See what the othe
 - **An own photo** isn't in the profile, only that you have one. Friends get it like before.
 - **Tested** with two copies on one PC: taken names, changing names, search, requests and removing while the other TV is off, Join and Message from the tab, a name that someone else had first, two windows on one PC, and 640x480. Not tried between our two homes.
 
-**Profile pictures.** Press W, then click the square with your letter, or **Pick a profile picture**. There are three sections: Xbox 360 (13 pictures), PS3 (15) and My photo. They show next to names, in friend requests and in the chat. Without one you get the first letter of your name.
+**Profile pictures.** Press W, then click the square with your letter, or press U and go to **Edit**. There are three sections: Xbox 360 (13 pictures), PS3 (15) and My photo. They show next to names, in friend requests and in the chat. Without one you get the first letter of your name.
 
 - **The console pictures aren't in this project,** because they belong to Microsoft and Sony and this project is public. The TV loads them from those companies' own servers. If a server stops, people see the letter instead.
 - **The 15 PS3 pictures are a pick, not a count.** Chris asked for the 15 most used, but nobody published numbers. The first six are ones people on a PS3 forum said they saw a lot, the rest are easy to recognize. To swap one, change its id in `PS3` in `public/pictures.js`.

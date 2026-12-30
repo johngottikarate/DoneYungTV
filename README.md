@@ -111,7 +111,7 @@ Add friends, see what they are watching, join them, and write to each other whil
 
 1. Press W, or pick the icon with the two people in the banner. Pick a username, once on each PC. Only one person can have it, and you can change it later under **Username** in the Friends tab.
 2. Add each other as friends, once. Press A, or click the people icon at the bottom of the guide, and go to **Find people**. Search for their username and choose **Add friend**. They get a request to answer, also if their TV is off right now. This can take a minute or more, because Google Drive has to pass the first files on.
-3. From then on the panel shows what your friend is watching, and how long you've been friends.
+3. From then on the panel shows what your friend is watching. How long you've been friends is on their profile. Adding and removing friends is always under A.
 4. Press J to join. You then see the same moment, and go where they go, until you change the channel yourself or press J again.
 5. Press W to write. Enter sends, and Esc closes the panel. Messages pop up while it's closed.
 6. Press R for a quick reaction, like a laugh or a wow. Left and Right pick one, and R or Enter sends it.
