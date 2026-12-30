@@ -8,6 +8,7 @@ export function createYouTube(box, on) {
   let current = null; // id of the video being shown
   let sound = { volume: 0.7, muted: false };
   let clickedAt = -Infinity;
+  let slower; //        timer that runs while we play slower for sync.js
 
   const load = () => (api ??= new Promise((resolve, reject) => {
     window.onYouTubeIframeAPIReady = () => resolve(window.YT);
@@ -23,7 +24,16 @@ export function createYouTube(box, on) {
     if (sound.muted) player.mute(); else player.unMute();
   }
 
+  /** Back to normal speed. */
+  function steady() {
+    if (slower === undefined) return;
+    clearTimeout(slower);
+    slower = undefined;
+    if (ready) player.setPlaybackRate(1);
+  }
+
   function stop() {
+    steady();
     current = null;
     ready = false;
     player?.destroy();
@@ -72,5 +82,12 @@ export function createYouTube(box, on) {
     /** Someone clicked the player. That pauses it, now or in a moment, and a TV channel doesn't pause. */
     clicked() { clickedAt = performance.now(); if (ready) player.playVideo(); },
     setSound(volume, muted) { sound = { volume, muted }; applySound(); },
+    // For watching at the same moment (sync.js).
+    /** How far in the stream we are, in seconds, or null if there is no answer. */
+    spot() { const at = ready ? player.getCurrentTime() : null; return Number.isFinite(at) ? { at, playing: player.getPlayerState() === window.YT.PlayerState.PLAYING } : null; },
+    slow(speed, seconds) { steady(); if (ready) { player.setPlaybackRate(speed); slower = setTimeout(steady, seconds * 1000); } },
+    steady,
+    /** Starts the stream again, which puts it back at live. */
+    again() { const id = current; if (id) { stop(); play(id); } },
   };
 }

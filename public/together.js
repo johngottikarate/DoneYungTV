@@ -47,8 +47,9 @@ function cleanState(s, me) {
  * `rename(why)` when our username can't be ours: 'taken', or 'rule' if it isn't a proper one.
  * `heardLive(id, data)` gets what a friend's TV says about a stream, unchecked, and `tellLive(id, data)` answers.
  * `named(name)` is called when it was changed in another window on this PC.
+ * `heardBeat(id, beat)` gets what a friend's sync.js says, unchecked.
  */
-export function createTogether({ state, friends, chat, changed, message, rename = () => {}, named = () => {}, profile = () => null, heardProfile = () => {}, heardLive = () => {} }) {
+export function createTogether({ state, friends, chat, changed, message, rename = () => {}, named = () => {}, profile = () => null, heardProfile = () => {}, heardLive = () => {}, heardBeat = () => {} }) {
   const page = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`; // this visit to the page
   let me = null; //          this PC's id
   let status = 'off'; //     off, busy (another window has it), no-folder, or on
@@ -138,6 +139,7 @@ export function createTogether({ state, friends, chat, changed, message, rename 
       if (data?.note) receive(link.id, data.note);
       if (data?.profile && friends.is(link.id)) heardProfile(link.id, data.profile);
       if (data?.live && friends.is(link.id)) heardLive(link.id, data.live);
+      if (data?.beat && friends.is(link.id)) heardBeat(link.id, data.beat);
     };
   }
   /** Our side of the connection as one piece of text, with every address we can be reached at. */
@@ -251,6 +253,8 @@ export function createTogether({ state, friends, chat, changed, message, rename 
       if (state()) for (const link of links.values()) if (link.open) send(link, { profile: profile() });
       poll();
     },
+    /** For sync.js: straight to one friend, or not at all. Late would be useless. */
+    beat(id, beat) { const link = links.get(id); if (link?.open) send(link, { beat }); },
     say(words) {
       const note = { id: `${page}-${Math.random().toString(36).slice(2)}`, at: Date.now(), text: words.slice(0, MAX_TEXT), chat: chat().id, to: chat().ids };
       const missed = others().filter((p) => note.to.includes(p.id)).filter((p) => !(p.direct && send(links.get(p.id), { note })));
