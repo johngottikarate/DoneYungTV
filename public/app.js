@@ -26,7 +26,7 @@ const HALF_HOUR = 1800;
 const WINDOW = 3 * HALF_HOUR; // the guide shows 90 minutes at a time...
 const ROWS = 5; //              ...and five channels
 const PALETTE = ['#ff8a1f', '#5aa9ff', '#4fc36b', '#e2483d', '#ffd23f', '#c86bff', '#35c9c0'];
-const CATEGORIES = ['all', 'movies', 'kids', 'comedy', 'music', 'news', 'variety'];
+const CATEGORIES = ['all', 'movies', 'kids', 'music', 'news', 'variety'];
 
 document.title = NAME; // also the name of the window
 const saved = JSON.parse(localStorage.getItem('oldschool-tv') ?? '{}');
@@ -379,7 +379,8 @@ function pointAt(cell, x) {
 function iconRow(open) {
   const asks = settings.name ? together.people().filter((p) => friends.status(p.id) === 'asks').length : 0;
   const size = `<button type="button" tabindex="-1" data-size title="Screen size: ${sizeOf(settings.size).name}" aria-label="Screen size">${icons.size}</button>`;
-  return `${CATEGORIES.map((c) => `${c === 'kids' ? size : ''}<button type="button" tabindex="-1" data-category="${c}" title="${c}" aria-label="${c}" class="${c === open ? 'on' : ''} ${c === 'all' || stations.some((s) => s.category === c) ? '' : 'none'}">${icons[c]}</button>`).join('')}
+  const star = `<button type="button" tabindex="-1" data-open="favorites" title="Favorites, ratings and reviews (U)" aria-label="Favorites, ratings and reviews" class="${open === 'favorites' ? 'on' : ''}">${icons.rate}</button>`;
+  return `${CATEGORIES.map((c) => `${c === 'kids' ? size : c === 'music' ? star : ''}<button type="button" tabindex="-1" data-category="${c}" title="${c}" aria-label="${c}" class="${c === open ? 'on' : ''} ${c === 'all' || stations.some((s) => s.category === c) ? '' : 'none'}">${icons[c]}</button>`).join('')}
     <button type="button" tabindex="-1" data-open="friends" title="Friends (A)" aria-label="Friends" class="${open === 'friends' ? 'on' : ''}">${icons.together}${asks ? `<b class="count">${asks}</b>` : ''}</button><button type="button" tabindex="-1" data-open="settings" title="Settings" aria-label="Settings">${icons.settings}</button>`;
 }
 function drawGuide() {
@@ -906,6 +907,7 @@ const profileScreen = createProfileScreen($('profile'), {
   copyOf: copies.get,
   me: () => ({ name: settings.name || settings.lastName || 'You', picture: settings.picture }),
   showing: () => playing?.episode.show ?? null,
+  icons: () => iconRow('favorites'),
   friends: () => friends.list().filter((f) => f.friend).map((f) => ({ ...f, watching: together.others().find((p) => p.id === f.id)?.watching })),
   changed: () => together.tellProfile(),
   pickPicture() { openTogether(); if (settings.name) pics.open(); },
@@ -914,10 +916,10 @@ const profileScreen = createProfileScreen($('profile'), {
 });
 let profileFrom = 'tv';
 /** Opens the profile of a friend by id, or yours. */
-function openProfile(id) {
+function openProfile(id, tab) {
   if (screen !== 'profile') profileFrom = ['guide', 'details', 'friends'].includes(screen) ? screen : 'tv';
   show('profile');
-  profileScreen.open(id);
+  profileScreen.open(id, tab);
 }
 function closeProfile() {
   if (profileFrom === 'guide') { show('guide'); drawGuide(); } else if (profileFrom === 'details') { show('details'); drawDetails(); } else if (profileFrom === 'friends') { show('friends'); friendsScreen.draw(); } else show('tv');
@@ -1036,9 +1038,12 @@ function press(key) {
     }
     case 'together': return togetherEl.hidden || screen !== 'tv' ? openTogether() : closeTogether();
     case 'profile': return screen === 'profile' ? closeProfile() : openProfile();
-    case 'rate': { // whatever you're looking at, or else what's on
+    case 'rate': case 'favorite': { // whatever you're looking at, or else what's on
       const e = (screen === 'guide' ? guide.airing : screen === 'details' ? details.airing : playing)?.episode;
-      return e ? rateShow(e.show) : toast('Nothing is on to rate');
+      if (!e) return toast('Nothing is on right now');
+      if (key === 'rate') return rateShow(e.show);
+      toast(profile.favorite(e.show) ? `${e.show} is a favorite now` : `${e.show} is off your favorites`, 3000);
+      return together.tellProfile();
     }
     case 'join': return joinOrLeave();
     case 'friends': return friendsKey();
@@ -1095,7 +1100,7 @@ function press(key) {
 const KEYS = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'select', ' ': 'select',
   Escape: 'exit', Backspace: 'exit', PageUp: 'page-up', PageDown: 'page-down',
-  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', v: 'format', s: 'scanlines', z: 'size', w: 'together', j: 'join', a: 'friends', r: 'react', u: 'profile', y: 'rate', t: 'settings', o: 'power',
+  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', v: 'format', s: 'scanlines', z: 'size', w: 'together', j: 'join', a: 'friends', r: 'react', u: 'profile', y: 'rate', h: 'favorite', t: 'settings', o: 'power',
   '+': 'louder', '=': 'louder', '-': 'quieter', _: 'quieter',
 };
 addEventListener('keydown', (e) => {
@@ -1111,7 +1116,7 @@ addEventListener('keydown', (e) => {
 tv.addEventListener('click', (e) => {
   if (screen === 'off') return power();
   if (screen === 'startup') return leaveStartup();
-  if (e.target.closest('#profile')) return; // it takes its own clicks
+  if (e.target.closest('#profile') && !e.target.closest('.icons')) return; // it takes its own clicks
   const hit = (name) => e.target.closest(`[data-${name}]`)?.getAttribute(`data-${name}`);
   const station = (n) => stations.find((s) => s.number === Number(n));
   if (hit('action')) { bannerIcon = Number(hit('action')); return ACTIONS[bannerIcon][2](); }
@@ -1123,11 +1128,12 @@ tv.addEventListener('click', (e) => {
   if (hit('join')) return joinOrLeave(hit('join'));
   if (hit('picture')) return pics.toggle();
   if (hit('profile')) return openProfile(hit('profile'));
+  if (hit('open') === 'favorites') return openProfile('me', 'favorites');
   if (hit('open') === 'friends') return screen === 'friends' ? undefined : openFriends();
   if (hit('open')) return hit('open') === 'together' ? openTogether() : openSettings();
   if (hit('close')) return closeTogether();
   if (e.target.closest('#together')) return;
-  if (hit('category')) { if (screen === 'friends') openGuide(); return setCategory(hit('category')); }
+  if (hit('category')) { if (screen !== 'guide') openGuide(); return setCategory(hit('category')); }
   if (e.target.closest('#friends')) return friendsScreen.click(e.target);
   if (hit('tune')) { show('tv'); return tune(station(hit('tune'))); }
   if (hit('channel')) { pointAt(e.target.closest('[data-channel]'), e.clientX); return guideSelect(); }

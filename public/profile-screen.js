@@ -3,9 +3,9 @@
 
 import { howLong } from './friends.js';
 import { pictureOf, shrink } from './pictures.js';
-import { BANNER, MAX_ABOUT, MAX_REVIEW, reviewOf } from './profiles.js';
+import { BANNER, MAX_ABOUT, MAX_REVIEW, isFavorite, reviewOf } from './profiles.js';
 
-const PEOPLE = 7; // rows on the left
+const PEOPLE = 6; // rows on the left
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 /** Five stars, with `n` halves lit. */
 export const starsOf = (n) => `<span class="stars" role="img" aria-label="${n / 2} out of 5 stars"><b style="width:${n * 10}%">★★★★★</b>★★★★★</span>`;
@@ -13,9 +13,10 @@ export const starsOf = (n) => `<span class="stars" role="img" aria-label="${n / 
 /**
  * `mine` is your own profile (createProfile), `copyOf(id)` a friend's, `me()` your { name, picture }.
  * `showing()` is the name of the show that's on, or null.
+ * `icons()` is the guide's row of buttons at the bottom.
  * `friends()` gives [{ id, name, picture, since, watching }], `changed()` is called when yours changed.
  */
-export function createProfileScreen(el, { mine, copyOf, me, friends, showing, changed, pickPicture, close, toast }) {
+export function createProfileScreen(el, { mine, copyOf, me, friends, showing, icons, changed, pickPicture, close, toast }) {
   let who = 'me';
   let tab = 'watched';
   let row = -1; //    the row on the right; -1 is the list of people on the left
@@ -25,7 +26,7 @@ export function createProfileScreen(el, { mine, copyOf, me, friends, showing, ch
   const people = () => [{ id: 'me', ...me() }, ...friends()];
   const person = () => people().find((p) => p.id === who) ?? people()[0];
   const profile = () => (who === 'me' ? mine.get() : copyOf(who));
-  const tabs = () => (who === 'me' ? ['watched', 'reviews', 'edit'] : ['watched', 'reviews']);
+  const tabs = () => (who === 'me' ? ['favorites', 'watched', 'reviews', 'edit'] : ['favorites', 'watched', 'reviews']);
   const ago = (at) => `${howLong(at)} ago`;
 
   const file = document.createElement('input');
@@ -45,12 +46,16 @@ export function createProfileScreen(el, { mine, copyOf, me, friends, showing, ch
   function rows() {
     const p = profile();
     if (!p) return [];
+    const show = who === 'me' && showing();
+    if (tab === 'favorites') return [...(show && !isFavorite(p, show) ? [[`<span>Add what's on</span><small>${esc(show)}</small>`, () => { mine.favorite(show); changed(); }]] : []), ...p.favorites.map((f) => {
+      const r = reviewOf(p, f.show);
+      return [`<span>${esc(f.show)}</span>${r ? starsOf(r.stars) : who === 'me' ? '<em>Rate it</em>' : ''}<small>Favorite for ${howLong(f.at)}</small>`, () => review(f.show)];
+    })];
     if (tab === 'watched') return p.watched.map((w) => {
       const r = reviewOf(p, w.show);
       const facts = [[w.part, w.title].filter(Boolean).join(' '), w.station, ago(w.at), w.times > 1 && `${w.times} times`].filter(Boolean).join(' - ');
       return [`<span>${esc(w.show)}</span>${r ? starsOf(r.stars) : who === 'me' ? '<em>Rate it</em>' : ''}<small>${esc(facts)}</small>`, () => review(w.show)];
     });
-    const show = who === 'me' && showing();
     if (tab === 'reviews') return [...(show ? [[`<span>${reviewOf(p, show) ? 'Change your review of' : 'Rate and review'} what's on</span><small>${esc(show)}</small>`, () => review(show)]] : []), ...p.reviews.map((r) => [`<span>${esc(r.show)}</span>${starsOf(r.stars)}<small>${ago(r.at)}</small>${r.text ? `<q>${esc(r.text)}</q>` : ''}`, () => review(r.show)])];
     return [
       [`<span>About me</span><small>${esc(p.about || 'Nothing yet')}</small>`, () => { edit = { what: 'about', text: p.about, field: 0 }; }],
@@ -65,6 +70,7 @@ export function createProfileScreen(el, { mine, copyOf, me, friends, showing, ch
   function empty() {
     const p = profile();
     if (!p) return `Nothing from ${esc(person().name)} yet. It comes in once both TVs are on and have this version.`;
+    if (tab === 'favorites') return who === 'me' ? 'No favorites yet. Press H while a show is on.' : 'No favorites yet.';
     if (tab === 'reviews') return who === 'me' ? 'No reviews yet. Pick something you watched, or press Y while something is on.' : 'No reviews yet.';
     if (p.hidden && who !== 'me') return `${esc(person().name)} keeps this list to themselves.`;
     return who === 'me' ? 'Nothing yet. Something goes on the list after 5 minutes of watching it. Press Y to rate what is on now.' : 'Nothing yet.';
@@ -92,6 +98,7 @@ export function createProfileScreen(el, { mine, copyOf, me, friends, showing, ch
         row = rows().length - mine.get().reviews.length; // the newest review is on top, right below the row to rate what's on
         finish();
       }],
+      [isFavorite(p, show) ? 'Take off my favorites' : 'Add to my favorites', () => { mine.favorite(show); changed(); draw(); }],
       reviewOf(p, show) && ['Delete my review', () => { mine.unrate(show); changed(); finish(); }],
       p.watched.some((w) => w.show.trim().toLowerCase() === show.trim().toLowerCase()) && ['Take off my watched list', () => { mine.unwatch(show); changed(); finish(); }],
       ['Cancel', finish]].filter(Boolean);
@@ -121,19 +128,20 @@ export function createProfileScreen(el, { mine, copyOf, me, friends, showing, ch
     const all = people();
     const p = person();
     if (p.id !== who) { who = 'me'; row = -1; } // not a friend any more
-    if (!tabs().includes(tab)) tab = 'watched';
+    if (!tabs().includes(tab)) tab = 'favorites';
     const at = all.findIndex((x) => x.id === who);
     const top = Math.max(0, Math.min(at - 3, all.length - PEOPLE));
     const list = edit ? [] : rows();
     row = Math.min(row, list.length - 1);
     const data = profile();
-    const names = { watched: 'Watched', reviews: `Reviews${data?.reviews.length ? ` (${data.reviews.length})` : ''}`, edit: 'Edit' };
+    const names = { favorites: 'Favorites', watched: 'Watched', reviews: `Reviews${data?.reviews.length ? ` (${data.reviews.length})` : ''}`, edit: 'Edit' };
     const facts = p.watching ? `Watching ${p.watching.channel} ${p.watching.station}` : who === 'me' ? 'This is you' : 'TV is off';
     const html = `
       <header class="${data?.banner ? 'has-banner' : ''}">${data?.banner ? `<img class="banner" src="${esc(data.banner)}" alt="" draggable="false">` : ''}${pictureOf(p.picture, p.name)}<div><h1>${esc(p.name)}</h1><small>${esc(facts)}${p.since ? ` - Friends for ${howLong(p.since)}` : ''}</small><p>${esc(data?.about)}</p></div></header>
       <ol>${all.slice(top, top + PEOPLE).map((x) => `<li><button type="button" tabindex="-1" class="cell ${x.id === who ? 'on' : ''}" data-who="${esc(x.id)}">${pictureOf(x.picture, x.name)}<span>${x.id === 'me' ? 'You' : esc(x.name)}</span></button></li>`).join('')}</ol>
       <div class="panel">${edit ? `<div class="editor">${editor()}</div>` : `<nav>${tabs().map((t) => `<button type="button" tabindex="-1" data-tab="${t}" class="${t === tab ? 'on' : ''}">${names[t]}</button>`).join('')}</nav>
-        <div class="list">${list.map(([inside], i) => `<button type="button" tabindex="-1" class="item ${i === row ? 'on' : ''}" data-row="${i}">${inside}</button>`).join('') || `<p>${empty()}</p>`}</div>`}</div>`;
+        <div class="list">${list.map(([inside], i) => `<button type="button" tabindex="-1" class="item ${i === row ? 'on' : ''}" data-row="${i}">${inside}</button>`).join('') || `<p>${empty()}</p>`}</div>`}</div>
+      <div class="icons">${icons()}</div>`;
     if (el.painted === html) return;
     const scroll = el.querySelector('.list')?.scrollTop ?? 0;
     el.innerHTML = html;
@@ -141,7 +149,7 @@ export function createProfileScreen(el, { mine, copyOf, me, friends, showing, ch
     const now = el.querySelector('.list');
     if (now) { now.scrollTop = scroll; now.querySelector('.on')?.scrollIntoView({ block: 'nearest' }); }
   }
-  function goTo(where) { [who, tab, row, sure] = [where, 'watched', -1, false]; draw(); }
+  function goTo(where, which) { who = where; [tab, row, sure] = [which ?? (profile()?.favorites.length ? 'favorites' : 'watched'), -1, false]; draw(); }
   function setTab(to) { [tab, sure] = [to, false]; row = rows().length ? 0 : -1; el.painted = null; draw(); const list = el.querySelector('.list'); if (list) list.scrollTop = 0; }
   function use(i) { row = i; const act = rows()[i]?.[1]; if (act !== clear) sure = false; act?.(); draw(); }
 
@@ -205,7 +213,7 @@ export function createProfileScreen(el, { mine, copyOf, me, friends, showing, ch
     press,
     review(show) { review(show); draw(); },
     /** Shows someone, or you. Without an id it stays where it was, so a half-written review isn't lost. */
-    open(id) { if (id) edit = null; if (id || !edit) goTo(id ?? 'me'); else draw(); },
+    open(id, which) { if (id) edit = null; if (id || !edit) goTo(id ?? 'me', which); else draw(); },
     /** For news from others, and the times. Leaves you alone while you write. */
     refresh() { if (!edit) draw(); },
   };

@@ -1,4 +1,4 @@
-// Profiles: what you have been watching, your ratings and reviews, and a line about you.
+// Profiles: your favorites, what you have been watching, your ratings and reviews, and a line about you.
 //
 // Yours is saved on this PC. Friends get a copy straight from your TV, or through the shared folder,
 // and keep the last one, so they can also look while your TV is off. Nobody else gets it.
@@ -12,6 +12,7 @@ export const BANNER = { width: 576, height: 132, max: 18000 }; // pixels, and ch
 export const MAX_PROFILE = 40000; // characters in the copy for friends. It has to fit in one message
 const WATCHED = 40;
 const REVIEWS = 300;
+const FAVORITES = 50;
 const SAME = 12 * 3600e3; // back to the same episode within this time is still one time
 
 const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
@@ -30,12 +31,15 @@ export function cleanProfile(p) {
     about: text(p?.about, MAX_ABOUT),
     banner: isPhoto(p?.banner, BANNER.max) ? p.banner : '', // the picture behind your name
     hidden: p?.hidden === true, // they don't share what they watched
+    favorites: list(p?.favorites).slice(0, FAVORITES).map((f) => ({ show: text(f?.show, 100), at: time(f?.at) })).filter((f) => f.show),
     watched: list(p?.watched).slice(0, WATCHED).map(cleanWatched).filter((w) => w.show),
     reviews: list(p?.reviews).slice(0, REVIEWS).map(cleanReview).filter((r) => r.show && r.stars),
   };
 }
 
 export const reviewOf = (profile, show) => profile.reviews.find((r) => same(r.show, show)) ?? null;
+
+export const isFavorite = (profile, show) => profile.favorites.some((f) => same(f.show, show));
 
 /** Your own profile. `load()` gives back what `save(data)` was last given, or null. */
 export function createProfile({ load, save, now = Date.now }) {
@@ -70,6 +74,14 @@ export function createProfile({ load, save, now = Date.now }) {
       keep();
     },
     unrate(show) { data.reviews = data.reviews.filter((r) => !same(r.show, show)); keep(); },
+    /** On the list if it wasn't, off if it was. Answers if it's a favorite now. */
+    favorite(show) {
+      const on = !isFavorite(data, show);
+      const others = data.favorites.filter((f) => !same(f.show, show));
+      data.favorites = on ? [{ show: text(show, 100), at: now() }, ...others].slice(0, FAVORITES) : others;
+      keep();
+      return on;
+    },
     describe(words) { data.about = text(words.trim(), MAX_ABOUT); keep(); },
     decorate(banner) { data.banner = isPhoto(banner, BANNER.max) ? banner : ''; keep(); },
     share(on) { data.hidden = !on; keep(); },

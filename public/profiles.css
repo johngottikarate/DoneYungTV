@@ -27,7 +27,7 @@
 #profile .cell { position: relative; width: 100%; height: 3.1rem; gap: .7rem; --r: .7rem; }
 #profile li .face { display: inline-grid; line-height: 1; width: 2.3rem; height: 2.3rem; font-size: 1.3rem; }
 
-#profile .panel { position: absolute; left: 23.6rem; top: 12.6rem; width: 36rem; height: 30.8rem; display: flex; flex-direction: column; background: var(--panel-clear); border: .15rem solid var(--edge); }
+#profile .panel { position: absolute; left: 23.6rem; top: 12.6rem; width: 36rem; height: 27rem; display: flex; flex-direction: column; background: var(--panel-clear); border: .15rem solid var(--edge); }
 #profile nav { display: flex; background: var(--black); }
 #profile nav button { flex: 1; padding: .4rem 1rem; color: var(--dim); } #profile nav button.on { color: var(--status); box-shadow: inset 0 -.2rem var(--status); }
 #profile .list { flex: 1; min-height: 0; overflow-y: auto; padding: .4rem .5rem; scrollbar-width: thin; scrollbar-color: var(--edge) var(--black); }
@@ -44,12 +44,15 @@
 .stars b { position: absolute; left: 0; top: 0; overflow: hidden; font-weight: inherit; color: var(--status); }
 #profile .item.on .stars, #profile .item:hover .stars { color: var(--select-dark); } #profile .item.on .stars b, #profile .item:hover .stars b { color: var(--text); }
 
-#profile .editor { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .4rem; padding: .8rem 1rem; }
+#profile .editor { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .3rem; padding: .5rem 1rem; }
 #profile .editor h2 { font-size: 1.5rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #profile .rate { display: flex; align-items: center; gap: 1rem; padding: .3rem .7rem; border: .15rem solid transparent; } #profile .rate .stars { font-size: 3rem; cursor: pointer; }
-#profile textarea { flex: 1; min-height: 6rem; padding: .5rem .7rem; font: inherit; line-height: 1.35; color: var(--text); background: var(--black); border: .15rem solid var(--edge); resize: none; outline: none; user-select: text; }
+#profile textarea { flex: 1; min-height: 4rem; padding: .5rem .7rem; font: inherit; line-height: 1.35; color: var(--text); background: var(--black); border: .15rem solid var(--edge); resize: none; outline: none; user-select: text; }
 #profile .rate.on, #profile textarea.on { border-color: var(--select-edge); }
-#profile .editor .cell { height: 2.7rem; }
+#profile .editor .cell { height: 2.3rem; flex: none; }
+
+/* The guide's own row at the bottom. */
+#profile .icons { position: absolute; left: 7rem; right: 6.6rem; top: 40.2rem; justify-content: space-between; }
 
 /* Room for the star in the channel banner. */
 #banner .icons { gap: .4rem; } #banner .icons button { width: 3.3rem; height: 3.3rem; padding: .45rem; }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BANNER, MAX_PROFILE, MAX_REVIEW, cleanProfile, createCopies, createCounter, createProfile, reviewOf } from '../public/profiles.js';
+import { BANNER, MAX_PROFILE, MAX_REVIEW, cleanProfile, createCopies, createCounter, createProfile, isFavorite, reviewOf } from '../public/profiles.js';
 
 function setup() {
   const clock = { now: 1e12 };
@@ -54,6 +54,18 @@ test('friends get no file names, no hidden list, and never too much', () => {
   assert.equal(p.told().reviews[0].show, 'Show 99');
 });
 
+test('favorites: on, off, and only once', () => {
+  const { open } = setup();
+  const p = open();
+  assert.equal(p.favorite('Spider-Man'), true);
+  assert.equal(p.favorite('Other'), true);
+  assert.deepEqual(open().get().favorites.map((f) => f.show), ['Other', 'Spider-Man']);
+  assert.equal(isFavorite(p.told(), 'SPIDER-MAN'), true);
+  assert.equal(p.favorite('spider-man'), false);
+  assert.deepEqual(p.get().favorites.map((f) => f.show), ['Other']);
+  assert.deepEqual(cleanProfile({ favorites: [null, {}, { show: 'A', at: 'x' }] }).favorites, [{ show: 'A', at: 0 }]);
+});
+
 test('a banner is a small jpeg or nothing', () => {
   const { open } = setup();
   const p = open();
@@ -79,7 +91,7 @@ test('every change is newer, also when the clock was set back', () => {
 });
 
 test('a profile from another PC is checked', () => {
-  for (const bad of [null, 5, 'x', [], { watched: 'x', reviews: {}, about: 5 }]) assert.deepEqual(cleanProfile(bad), { at: 0, about: '', banner: '', hidden: false, watched: [], reviews: [] });
+  for (const bad of [null, 5, 'x', [], { watched: 'x', reviews: {}, about: 5 }]) assert.deepEqual(cleanProfile(bad), { at: 0, about: '', banner: '', hidden: false, favorites: [], watched: [], reviews: [] });
   const p = cleanProfile({ at: 5, watched: [null, { show: 'A', times: -1, at: 'x', extra: 1 }], reviews: [{ show: 'A', stars: 99, text: 'x'.repeat(9999) }, { show: 'B', stars: '5' }] });
   assert.deepEqual(p.watched, [{ show: 'A', title: '', part: '', station: '', at: 0, times: 1 }]);
   assert.deepEqual(p.reviews.map((r) => [r.show, r.stars, r.text.length]), [['A', 10, MAX_REVIEW]]);
