@@ -123,9 +123,14 @@ body.idle { cursor: none; }
 .icons { display: flex; }
 .icons button { width: 4.4rem; height: 4.4rem; padding: .7rem; color: #a9c4e4; background: linear-gradient(135deg, #24548f, #051a35 75%); border: .15rem solid #3d6aa0; }
 .icons button.on { border-color: #fff; color: #fff; box-shadow: 0 0 .5rem #9fd0ff; }
-.icons button.none { opacity: .4; }
+.icons .genre { width: 17rem; display: flex; align-items: center; gap: .8rem; font-size: 1.45rem; text-align: left; } .icons .genre svg { flex: none; width: 2.7rem; }
+.icons .genre span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .icons svg { display: block; width: 100%; height: 100%; }
 #guide .icons { position: absolute; left: 7rem; right: 6.6rem; top: 40.2rem; justify-content: space-between; }
+
+/* The list of genres, above its button. It stays below the small picture: nothing may cover a YouTube player. */
+#guide .genres { position: absolute; z-index: 3; left: 7rem; bottom: 8.2rem; width: 21rem; max-height: calc(35.4rem - max(11.5rem, 200px)); padding: .4rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--edge) var(--black); background: var(--panel); border: .15rem solid var(--edge); }
+#guide .genres .cell { position: relative; width: 100%; height: 2.7rem; margin-bottom: .1rem; padding: 0 .9rem; gap: .9rem; } #guide .genres svg { flex: none; width: 1.8rem; height: 1.8rem; } #guide .genres .cell span { margin: 0; } #guide .genres em { margin-left: auto; }
 
 /* ---- details ---- */
 #details h1 { position: absolute; left: 23.7rem; top: 4.4rem; width: 36rem; font-size: 1.5rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

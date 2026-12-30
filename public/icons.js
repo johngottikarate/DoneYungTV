@@ -3,7 +3,7 @@ const svg = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" s
 const solid = 'fill="currentColor" stroke="none"';
 
 export const icons = {
-  // guide categories
+  // genres in the guide. One without its own picture gets the box of variety
   all: svg('<rect x="3" y="5" width="18" height="12" rx="1"/><path d="M8 21h8M12 17v4"/>'),
   movies: svg(`<circle cx="12" cy="12" r="9"/><g ${solid}><circle cx="12" cy="7.2" r="2"/><circle cx="16.6" cy="10.5" r="2"/><circle cx="14.8" cy="15.9" r="2"/><circle cx="9.2" cy="15.9" r="2"/><circle cx="7.4" cy="10.5" r="2"/></g>`),
   size: svg('<rect x="2.5" y="4" width="19" height="16" rx="1.5"/><path d="M13.5 7.5h4.5v4.5M18 7.5l-4.5 4.5M10.5 16.5H6V12M6 16.5l4.5-4.5"/>'), // not a category: the screen size button
