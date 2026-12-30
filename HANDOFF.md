@@ -13,12 +13,13 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 Your `youtube-channels` branch is in `main`, under your name. These were built on top of it:
 
 - **It's a desktop app now.** The next time you run `npm start` and open the page, it puts an **Oldschool UI** shortcut on your desktop. After that, double-click it: the TV opens in its own window, with no terminal. This is Windows only so far.
-- **A startup screen that does real work.** It checks this PC's internet, updates, your videos, any web links, every YouTube stream, descriptions and the guide, and shows each result as it comes in.
+- **A startup screen that does real work.** It checks this PC's internet, updates, your videos, any web links, every YouTube stream and the guide, and shows each result as it comes in.
 - **Offline mode.** With no internet, the TV plays only the videos on this PC, and it switches back by itself. You can also turn it on in the new Settings screen (press T).
 - **PC offline and stream offline are now two different things.** Your check treated a dropped connection as the stream being offline. Now it asks whether this PC is online first, so channels come back as soon as the internet does.
 - **Your "Still to check" about YouTube's rules is fixed.** [YouTube](https://developers.google.com/youtube/terms/required-minimum-functionality) doesn't allow anything over its player and wants at least 200x200 pixels. The picture now moves out from under our banner and pop-ups, scan lines are off on those channels, and the small picture stays at 200 pixels or more. In a window too small for that, the stream pauses.
 - **A shared cloud.** One free Google Drive folder feeds channels to both our TVs, and shows up as an **Oldschool TV** folder on the desktop to drop mp4s in. It needs a [one-time setup](README.md#shared-cloud) from each of us.
 
+- **TVmaze is gone.** johngottikarate didn't want it, so the lookup and the descriptions on 750 to 752 are out. The channels themselves are the same.
 - **Channel 754, Happy Tree Friends, is in the shared cloud.** You'll get it once the **Oldschool TV** folder is shared with you and you've done the [setup](README.md#shared-cloud).
 
 **From Chris, after that merge:**
@@ -190,6 +191,13 @@ There's more detail in [how the code fits together](#how-the-code-fits-together)
 
 This replaces the synced folder idea. One free Google Drive folder feeds channels to both TVs, and it streams, so it doesn't use up our disks. **The setup steps are in the [README](README.md#shared-cloud).**
 
+**Chris, to get the folder:**
+
+1. Ask johngottikarate for the link to **Oldschool TV**, and send over the Google address it should be shared with. The link isn't here because this repo is public, so please don't add it.
+2. Install Google Drive for desktop and sign in: `winget install -e --id Google.GoogleDrive`. Your AI can run the install, but the sign-in is yours.
+3. Open the link and add a shortcut to the folder in **My Drive**. The TV can't use the link itself, it needs this shortcut. If your AI has a browser where you're signed in, it can do this step.
+4. Restart the TV. **Shared cloud videos** on the startup screen should count at least one video, and channel 754 should play.
+
 - **Channel 753 is a good first thing to put in it.** Drop the `753 Spectacular Spider-Man` folder into **Oldschool TV** on the desktop, and it's on both TVs. The copy in `media/` can stay. It keeps the channel working offline.
 - `lib/cloud.js` finds the folder and reads it in the background, so a slow cloud never holds up the TV.
 - It works with a real Google Drive on one PC. Nobody has tried it on a second PC yet, so if channel 754 doesn't show up for you, start there.
@@ -217,7 +225,7 @@ These aren't free to copy. They play in YouTube's own player, from channels that
 
 These came up while building the proof of concept. They can change.
 
-- **Real descriptions only.** Nothing written by AI. Synopses come from [TVmaze](https://www.tvmaze.com), matched on show name plus episode title or number. If there's no confident match, it stays blank.
+- **Real descriptions only.** Nothing written by AI. The app doesn't look them up, so they stay blank unless one of us [adds one](README.md#episode-descriptions).
 - **Nothing is locked to its time slot.** Stations run on the PC's clock, but any episode can be played from the start at any time.
 - **No "click to start" screen.** Whatever is on starts playing when the page opens. Browsers can block sound until the first key or click, so it starts silent where that happens.
 - **No on-screen remote.** We tried one and it looked bad. Control is by clicking programs and using the arrow keys.
@@ -237,7 +245,6 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `lib/update.js`, `lib/shortcut.js`, `lib/window.js` | Gets the newest version, adds the desktop shortcut, opens the app window |
 | `lib/scan.js` | Turns station folders and `stations/` files into a lineup, and reads episode names |
 | `stations/*.json` | Stations that stream from the web, including the YouTube channels |
-| `lib/synopsis.js` | Looks up synopses on TVmaze and saves them in `.cache/` |
 | `lib/live.js` | Checks which YouTube streams are online |
 | `lib/mp4.js` | Reads how long an mp4 is, so we don't need ffmpeg |
 | `public/schedule.js` | Decides what is on, for any station at any time |

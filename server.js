@@ -6,7 +6,6 @@ import { basename, extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scanMedia } from './lib/scan.js';
 import { createCloud, makeFolder } from './lib/cloud.js';
-import { createSynopses } from './lib/synopsis.js';
 import { createLiveCheck } from './lib/live.js';
 import { createLinkCheck } from './lib/links.js';
 import { createNet } from './lib/net.js';
@@ -51,7 +50,6 @@ try { Object.assign(settings, JSON.parse(readFileSync(SETTINGS, 'utf8'))); } cat
 const net = createNet();
 const live = createLiveCheck({ connected: net.probe });
 const links = createLinkCheck({ cacheFile: join(CACHE, 'links.json') });
-const synopses = createSynopses(join(CACHE, 'synopses.json'));
 const cloud = createCloud({ cacheFile: join(CACHE, 'cloud.json'), changed: () => tell('lineup', {}) });
 const isOffline = () => settings.offline || net.online === false;
 let files = new Map();
@@ -75,8 +73,6 @@ async function lineup() {
   const stations = offline
     ? result.stations.map(onThisPc).filter((s, i) => s.episodes.length || !result.stations[i].episodes.length)
     : await live.watchable(await links.working(result.stations)); // leaves out dead links and YouTube channels that are offline
-  await synopses.apply(stations);
-  if (!offline) synopses.refresh(stations); // runs in the background; the page picks up what it finds
   return { stations, warnings: result.warnings, mode: offline ? 'offline' : 'online', chosen: settings.offline, cloud: cloud.status };
 }
 scan.lineup = lineup;
@@ -89,7 +85,7 @@ const tell = (event, data) => { for (const page of pages) page.write(`event: ${e
 const desktop = started && process.platform === 'win32' && process.env.TV_SHORTCUT !== 'off';
 
 const startup = createStartup({
-  settings, net, live, links, synopses, scan, cloud,
+  settings, net, live, links, scan, cloud,
   shortcut: desktop ? () => shortcutOnce(HERE) : null,
   cloudShortcut: desktop ? (folder) => folderOnce(HERE, folder) : null,
   async update() {

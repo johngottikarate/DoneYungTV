@@ -278,7 +278,7 @@ function drawBanner() {
       <div class="line sub"><span>${esc(e?.rating ?? 'No Rating')}</span><span>${time}</span></div>
       <div class="icons">${ACTIONS.map(([icon, label], i) => `<button type="button" tabindex="-1" data-action="${i}" title="${label}" aria-label="${label}" class="${i === bannerIcon ? 'on' : ''}">${icons[icon]}</button>`).join('')}</div>
     </div>
-    ${banner.full && e ? `<div class="more"><p>${esc(about(e))}</p></div>` : ''}`);
+    ${banner.full && e && about(e) !== `${e.show}.` ? `<div class="more"><p>${esc(about(e))}</p></div>` : ''}`);
 }
 function showBanner(full) {
   if (screen !== 'tv') return;
@@ -466,8 +466,7 @@ function drawDetails() {
     : `<dl><dt>Rating:</dt><dd>${esc(e.rating ?? 'No Rating')}</dd><dt>Start:</dt><dd>${clock(airing.start)}</dd><dt>Length:</dt><dd>${e.youtube ? 'Live stream' : length(e.duration)}</dd></dl><p class="clip long">${esc(about(e))}</p>${credit(e)}`;
   drawPanel(body, day(airing.start));
 }
-const credit = (e) => (e.source ? `<a class="credit" href="${esc(e.source)}" target="_blank" rel="noopener" tabindex="-1">Synopsis from ${sourceName(e.source)}</a>` : '');
-const sourceName = (url) => ({ 'www.tvmaze.com': 'TVmaze' })[new URL(url).hostname] ?? 'the web';
+const credit = (e) => (e.source ? `<a class="credit" href="${esc(e.source)}" target="_blank" rel="noopener" tabindex="-1">Description from ${esc(new URL(e.source).hostname)}</a>` : '');
 function drawPanel(body, corner) {
   const { station, airing, item } = details;
   const e = airing.episode;

@@ -43,7 +43,6 @@ Each line on the startup screen is a real check. Press any key to skip ahead; th
 | Shared cloud videos | Reads the shared Google Drive folder, and puts it on your desktop the first time |
 | Shows from web links | Asks if each link still works, once a day, and hides the ones that are gone |
 | YouTube live streams | Finds out which streams are online, and hides the ones that aren't |
-| Episode descriptions | Looks up new episodes |
 | Program guide | Builds the schedule |
 
 ### Offline mode
@@ -133,7 +132,7 @@ Files in `stations/` work like station folders, but each episode is a web addres
 }
 ```
 
-`duration` is in seconds. The descriptions in the files here now are copied from [TVmaze](https://www.tvmaze.com) ([CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/)). Each entry links to its source.
+`duration` is in seconds.
 
 A station can also be a YouTube live stream. Use the 11 characters after `v=` in the link:
 
@@ -148,9 +147,7 @@ It plays in YouTube's own player, so ads and YouTube's branding can appear, and 
 
 ### Episode descriptions
 
-Synopses are looked up on [TVmaze](https://www.tvmaze.com) from the show name plus the episode title or number, and saved so each show is only looked up once. TVmaze's data is licensed [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/).
-
-If there's no confident match, the description stays blank and the terminal says why. To point a show at the right entry, add its TVmaze number to `station.json`: `"shows": { "Space Dogs": { "tvmaze": 123 } }`. Movies aren't on TVmaze, so your own movie files stay blank unless you add a description yourself.
+The app doesn't look descriptions up anywhere, so they're blank unless we add them. For your own videos, put a `description` in `station.json`, like in the example above. For a file in `stations/`, put it on the episode. If it's copied from somewhere, add `"source"` with the page's address, and the TV shows where it came from.
 
 ### Video format
 
@@ -167,7 +164,7 @@ Click the picture to open the guide. Click any program to watch it: one that is 
 | Enter | Show the banner, or use the picked icon | Watch |
 | 0-9 | Go to a channel number | Jump to a channel number |
 | G | Open the guide | Close the guide |
-| I | Show or hide the synopsis | Program details |
+| I | Show or hide the description | Program details |
 | E | All episodes on this station | All episodes on that station |
 | C | | Next category |
 | Esc | Hide the banner | Back to TV |

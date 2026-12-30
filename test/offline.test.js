@@ -76,7 +76,6 @@ function tv({ online = true, offline = false } = {}) {
     links: { async recheck(_, report) { calls.push('links'); report(web('good'), true); report(web('gone'), false); } },
     live: { streams: () => [{ name: '3 Station 3' }, { name: '3 Station 3' }], async recheck(_, report) { calls.push('live'); report('3 Station 3', true); report('3 Station 3', false); } },
     cloud: { status: { drive: true, found: true, videos: 3, unnumbered: 0, reading: 0 }, folder: 'G:/x', async settled() { calls.push('cloud'); } },
-    synopses: { async refresh() { calls.push('synopses'); }, async apply() {} },
   };
   const startup = createStartup(parts);
   return { startup, calls, result: () => Object.fromEntries(startup.state.steps.map((s) => [s.id, `${s.state}: ${s.text}`])) };
@@ -85,7 +84,7 @@ function tv({ online = true, offline = false } = {}) {
 test('startup checks everything when online', async () => {
   const { startup, calls, result } = tv();
   await Promise.all([startup.start(), startup.start()]); // a second page doesn't start it twice
-  assert.deepEqual(calls.slice().sort(), ['cloud', 'links', 'live', 'net', 'synopses', 'update']);
+  assert.deepEqual(calls.slice().sort(), ['cloud', 'links', 'live', 'net', 'update']);
   assert.equal(calls[0], 'net');
   assert.equal(calls[1], 'update');
   assert.equal(startup.state.mode, 'online');
