@@ -97,7 +97,7 @@ Elijah: the free parts are yours if you want them. Start the new files on a bran
 
 R opens the row, Left and Right pick, R or Enter sends. A reaction is sent as a normal message like `:laugh:`, so `public/together.js` needs no change. On YouTube channels the picture moves up, so nothing covers the player. Tried in a copy connected this way, with pretend messages: at 1280x720 and 640x480, in CRT mode, on channels 752 and 754. Not tried yet: between two real PCs, or how the sounds come across to the ear.
 
-**The look:** Elijah expects the chat to have the same textures as the guide. For a full-screen panel, add it to the `#guide, #details, #settings, #startup` rules in `public/style.css` and it gets the same blue swirl.
+**The look:** Elijah wants the chat to have the same textures as the guide, and to change along with it when the guide's look is updated. So use the shared colors at the top of `public/style.css` (like `var(--edge)` and `var(--select)`) instead of new ones, the `cell` class for rows and buttons, and add the chat panel to the `#guide, #details, #settings, #startup` rules for the blue swirl.
 
 ### 3. Reminders
 
