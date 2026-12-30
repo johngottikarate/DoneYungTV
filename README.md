@@ -16,7 +16,7 @@ cd DoneYungTV
 npm start
 ```
 
-Open <http://localhost:4206>. It runs its startup checks and opens the guide, with your last channel in the small picture. Pick a show and press Enter to watch it. On Windows, this also puts a **DoneYungTV** shortcut on your desktop, so next time you can just double-click that. Nine stations (channels 102 to 110) are YouTube live streams, so there's something on right away. You need an internet connection for those.
+Open <http://localhost:4206>. It runs its startup checks and opens the guide, with your last channel in the small picture. Pick a show and press Enter to watch it. On Windows, this also puts a **DoneYungTV** shortcut on your desktop, so next time you can just double-click that. Ten stations (channels 102 to 110, and 113) are YouTube live streams, so there's something on right away. You need an internet connection for those.
 
 ### For a friend: one file
 
@@ -169,7 +169,7 @@ media/
     The Last Rental.mp4
 ```
 
-Numbers 101 to 111 are taken by the channels we have now. With one of those, your videos join that channel.
+Numbers 101 to 113 are taken by the channels we have now. With one of those, your videos join that channel.
 
 New files show up within 30 seconds, without a restart. Show, season, episode and title come from the file name. Subfolders such as `Space Dogs/Season 1/S01E01.mp4` work too.
 
