@@ -113,7 +113,7 @@ test('follows the shortcut in My Drive, like a double-click', { skip: process.pl
   assert.deepEqual(await findFolders([g]), { drive: true, folders: [] });
 });
 
-test('a folder we found counts, also while reading it is slow or fails', async (t) => {
+test('a folder we found counts, also while reading it is slow', async (t) => {
   const dir = await folder(t);
   await put(join(dir, 'c', '101 Cartoons', 'a.mp4'));
   let answer;
@@ -122,4 +122,5 @@ test('a folder we found counts, also while reading it is slow or fails', async (
   assert.equal(cloud.status.found, true);
   assert.equal(cloud.folder, join(dir, 'c'));
   answer(60);
+  await cloud.settled();
 });
