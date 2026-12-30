@@ -40,7 +40,7 @@ Each line on the startup screen is a real check. Press any key to skip ahead; th
 | Newest version | Gets updates from GitHub |
 | Desktop shortcut | Adds it the first time |
 | Videos on this PC | Scans your `media/` folder |
-| Free shows on the web | Asks if each link still works, once a day, and hides the ones that are gone |
+| Shows from web links | Asks if each link still works, once a day, and hides the ones that are gone |
 | YouTube live streams | Finds out which streams are online, and hides the ones that aren't |
 | Episode descriptions | Looks up new episodes |
 | Program guide | Builds the schedule |
