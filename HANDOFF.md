@@ -255,6 +255,12 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 | 751 | Super Hero Squad | The Super Hero Squad Show | YouTube live stream | Yes, by Chris |
 | 752 | Gravity Falls | Season 1, around the clock | YouTube live stream | Yes, by Chris |
 | 754 | Happy Tree Friends | TV series, episode 1 | An mp4 in the shared cloud | Yes, by Elijah |
+| 755 | Love Nature | Wildlife and nature documentaries | YouTube live stream | Yes, by Chris. Elijah: not asked yet |
+| 756 | True Crime Now | A Killer's Mistake | YouTube live stream | Yes, by Chris. Elijah: not asked yet |
+| 757 | Ben 10 | Classic Ben 10 | YouTube live stream | Yes, by Chris. Elijah: not asked yet |
+| 758 | Adventure Time | Adventure Time | YouTube live stream | Yes, by Chris. Elijah: not asked yet |
+| 759 | Magic School Bus | The Magic School Bus | YouTube live stream | Yes, by Chris. Elijah: not asked yet |
+| 760 | Cartoon Cartoons | Classic cartoons, one after another | YouTube live stream | Yes, by Chris. Elijah: not asked yet |
 | | | | | |
 
 **Removed on December 29, 2026:** the whole keep or drop list, at Chris's request, and Elijah agrees: no open source or public domain filler. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back without approval.
@@ -278,7 +284,7 @@ What works now, all described in the [README](README.md#add-a-station):
 
 - **A folder of mp4s** in `media/`, named like `101 Cartoons`.
 - **A file in `stations/`** that lists web links, named like `202 Movie Vault.json`. The README has an example to copy.
-- **A YouTube live stream**, also a file in `stations/`. See [channels 750 to 752](#channels-750-to-752-youtube-live-streams).
+- **A YouTube live stream**, also a file in `stations/`. See [the YouTube channels](#the-youtube-live-streams-750-to-752-and-755-to-760).
 
 Either way, the guide, schedule and episode list pick it up on their own.
 
@@ -353,15 +359,24 @@ This replaces the synced folder idea. One free Google Drive folder feeds channel
 
 ## Channels in the app now
 
-### Channels 750 to 752: YouTube live streams
+### The YouTube live streams: 750 to 752 and 755 to 760
 
-These aren't free to copy. They play in YouTube's own player, from channels that allow embedding. All three were playing in the app on December 29, 2026. 752 dropped out twice that day for a few minutes. The second time the app had hidden it after a single bad check, which it no longer does.
+These aren't free to copy. They play in YouTube's own player, from channels that allow embedding. All nine were playing in the app on December 29, 2026. 752 dropped out twice that day for a few minutes. The second time the app had hidden it after a single bad check, which it no longer does.
 
 | Channel | Show | Streamed by |
 | --- | --- | --- |
 | 750 | [Phineas and Ferb](https://www.youtube.com/watch?v=_HviSyC7zSU) | Disney Channel Animation |
 | 751 | [The Super Hero Squad Show](https://www.youtube.com/watch?v=YwcYohyLl54) | Marvel HQ |
 | 752 | [Gravity Falls](https://www.youtube.com/watch?v=eE1L08hNdW8) | Disney Channel Animation |
+| 755 | [Love Nature](https://www.youtube.com/watch?v=Zns4k_dICzs) | Love Nature |
+| 756 | [A Killer's Mistake](https://www.youtube.com/watch?v=RZrP-rgAP5c) | True Crime Now |
+| 757 | [Ben 10](https://www.youtube.com/watch?v=tld4ETqO-u0) | Ben 10 |
+| 758 | [Adventure Time](https://www.youtube.com/watch?v=uZkaJ3e9nfY) | Adventure Time |
+| 759 | [The Magic School Bus](https://www.youtube.com/watch?v=eIIPSKzpQPc) | The Magic School Bus |
+| 760 | [Classic Cartoons](https://www.youtube.com/watch?v=fccqawtx-ig) | Cartoon Cartoons |
+
+- The Magic School Bus link Chris gave first (`vM_wJmr6Xy8`) ended in October 2024. 759 is the stream the same channel has on now.
+- Once while testing, 750 was hidden at startup while YouTube had it live, and it was back after a restart. The cause isn't known.
 
 - There's no episode schedule to read, so the guide shows the series name in two-hour blocks.
 - **Only add streams that are online.** Tune to the channel and watch the picture move first. YouTube can label a stream live while it's offline.
