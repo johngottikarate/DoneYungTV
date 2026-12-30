@@ -29,7 +29,7 @@ export function howLong(since, now = Date.now()) {
 
 /** `load()` gives back what `save(data)` was last given, or null. */
 export function createFriends({ load, save, now = Date.now }) {
-  let added; //    id -> { name, at, theirs, seen }: when I added them, when they added me, and their latest news that said so
+  let added; //    id -> { name, picture, at, theirs, seen }: when I added them, when they added me, and their latest news that said so
   let declined; // id -> the request I said no to, so it doesn't come back. A new one does
   let asking = new Map(); // id -> the request that is open now
 
@@ -56,7 +56,7 @@ export function createFriends({ load, save, now = Date.now }) {
     status: (id) => (added[id] ? (added[id].theirs ? 'friend' : 'asked') : asking.has(id) ? 'asks' : 'none'),
     ids: () => Object.keys(added).filter((id) => added[id].theirs),
     /** Everyone I added. `since` is when the second of you said yes, so it's the same on both TVs. */
-    list: () => Object.entries(added).map(([id, f]) => ({ id, name: f.name, friend: Boolean(f.theirs), since: f.theirs ? Math.max(f.at, f.theirs) : null })),
+    list: () => Object.entries(added).map(([id, f]) => ({ id, name: f.name, picture: f.picture ?? '', friend: Boolean(f.theirs), since: f.theirs ? Math.max(f.at, f.theirs) : null })),
     /** What the others may know: who I added, and when. */
     told: () => Object.fromEntries(Object.entries(added).map(([id, f]) => [id, f.at])),
     /** Asks someone, or says yes to someone who asked. */
@@ -75,7 +75,7 @@ export function createFriends({ load, save, now = Date.now }) {
       keep();
     },
     /**
-     * Takes in the latest about everyone: { id, name, at, direct, added }, where `added` is when they
+     * Takes in the latest about everyone: { id, name, picture, at, direct, added }, where `added` is when they
      * added me, or null. Answers with what is new: [{ what: 'asks' or 'friends', id, name }].
      */
     hear(people) {
@@ -90,9 +90,9 @@ export function createFriends({ load, save, now = Date.now }) {
           if (asking.get(p.id) !== p.added) news.push({ what: 'asks', id: p.id, name: p.name });
         } else if (p.added != null) {
           if (!mine.theirs) news.push({ what: 'friends', id: p.id, name: p.name });
-          Object.assign(mine, { name: p.name, theirs: p.added, seen: Math.max(mine.seen, p.at) });
+          Object.assign(mine, { name: p.name, picture: p.picture, theirs: p.added, seen: Math.max(mine.seen, p.at) });
         } else if (mine.theirs && p.at > mine.seen + (p.direct ? 0 : SETTLE)) forget(p.id); // they removed me
-        else mine.name = p.name;
+        else Object.assign(mine, { name: p.name, picture: p.picture });
       }
       asking = open;
       if (JSON.stringify([added, declined]) !== before) keep();

@@ -5,6 +5,8 @@
 // directly. From then on everything goes straight from one PC to the other. If a home network
 // doesn't allow that, messages keep going through the shared folder: slower, but they arrive.
 
+import { MAX_PHOTO, isPhoto, readPicture } from './pictures.js';
+
 const HELPERS = [{ urls: 'stun:stun.l.google.com:19302' }]; // only tells a PC its own internet address
 const POLL = 3000;
 const GIVE_UP = 4 * 60e3; // the shared folder is slow, so give an offer time to be answered
@@ -18,6 +20,7 @@ function cleanState(s, me) {
   const w = s?.watching;
   return {
     name: text(s?.name, 20) || 'Someone',
+    picture: readPicture(s?.picture),
     added: s?.friends && Object.hasOwn(s.friends, me) && Number.isFinite(s.friends[me]) && s.friends[me] > 0 ? s.friends[me] : null, // when they added us as a friend
     following: text(s?.following, 40) || null,
     watching: w && Number.isFinite(w.channel) && Number.isFinite(w.start)
@@ -53,7 +56,7 @@ export function createTogether({ state, friends, changed, message }) {
     const newest = !last || (!direct && file?.at > last.at) ? file : direct || Date.now() - last.here < LINGER ? last.state : null;
     if (!newest) return null;
     const p = { id, direct, at: (newest === file ? file : last).at, ...cleanState(newest, me) };
-    return friends.is(id) ? p : { ...p, following: null, watching: null };
+    return friends.is(id) ? p : { ...p, picture: isPhoto(p.picture) ? '' : p.picture, following: null, watching: null };
   }).filter(Boolean);
   const others = () => everyone().filter((p) => friends.is(p.id));
   function check() {
@@ -99,7 +102,7 @@ export function createTogether({ state, friends, changed, message }) {
     };
     dc.onclose = () => drop(link);
     dc.onmessage = (e) => {
-      if (typeof e.data !== 'string' || e.data.length > 5000) return;
+      if (typeof e.data !== 'string' || e.data.length > MAX_PHOTO + 5000) return;
       let data;
       try { data = JSON.parse(e.data); } catch { return; }
       if (data && 'state' in data && Number.isFinite(data.at)) { heard.set(link.id, { at: data.at, here: Date.now(), state: data.state }); check(); }

@@ -6,6 +6,7 @@ import { createYouTube } from './youtube.js';
 import { SIZES, aboutSize, sizeOf } from './sizes.js';
 import { MAX_TEXT, createTogether } from './together.js';
 import { createFriends, howLong } from './friends.js';
+import { createPictures, isPhoto, pictureOf, readPicture } from './pictures.js';
 import { createReactions, readReaction } from './reactions.js';
 import { SOUND_SETTING, playSound } from './sounds.js';
 import { createGifs, gifPicture, readGif } from './gifs.js';
@@ -23,7 +24,7 @@ const PALETTE = ['#ff8a1f', '#5aa9ff', '#4fc36b', '#e2483d', '#ffd23f', '#c86bff
 const CATEGORIES = ['all', 'movies', 'kids', 'comedy', 'music', 'news', 'variety'];
 
 const saved = JSON.parse(localStorage.getItem('oldschool-tv') ?? '{}');
-const settings = { channel: null, volume: 0.7, format: 'fit', scanlines: false, name: '', size: 'classic', shape: 'keep', edges: saved.size === 'crt' ? 'medium' : 'none', ...saved };
+const settings = { channel: null, volume: 0.7, format: 'fit', scanlines: false, name: '', picture: '', photo: '', size: 'classic', shape: 'keep', edges: saved.size === 'crt' ? 'medium' : 'none', ...saved };
 const save = () => localStorage.setItem('oldschool-tv', JSON.stringify(settings));
 
 let stations = [];
@@ -613,8 +614,9 @@ const together = createTogether({
     const e = playing.episode;
     const began = !playing.live && !playing.joined && video.readyState ? now() - video.currentTime : playing.start;
     if (Math.abs(began - start) > 2) start = began; // small hiccups aren't news
-    const mine = { name: settings.name, friends: friends.told() };
-    if (!friends.ids().length) return mine; // nobody to show it to, so it doesn't leave this PC
+    const alone = !friends.ids().length;
+    const mine = { name: settings.name, picture: alone && isPhoto(settings.picture) ? '' : readPicture(settings.picture), friends: friends.told() };
+    if (alone) return mine; // nobody to show it to, so it doesn't leave this PC
     return { ...mine, following, watching: { channel: current.number, station: current.name, episode: e.id, show: e.show, title: e.title ?? '', live: playing.live, start } };
   },
   changed: othersChanged,
@@ -740,12 +742,13 @@ function openTogether() {
   if (!settings.name || together.others().some(isWith)) wordsEl.focus();
 }
 function closeTogether() {
+  pics.close();
   gifs.close();
   togetherEl.hidden = true;
   tv.classList.remove('chatting');
   wordsEl.blur();
 }
-const TITLE = '<h2>Watch Together<button type="button" tabindex="-1" data-close="yes" title="Close (W)" aria-label="Close">&times;</button></h2>';
+const title = () => `<h2>${settings.name ? `<button type="button" tabindex="-1" class="me" data-picture="yes" title="Change your picture" aria-label="Change your picture">${pictureOf(settings.picture, settings.name)}</button>` : ''}<span>Watch Together</span><button type="button" tabindex="-1" data-close="yes" title="Close (W)" aria-label="Close">&times;</button></h2>`;
 function drawTogether() {
   if (togetherEl.hidden) return;
   const people = together.others();
@@ -755,7 +758,7 @@ function drawTogether() {
   // The rows are the guide's own cells: orange for the main choice, blue for the rest.
   const row = (data, label, main) => `<button type="button" tabindex="-1" class="cell goes-on ${main ? 'on' : ''}" ${data}><span>${label}</span></button>`;
   const action = (what, id, label, main) => row(`data-friend="${what}" data-id="${esc(id)}"`, label, main);
-  const card = (name, about, rest) => `<div class="person"><div class="name"><b>${esc(name)}</b> ${about}</div>${rest}</div>`;
+  const card = ({ name, picture }, about, rest) => `<div class="person"><div class="name">${pictureOf(picture, name)}<div><b>${esc(name)}</b> ${about}</div></div>${rest}</div>`;
   const pair = (...rows) => `<div class="pair">${rows.join('')}</div>`;
   const end = (id) => (ending === id ? pair(action('end', id, 'Remove?', true), action('keep', id, 'Keep')) : action('end', id, 'Remove friend'));
   const since = (id) => {
@@ -767,10 +770,11 @@ function drawTogether() {
     busy: 'The TV is also open in another window on this PC. Use that one.',
   }[together.status] ?? (friends.ids().length ? 'None of your friends are watching right now.' : 'You have no friends here yet. People with the shared folder show up when their TV is on. It can take a minute.');
   paint(whoEl, !settings.name
-    ? `${TITLE}<p>What is your name?</p><p class="small">Everyone with the shared Oldschool TV folder can see your name and add you. Once you are friends, they see what you watch, and your two PCs connect directly. For that they learn each other's internet address, with help from a Google server.</p>`
-    : [TITLE,
-      ...asks.map((p, i) => card(p.name, 'wants to be friends', pair(action('add', p.id, `Yes${i ? '' : ' (A)'}`, true), action('no', p.id, 'No')))),
-      ...people.map((p) => card(p.name, isWith(p) ? 'is watching with you' : p.watching ? 'is watching' : 'is on', [
+    ? `${title()}<p>What is your name?</p><p class="small">Everyone with the shared Oldschool TV folder can see your name and add you. Once you are friends, they see what you watch, and your two PCs connect directly. For that they learn each other's internet address, with help from a Google server.</p>`
+    : [title(),
+      settings.picture ? '' : row('data-picture="yes"', 'Pick a profile picture'),
+      ...asks.map((p, i) => card(p, 'wants to be friends', pair(action('add', p.id, `Yes${i ? '' : ' (A)'}`, true), action('no', p.id, 'No')))),
+      ...people.map((p) => card(p, isWith(p) ? 'is watching with you' : p.watching ? 'is watching' : 'is on', [
         p.watching ? `<div class="cell goes-on"><span>${esc(place(p.watching))}</span></div>` : '',
         p.watching ? `<div class="small">${esc([p.watching.show, p.watching.title].filter(Boolean).join(': '))}</div>` : '',
         since(p.id),
@@ -779,12 +783,12 @@ function drawTogether() {
         end(p.id),
       ].join(''))),
       people.length || asks.length ? '' : `<p class="small">${none}</p>`,
-      ...mine.filter((f) => !people.some((p) => p.id === f.id)).map((f) => card(f.name, `<span class="small">${f.friend ? 'TV is off' : 'has not answered yet'}</span>`, since(f.id) + (f.friend ? end(f.id) : action('take-back', f.id, 'Take back')))),
+      ...mine.filter((f) => !people.some((p) => p.id === f.id)).map((f) => card(f, `<span class="small">${f.friend ? 'TV is off' : 'has not answered yet'}</span>`, since(f.id) + (f.friend ? end(f.id) : action('take-back', f.id, 'Take back')))),
       strangers.length ? '<h3>People you can add</h3>' : '',
-      ...strangers.map((p, i) => card(p.name, '', action('add', p.id, `Add friend${i || asks.length ? '' : ' (A)'}`, true))),
+      ...strangers.map((p, i) => card(p, '', action('add', p.id, `Add friend${i || asks.length ? '' : ' (A)'}`, true))),
     ].join(''));
   const had = logEl.painted;
-  paint(logEl, log.slice(-60).map((n) => `<p class="${n.mine ? 'mine' : ''}"><b>${esc(n.name)}</b> ${gifPicture(n.text) ?? esc(n.text)}</p>`).join(''));
+  paint(logEl, log.slice(-60).map((n) => `<p class="${n.mine ? 'mine' : ''}">${pictureOf(n.mine ? settings.picture : (everyone.find((p) => p.id === n.from) ?? mine.find((f) => f.id === n.from))?.picture, n.name)}<b>${esc(n.name)}</b> ${gifPicture(n.text) ?? esc(n.text)}</p>`).join(''));
   if (had !== logEl.painted) logEl.scrollTop = logEl.scrollHeight;
   wordsEl.placeholder = settings.name ? 'Message' : 'Your name';
   wordsEl.maxLength = settings.name ? MAX_TEXT : 20;
@@ -798,6 +802,16 @@ function sayWords(words) {
 }
 const gifs = createGifs($('gifs'), { send: sayWords, closed: () => wordsEl.focus() });
 $('gif').addEventListener('click', () => gifs.toggle());
+const pics = createPictures($('pics'), {
+  now: () => ({ picture: readPicture(settings.picture), photo: settings.photo }),
+  chosen(picture, photo) { Object.assign(settings, { picture, photo }); save(); shareState(); },
+  changed(open) {
+    if (open) gifs.close();
+    togetherEl.classList.toggle('picking', open);
+    drawTogether();
+  },
+});
+togetherEl.addEventListener('error', (e) => { if (e.target.matches?.('.face img')) e.target.remove(); }, true); // the letter behind it shows
 logEl.addEventListener('load', () => { logEl.scrollTop = logEl.scrollHeight; }, true); // a GIF makes the chat longer once it's in
 sayEl.addEventListener('submit', (e) => {
   e.preventDefault();
@@ -984,6 +998,7 @@ tv.addEventListener('click', (e) => {
   if (e.target.closest('#guide [data-size]')) return openSizes();
   if (hit('pick-size')) return sizeSelect(Number(hit('pick-size')));
   if (hit('join')) return joinOrLeave(hit('join'));
+  if (hit('picture')) return pics.toggle();
   if (hit('friend')) return friendAction(hit('friend'), hit('id'));
   if (hit('open')) return hit('open') === 'together' ? openTogether() : openSettings();
   if (hit('close')) return closeTogether();
