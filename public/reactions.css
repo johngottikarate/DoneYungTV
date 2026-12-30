@@ -1,8 +1,8 @@
 /* The bar for quick reactions, at the bottom of the TV. */
-#reactions { position: absolute; z-index: 6; left: 50%; bottom: 4rem; transform: translateX(-50%); display: flex; align-items: center; gap: .6rem; height: 3.8rem; padding: 0 1rem; white-space: nowrap; background: #021e3cf0; border: .15rem solid var(--edge); }
+#reactions { position: absolute; z-index: 6; left: 50%; bottom: 4rem; transform: translateX(-50%); display: flex; align-items: center; gap: .6rem; height: 3.8rem; padding: 0 1rem; white-space: nowrap; background: color-mix(in srgb, var(--panel) 94%, transparent); border: .15rem solid var(--edge); }
 #reactions svg { display: block; width: 100%; height: 100%; }
 #reactions button { width: 3rem; height: 3rem; padding: .3rem; border: .15rem solid transparent; }
-#reactions button.on { border-color: #ffd9a0; background: linear-gradient(180deg, #d58421, var(--select) 40%, var(--select-dark)); }
+#reactions button.on { border-color: var(--text); background: linear-gradient(180deg, color-mix(in srgb, var(--select) 88%, white), var(--select) 40%, var(--select-dark)); }
 #reactions.pick b { min-width: 6rem; font-weight: 500; color: var(--status); }
 #reactions.shown i { width: 2.8rem; height: 2.8rem; animation: react .5s ease-out; }
 #reactions.shown span { max-width: 16rem; overflow: hidden; text-overflow: ellipsis; color: var(--status); }
