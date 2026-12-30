@@ -467,7 +467,7 @@ function drawDetails() {
   drawPanel(body, day(airing.start));
 }
 const credit = (e) => (e.source ? `<a class="credit" href="${esc(e.source)}" target="_blank" rel="noopener" tabindex="-1">Synopsis from ${sourceName(e.source)}</a>` : '');
-const sourceName = (url) => ({ 'www.tvmaze.com': 'TVmaze', 'en.wikipedia.org': 'Wikipedia', 'archive.org': 'the Internet Archive' })[new URL(url).hostname] ?? 'the web';
+const sourceName = (url) => ({ 'www.tvmaze.com': 'TVmaze' })[new URL(url).hostname] ?? 'the web';
 function drawPanel(body, corner) {
   const { station, airing, item } = details;
   const e = airing.episode;

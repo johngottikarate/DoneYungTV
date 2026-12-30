@@ -19,6 +19,8 @@ Your `youtube-channels` branch is in `main`, under your name. These were built o
 - **Your "Still to check" about YouTube's rules is fixed.** [YouTube](https://developers.google.com/youtube/terms/required-minimum-functionality) doesn't allow anything over its player and wants at least 200x200 pixels. The picture now moves out from under our banner and pop-ups, scan lines are off on those channels, and the small picture stays at 200 pixels or more. In a window too small for that, the stream pauses.
 - **A shared cloud.** One free Google Drive folder feeds channels to both our TVs, and shows up as an **Oldschool TV** folder on the desktop to drop mp4s in. It needs a [one-time setup](README.md#shared-cloud) from each of us.
 
+- **Channel 754, Happy Tree Friends, is in the shared cloud.** You'll get it once the **Oldschool TV** folder is shared with you and you've done the [setup](README.md#shared-cloud).
+
 **From Chris, after that merge:**
 
 - **Channels 710 to 740 are gone.** We only want shows we picked. See [which channels we want](#which-channels-do-we-want).
@@ -130,16 +132,17 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 | 751 | Super Hero Squad | The Super Hero Squad Show | YouTube live stream | Yes, by Chris |
 | 752 | Gravity Falls | Season 1, around the clock | YouTube live stream | Yes, by Chris |
 | 753 | Spectacular Spider-Man | Season 1, episodes 1, 2 and 4 | Chris's own mp4s, only on Chris's PC until they're in the shared cloud | Yes, by Chris |
+| 754 | Happy Tree Friends | TV series, episode 1 | An mp4 in the shared cloud | Yes, by johngottikarate |
 | | | | | |
 
-**Removed on December 29, 2026:** the whole keep or drop list, at Chris's request. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back without approval.
+**Removed on December 29, 2026:** the whole keep or drop list, at Chris's request, and johngottikarate agrees: no open source or public domain filler. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back without approval.
 
 ### What can we use?
 
 | Source | In the app today? | Good for | Watch out for |
 | --- | --- | --- | --- |
 | Our own mp4 files | Yes | Shows we already have | Big files. Use the [shared cloud](#the-shared-cloud) so we both get them |
-| Web links straight to an mp4 | Yes | Free and public domain shows | Links can die, and some files use formats browsers can't play |
+| Web links straight to an mp4 | Yes | A show we picked that's online as an mp4 | Links can die, and some files use formats browsers can't play |
 | YouTube live streams | Yes | Shows, news and weather that run around the clock | Has to use YouTube's own player, so ads may show. Streams can go offline |
 | Other live streams | No | Real live channels | Needs new code, and permission to use the stream |
 | Regular YouTube videos | No | Clips, old commercials | Has to use YouTube's own player, so ads and its controls may show |
@@ -189,7 +192,7 @@ This replaces the synced folder idea. One free Google Drive folder feeds channel
 
 - **Channel 753 is a good first thing to put in it.** Drop the `753 Spectacular Spider-Man` folder into **Oldschool TV** on the desktop, and it's on both TVs. The copy in `media/` can stay. It keeps the channel working offline.
 - `lib/cloud.js` finds the folder and reads it in the background, so a slow cloud never holds up the TV.
-- It was tested with a pretend Google Drive, not a real one. If something's off on the first real try, start there.
+- It works with a real Google Drive on one PC. Nobody has tried it on a second PC yet, so if channel 754 doesn't show up for you, start there.
 
 ## Channels in the app now
 
@@ -280,6 +283,6 @@ Everything here was tried in one browser on Windows, using short generated clips
 - Our own full-length episodes, and large libraries.
 - How it sounds. The audio plays without errors, but nobody has listened to it yet.
 - Firefox, Safari, phones and smart TVs.
-- The shared cloud with a real Google Drive.
+- The shared cloud on a second PC, streaming a video that isn't already on it.
 - Pulling the plug for real. Offline mode was tested by blocking the server's connections, not by turning off Wi-Fi.
 - The desktop app on a Mac.
