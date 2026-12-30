@@ -17,6 +17,8 @@ test('the window opens the way you left it', (t) => {
   assert.equal(note({ width: 1500, height: 900 }), '--window-size=1500,900');
   assert.equal(note({ width: 1500, height: 900, x: 0, y: 0, max: true }), '--window-size=1500,900 --window-position=0,0 --start-maximized');
   assert.equal(note({ max: true }), `${usual} --start-maximized`);
+  assert.equal(note({ width: 1500, height: 900, full: true }), '--window-size=1500,900 --start-fullscreen');
+  assert.equal(note({ full: 'yes' }), usual);
   for (const odd of [null, 5, {}, { width: 1, height: 1 }, { width: '900 --x', height: 900 }, { x: -32000, y: -32000 }]) assert.equal(note(odd), usual, JSON.stringify(odd));
   for (const text of ['', 'x', '{}', 'null']) assert.equal(left(text), usual, text);
 });

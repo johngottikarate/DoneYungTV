@@ -167,19 +167,45 @@ addEventListener('resize', () => { setScreen(tv, settings); fitYouTube(); if (sc
  * screen may be off next time, and then you couldn't see the TV.
  */
 const WINDOW_KEY = 'oldschool-tv-window';
+const inTab = matchMedia('(display-mode: browser)').matches; // an ordinary browser tab: not our window, so not ours to keep
 function keepWindow() {
-  if (document.hidden || document.fullscreenElement || matchMedia('(display-mode: browser)').matches || matchMedia('(display-mode: fullscreen)').matches) return;
+  if (document.hidden || inTab) return;
+  if (isFull()) { wasFull = false; return keepFull(); }
+  if (wasFull) return; // an update reloaded the page, which ends full screen. The next key or click brings it back
   const { outerWidth: width, outerHeight: height, screenX: x, screenY: y } = window;
   if (width < 320 || height < 240 || x < -30000) return; // minimized
   try {
     const before = JSON.parse(localStorage.getItem(WINDOW_KEY) ?? '{}');
     const max = width >= screen.availWidth && height >= screen.availHeight;
     const first = !screen.availLeft && !screen.availTop && x > -20 && y > -20 && x < screen.availWidth - 100 && y < screen.availHeight - 100;
-    const next = max ? { ...before, max } : { width, height, ...(first ? { x, y } : {}) }; // it still knows the size from before you maximized it
+    const { full, ...size } = before;
+    const next = max ? { ...size, max } : { width, height, ...(first ? { x, y } : {}) }; // it still knows the size from before you maximized it
     if (JSON.stringify(next) !== JSON.stringify(before)) localStorage.setItem(WINDOW_KEY, JSON.stringify(next));
   } catch { /* no storage */ }
 }
 setInterval(keepWindow, 1000);
+
+const windowKept = () => { try { return JSON.parse(localStorage.getItem(WINDOW_KEY)) ?? {}; } catch { return {}; } };
+const isFull = () => Boolean(document.fullscreenElement) || matchMedia('(display-mode: fullscreen)').matches;
+/** Only that it's full screen. The size stays the one from before, for when you leave it. */
+function keepFull() {
+  const kept = windowKept();
+  if (!kept.full) try { localStorage.setItem(WINDOW_KEY, JSON.stringify({ ...kept, full: true })); } catch { /* no storage */ }
+}
+let wasFull = Boolean(windowKept().full) && !isFull() && !inTab;
+for (const type of ['keydown', 'pointerdown']) addEventListener(type, (e) => {
+  if (!wasFull || !e.isTrusted || e.key === 'Escape') return;
+  wasFull = false;
+  if (!isFull() && e.key?.toLowerCase() !== 'f') document.documentElement.requestFullscreen?.().catch(() => {}); // F does it by itself
+}, true);
+
+function fullScreen() {
+  wasFull = false;
+  if (document.fullscreenElement) return document.exitFullscreen();
+  if (!isFull()) return document.documentElement.requestFullscreen?.().catch(() => toast('Full screen is blocked here'));
+  const { width = 1120, height = 880 } = windowKept(); // the window itself opened in full screen (lib/window.js), and a new size ends that
+  resizeTo(width, height);
+}
 
 function play(airing, live = true, joined = false) {
   playing = airing && { ...airing, live, joined }; // joined: someone else started it, and we keep up with them
@@ -1252,7 +1278,7 @@ function press(key) {
     case 'friends': return friendsKey();
     case 'size': return screen === 'settings' && sizing ? closeSizes() : openSizes();
     case 'scanlines': settings.scanlines = !settings.scanlines; applySettings(); return save();
-    case 'fullscreen': return document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => toast('Full screen is blocked here'));
+    case 'fullscreen': return fullScreen();
   }
 
   if (key === 'select' && !entry.hidden) return enterNumber();
