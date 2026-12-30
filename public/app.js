@@ -6,6 +6,7 @@ import { createYouTube } from './youtube.js';
 import { SIZES, aboutSize, sizeOf } from './sizes.js';
 import { createChat } from './chat.js';
 import { MAX_TEXT, createTogether } from './together.js';
+import { SLOWER, createSync } from './sync.js';
 import { createFriends, howLong } from './friends.js';
 import { createPeopleScreen } from './people.js';
 import { MAX_NAME } from './names.js';
@@ -35,7 +36,7 @@ const PALETTE = ['#ff8a1f', '#5aa9ff', '#4fc36b', '#e2483d', '#ffd23f', '#c86bff
 document.title = NAME; // also the name of the window
 $('logo').innerHTML = ourLogo();
 const saved = JSON.parse(localStorage.getItem('oldschool-tv') ?? '{}');
-const settings = { channel: null, volume: 0.7, format: 'fit', scanlines: false, name: '', lastName: '', picture: '', photo: '', size: 'classic', look: 'original', colors: {}, shape: 'keep', edges: saved.size === 'crt' ? 'medium' : 'none', ...saved };
+const settings = { channel: null, volume: 0.7, sync: true, format: 'fit', scanlines: false, name: '', lastName: '', picture: '', photo: '', size: 'classic', look: 'original', colors: {}, shape: 'keep', edges: saved.size === 'crt' ? 'medium' : 'none', ...saved };
 const save = () => localStorage.setItem('oldschool-tv', JSON.stringify(settings));
 
 let stations = []; //  every channel: the lineup, and friends who are live
@@ -877,6 +878,7 @@ const together = createTogether({
   profile: () => (friends.ids().length ? profile.told() : null),
   heardProfile(id, theirs) { if (copies.hear(id, theirs)) profileScreen.refresh(); },
   heardLive: (id, data) => goLive.hear(id, data),
+  heardBeat: (id, beat) => sync.hear(id, beat),
   changed: othersChanged,
   named(name) { Object.assign(settings, { name, lastName: name }); save(); drawTogether(); friendsScreen.draw(); },
   rename(why) {
@@ -899,6 +901,40 @@ const together = createTogether({
 });
 const reactions = createReactions(tv, { send: (words) => together.say(words), ready: () => members().length > 0 });
 const shareState = () => together.tell();
+// ---- at the same moment (sync.js) ----
+const sync = createSync({
+  spot() {
+    if (screen === 'off' || !playing) return null;
+    const { episode: e } = playing;
+    if (e.youtube) { const s = youtube.spot(); return s && { ...s, key: `youtube ${e.youtube}`, file: false }; }
+    return e.src && video.readyState > 2 ? { key: e.id, at: video.currentTime, playing: !video.paused && !video.seeking && !video.ended, file: true } : null;
+  },
+  leader: () => following,
+  send: (id, beat) => together.beat(id, beat),
+  slow: (seconds) => youtube.slow(SLOWER, seconds),
+  jump(seconds) { video.currentTime = Math.max(0, Math.min(video.currentTime + seconds, video.duration - 0.2)); },
+  again() { toast('Going back to live, so you are in sync', 4000); youtube.again(); },
+});
+sync.on = settings.sync;
+let wasSynced = ''; // who we were in sync with, and on what
+function keepSync() {
+  sync.tick(members().filter((p) => p.direct).map((p) => p.id));
+  const synced = members().filter((p) => sync.status(p.id) === 'synced');
+  const text = synced.length ? `${playing?.episode.id} ${synced.map((p) => p.id)}` : wasSynced.startsWith(`${playing?.episode.id} `) ? wasSynced : '';
+  if (text !== wasSynced && synced.length) toast(`You're in sync with ${synced.map((p) => p.name).join(' and ')}`, 3000);
+  wasSynced = text;
+}
+setInterval(keepSync, 1000);
+function syncKey() {
+  settings.sync = sync.on = !settings.sync;
+  if (!sync.on) youtube.steady();
+  save();
+  toast(sync.on ? 'Sync is on: on the same live channel, your chat sees the same moment' : 'Sync is off', 4000);
+  drawTogether();
+}
+const SYNC_LINES = { synced: 'In sync with you', busy: 'Getting in sync...', far: 'Too far apart to sync', off: 'Has sync off', old: 'Sync needs their TV updated' };
+const syncLine = (p) => (chat.isIn(p) && p.watching?.channel === current?.number ? SYNC_LINES[sync.status(p.id)] : undefined);
+
 const isWith = (p) => chat.isIn(p) && (following === p.id || (p.following && p.following === together.me));
 const ASKS = { invite: 'invites you to chat', join: 'wants to join you' };
 const asksUs = (p) => Object.hasOwn(ASKS, chat.status(p));
@@ -1234,7 +1270,7 @@ function drawTogether() {
   const isMain = (what, id) => main?.[0] === what && main[1] === id;
   const tile = (what, icon, label, id) => `<button type="button" tabindex="-1" class="tile ${isMain(what, id) ? 'on' : ''}" data-chat="${what}" data-who="${esc(id)}" title="${esc(label)}${isMain(what, id) ? ' (J)' : ''}" aria-label="${esc(label)}">${icons[icon]}</button>`;
   const more = (data, label) => `<button type="button" tabindex="-1" class="cell goes-on" ${data}><span>${label}</span></button>`;
-  const line = (p) => ({ invite: 'Invites you', join: 'Wants to join', asked: 'Waiting...' }[chat.status(p)] ?? (isWith(p) ? 'Watching with you' : p.live ? (p.direct ? 'Live now' : 'Live, connecting...') : p.watching ? place(p.watching) : 'Online'));
+  const line = (p) => ({ invite: 'Invites you', join: 'Wants to join', asked: 'Waiting...' }[chat.status(p)] ?? syncLine(p) ?? (isWith(p) ? 'Watching with you' : p.live ? (p.direct ? 'Live now' : 'Live, connecting...') : p.watching ? place(p.watching) : 'Online'));
   const tiles = (p) => ({
     in: p.watching && (following === p.id || !isWith(p)) ? (following === p.id ? tile('watch', 'stop', 'Stop watching', p.id) : tile('watch', 'watch', `Watch with ${p.name}`, p.id)) : '',
     asked: tile('take-back', 'no', 'Take back', p.id),
@@ -1254,7 +1290,7 @@ function drawTogether() {
     ? `${title()}<p>Pick a username</p><p class="small" role="status">${esc(nameProblem)}</p><p class="small">Only one person can have it. Everyone with the shared folder can find you by it and add you. Once you are friends, they see what you watch, and your two PCs connect directly. For that they learn each other's internet address, with help from a Google server.</p>`
     : [title(),
       !friends.ids().length ? '' : goLive.id ? `<h3><span>Live: ${goLive.viewers().length} watching</span><button type="button" tabindex="-1" data-live="stop" title="Stop streaming (L)">Stop</button></h3>` : '<h3><span>Your screen</span><button type="button" tabindex="-1" data-live="key" title="Go live (L)">Go live</button></h3>',
-      inChat.length ? `<h3><span>In your chat</span><button type="button" tabindex="-1" data-chat="leave" title="Leave the chat">Leave</button></h3>${inChat.map(friendRow).join('')}` : '',
+      inChat.length ? `<h3><span>In your chat</span><button type="button" tabindex="-1" data-chat="leave" title="Leave the chat">Leave</button></h3>${inChat.map(friendRow).join('')}<h3><span>Stay in sync</span><button type="button" tabindex="-1" data-sync="yes" title="Everyone in the chat sees the same moment of a live channel. Turn it ${settings.sync ? 'off' : 'on'} (K)">${settings.sync ? 'On' : 'Off'}</button></h3>` : '',
       online.length ? `<h3><span>Online (${online.length})</span></h3>${online.map(friendRow).join('')}` : '',
       people.length ? '' : `<p class="small">${none}</p>`,
     ].join(''));
@@ -1502,6 +1538,7 @@ function press(key) {
     case 'decline': return declineKey();
     case 'live': return liveKey();
     case 'friends': return friendsKey();
+    case 'sync': return syncKey();
     case 'size': return screen === 'settings' && sizing ? closeSizes() : openSizes();
     case 'scanlines': settings.scanlines = !settings.scanlines; applySettings(); return save();
     case 'fullscreen': return fullScreen();
@@ -1552,7 +1589,7 @@ function press(key) {
 const KEYS = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'select', ' ': 'select',
   Escape: 'exit', Backspace: 'exit', PageUp: 'page-up', PageDown: 'page-down',
-  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', d: 'update', v: 'format', s: 'scanlines', z: 'size', w: 'together', j: 'join', n: 'decline', l: 'live', a: 'friends', r: 'react', u: 'profile', y: 'rate', h: 'favorite', t: 'settings', o: 'power',
+  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', d: 'update', v: 'format', s: 'scanlines', z: 'size', w: 'together', j: 'join', n: 'decline', k: 'sync', l: 'live', a: 'friends', r: 'react', u: 'profile', y: 'rate', h: 'favorite', t: 'settings', o: 'power',
   '+': 'louder', '=': 'louder', '-': 'quieter', _: 'quieter',
 };
 addEventListener('keydown', (e) => {
@@ -1588,6 +1625,7 @@ tv.addEventListener('click', (e) => {
   if (hit('pick-size')) return sizeSelect(Number(hit('pick-size')));
   if (hit('live')) return hit('live') === 'stop' ? goLive.stop() : liveKey();
   if (hit('chat')) return chatAction(hit('chat'), hit('who'));
+  if (hit('sync')) return syncKey();
   if (hit('row')) { rowOpen = rowOpen === hit('row') ? null : hit('row'); return drawTogether(); }
   if (hit('picture')) return pics.toggle();
   if (hit('profile')) return openProfile(hit('profile'));
@@ -1641,7 +1679,7 @@ function tick() {
   if (screen === 'off' || !current) return;
   if (playing?.live && now() >= playing.end) playLive();
   // Catch up after the computer slept or the stream stalled.
-  if (!video.srcObject && (playing?.live || playing?.joined) && video.readyState > 2 && !video.seeking && !video.ended) {
+  if (!video.srcObject && (playing?.live || playing?.joined) && !sync.leads && video.readyState > 2 && !video.seeking && !video.ended) {
     const expected = now() - playing.start;
     if (Math.abs(video.currentTime - expected) > (following ? 3 : 20) && expected < video.duration - 1) video.currentTime = expected;
   }

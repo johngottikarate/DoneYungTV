@@ -139,7 +139,7 @@ Built December 29, 2026. Press W, pick a username, and it's on. See what the oth
 - **What was tested:** two copies of the app on one PC, with a pretend Google Drive that took 15 seconds per file. They saw each other, connected in 51 seconds, and stayed in step on live channels and on Watch From Start. Nothing covered YouTube's player. Reactions and sounds were tried the same way, also muted, with Chat sounds off, and at 640x480.
 - **Tried between our two homes** on December 29, 2026, over the real Google Drive: we saw each other, joining worked, messages went both ways, and the PCs connected directly. Elijah's messages were slow at first and quick after that.
 - **Slow at the start is normal.** Until the panel says Connected, messages go through Google Drive. That starts over each time one of us reopens the app.
-- **What wasn't tried:** exactly how long connecting takes, if both see the same moment, and how reactions and sounds come across.
+- **What wasn't tried:** exactly how long connecting takes, and how reactions and sounds come across.
 
 | Part | Where | Who |
 | --- | --- | --- |
@@ -150,12 +150,25 @@ Built December 29, 2026. Press W, pick a username, and it's on. See what the oth
 | Quick reactions, like a laugh or a wow, on one key | `public/reactions.js`, `public/reactions.css` | Elijah, done and connected |
 | Trying it between two homes | It connects. What is left to try is on the [card](https://github.com/johngottikarate/DoneYungTV/issues/2) | Both |
 | Go live: sharing your screen | `public/golive.js` | Chris, done |
+| Stay in sync: the same moment on every TV | `public/sync.js` | Elijah, done |
 | GIF search | `lib/gifs.js`, `public/gifs.js` | Elijah, done |
 | Friends list | `public/friends.js` | Chris, done |
 | Friends tab in the guide, usernames and search | `public/people.js`, `public/names.js`, `lib/people.js` | Elijah, done |
 | Profile pictures | `public/pictures.js` | Chris, done |
 | Profiles, watched list, ratings and reviews | `public/profiles.js`, `public/profile-screen.js`, `public/profiles.css` | Chris, done |
 | "Elijah is typing" | `public/together.js` | Free, on [the to-do list](https://github.com/johngottikarate/DoneYungTV/issues/14) |
+
+**Stay in sync.** Elijah asked for this: friends in one chat who watch the same live channel see the same moment. It's on by default. K, or the button under **In your chat**, turns it on or off for your own TV. The panel says "Getting in sync..." and then "In sync with you".
+
+- **Why it's needed:** every TV starts a YouTube live stream at its own spot. In tests that was 1 to 5 seconds apart.
+- **How:** `public/sync.js`. Once a second the TVs tell each other how far in the stream they are, over the direct connection. How long a message takes is measured too, so the clocks of the PCs don't have to agree. The TV that's ahead plays at three quarters of the speed until the other one is there too. For 3 seconds apart that takes about 12 seconds, and you can hear it.
+- **More than 8 seconds behind:** that TV starts the stream again, which puts it back near live. At most once every 2 minutes.
+- **What doesn't work on our streams:** most of them ignore jumping to another spot, and after a pause of a few seconds many go back to live by themselves. Playing slower worked on all ten.
+- **Our own videos:** only while you watch along (J). Then your TV jumps to where theirs is when it's more than a second off.
+- **A friend's shared screen** (Go live) isn't touched. That's already live.
+- **Ads:** YouTube can show one of you an ad and not the other. During it nothing happens, and after it you get back in sync.
+- **Both TVs need this version** and the direct connection. Through the shared folder it's too slow.
+- **Tested** with two muted copies on one PC, on 102, 105, 106 and 113: from 1 to 9 seconds apart to less than half a second, usually under 0.1. Also a TV that stood still for 12 seconds, turning it off and on, and 112 while watching along. Three TVs, ads and slow connections only in the unit tests. **Not tried:** two homes, and a real ad.
 
 **Go live.** Chris wanted to share what's on a PC with friends, the way Discord does. L, the button in the guide's bottom row, or **Go live** in the Watch Together panel opens Chrome's own "choose what to share" window. Friends get "Chris is live. Press J to watch", and the stream is a channel in their guide while it's on, from 901 up. L twice, **Stop**, or closing the shared window ends it.
 
@@ -476,6 +489,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `lib/together.js`, `public/together.js` | Watching together: finding each other through the shared folder, then the direct connection |
 | `public/reactions.js`, `public/reactions.css`, `public/sounds.js` | Quick reactions and chat sounds |
 | `public/chat.js` | Who is in the chat with you: invites, asking to join, accept and decline |
+| `public/sync.js` | Watching the same moment of a live channel |
 | `public/golive.js` | Going live: sending your screen to friends, watching theirs, and their channels |
 | `public/friends.js` | The friends list: who added who, and since when |
 | `public/people.js` | The Friends tab: friends, requests, search and username |

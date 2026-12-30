@@ -139,6 +139,8 @@ Add friends, see what they are watching, join them, and write to each other whil
 
 For a **profile picture**, press W and click the square with your letter. Pick an original Xbox 360 picture, a PS3 picture, or a photo from your PC.
 
+**Stay in sync:** when you're in a chat and on the same live channel, the TVs line up by themselves, so you see the same moment. The one that's ahead plays a little slower until the other one is there too. Press K to turn that off or on.
+
 **Go live:** press L to share a window or your screen with friends, like a game or a home movie. Pick what to share and turn on the sound there. Friends press J to watch, or find you in the guide from channel 901 up. Press L twice to stop. It goes straight from your PC to theirs, for at most 5 people at a time, so a fast upload helps. Some video players protect their picture, and those show up black.
 
 ### Profiles and reviews
@@ -247,7 +249,7 @@ Click the picture to see what's on, with its description and the icons for the g
 | C | Open the guide with the genres | Genres |
 | Esc | Hide the banner | Back to TV |
 
-Anywhere: P previous channel, M mute, + and - volume (or click the speaker in the banner, then click or drag the bar, or use the arrow keys), F full screen, V picture format, Z screen size, W watch together, L go live, J invite, accept or watch along, N decline, A friends, U your profile, Y rate and review, H favorite, D get an update that's ready, R reactions, S old TV look, T settings, O power off.
+Anywhere: P previous channel, M mute, + and - volume (or click the speaker in the banner, then click or drag the bar, or use the arrow keys), F full screen, V picture format, Z screen size, W watch together, K stay in sync, L go live, J invite, accept or watch along, N decline, A friends, U your profile, Y rate and review, H favorite, D get an update that's ready, R reactions, S old TV look, T settings, O power off.
 
 Very short programs share a cell in the guide, shown like "Superman: 2 episodes" or "Duck and Cover +1". Left and Right still step through each one, and clicking picks the one under the mouse.
 
