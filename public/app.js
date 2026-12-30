@@ -10,6 +10,7 @@ import { createFriends, howLong } from './friends.js';
 import { createPeopleScreen } from './people.js';
 import { MAX_NAME } from './names.js';
 import { NAME } from './brand.js';
+import { logo as ourLogo } from './logo.js';
 import { genreName, genreOf, genresOf } from './genres.js';
 import { createPictures, isPhoto, pictureOf, readPicture } from './pictures.js';
 import { createCopies, createCounter, createProfile } from './profiles.js';
@@ -30,6 +31,7 @@ const ROWS = 5; //              ...and five channels
 const PALETTE = ['#ff8a1f', '#5aa9ff', '#4fc36b', '#e2483d', '#ffd23f', '#c86bff', '#35c9c0'];
 
 document.title = NAME; // also the name of the window
+$('logo').innerHTML = ourLogo();
 const saved = JSON.parse(localStorage.getItem('oldschool-tv') ?? '{}');
 const settings = { channel: null, volume: 0.7, format: 'fit', scanlines: false, name: '', lastName: '', picture: '', photo: '', size: 'classic', shape: 'keep', edges: saved.size === 'crt' ? 'medium' : 'none', ...saved };
 const save = () => localStorage.setItem('oldschool-tv', JSON.stringify(settings));

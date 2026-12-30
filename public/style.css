@@ -80,6 +80,16 @@ body.idle { cursor: none; }
 }
 [data-screen="guide"] #guide, [data-screen="details"] #details, [data-screen="settings"] #settings, [data-screen="friends"] #friends, [data-screen="startup"] #startup { display: block; }
 
+/* ---- our logo (logo.js), in the strip above every menu. Never over a show: nothing may cover YouTube's player ---- */
+#logo { position: absolute; z-index: 2; right: 4.4rem; top: .5rem; height: 3.1rem; pointer-events: none; }
+[data-screen="tv"] #logo, [data-screen="off"] #logo { display: none; }
+#logo svg { display: block; height: 100%; overflow: visible; }
+#logo text { font: italic 900 38px "Arial Black", Impact, sans-serif; stroke: var(--black); stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
+#logo .name { fill: url(#logo-name); } #logo .tv { fill: url(#logo-tv); }
+#logo .swoosh { fill: url(#logo-swoosh); } #logo .star { fill: var(--text); }
+#logo .light { stop-color: var(--text); } #logo .blue { stop-color: var(--edge); } #logo .yellow { stop-color: var(--status); }
+#logo .pale { stop-color: var(--select-edge); } #logo .orange { stop-color: var(--select); } #logo .dark { stop-color: var(--select-dark); }
+
 .status { position: absolute; background: var(--black); color: var(--status); }
 .logo { display: grid; place-items: center; overflow: hidden; }
 .logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
