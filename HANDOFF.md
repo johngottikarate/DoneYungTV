@@ -21,6 +21,17 @@ From Elijah: **the textures are shared, so it all stays one UI. When one gets up
 - **`npm test` checks this.** It fails if a new screen brings its own colors (`test/look.test.js`).
 - **Tidied up by Chris:** the see-through panel color is now `var(--panel-clear)`, and the orange highlight is `var(--highlight)` with `var(--select-edge)` around it. Every screen shares them, and Watch Together uses them too.
 
+### Looks: Original and Frutiger Aero
+
+Elijah asked for a choice of looks. It's **Look** in Settings. Original is the default, and each person picks their own.
+
+- **A look is the shared colors with other values,** plus rounder or squarer shapes. It's all in `public/looks.css`. The original stays in `public/style.css`.
+- **Made a new screen?** Use the shared colors and the `cell` class, and it follows every look. Then try it in both.
+- **Added a shared color?** Give it a value in every look too. `npm test` fails if one is missing.
+- **A third look:** add its name to `LOOKS` in `public/app.js` and its colors to `public/looks.css`.
+
+**The logo** at the top right of the menus is drawn from the app's name (`public/logo.js`), so a new name gives a new logo. It isn't shown over a full-screen show, because nothing may cover YouTube's player.
+
 ## New since you stopped
 
 Your `youtube-channels` branch is in `main`, under your name. These were built on top of it:

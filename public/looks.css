@@ -1,0 +1,90 @@
+/*
+ * The other looks you can pick in Settings, Look. Without one you see the original: style.css.
+ * A look is the same shared colors with other values, and then only shapes. No screen gets a color
+ * of its own here either, so a look always changes every screen at once.
+ */
+
+/* ---- Frutiger Aero: sky, water, grass, glass and bubbles, like 2007 ---- */
+:root[data-look="aero"] {
+  --bg: #1787d4;
+  --panel: #0b5a9c;
+  --panel-clear: #0a5597c7;
+  --cell: linear-gradient(180deg, #58b7ee, #2389d0 47%, #0b67ae 51%, #1f8fd8); /* a glossy button: light above, dark from the middle */
+  --edge: #b5e6ff;
+  --select: #55b41a;
+  --select-dark: #2f7d06;
+  --select-edge: #f3ffd2;
+  --highlight: linear-gradient(180deg, #a5e052, #5fb71d 47%, #37890a 51%, #67c022);
+  --text: #ffffff;
+  --dim: #cdeafb;
+  --status: #f0ffa3;
+  --black: #064374;
+  --name-block: linear-gradient(180deg, #ffffff4d, #ffffff14 47%, #ffffff00 51%), linear-gradient(90deg, #0a5597e0, #0a559799);
+  --sheen: linear-gradient(180deg, #ffffff59, #ffffff1a 1.9rem, #ffffff00 2rem); /* the light on top of glass */
+  --shade: 0 .1rem .25rem #003a66cc; /* under all text, so it reads on the bright background */
+  --glow: 0 0 1rem #d8ff8ab3;
+  --lift: 0 .25rem .8rem #00356466, inset 0 0 .5rem #ffffff40;
+  --swirl:
+    /* bubbles: a rim that is lighter at the edge, with a spot of light in it */
+    radial-gradient(circle at 5.1rem 30.6rem, #ffffffd9 0 .25rem, #ffffff00 .75rem),
+    radial-gradient(circle at 6rem 32rem, #ffffff0d 0 1.9rem, #ffffff73 2.45rem, #ffffff00 2.6rem),
+    radial-gradient(circle at calc(100% - 3.4rem) 14.4rem, #ffffffd9 0 .3rem, #ffffff00 .9rem),
+    radial-gradient(circle at calc(100% - 2.2rem) 16rem, #ffffff0d 0 2.3rem, #ffffff73 3rem, #ffffff00 3.15rem),
+    radial-gradient(circle at calc(100% - 7.5rem) calc(100% - 3.6rem), #ffffffd9 0 .2rem, #ffffff00 .6rem),
+    radial-gradient(circle at calc(100% - 6.9rem) calc(100% - 2.8rem), #ffffff0d 0 1.2rem, #ffffff80 1.65rem, #ffffff00 1.8rem),
+    radial-gradient(circle at 30% 1.6rem, #ffffff0d 0 .8rem, #ffffff66 1.1rem, #ffffff00 1.2rem),
+    radial-gradient(circle at 35% 2.7rem, #ffffff0d 0 .45rem, #ffffff66 .65rem, #ffffff00 .75rem),
+    /* a band of light through the sky, and hills of grass */
+    radial-gradient(90% 26% at 70% 12%, #c9f4ff80, #ffffff00 72%),
+    radial-gradient(120% 60% at -20% 70%, #ffffff00 58%, #ffffff33 61%, #ffffff00 70%),
+    radial-gradient(75% 17% at 14% 104%, #8edb35 0, #4da814 70%, #4da81400 100%),
+    radial-gradient(85% 14% at 88% 105%, #b4ec5a 0, #62bb1f 70%, #62bb1f00 100%),
+    linear-gradient(180deg, #0c62b4, #1c93df 45%, #55c4ee 82%, #a8ecf5);
+}
+
+[data-look="aero"] #tv { text-shadow: var(--shade); }
+[data-look="aero"] #logo text { stroke-width: 4px; }
+
+/* Rounder, and glass instead of flat boxes. In the guide a program that goes on past the edge has a
+   round end there, where the original has a point. */
+[data-look="aero"] .cell { clip-path: none; border-radius: .7rem; }
+[data-look="aero"] .cell::before { border-radius: inherit; }
+[data-look="aero"] .cell.from-before { border-top-left-radius: 1.8rem; border-bottom-left-radius: 1.8rem; }
+[data-look="aero"] .cell.goes-on { border-top-right-radius: 1.8rem; border-bottom-right-radius: 1.8rem; }
+[data-look="aero"] .cell.on { box-shadow: var(--glow); }
+[data-look="aero"] .cell .part { margin: 0 .6rem; border-radius: .2rem; }
+
+[data-look="aero"] :is(.status, .about, .panel, .genres),
+[data-look="aero"] #startup :is(header, ol, .streams),
+[data-look="aero"] :is(#toast, #volume, #reactions, #entry, #notice, #log) {
+  background: var(--sheen), var(--panel-clear); border-radius: 1.2rem; box-shadow: var(--lift);
+}
+[data-look="aero"] #guide .about, [data-look="aero"] #friends .about { background: var(--sheen), var(--panel-clear); }
+[data-look="aero"] #guide .about, [data-look="aero"] #friends .about { padding: .5rem 1rem; }
+[data-look="aero"] #profile header { border-radius: 1.2rem; box-shadow: var(--lift); }
+[data-look="aero"] #profile header .banner, [data-look="aero"] #profile .has-banner::before { border-radius: inherit; }
+[data-look="aero"] .panel { overflow: hidden; }
+[data-look="aero"] .panel header, [data-look="aero"] #profile nav { background: var(--name-block); }
+[data-look="aero"] #startup .meter { border-radius: 1rem; background: var(--black); } [data-look="aero"] #startup .meter i { border-radius: .7rem; background: var(--highlight); }
+[data-look="aero"] :is(.chan, .who, .item, .friend-name, .friend-more) { border-radius: .9rem; }
+[data-look="aero"] #details li i { border-radius: .7rem; background: var(--panel-clear); }
+[data-look="aero"] #details .logo, [data-look="aero"] #banner .side { border-radius: 1.2rem; background: var(--sheen), var(--black); }
+[data-look="aero"] :is(#together h2, #together h3) { border-radius: 1rem; background: var(--name-block); }
+[data-look="aero"] :is(input, textarea) { border-radius: 1rem; }
+[data-look="aero"] :is(.streams i, #startup li i) { border-radius: 50%; }
+[data-look="aero"] .face { border-radius: 50%; } [data-look="aero"] #profile header .face { border-radius: 1.4rem; }
+
+/* The round glass buttons. */
+[data-look="aero"] .icons button { color: var(--text); background: var(--cell); border-color: var(--edge); border-radius: 50%; box-shadow: var(--lift); }
+[data-look="aero"] .icons button.genre { border-radius: 2.2rem; padding-left: 1.3rem; }
+[data-look="aero"] .icons button.on { background: var(--highlight); border-color: var(--select-edge); box-shadow: var(--glow); }
+[data-look="aero"] .icons .count { border-radius: 1rem; text-shadow: none; }
+[data-look="aero"] :is(#together, #volume, #reactions, #gifs, #pics) button:not(.cell, .friend-name, .me) { border-radius: 1.1rem; }
+[data-look="aero"] #volume button:hover, [data-look="aero"] #together .tile { background: var(--cell); }
+[data-look="aero"] :is(#pics, #gifs) button img { border-radius: .8rem; }
+[data-look="aero"] #volume i { border-radius: .7rem; }
+[data-look="aero"] #volume i:not(.lit) { background-color: var(--black); }
+[data-look="aero"] #guide .mode [data-restart] { border-radius: 1rem; text-shadow: none; }
+
+/* The banner over a show: a sheet of glass. */
+[data-look="aero"] #banner::before { background: var(--sheen), var(--panel); opacity: .93; }

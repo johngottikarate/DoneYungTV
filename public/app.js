@@ -33,7 +33,7 @@ const PALETTE = ['#ff8a1f', '#5aa9ff', '#4fc36b', '#e2483d', '#ffd23f', '#c86bff
 document.title = NAME; // also the name of the window
 $('logo').innerHTML = ourLogo();
 const saved = JSON.parse(localStorage.getItem('oldschool-tv') ?? '{}');
-const settings = { channel: null, volume: 0.7, format: 'fit', scanlines: false, name: '', lastName: '', picture: '', photo: '', size: 'classic', shape: 'keep', edges: saved.size === 'crt' ? 'medium' : 'none', ...saved };
+const settings = { channel: null, volume: 0.7, format: 'fit', scanlines: false, name: '', lastName: '', picture: '', photo: '', size: 'classic', look: 'original', shape: 'keep', edges: saved.size === 'crt' ? 'medium' : 'none', ...saved };
 const save = () => localStorage.setItem('oldschool-tv', JSON.stringify(settings));
 
 let stations = [];
@@ -548,6 +548,8 @@ let lastStartup = null;
 const invitation = () => (cloud.drive
   ? 'You\'re invited to our shared shows. Google Drive is on, so one thing is left.</p><p>1. Press Enter. The shared folder opens in your browser.</p><p>2. Does Google say you need access? Click Request access, and wait for the yes in your email.</p><p>3. Click the folder\'s name at the top, then Organize, Add shortcut, My Drive.</p><p>The shows then turn up here by themselves.'
   : 'You\'re invited to our shared shows. They come through Google Drive, which is free.</p><p>1. Press Enter. The Google Drive page opens in your browser. Install it, and sign in with your own Google account.</p><p>2. Come back here for the last step.</p><p>You can watch TV and add your own shows in the meantime.');
+const LOOKS = { original: 'Original', aero: 'Frutiger Aero' }; // looks.css
+const lookNow = () => (Object.hasOwn(LOOKS, settings.look) ? settings.look : 'original');
 const SETTINGS = [
   ['Internet', () => (internet.chosen ? 'Offline' : 'Automatic'), async () => {
     internet = { ...internet, chosen: !internet.chosen };
@@ -558,11 +560,14 @@ const SETTINGS = [
     ? 'Offline mode is on. The TV only plays videos on this PC and leaves the internet alone. That also means no updates.'
     : 'The TV uses the internet when there is some. Without it, offline mode turns itself on, and back off when the internet returns.')],
   ['Shared cloud', () => (internet.mode === 'offline' ? 'Offline' : cloud.found ? 'On' : 'Not set up'), async () => { await order('/api/cloud'); await loadLineup(); if (screen === 'settings') drawSettings(); }, () => (cloud.found
-    ? `${cloud.videos} video${cloud.videos === 1 ? '' : 's'}${cloud.reading ? `, reading ${cloud.reading} more` : ''}. Drop mp4s in the "${esc(cloud.name)}" folder on your desktop, inside a channel folder like "101 Cartoons". They show up on everyone\'s TV.`
+    ? `${cloud.videos} video${cloud.videos === 1 ? '' : 's'}${cloud.reading ? `, reading ${cloud.reading} more` : ''}. Drop mp4s in the "${esc(cloud.name)}" folder on your desktop, inside a channel folder like "201 Cartoons". They show up on everyone\'s TV.`
     : cloud.shortcut ? 'Almost there. The shortcut is in your Google Drive, but the folder isn\'t open to the TV yet.</p><p>1. Press Enter. The shared folder opens in a window of its own.</p><p>2. Do you see the shows in there? Close that window. They turn up here in a moment.</p><p>Does it say you have no access? Then ask whoever shared the folder to add your Google account as Editor.'
     : cloud.invited ? invitation()
     : cloud.drive ? 'Google Drive is on, but the shared folder isn\'t in it yet. If someone shared one with you, open Google Drive on the web and add a shortcut to it. If not, press Enter to make it, then share it.'
       : 'Share channels through a free Google Drive folder. They stream, so they don\'t fill this PC. The steps are in HANDOFF.md.')],
+  ['Look', () => LOOKS[lookNow()], () => { const all = Object.keys(LOOKS); settings.look = all[(all.indexOf(lookNow()) + 1) % all.length]; applySettings(); save(); }, () => (lookNow() === 'aero'
+    ? 'Frutiger Aero: blue sky, green grass, glass and bubbles, like computers around 2007. Press Enter to go back to the original look.'
+    : 'The original look, like satellite TV in the 2000s. Press Enter for Frutiger Aero: bright, round and glossy. It only changes your own TV.')],
   ['Picture', () => FORMATS[settings.format], () => openSettings(PICTURE), () => 'Picture shape, fitting a CRT or another screen, and the old TV look.'],
   ['Watch together', () => settings.name || 'Off', () => { if (settings.name) { Object.assign(settings, { name: '', lastName: settings.name }); save(); shareState(); } else if (settings.lastName) { settings.name = settings.lastName; save(); shareState(); } else openFriends(); }, () => (settings.name
     ? `On, as ${esc(settings.name)}. Your friends can see what you watch, invite you and ask to join you. Others with the shared folder can find you by your username. Press Enter to turn it off. Your username stays yours.`
@@ -1089,6 +1094,7 @@ function applySettings() {
   youtube.setSound(settings.volume, video.muted);
   video.dataset.format = settings.format;
   $('scanlines').hidden = !settings.scanlines;
+  document.documentElement.dataset.look = lookNow();
   setScreen(tv, settings);
   fitYouTube();
 }

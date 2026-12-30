@@ -78,6 +78,10 @@ With no internet, the TV plays only the videos on this PC. It switches by itself
 
 This is about your PC's connection. A YouTube stream being offline is separate: only that channel disappears.
 
+### Looks
+
+Press T for Settings, go to **Look** and press Enter. Original is the satellite TV look. Frutiger Aero is bright, round and glossy. It only changes your own TV.
+
 ### Updates
 
 `npm start` and the shortcut get the newest version from GitHub at startup, show what changed, and restart into it. It only does this on the `main` branch, and it never overwrites your own changes: if they clash, it says so and starts the version you have. It doesn't update in offline mode. To skip it, run `node server.js` instead.

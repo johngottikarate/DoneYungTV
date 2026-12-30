@@ -13,7 +13,7 @@ const BEFORE = new Set(['tv', 'picture', 'video', 'youtube', 'testcard', 'notice
 export function ownColors(css, isMain) {
   const found = [];
   for (const [, selector, body] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    if (selector.trim() === ':root') continue; // the shared colors themselves
+    if (/^:root(\[data-look="\w+"\])?$/.test(selector.trim())) continue; // the shared colors themselves, and their values in another look
     const ids = [...selector.matchAll(/#([a-z][\w-]*)/gi)].map((m) => m[1]);
     if (isMain && ids.every((id) => BEFORE.has(id))) continue;
     for (const [color] of body.matchAll(OWN_COLOR)) found.push(`${selector.trim()} uses ${color}`);
@@ -26,6 +26,14 @@ test('one look: new screens use the shared colors, not their own', () => {
     const found = ownColors(readFileSync(new URL(file, PUBLIC), 'utf8'), file === 'style.css');
     assert.deepEqual(found, [], `${file}: use the shared colors at the top of style.css, like var(--edge), or add a new one there. See "The rule: one look" in HANDOFF.md.`);
   }
+});
+
+test('every look has its own value for the shared colors, and changes nothing without being picked', () => {
+  const css = readFileSync(new URL('looks.css', PUBLIC), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const names = (text) => new Set([...text.matchAll(/(--[a-z-]+):/g)].map((m) => m[1]));
+  const shared = names(readFileSync(new URL('style.css', PUBLIC), 'utf8').match(/:root \{([\s\S]*?)\n\}/)[1]);
+  for (const [, look, body] of css.matchAll(/:root\[data-look="(\w+)"\] \{([\s\S]*?)\n\}/g)) for (const name of shared) assert.ok(names(body).has(name), `${look} has no ${name}`);
+  for (const [, selector] of css.matchAll(/([^{}]+)\{[^{}]*\}/g)) for (const one of selector.trim().split(/,(?![^(]*\))/)) assert.match(one.trim(), /^(:root)?\[data-look="\w+"\]/);
 });
 
 test('one look: the check notices a screen with its own colors', () => {

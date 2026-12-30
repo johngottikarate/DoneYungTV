@@ -163,13 +163,13 @@ body.idle { cursor: none; }
 #guide .mode { position: absolute; left: 4.4rem; right: 4.4rem; top: 45.2rem; display: flex; justify-content: center; gap: 1rem; color: var(--status); } #guide .mode [data-restart] { flex: none; color: var(--black); background: var(--status); }
 #settings h1 { position: absolute; left: 23.7rem; top: 4.4rem; font-size: 2rem; font-weight: 500; }
 #settings ol { position: absolute; left: 4.4rem; top: 19.2rem; width: 18rem; padding: 0; list-style: none; }
-#settings li { height: 3.4rem; }
-#settings .cell { position: relative; width: 100%; height: 3.1rem; justify-content: space-between; --r: .7rem; padding-right: 1.2rem; }
+#settings li { height: 2.95rem; }
+#settings .cell { position: relative; width: 100%; height: 2.75rem; justify-content: space-between; --r: .7rem; padding-right: 1.2rem; }
 .cell em { font-style: normal; color: var(--status); } .cell.on em { color: #fff; }
 #settings .panel { position: absolute; left: 23.6rem; top: 8.6rem; width: 36rem; height: 34rem; background: var(--panel-clear); border: .15rem solid var(--edge); }
 #settings .panel header { display: flex; justify-content: space-between; padding: .4rem 1rem; background: var(--black); color: var(--status); }
 #settings .panel p { margin: 1rem; line-height: 1.4; }
-#settings .cell span { line-height: 1.45; }
+#settings .cell span { line-height: 1.45; margin: 0; }
 /* Two columns, and if there are ever too many streams the list scrolls: it never leaves the box. */
 #settings .panel { display: flex; flex-direction: column; }
 #settings .streams { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--edge) var(--black); margin: .5rem 1rem 1rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; column-gap: 1.2rem; font-size: 1.05rem; }
@@ -208,6 +208,7 @@ body.idle { cursor: none; }
 .streaming #banner .more p { -webkit-line-clamp: 3; }
 .streaming:not([data-screen="tv"]) #picture { width: max(15.3rem, 200px); height: max(11.5rem, 200px); }
 .streaming #details ol, .streaming #settings ol { top: calc(5rem + max(11.5rem, 200px)); }
+.streaming #settings ol { top: min(calc(5rem + max(11.5rem, 200px)), 24.4rem); } /* all eight rows fit, also at 640x480 */
 .streaming #details .logo { top: 37.6rem; }
 .streaming.too-small:not([data-screen="tv"]) #picture { visibility: hidden; }
 
