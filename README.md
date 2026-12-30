@@ -193,7 +193,7 @@ Videos need to be mp4s with H.264 video and AAC audio, because the browser does 
 
 ## Controls
 
-Click the picture to open the guide. Click any program to watch it: one that is on now joins in progress, and a later one plays from the start. Right-click a program for its details.
+Click the picture to see what's on, with its description and the icons for the guide and everything else. Click again to hide it. In the guide, click any program to watch it: one that is on now joins in progress, and a later one plays from the start. Right-click a program for its details.
 
 | Key | Watching | In the guide |
 | --- | --- | --- |

@@ -213,13 +213,16 @@ const youtube = createYouTube($('youtube'), {
     setNotice('This program cannot be shown. (721)', code == null ? 'YouTube did not answer. Check your internet connection.' : `YouTube could not play this stream. It may have ended or moved. (${code})`);
   },
 });
-// Clicking YouTube's player hands it the keyboard. Take it back so the remote keeps working.
+// Clicking YouTube's player pauses it and hands it the keyboard. Nothing may cover the player to stop
+// that, so take the keyboard back, start it again, and do what a click on any other picture does.
 addEventListener('blur', () => setTimeout(() => {
   if (document.activeElement?.closest?.('#youtube') == null) return;
   document.activeElement.blur();
   window.focus();
+  if (document.hidden) return; // it was one of YouTube's own links, and that page is open now
+  youtube.clicked();
   allowSound();
-  showBanner(false);
+  if (screen === 'tv') press('info');
 }, 200));
 
 video.addEventListener('loadedmetadata', () => {
@@ -988,7 +991,7 @@ tv.addEventListener('click', (e) => {
   if (hit('category')) return setCategory(hit('category'));
   if (hit('tune')) { show('tv'); return tune(station(hit('tune'))); }
   if (hit('channel')) { pointAt(e.target.closest('[data-channel]'), e.clientX); return guideSelect(); }
-  if (e.target.closest('#picture')) return screen === 'tv' ? openGuide() : show('tv');
+  if (e.target.closest('#picture')) return screen === 'tv' ? press('info') : show('tv');
 });
 guideEl.addEventListener('mousemove', (e) => {
   const cell = e.target.closest('[data-channel]');

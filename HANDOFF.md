@@ -312,6 +312,7 @@ These came up while building the proof of concept. They can change.
 - **Nothing is locked to its time slot.** Stations run on the PC's clock, but any episode can be played from the start at any time.
 - **No "click to start" screen.** Whatever is on starts playing when the page opens. Browsers can block sound until the first key or click, so it starts silent where that happens.
 - **No on-screen remote.** We tried one and it looked bad. Control is by clicking programs and using the arrow keys.
+- **Clicking the picture shows what's on,** with the description and the icons, and a second click hides it. It used to open the guide, which is now the first icon. YouTube's player takes the click for itself and pauses, so the app starts it again (`clicked` in `public/youtube.js`).
 
 One suggestion we haven't talked about: keep the real DirecTV and network logos out of the app, since they're trademarks and the repo is public.
 
