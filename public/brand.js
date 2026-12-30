@@ -4,9 +4,9 @@
 // Once that's in main, the update gives everyone the new name: the window, the desktop icon
 // and the .exe for a friend. See "Renaming the app" in HANDOFF.md.
 
-export const NAME = "Oldschool UI";
+export const NAME = "DoneYungTv";
 /** Names it had before, newest first. */
-export const BEFORE = [];
+export const BEFORE = ["Oldschool UI"];
 /** The shared Google Drive folder, when the app makes a new one. An existing one can have any name. */
 export const FOLDER = "Oldschool TV";
 

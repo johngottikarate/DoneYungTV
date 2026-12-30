@@ -14,11 +14,11 @@ cd oldschool-ui
 npm start
 ```
 
-Open <http://localhost:4206>. It runs its startup checks and opens the guide, with your last channel in the small picture. Pick a show and press Enter to watch it. On Windows, this also puts an **Oldschool UI** shortcut on your desktop, so next time you can just double-click that. Nine stations (channels 102 to 110) are YouTube live streams, so there's something on right away. You need an internet connection for those.
+Open <http://localhost:4206>. It runs its startup checks and opens the guide, with your last channel in the small picture. Pick a show and press Enter to watch it. On Windows, this also puts a **DoneYungTv** shortcut on your desktop, so next time you can just double-click that. Nine stations (channels 102 to 110) are YouTube live streams, so there's something on right away. You need an internet connection for those.
 
 ### For a friend: one file
 
-On Windows, `npm run friend -- <link to your shared Google Drive folder>` makes `dist/Oldschool UI Setup.exe`. Your friend opens it and has the TV, without installing Node.js or Git. It also makes a **My TV Shows** folder for their own mp4s, and helps them into the shared folder. The link is inside the file, so only send it to people you want in there.
+On Windows, `npm run friend -- <link to your shared Google Drive folder>` makes `dist/DoneYungTv Setup.exe`. Your friend opens it and has the TV, without installing Node.js or Git. It also makes a **My TV Shows** folder for their own mp4s, and helps them into the shared folder. The link is inside the file, so only send it to people you want in there.
 
 ### Sound when it opens
 
@@ -104,7 +104,7 @@ The shared cloud is a Google Drive folder named **Oldschool TV**. The app finds 
 
 **From then on**
 
-The next time the TV starts, it puts an **Oldschool TV** folder on your desktop (on Windows). Drop mp4s in there, inside a channel folder like `101 Cartoons`. They show up on everyone's TV once they've uploaded. An mp4 dropped in without a channel folder plays on channel 100, New Videos.
+The next time the TV starts, it puts an **Oldschool TV** folder on your desktop (on Windows). Drop mp4s in there, inside a channel folder like `201 Cartoons`. They show up on everyone's TV once they've uploaded. An mp4 dropped in without a channel folder plays on channel 100, New Videos.
 
 - **Space:** a Google account comes with up to 15 GB free, shared with its Gmail and Photos. Each video counts against whoever added it, so two people have up to 30 GB. As a rough guess, 15 GB is 60 to 100 half-hour episodes at 480p.
 - **Deleting** a video there removes it for everyone.

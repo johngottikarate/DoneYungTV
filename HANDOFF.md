@@ -25,7 +25,7 @@ From Elijah: **the textures are shared, so it all stays one UI. When one gets up
 
 Your `youtube-channels` branch is in `main`, under your name. These were built on top of it:
 
-- **It's a desktop app now.** The next time you run `npm start` and open the page, it puts an **Oldschool UI** shortcut on your desktop. After that, double-click it: the TV opens in its own window, with no terminal. This is Windows only so far.
+- **It's a desktop app now.** The next time you run `npm start` and open the page, it puts a **DoneYungTv** shortcut on your desktop. After that, double-click it: the TV opens in its own window, with no terminal. This is Windows only so far.
 - **A volume selector** (Chris asked for it). The speaker in the channel banner opens the volume bar. Click or drag it, scroll on it, or use the arrow keys. Enter or Esc closes it, and it closes by itself after 6 seconds. The small speaker in the bar mutes. The +, - and M keys work like before. On YouTube channels the picture moves up for it, so it never covers the player.
 - **A startup screen that does real work.** It checks this PC's internet, updates, your videos, any web links, every YouTube stream and the guide, and shows each result as it comes in. After it, the guide opens first (Chris asked for that), with the last channel in the small picture. Turning the TV off and on with O still goes straight to the channel.
 - **Offline mode.** With no internet, the TV plays only the videos on this PC, and it switches back by itself. You can also turn it on in the new Settings screen (press T).
@@ -295,7 +295,7 @@ The "No" rows are only things we haven't built. Any of them is fair game if you 
 
 What works now, all described in the [README](README.md#add-a-station):
 
-- **A folder of mp4s** in `media/`, named like `101 Cartoons`.
+- **A folder of mp4s** in `media/`, named like `201 Cartoons`.
 - **A file in `stations/`** that lists web links, named like `202 Movie Vault.json`. The README has an example to copy.
 - **A YouTube live stream**, also a file in `stations/`. See [the YouTube channels](#the-youtube-live-streams-102-to-110).
 
@@ -356,11 +356,11 @@ This replaces the synced folder idea. One free Google Drive folder feeds channel
 - **The project on GitHub** can be renamed too. GitHub sends our `git` copies on to the new name, and a TV that came as an .exe uses the project's number, which never changes. Two things to avoid: don't make a new project with the old name, and don't delete this one.
 - **A .exe that was already sent** still says the old name on the file itself. The TV it installs gets the new one.
 - **The TV has to start once** to get an update. One that stays on says there's an update, and keeps the old version until someone restarts it.
-- **Tested** with a pretend rename on two copies on one PC, both from the version before this one or a fresh .exe: window, icons, shared folder, and own shows still there. The project on GitHub hasn't really been renamed yet.
+- **Tested** with a pretend rename on two copies on one PC, both from the version before this one or a fresh .exe: window, icons, shared folder, and own shows still there. The app went from Oldschool UI to DoneYungTv on December 30, 2026. The project on GitHub still has its old name.
 
 ## One .exe for a friend
 
-`npm run friend -- <link to the shared folder>` makes `dist/Oldschool UI Setup.exe`, about 35 MB. A friend opens it, and that's all they need: no Node, no Git, no administrator.
+`npm run friend -- <link to the shared folder>` makes `dist/DoneYungTv Setup.exe`, about 35 MB. A friend opens it, and that's all they need: no Node, no Git, no administrator.
 
 - **Never put the .exe or the link in this project.** The link to our Drive folder is inside the file, and this project is public. Git ignores `dist/` and every `.exe`.
 - **What it does:** unpacks to `%LOCALAPPDATA%\My TV App`, starts the TV, and puts it on the desktop. Opening it again only starts the TV.
