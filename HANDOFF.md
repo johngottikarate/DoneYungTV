@@ -325,12 +325,25 @@ This replaces the synced folder idea. One free Google Drive folder feeds channel
 - It works with a real Google Drive on both our PCs. On Chris's, the folder took a short while to appear after the shortcut was added.
 - **Can't see a channel?** Scroll down in the guide, since only five rows fit at once. To get app updates, close every window and browser tab that has the TV open, wait 15 seconds, and open it again.
 
+## Renaming the app
+
+`npm run rename -- "New Name"`, then `npm test`, then into `main`. That's all. The next time each TV starts, the update gives it the new name: the window, the icon on the desktop, and the name of the .exe for a friend.
+
+- **Never write the app's name in code.** It's only in `public/brand.js`. Import `NAME` from there. A test fails if the name turns up anywhere else.
+- **Nothing gets lost.** Settings, friends, usernames, profiles and shows are kept under names that never change, like `oldschool-tv` in the browser's storage. Please leave those as they are.
+- **Icons:** an icon that someone threw away stays away. One that's ours gets the new name, and the old one goes.
+- **The shared folder** can be renamed in Google Drive whenever we like, once every TV has this version. The app knows it by the `.together` folder in it. An older version only finds "Oldschool TV".
+- **The project on GitHub** can be renamed too. GitHub sends our `git` copies on to the new name, and a TV that came as an .exe uses the project's number, which never changes. Two things to avoid: don't make a new project with the old name, and don't delete this one.
+- **A .exe that was already sent** still says the old name on the file itself. The TV it installs gets the new one.
+- **The TV has to start once** to get an update. One that stays on for days keeps the old version until then.
+- **Tested** with a pretend rename on two copies on one PC, both from the version before this one or a fresh .exe: window, icons, shared folder, and own shows still there. The project on GitHub hasn't really been renamed yet.
+
 ## One .exe for a friend
 
-`npm run friend -- <link to the shared folder>` makes `dist/Oldschool TV Setup.exe`, about 35 MB. A friend opens it, and that's all they need: no Node, no Git, no administrator.
+`npm run friend -- <link to the shared folder>` makes `dist/Oldschool UI Setup.exe`, about 35 MB. A friend opens it, and that's all they need: no Node, no Git, no administrator.
 
 - **Never put the .exe or the link in this project.** The link to our Drive folder is inside the file, and this project is public. Git ignores `dist/` and every `.exe`.
-- **What it does:** unpacks to `%LOCALAPPDATA%\Oldschool UI`, starts the TV, and puts it on the desktop. Opening it again only starts the TV.
+- **What it does:** unpacks to `%LOCALAPPDATA%\My TV App`, starts the TV, and puts it on the desktop. Opening it again only starts the TV.
 - **Their own shows** go in **My TV Shows** in their user folder, with a link on their desktop. They only play on their TV. Folders there need no channel number: those play on channel 100.
 - **The way into the shared folder:** Settings opens on Shared cloud the first time, with the steps. Enter opens Google Drive's download page, and after that the folder itself. The file can't let anyone in by itself. Google asks the owner first, unless the folder is open to everyone with the link.
 - **Say yes as Editor.** As a Viewer they can watch, but friends, usernames and Watch Together need to write in the folder.
@@ -388,6 +401,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `public/profiles.js` | The data of a profile: what counts as watched, reviews, the copy for friends, and checking theirs |
 | `public/profile-screen.js`, `public/profiles.css` | The profile screen, and where you rate something |
 | `lib/gifs.js`, `public/gifs.js` | GIF search in the chat |
+| `public/brand.js`, `tools/rename.js` | The name of the app, and changing it |
 | `tools/friend-exe/` | Makes the .exe for a friend, and the small program that unpacks and starts it |
 | `lib/installed.js`, `lib/update-installed.js` | A TV that came as an .exe: its shows folder, its invite, and updates without git |
 | `lib/net.js` | Is this PC online? |

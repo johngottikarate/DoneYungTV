@@ -18,7 +18,7 @@ Open <http://localhost:4206>. It runs its startup checks and starts playing. On 
 
 ### For a friend: one file
 
-On Windows, `npm run friend -- <link to your shared Google Drive folder>` makes `dist/Oldschool TV Setup.exe`. Your friend opens it and has the TV, without installing Node.js or Git. It also makes a **My TV Shows** folder for their own mp4s, and helps them into the shared folder. The link is inside the file, so only send it to people you want in there.
+On Windows, `npm run friend -- <link to your shared Google Drive folder>` makes `dist/Oldschool UI Setup.exe`. Your friend opens it and has the TV, without installing Node.js or Git. It also makes a **My TV Shows** folder for their own mp4s, and helps them into the shared folder. The link is inside the file, so only send it to people you want in there.
 
 ### Sound when it opens
 
