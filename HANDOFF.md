@@ -102,6 +102,7 @@ Built December 29, 2026. Press W, type your name, and it's on. See what the othe
 | Trying it between two homes | It connects. What is left to try is on the [card](https://github.com/johngottikarate/oldschool-ui/issues/2) | Both |
 | GIF search | `lib/gifs.js`, `public/gifs.js` | Elijah, done |
 | Friends list | `public/friends.js` | Chris, done |
+| Profile pictures | `public/pictures.js` | Chris, done |
 | "Elijah is typing" | `public/together.js` | Free, on [the to-do list](https://github.com/johngottikarate/oldschool-ui/issues/14) |
 
 **Friends.** Everyone starts with an empty list, also the two of us, so we have to add each other once. Press W, then A to add whoever is there. They get a request and say yes or no. Until both said yes, the other TV only shows a name: no channel, no Join, no messages and no direct connection.
@@ -113,6 +114,16 @@ Built December 29, 2026. Press W, type your name, and it's on. See what the othe
 - **Not secret from the folder:** once you have a friend, what you watch is in your file in the shared folder. The app hides it from others, but someone with the folder could open the file.
 - **Both TVs need this version.** An older one doesn't know about friends and can't answer a request.
 - **Tested** with two copies on one PC: adding, yes, no, taking back, removing, restarting, and at 640x480. Not tried between our two homes.
+
+**Profile pictures.** Press W, then click the square with your letter, or **Pick a profile picture**. There are three sections: Xbox 360 (13 pictures), PS3 (15) and My photo. They show next to names, in friend requests and in the chat. Without one you get the first letter of your name.
+
+- **The console pictures aren't in this project,** because they belong to Microsoft and Sony and this project is public. The TV loads them from those companies' own servers. If a server stops, people see the letter instead.
+- **The 15 PS3 pictures are a pick, not a count.** Chris asked for the 15 most used, but nobody published numbers. The first six are ones people on a PS3 forum said they saw a lot, the rest are easy to recognize. To swap one, change its id in `PS3` in `public/pictures.js`.
+- **Only a code goes to the other TV,** like `x:2000b`, never a web address. Codes that aren't in our list are ignored.
+- **Your own photo** is cut to a square of 112 pixels in the browser before it's sent. That also leaves out what cameras add, like the place. At most 12000 characters, so it fits in one message.
+- **Who sees a photo:** the app shows it only to friends, and it isn't in the shared folder until you have added someone. After that it's in your file there, so someone with the folder could open it. A console picture shows to everyone you can add.
+- **Both TVs need this version** to see pictures.
+- **Tested** with two copies on one PC: all three sections, a photo before and after becoming friends, a file that isn't a picture, no picture, a picture that won't load, the TV turned off, and 640x480 and 1920x1080. Not tried between our two homes. The photos were handed to the page by a script, so the Windows window for picking a file still needs a try.
 
 **The sound and reactions.** R opens the row, Left and Right pick, and R or Enter sends. A reaction travels as a normal message like `:laugh:`, and shows on the screen instead of in the chat. One that takes over 2 minutes to arrive is skipped. If a message comes in at the same moment, it goes above the bar. Nobody has listened to how the sounds come across yet.
 
@@ -328,6 +339,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `lib/together.js`, `public/together.js` | Watching together: finding each other through the shared folder, then the direct connection |
 | `public/reactions.js`, `public/reactions.css`, `public/sounds.js` | Quick reactions and chat sounds |
 | `public/friends.js` | The friends list: who added who, and since when |
+| `public/pictures.js` | Profile pictures: the sections, the picker, and making a photo small |
 | `lib/gifs.js`, `public/gifs.js` | GIF search in the chat |
 | `lib/net.js` | Is this PC online? |
 | `lib/links.js` | Checks that web links to mp4s still work |

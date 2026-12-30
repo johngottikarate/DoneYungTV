@@ -117,9 +117,11 @@ Add friends, see what they are watching, join them, and write to each other whil
 6. Press R for a quick reaction, like a laugh or a wow. Left and Right pick one, and R or Enter sends it.
 7. Click GIF in the chat to search for a GIF, and click one to send it. **Modern** ones come from [Tenor](https://tenor.com), and **Old school** ones from [GifCities](https://gifcities.org). Neither needs an account. Nobody checks them for us, so an odd one can show up.
 
+For a **profile picture**, press W and click the square with your letter. Pick an original Xbox 360 picture, a PS3 picture, or a photo from your PC.
+
 A short sound plays when a message or reaction comes in. Turn it off in Settings, under Chat sounds.
 
-**What is shared:** your name, what you're watching, your messages, and your PC's internet address, so the two PCs can connect directly. Anyone with the shared folder can see your name. The app shows the rest only to friends. Once you have a friend, what you watch, and messages that can't go directly, are in a file in that folder, so someone with the folder could still open it. A public Google server is asked for that address. It's off until you type your name, and you can turn it off in Settings. If your networks don't allow a direct connection, messages go through the shared folder and take longer. Your GIF searches go to Tenor or GifCities, and both TVs load the GIFs you send from there.
+**What is shared:** your name, what you're watching, your messages, and your PC's internet address, so the two PCs can connect directly. Anyone with the shared folder can see your name, and your Xbox 360 or PS3 picture if you picked one. The app shows the rest only to friends, also your own photo. Once you have added someone, your photo, what you watch, and messages that can't go directly, are in a file in that folder, so someone with the folder could still open it. A public Google server is asked for that address. It's off until you type your name, and you can turn it off in Settings. If your networks don't allow a direct connection, messages go through the shared folder and take longer. Your GIF searches go to Tenor or GifCities, and both TVs load the GIFs you send from there. Xbox 360 and PS3 pictures load from Microsoft and Sony.
 
 ## Add a station
 Make a folder in `media/` named with a channel number and a station name, and put mp4s in it:

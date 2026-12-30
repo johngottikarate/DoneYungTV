@@ -8,10 +8,30 @@
 // consoles did. Only a code like "x:2000b" goes to the other TV, never a web address, so nobody can
 // make it load something from elsewhere. A photo is made small here first, and travels as the picture itself.
 
-const range = (letter, last) => Array.from({ length: last }, (_, i) => `p:${letter}${String(i + 1).padStart(4, '0')}`);
+/**
+ * Sony has over 200 of these. Nobody published which were used most, so this is our pick: the first
+ * six are the ones people said they saw everywhere, the rest are easy to recognize. To swap one, change its id.
+ */
+const PS3 = [
+  'A0020', // Kratos
+  'I0034', // skull with a scythe
+  'A0025', // Nathan Drake
+  'I0011', // yellow smiley
+  'E0038', // bomb
+  'E0007', // black cat
+  'A0001', // Ratchet
+  'A0007', // Sly Cooper
+  'E0002', // Helghast
+  'E0020', // 8-ball
+  'I0002', // penguin
+  'I0017', // angry red face
+  'J0009', // Ape Escape monkey
+  'J0003', // Toro the cat
+  'E0013', // lemming
+];
 export const SECTIONS = {
   xbox: { name: 'Xbox 360', codes: Array.from({ length: 13 }, (_, i) => `x:${(0x20000 + i).toString(16)}`) },
-  ps3: { name: 'PS3', codes: [...range('I', 83), ...range('A', 40), ...range('E', 40), ...range('J', 50)] },
+  ps3: { name: 'PS3', codes: PS3.map((id) => `p:${id}`) },
   photo: { name: 'My photo', codes: [] },
 };
 const KNOWN = new Set([...SECTIONS.xbox.codes, ...SECTIONS.ps3.codes]);
