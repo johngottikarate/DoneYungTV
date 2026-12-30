@@ -32,17 +32,16 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 
 ### Which channels do we want?
 
-A place to drop ideas, even half ones. The first row is only an example.
+**Only shows that Chris and johngottikarate want to watch go in the app.** Anyone, including an AI assistant, can suggest something, but it isn't added unless we approve it. Put ideas here first.
 
-| Number | Name | What's on it | Where the videos come from | Sure or maybe? |
+| Number | Name | What's on it | Where the videos come from | Approved? |
 | --- | --- | --- | --- | --- |
-| 720 | Classic Cartoons | 1940s Superman, Popeye | Streams from the web | Maybe |
-| 750 | Phineas and Ferb | Season 1, around the clock | YouTube live stream | Added by Chris |
-| 751 | Super Hero Squad | The Super Hero Squad Show | YouTube live stream | Added by Chris |
-| 752 | Gravity Falls | Season 1, around the clock | YouTube live stream | Added by Chris |
+| 750 | Phineas and Ferb | Season 1, around the clock | YouTube live stream | Yes, by Chris |
+| 751 | Super Hero Squad | The Super Hero Squad Show | YouTube live stream | Yes, by Chris |
+| 752 | Gravity Falls | Season 1, around the clock | YouTube live stream | Yes, by Chris |
 | | | | | |
 
-There's also a list of [free shows](#free-shows-we-could-use) you can mark keep or drop.
+**Removed on December 29, 2026:** the whole keep or drop list, at Chris's request. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back without approval.
 
 ### What can we use?
 
@@ -62,7 +61,7 @@ The "No" rows are only things we haven't built. Any of them is fair game if you 
 What works now, all described in the [README](README.md#add-a-station):
 
 - **A folder of mp4s** in `media/`, named like `101 Cartoons`.
-- **A file in `stations/`** that lists web links, named like `720 Classic Cartoons.json`. Copy an existing one to start.
+- **A file in `stations/`** that lists web links, named like `202 Movie Vault.json`. The README has an example to copy.
 - **A YouTube live stream**, also a file in `stations/`. See [channels 750 to 752](#channels-750-to-752-youtube-live-streams).
 
 Either way, the guide, schedule and episode list pick it up on their own.
@@ -105,65 +104,11 @@ If we both point the app at the same synced folder, a show either of us adds app
 
 A new show appears within 30 seconds of finishing its sync. With the same files, we see the same program at the same moment.
 
-## Free shows we could use
-
-These are placeholders so there's something to watch while we figure out the real lineup. They're in the app now, on channels 710 to 740. They stream from the Internet Archive, so nobody has to store them. Write `keep` or `drop` in the last column. To drop one yourself, delete its entry from the file in `stations/`.
-
-The license is what the Archive page or the film's makers state; we haven't checked it any further than that.
-
-### Channel 710: Open Movies
-
-| Title | Length | License | Keep? |
-| --- | --- | --- | --- |
-| [Big Buck Bunny](https://archive.org/details/BigBuckBunny_124) | 10 min | CC BY | |
-| [Sintel](https://archive.org/details/Sintel) | 15 min | CC BY | |
-| [Tears of Steel](https://archive.org/details/Tears-of-Steel) | 12 min | CC BY | |
-| [Elephants Dream](https://archive.org/details/ElephantsDream) | 11 min | CC BY | |
-| [Cosmos Laundromat](https://archive.org/details/CosmosLaundromatFirstCycle) | 12 min | CC BY | |
-| [Sprite Fright](https://archive.org/details/sprite-fright) | 10 min | CC BY | |
-| [Spring](https://archive.org/details/spring_blenderopenmovie) | 8 min | Marked public domain | |
-| [Caminandes 1: Llama Drama](https://archive.org/details/Caminandes1LlamaDrama) | 2 min | CC BY | |
-| [Caminandes 2: Gran Dillama](https://archive.org/details/Caminandes2GranDillama) | 2 min | CC BY | |
-| [Caminandes 3: Llamigos](https://archive.org/details/CaminandesLlamigos) | 3 min | CC BY | |
-| [Sita Sings the Blues](https://archive.org/details/Sita_Sings_the_Blues) | 82 min | CC0 | |
-
-### Channel 720: Classic Cartoons
-
-The Superman cartoons were made during World War II. Some, such as Japoteurs, Eleventh Hour, Jungle Drums and Electric Earthquake, have plots built on racial stereotypes of the time. Decide whether you want those in.
-
-| Title | Length | License | Keep? |
-| --- | --- | --- | --- |
-| [Superman, the 1940s cartoons](https://archive.org/details/superman-the-complete-collection-fleischerfamous-studios) (17 episodes) | 8 to 10 min each | Marked public domain | |
-| [Popeye Meets Sindbad the Sailor](https://archive.org/details/popeye-the-sailor-meets-sindbad-the-sailor-1936) (1936) | 17 min | Marked public domain | |
-
-### Channel 730: Classic Movies
-
-| Title | Length | License | Keep? |
-| --- | --- | --- | --- |
-| [Night of the Living Dead](https://archive.org/details/NightOfTheLivingDead1968-Restored) (1968) | 96 min | Marked public domain | |
-| [House on Haunted Hill](https://archive.org/details/The_House_On_Haunted_Hill) (1959) | 75 min | Marked public domain | |
-| [Carnival of Souls](https://archive.org/details/CarnivalofSouls) (1962) | 83 min | Marked public domain | |
-| [Charade](https://archive.org/details/charade-1963-cary-grant-audrey-hepburn-comedy-mystery-romance-thriller-full-movie) (1963) | 113 min | Marked public domain | |
-| [His Girl Friday](https://archive.org/details/his_girl_friday) (1940) | 92 min | Marked public domain | |
-| [The General](https://archive.org/details/TheGeneral_201312) (1926, silent, and this copy has no music) | 79 min | None stated; old enough to be public domain in the US | |
-| [Nosferatu](https://archive.org/details/Nosferatu1922) (1922) | 92 min | CC0 | |
-
-### Channel 740: Retro Reels
-
-Old educational and promo films from the Prelinger collection, all marked public domain. These could also work as filler between shows.
-
-| Title | Length | Keep? |
-| --- | --- | --- |
-| [Duck and Cover](https://archive.org/details/gov.ntis.ava11109vnb1) (1951) | 9 min | |
-| [Design for Dreaming](https://archive.org/details/Designfo1956) (1956) | 9 min | |
-| [Are You Popular?](https://archive.org/details/AreYouPo1947) (1947) | 10 min | |
-| [A Date with Your Family](https://archive.org/details/DateWith1950) (1950) | 10 min | |
-| [Leave It to Roll-Oh](https://archive.org/details/LeaveItt1940) (1940) | 9 min | |
-| [Century 21 Calling](https://archive.org/details/Century21964) (1964) | 14 min | |
+## Channels in the app now
 
 ### Channels 750 to 752: YouTube live streams
 
-Unlike the shows above, these aren't free to copy. They play in YouTube's own player, from channels that allow embedding. All three were playing in the app on December 29, 2026. 752 had dropped offline for a few minutes earlier that day, on YouTube's side.
+These aren't free to copy. They play in YouTube's own player, from channels that allow embedding. All three were playing in the app on December 29, 2026. 752 had dropped offline for a few minutes earlier that day, on YouTube's side.
 
 | Channel | Show | Streamed by |
 | --- | --- | --- |
@@ -179,13 +124,11 @@ Unlike the shows above, these aren't free to copy. They play in YouTube's own pl
 - YouTube's ads and branding can appear. Leave them alone.
 - **Still to check:** our banner and pop-ups draw over YouTube's player, and the guide's small picture can be under the 200x200 pixels YouTube asks for in a small window. We should compare both with YouTube's rules before sharing the app more widely.
 
-**Left out on purpose:** The Beverly Hillbillies, Dragnet, One Step Beyond and Betty Boop. Episodes are on the Archive, but it isn't clear they're free to use.
-
 ## What we've asked for so far
 
 These came up while building the proof of concept. They can change.
 
-- **Real descriptions only.** Nothing written by AI. Synopses come from [TVmaze](https://www.tvmaze.com), matched on show name plus episode title or number. The free shows use text copied from Wikipedia and the Internet Archive. If there's no confident match, it stays blank.
+- **Real descriptions only.** Nothing written by AI. Synopses come from [TVmaze](https://www.tvmaze.com), matched on show name plus episode title or number. If there's no confident match, it stays blank.
 - **Nothing is locked to its time slot.** Stations run on the PC's clock, but any episode can be played from the start at any time.
 - **No "click to start" screen.** Whatever is on starts playing when the page opens. Browsers can block sound until the first key or click, so it starts silent where that happens.
 - **No on-screen remote.** We tried one and it looked bad. Control is by clicking programs and using the arrow keys.
@@ -199,7 +142,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `server.js` | Serves the page, the lineup (`/api/lineup`) and the videos (`/file/<id>`) |
 | `start.js`, `lib/update.js` | What `npm start` runs: gets the newest version, then starts the server |
 | `lib/scan.js` | Turns station folders and `stations/` files into a lineup, and reads episode names |
-| `stations/*.json` | The free stations: web addresses, lengths and descriptions |
+| `stations/*.json` | Stations that stream from the web, including the YouTube channels |
 | `lib/synopsis.js` | Looks up synopses on TVmaze and saves them in `.cache/` |
 | `lib/live.js` | Checks which YouTube streams are online |
 | `lib/mp4.js` | Reads how long an mp4 is, so we don't need ffmpeg |
@@ -239,7 +182,7 @@ Similar projects, for ideas (none of their code is in here):
 
 ## What hasn't been tested
 
-Everything here was tried in one browser on Windows, using short generated clips and the free web stations. Still to try:
+Everything here was tried in one browser on Windows, using short generated clips, web links and the YouTube channels. Still to try:
 
 - Our own full-length episodes, and large libraries.
 - How it sounds. The audio plays without errors, but nobody has listened to it yet.

@@ -14,7 +14,7 @@ cd oldschool-ui
 npm start
 ```
 
-Open <http://localhost:4206> and it starts playing. Four free stations (channels 710 to 740) stream from the [Internet Archive](https://archive.org), so there's something on right away. You need an internet connection for those.
+Open <http://localhost:4206> and it starts playing. Three stations (channels 750 to 752) are YouTube live streams, so there's something on right away. You need an internet connection for those. If they're all offline and you haven't added videos, you get a made-up demo lineup.
 
 ### Sound when it opens
 
@@ -69,12 +69,12 @@ Files in `stations/` work like station folders, but each episode is a web addres
 {
   "category": "movies",
   "episodes": [
-    { "show": "Charade", "url": "https://archive.org/download/.../Charade_READY.mp4", "duration": 6785 }
+    { "show": "The Last Rental", "url": "https://example.com/the-last-rental.mp4", "duration": 6785 }
   ]
 }
 ```
 
-`duration` is in seconds. The descriptions in these files are copied from Wikipedia ([CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/)) and from the Internet Archive's catalog. Each entry links to its source.
+`duration` is in seconds. The descriptions in the files here now are copied from [TVmaze](https://www.tvmaze.com) ([CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/)). Each entry links to its source.
 
 A station can also be a YouTube live stream. Use the 11 characters after `v=` in the link:
 
