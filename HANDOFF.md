@@ -242,7 +242,7 @@ This replaces the synced folder idea. One free Google Drive folder feeds channel
 
 ### Channels 750 to 752: YouTube live streams
 
-These aren't free to copy. They play in YouTube's own player, from channels that allow embedding. All three were playing in the app on December 29, 2026. 752 had dropped offline for a few minutes earlier that day, on YouTube's side.
+These aren't free to copy. They play in YouTube's own player, from channels that allow embedding. All three were playing in the app on December 29, 2026. 752 dropped out twice that day for a few minutes. The second time the app had hidden it after a single bad check, which it no longer does.
 
 | Channel | Show | Streamed by |
 | --- | --- | --- |
@@ -252,7 +252,7 @@ These aren't free to copy. They play in YouTube's own player, from channels that
 
 - There's no episode schedule to read, so the guide shows the series name in two-hour blocks.
 - **Only add streams that are online.** Tune to the channel and watch the picture move first. YouTube can label a stream live while it's offline.
-- **Offline channels hide themselves.** The app checks every stream when it starts and about every 2 minutes while it's open. A channel disappears while its stream is offline and returns when it's back. If you're watching one that goes offline, the TV moves to the first channel.
+- **Offline channels hide themselves.** The app checks every stream when it starts and about every 2 minutes while it's open. A channel disappears after two bad checks in a row, and returns when its stream is back. After the first bad one it checks again about 20 to 30 seconds later, so one slow answer from YouTube no longer hides a channel. A stream that is already off when the TV starts is hidden right away. If you're watching one that goes offline, the TV moves to the first channel.
 - If a stream ends for good, its channel stays hidden until someone puts the new video id in its file in `stations/`. The terminal says which channels are offline.
 - The check reads YouTube's normal watch page, so a change on YouTube's side could break it. If it can't understand the page, it leaves the channel as it was.
 - YouTube's ads and branding can appear. Leave them alone.
