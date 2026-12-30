@@ -214,6 +214,7 @@ async function order(req, res, path) {
   let body = '';
   // The first carries messages, connection details and your profile. The second is all a browser can save.
   const most = { '/api/together': 90000, '/api/saved': 6e6 }[path] ?? 1000;
+  req.setEncoding('utf8'); // keeps a letter whole when it arrives in two pieces
   for await (const part of req) { body += part; if (body.length > most) return res.writeHead(413).end(); }
   let data;
   try { data = JSON.parse(body || '{}') ?? {}; } catch { return res.writeHead(400).end(); }
