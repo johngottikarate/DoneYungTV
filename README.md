@@ -16,6 +16,10 @@ npm start
 
 Open <http://localhost:4206>. It runs its startup checks and starts playing. On Windows, this also puts an **Oldschool UI** shortcut on your desktop, so next time you can just double-click that. Three stations (channels 750 to 752) are YouTube live streams, so there's something on right away. You need an internet connection for those.
 
+### For a friend: one file
+
+On Windows, `npm run friend -- <link to your shared Google Drive folder>` makes `dist/Oldschool TV Setup.exe`. Your friend opens it and has the TV, without installing Node.js or Git. It also makes a **My TV Shows** folder for their own mp4s, and helps them into the shared folder. The link is inside the file, so only send it to people you want in there.
+
 ### Sound when it opens
 
 Browsers don't let a page make sound until you press or click something. If yours blocks it, the picture starts right away and the sound comes on at your first key or click. To get sound from the start, open your browser's settings for this site (the icon left of the address) and allow sound or autoplay.

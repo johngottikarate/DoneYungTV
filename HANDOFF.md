@@ -309,6 +309,19 @@ This replaces the synced folder idea. One free Google Drive folder feeds channel
 - It works with a real Google Drive on both our PCs. On Chris's, the folder took a short while to appear after the shortcut was added.
 - **Can't see a channel?** Scroll down in the guide, since only five rows fit at once. To get app updates, close every window and browser tab that has the TV open, wait 15 seconds, and open it again.
 
+## One .exe for a friend
+
+`npm run friend -- <link to the shared folder>` makes `dist/Oldschool TV Setup.exe`, about 35 MB. A friend opens it, and that's all they need: no Node, no Git, no administrator.
+
+- **Never put the .exe or the link in this project.** The link to our Drive folder is inside the file, and this project is public. Git ignores `dist/` and every `.exe`.
+- **What it does:** unpacks to `%LOCALAPPDATA%\Oldschool UI`, starts the TV, and puts it on the desktop. Opening it again only starts the TV.
+- **Their own shows** go in **My TV Shows** in their user folder, with a link on their desktop. They only play on their TV. Folders there need no channel number: those play on channel 100.
+- **The way into the shared folder:** Settings opens on Shared cloud the first time, with the steps. Enter opens Google Drive's download page, and after that the folder itself. The file can't let anyone in by itself. Google asks the owner first, unless the folder is open to everyone with the link.
+- **Say yes as Editor.** As a Viewer they can watch, but friends, usernames and Watch Together need to write in the folder.
+- **Updates:** it follows `main` like ours, as a zip from GitHub (`lib/update-installed.js`). So what goes in `main` runs on their PC too.
+- **Windows warns about it,** because it isn't signed. A signature costs money. They click More info, then Run anyway.
+- **Tested** on this PC with a pretend user folder and no Node or Git to be found: a first install, opening it again, own shows, both invite steps, the shared folder turning up, and a real update from GitHub. Not tried on someone else's PC, and not with a real invite.
+
 ## Channels in the app now
 
 ### Channels 750 to 752: YouTube live streams
@@ -357,6 +370,8 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `lib/people.js` | The profiles in the shared folder: claiming, changing and finding usernames |
 | `public/pictures.js` | Profile pictures: the sections, the picker, and making a photo small |
 | `lib/gifs.js`, `public/gifs.js` | GIF search in the chat |
+| `tools/friend-exe/` | Makes the .exe for a friend, and the small program that unpacks and starts it |
+| `lib/installed.js`, `lib/update-installed.js` | A TV that came as an .exe: its shows folder, its invite, and updates without git |
 | `lib/net.js` | Is this PC online? |
 | `lib/links.js` | Checks that web links to mp4s still work |
 | `lib/update.js`, `lib/shortcut.js`, `lib/window.js` | Gets the newest version, adds the desktop shortcut, opens the app window |

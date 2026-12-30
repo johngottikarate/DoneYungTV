@@ -82,7 +82,8 @@ static class Launcher {
         }
       }
     }
-    File.Delete(Path.Combine(home, "app", ".cache", "updating"));
+    string cut = Path.Combine(home, "app", ".cache", "updating");
+    if (File.Exists(cut)) File.Delete(cut);
     File.WriteAllText(note, mine);
   }
 }
