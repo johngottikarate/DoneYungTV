@@ -16,7 +16,7 @@
 }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
-html { font-size: min(100vw / 64, 100vh / 48); background: #000; }
+html { font-size: calc(min(100vw / 64, 100vh / 48) * var(--room, 1)); background: #000; }
 body {
   height: 100vh; overflow: hidden; display: grid; place-items: center;
   background: #000; color: var(--text);
@@ -137,6 +137,7 @@ body.idle { cursor: none; }
 #settings .panel { position: absolute; left: 23.6rem; top: 8.6rem; width: 36rem; height: 34rem; background: #021e3ce0; border: .15rem solid var(--edge); }
 #settings .panel header { padding: .4rem 1rem; background: var(--black); color: var(--status); }
 #settings .panel p { margin: 1rem; line-height: 1.4; }
+#settings .cell span { line-height: 1.45; }
 #settings .streams { margin: 2rem 1rem; }
 .streams b { display: block; font-weight: 500; color: var(--dim); margin-bottom: .5rem; }
 .streams div { display: flex; align-items: center; gap: .8rem; padding: .3rem 0; }

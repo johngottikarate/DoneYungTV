@@ -4,6 +4,7 @@ import { icons } from './icons.js';
 import { demoStations } from './demo.js';
 import { createYouTube } from './youtube.js';
 import { connect, order, startupScreen } from './startup.js';
+import { EDGES, SHAPES, setScreen } from './screen.js';
 
 const $ = (id) => document.getElementById(id);
 const [tv, picture, video, testcard, notice, guideEl, detailsEl, settingsEl, startupEl, banner, entry, volumeEl, toastEl] =
@@ -16,7 +17,7 @@ const PALETTE = ['#ff8a1f', '#5aa9ff', '#4fc36b', '#e2483d', '#ffd23f', '#c86bff
 const CATEGORIES = ['all', 'movies', 'sports', 'kids', 'comedy', 'music', 'news', 'variety'];
 
 const saved = JSON.parse(localStorage.getItem('oldschool-tv') ?? '{}');
-const settings = { channel: null, volume: 0.7, format: 'fit', scanlines: false, ...saved };
+const settings = { channel: null, volume: 0.7, format: 'fit', scanlines: false, shape: 'keep', edges: 'none', ...saved };
 const save = () => localStorage.setItem('oldschool-tv', JSON.stringify(settings));
 
 let stations = [];
@@ -119,15 +120,15 @@ function setNotice(title, text = '') {
  * 200x200. The CSS for .streaming moves the player out from under our banner and pop-ups.
  * In a window too small for the guide's little picture, the stream pauses until you're back.
  */
-const cramped = matchMedia('(max-height: 685px), (max-width: 914px)');
+const cramped = () => parseFloat(getComputedStyle(document.documentElement).fontSize) < 14.28;
 function fitYouTube() {
   const streaming = Boolean(playing?.episode.youtube);
-  const tooSmall = streaming && (screen === 'startup' || (screen !== 'tv' && cramped.matches));
+  const tooSmall = streaming && (screen === 'startup' || (screen !== 'tv' && cramped()));
   tv.classList.toggle('streaming', streaming);
   tv.classList.toggle('too-small', tooSmall);
   if (streaming) { if (tooSmall) youtube.pause(); else youtube.resume(); }
 }
-cramped.addEventListener('change', fitYouTube);
+addEventListener('resize', () => { fitYouTube(); if (screen === 'settings') drawSettings(); });
 
 function play(airing, live = true) {
   playing = airing && { ...airing, live };
@@ -394,7 +395,7 @@ function drawGuide() {
     <div class="rows">${rows.join('')}</div>
     ${internet.mode === 'offline' ? '<div class="mode">Offline mode: only videos on this PC</div>' : ''}
     ${marker > 59.6 || now() < from ? '' : `<i class="now top" style="left:${marker.toFixed(1)}rem"></i><i class="now bottom" style="left:${marker.toFixed(1)}rem"></i>`}
-    <div class="icons">${CATEGORIES.map((c) => `<button type="button" tabindex="-1" data-category="${c}" title="${c}" aria-label="${c}" class="${c === guide.category ? 'on' : ''} ${c === 'all' || stations.some((s) => s.category === c) ? '' : 'none'}">${icons[c]}</button>`).join('')}</div>`);
+    <div class="icons">${CATEGORIES.map((c) => `<button type="button" tabindex="-1" data-category="${c}" title="${c}" aria-label="${c}" class="${c === guide.category ? 'on' : ''} ${c === 'all' || stations.some((s) => s.category === c) ? '' : 'none'}">${icons[c]}</button>`).join('')}<button type="button" tabindex="-1" data-open="settings" title="Settings" aria-label="Settings">${icons.settings}</button></div>`);
 }
 
 // ---- program details -------------------------------------------------------
@@ -495,22 +496,43 @@ const SETTINGS = [
     ? `${cloud.videos} video${cloud.videos === 1 ? '' : 's'}${cloud.reading ? `, reading ${cloud.reading} more` : ''}. Drop mp4s in the "Oldschool TV" folder on your desktop, inside a channel folder like "101 Cartoons". They show up on everyone\'s TV.`
     : cloud.drive ? 'Google Drive is on, but has no "Oldschool TV" folder. If someone shared one with you, open Google Drive on the web and add a shortcut to it. If not, press Enter to make it, then share it.'
       : 'Share channels through a free Google Drive folder. They stream, so they don\'t fill this PC. The steps are in HANDOFF.md.')],
-  ['Old TV look', () => (settings.scanlines ? 'On' : 'Off'), () => press('scanlines'), () => 'Adds scan lines like an old tube TV. YouTube channels are left as they are.'],
-  ['Picture', () => FORMATS[settings.format], () => press('format'), () => 'How a picture that is not 4:3 fits the screen.'],
+  ['Picture', () => FORMATS[settings.format], () => openSettings(PICTURE), () => 'Picture shape, fitting a CRT or another screen, and the old TV look.'],
   ['Check again', () => '', () => { show('startup'); order('/api/startup'); }, () => 'Runs the startup checks again: internet, updates, shows and which YouTube streams are online.'],
-  ['Back to TV', () => '', () => show('tv'), () => ''],
+  [() => (cameFrom === 'guide' ? 'Back to Guide' : 'Back to TV'), () => '', () => leaveSettings(), () => ''],
 ];
-function openSettings() { choice = 0; show('settings'); drawSettings(); }
+const next = (list, key) => list[(list.indexOf(key) + 1) % list.length];
+const PICTURE = [
+  ['Picture', () => FORMATS[settings.format], () => press('format'), () => 'How a show that is not 4:3 fits the TV. YouTube channels are left as they are.'],
+  ['Screen', () => SHAPES[settings.shape], () => setFit({ shape: next(Object.keys(SHAPES), settings.shape) }), () => 'Keep 4:3 is right for most screens. If everything looks squeezed on a CRT, choose Fill the screen.'],
+  ['CRT edges', () => EDGES[settings.edges][0], () => setFit({ edges: next(Object.keys(EDGES), settings.edges) }), () => 'Old TVs hide the outer edge of the picture. If something is cut off, go up a size until you can see it all.'],
+  ['Old TV look', () => (settings.scanlines ? 'On' : 'Off'), () => press('scanlines'), () => 'Adds scan lines like an old tube TV. YouTube channels are left as they are.'],
+  ['Back to Settings', () => '', () => leaveSettings(), () => ''],
+];
+let page = SETTINGS;
+let cameFrom = 'tv'; // the guide or the TV: where Settings was opened, and where it goes back to
+function openSettings(to = SETTINGS) {
+  if (screen !== 'settings') cameFrom = screen === 'guide' ? 'guide' : 'tv';
+  choice = to === SETTINGS && page === PICTURE && screen === 'settings' ? SETTINGS.findIndex(([label]) => label === 'Picture') : 0;
+  page = to;
+  show('settings');
+  drawSettings();
+}
+/** One step back: from Picture to Settings, and from there to where you were. */
+function leaveSettings() {
+  if (page === PICTURE) return openSettings();
+  if (cameFrom === 'guide') openGuide(); else show('tv');
+}
+function setFit(change) { Object.assign(settings, change); applySettings(); save(); }
 function drawSettings() {
   const streams = lastStartup?.steps.find((s) => s.id === 'streams')?.items ?? [];
   const status = internet.mode === 'offline' ? (internet.chosen ? 'Offline mode, chosen here' : 'Offline mode, no internet') : 'Online';
   paint(settingsEl, `
-    <h1>Settings</h1>
-    <ol>${SETTINGS.map(([label, value], i) => `<li><button type="button" tabindex="-1" data-setting="${i}" class="cell ${i === choice ? 'on' : ''}"><span>${label}</span><em>${value()}</em></button></li>`).join('')}</ol>
-    <div class="panel"><header><span>${status}</span></header><p>${SETTINGS[choice][3]()}</p>
-      ${streams.length && internet.mode === 'online' ? `<div class="streams"><b>YouTube streams at the last check</b>${streams.map((s) => `<div class="${s.state}"><i></i><span>${esc(s.name)}</span><em>${s.state === 'on' ? 'Online' : 'Offline'}</em></div>`).join('')}</div>` : ''}</div>`);
+    <h1>${page === PICTURE ? 'Picture' : 'Settings'}</h1>
+    <ol>${page.map(([label, value], i) => `<li><button type="button" tabindex="-1" data-setting="${i}" class="cell ${i === choice ? 'on' : ''}"><span>${typeof label === 'function' ? label() : label}</span><em>${value()}</em></button></li>`).join('')}</ol>
+    <div class="panel"><header><span>${page === PICTURE ? `This window: ${innerWidth} x ${innerHeight}` : status}</span></header><p>${page[choice][3]()}</p>
+      ${page === SETTINGS && streams.length && internet.mode === 'online' ? `<div class="streams"><b>YouTube streams at the last check</b>${streams.map((s) => `<div class="${s.state}"><i></i><span>${esc(s.name)}</span><em>${s.state === 'on' ? 'Online' : 'Offline'}</em></div>`).join('')}</div>` : ''}</div>`);
 }
-function changeSetting(i) { choice = i; SETTINGS[i][2](); if (screen === 'settings') drawSettings(); }
+function changeSetting(i) { choice = i; page[i][2](); if (screen === 'settings') drawSettings(); }
 
 // ---- channel number entry --------------------------------------------------
 
@@ -537,6 +559,8 @@ function applySettings() {
   youtube.setSound(settings.volume, video.muted);
   video.dataset.format = settings.format;
   $('scanlines').hidden = !settings.scanlines;
+  setScreen(tv, settings);
+  fitYouTube();
 }
 function drawVolume() {
   const lit = video.muted ? 0 : Math.round(settings.volume * 20);
@@ -608,9 +632,9 @@ function press(key) {
   if (key === 'select' && !entry.hidden) return enterNumber();
 
   if (screen === 'settings') {
-    if (key === 'up' || key === 'down') { choice = (choice + (key === 'down' ? 1 : -1) + SETTINGS.length) % SETTINGS.length; return drawSettings(); }
+    if (key === 'up' || key === 'down') { choice = (choice + (key === 'down' ? 1 : -1) + page.length) % page.length; return drawSettings(); }
     if (key === 'select' || key === 'right' || key === 'left') return changeSetting(choice);
-    if (key === 'exit') return show('tv');
+    if (key === 'exit') return leaveSettings();
   } else if (screen === 'tv') {
     const step = { up: 1, 'page-up': 1, down: -1, 'page-down': -1 }[key];
     if (step) return channelStep(step);
@@ -666,6 +690,7 @@ tv.addEventListener('click', (e) => {
   if (hit('pick')) return watch(details.station, details.station.episodes[hit('pick')]);
   if (hit('setting')) return changeSetting(Number(hit('setting')));
   if (hit('item')) return menuSelect(Number(hit('item')));
+  if (hit('open')) return openSettings();
   if (hit('category')) return setCategory(hit('category'));
   if (hit('tune')) { show('tv'); return tune(station(hit('tune'))); }
   if (hit('channel')) { pointAt(e.target.closest('[data-channel]'), e.clientX); return guideSelect(); }

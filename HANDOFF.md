@@ -19,14 +19,35 @@ Your `youtube-channels` branch is in `main`, under your name. These were built o
 - **Your "Still to check" about YouTube's rules is fixed.** [YouTube](https://developers.google.com/youtube/terms/required-minimum-functionality) doesn't allow anything over its player and wants at least 200x200 pixels. The picture now moves out from under our banner and pop-ups, scan lines are off on those channels, and the small picture stays at 200 pixels or more. In a window too small for that, the stream pauses.
 - **A shared cloud.** One free Google Drive folder feeds channels to both our TVs, and shows up as an **Oldschool TV** folder on the desktop to drop mp4s in. It needs a [one-time setup](README.md#shared-cloud) from each of us.
 
-- **TVmaze is gone.** johngottikarate didn't want it, so the lookup and the descriptions on 750 to 752 are out. The channels themselves are the same.
+- **TVmaze is gone.** Elijah didn't want it, so the lookup and the descriptions on 750 to 752 are out. The channels themselves are the same.
 - **Channel 754, Happy Tree Friends, is in the shared cloud.** It plays on Chris's PC too.
+
+- **Settings is in the channel guide.** It's the last icon in the row under the channels. T still works from anywhere, and closing Settings takes you back to where you opened it.
+- **Screen fit has a home for your CRT work.** It's in Settings, under **Picture**. See [fitting a CRT](#fitting-a-crt-and-other-screens).
 
 **From Chris, after that merge:**
 
 - **Channels 710 to 740 are gone.** We only want shows we picked. See [which channels we want](#which-channels-do-we-want).
 - **Spider-Man is channel 101 now, and 753 is gone.** Chris removed 753 on December 29, 2026, because the shared cloud folder `101 Spiderman` has the same three episodes and plays on both TVs. It needs the internet, so it doesn't play in offline mode.
 - **The shared cloud works on Chris's PC.** The **Oldschool TV** folder is on the desktop, and channels 101 and 754 both played from it in the app on December 29, 2026.
+
+## Fitting a CRT and other screens
+
+Chris, you're working on making the app fit your CRT and other resolutions. Those options go in **Settings > Picture**, so everything about the picture is in one place. There was nothing pushed for this yet, so a small first version is in there now. Keep it, change it or replace it.
+
+| Setting | What it does |
+| --- | --- |
+| Picture | How a show that isn't 4:3 fits: Original, Zoom or Stretch. This was already there |
+| Screen | **Keep 4:3**, or **Fill the screen** for a CRT on a converter that squeezes a widescreen signal |
+| CRT edges | Leaves 3, 5 or 8 percent free on every side, because CRTs hide the outer edge of the picture |
+| Old TV look | Scan lines. This moved here from the main Settings list |
+
+- **Where to put yours:** `public/screen.js` does all of the fitting. Add a choice to `SHAPES` or `EDGES` and it shows up in Settings by itself. For a new kind of setting, add a row to `PICTURE` in `public/app.js`.
+- **How sizes work:** everything is laid out 64 by 48 `rem`, which is 640x480, and `screen.js` only changes how big that is on the screen. If you size things in `rem`, they fit any resolution.
+- **Each PC keeps its own choice,** so your CRT settings don't change Elijah's TV.
+- The Picture page shows the window's size, so you can see what resolution the CRT is really getting.
+- **At 640x480 and 720x480, YouTube channels pause while the guide or Settings is open.** YouTube wants at least 200x200 pixels, and the small picture doesn't have room for that. They play again when you go back to the TV.
+- **Not tried on a real CRT.** It was checked in a browser at 640x480, 720x480, 1280x720 and 1120x840. Whether the text is readable on yours, and which edge size is right, is for you to see.
 
 ## Feature tasks for Chris
 
@@ -77,7 +98,7 @@ A recorder-style list: save any episode, and pick up where you left off.
 
 Static between channels, a click when the box responds, and the picture shrinking to a dot at power off.
 
-- **How:** draw the static on a canvas and make the sounds with the Web Audio API, so there are no files to license. Add an on/off row to `SETTINGS`.
+- **How:** draw the static on a canvas and make the sounds with the Web Audio API, so there are no files to license. Add an on/off row to `PICTURE`, next to Old TV look.
 - **Start in:** `tune()` and `power()` in `public/app.js`.
 - **Watch out for:** no static on top of YouTube channels.
 
@@ -126,7 +147,7 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 
 ### Which channels do we want?
 
-**Only shows that Chris and johngottikarate want to watch go in the app.** Anyone, including an AI assistant, can suggest something, but it isn't added unless we approve it. Put ideas here first.
+**Only shows that Chris and Elijah want to watch go in the app.** Anyone, including an AI assistant, can suggest something, but it isn't added unless we approve it. Put ideas here first.
 
 | Number | Name | What's on it | Where the videos come from | Approved? |
 | --- | --- | --- | --- | --- |
@@ -134,10 +155,10 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 | 750 | Phineas and Ferb | Season 1, around the clock | YouTube live stream | Yes, by Chris |
 | 751 | Super Hero Squad | The Super Hero Squad Show | YouTube live stream | Yes, by Chris |
 | 752 | Gravity Falls | Season 1, around the clock | YouTube live stream | Yes, by Chris |
-| 754 | Happy Tree Friends | TV series, episode 1 | An mp4 in the shared cloud | Yes, by johngottikarate |
+| 754 | Happy Tree Friends | TV series, episode 1 | An mp4 in the shared cloud | Yes, by Elijah |
 | | | | | |
 
-**Removed on December 29, 2026:** the whole keep or drop list, at Chris's request, and johngottikarate agrees: no open source or public domain filler. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back without approval.
+**Removed on December 29, 2026:** the whole keep or drop list, at Chris's request, and Elijah agrees: no open source or public domain filler. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back without approval.
 
 ### What can we use?
 
@@ -194,7 +215,7 @@ This replaces the synced folder idea. One free Google Drive folder feeds channel
 
 **Chris, to get the folder:**
 
-1. Ask johngottikarate for the link to **Oldschool TV**, and send over the Google address it should be shared with. The link isn't here because this repo is public, so please don't add it.
+1. Ask Elijah for the link to **Oldschool TV**, and send over the Google address it should be shared with. The link isn't here because this repo is public, so please don't add it.
 2. Install Google Drive for desktop and sign in: `winget install -e --id Google.GoogleDrive`. Your AI can run the install, but the sign-in is yours.
 3. Open the link and add a shortcut to the folder in **My Drive**. The TV can't use the link itself, it needs this shortcut. If your AI has a browser where you're signed in, it can do this step.
 4. Restart the TV. **Shared cloud videos** on the startup screen should count at least one video, and channel 754 should play.
@@ -240,6 +261,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | --- | --- |
 | `server.js` | Serves the page, the lineup (`/api/lineup`) and the videos (`/file/<id>`) |
 | `start.js` | What `npm start` and the shortcut run: starts the server, opens the window, and restarts after an update |
+| `public/screen.js` | Fits the TV to the screen: 4:3 or filled, and room for a CRT's hidden edges |
 | `lib/startup.js`, `public/startup.js` | The startup checks, and the screen that shows them |
 | `lib/cloud.js` | Finds the shared Google Drive folder and reads it in the background |
 | `lib/net.js` | Is this PC online? |
@@ -295,3 +317,4 @@ Everything here was tried in one browser on Windows, using short generated clips
 - A whole episode from the shared cloud. On Chris's PC, 754 was only watched for a few seconds.
 - Pulling the plug for real. Offline mode was tested by blocking the server's connections, not by turning off Wi-Fi.
 - The desktop app on a Mac.
+- A real CRT.

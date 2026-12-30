@@ -45,6 +45,17 @@ Each line on the startup screen is a real check. Press any key to skip ahead; th
 | YouTube live streams | Finds out which streams are online, and hides the ones that aren't |
 | Program guide | Builds the schedule |
 
+### Settings, and fitting your screen
+
+Open Settings with the last icon in the guide, or press T. Under **Picture**:
+
+- **Picture:** how a show that isn't 4:3 fits the TV.
+- **Screen:** Keep 4:3, or Fill the screen if everything looks squeezed on a CRT.
+- **CRT edges:** leaves room around the outside, for an old TV that cuts off the edges.
+- **Old TV look:** scan lines.
+
+These are saved on each PC, so they don't change anyone else's TV.
+
 ### Offline mode
 
 With no internet, the TV plays only the videos on this PC. It switches by itself, also while you're watching, and switches back within about 15 seconds of the internet returning. To stay offline on purpose, press T for Settings and set Internet to Offline.
@@ -66,7 +77,7 @@ The shared cloud is a Google Drive folder named **Oldschool TV**. The app finds 
 
 **One of you**
 
-3. Open the TV, press T for Settings, pick **Shared cloud** and press Enter. That makes the folder.
+3. Open the TV, open Settings (press T, or use the last icon in the guide), pick **Shared cloud** and press Enter. That makes the folder.
 4. On [drive.google.com](https://drive.google.com), right-click the **Oldschool TV** folder, choose Share, and add the other person's Google address as **Editor**. Leave general access on **Restricted**.
 
 **The other one**
