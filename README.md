@@ -1,4 +1,4 @@
-# DoneYungTv
+# DoneYungTV
 
 A TV in your browser that looks and behaves like a mid-2000s satellite box. Each folder of mp4s becomes a station. Stations run on your PC's clock, so changing the channel drops you into the middle of whatever is on, like real TV. You can also pick any episode and play it from the start.
 
@@ -14,11 +14,11 @@ cd DoneYungTV
 npm start
 ```
 
-Open <http://localhost:4206>. It runs its startup checks and opens the guide, with your last channel in the small picture. Pick a show and press Enter to watch it. On Windows, this also puts a **DoneYungTv** shortcut on your desktop, so next time you can just double-click that. Nine stations (channels 102 to 110) are YouTube live streams, so there's something on right away. You need an internet connection for those.
+Open <http://localhost:4206>. It runs its startup checks and opens the guide, with your last channel in the small picture. Pick a show and press Enter to watch it. On Windows, this also puts a **DoneYungTV** shortcut on your desktop, so next time you can just double-click that. Nine stations (channels 102 to 110) are YouTube live streams, so there's something on right away. You need an internet connection for those.
 
 ### For a friend: one file
 
-On Windows, `npm run friend -- <link to your shared Google Drive folder>` makes `dist/DoneYungTv Setup.exe`. Your friend opens it and has the TV, without installing Node.js or Git. It also makes a **My TV Shows** folder for their own mp4s, and helps them into the shared folder. The link is inside the file, so only send it to people you want in there.
+On Windows, `npm run friend -- <link to your shared Google Drive folder>` makes `dist/DoneYungTV Setup.exe`. Your friend opens it and has the TV, without installing Node.js or Git. It also makes a **My TV Shows** folder for their own mp4s, and helps them into the shared folder. The link is inside the file, so only send it to people you want in there.
 
 ### Sound when it opens
 
