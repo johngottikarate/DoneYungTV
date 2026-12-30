@@ -229,7 +229,7 @@ Click the picture to see what's on, with its description and the icons for the g
 | C | Open the guide with the genres | Genres |
 | Esc | Hide the banner | Back to TV |
 
-Anywhere: P previous channel, M mute, + and - volume, F full screen, V picture format, Z screen size, W watch together, J ask to join, accept or watch along, N decline, A friends, U your profile, Y rate and review, H favorite, R reactions, S old TV look, T settings, O power off.
+Anywhere: P previous channel, M mute, + and - volume (or click the speaker in the banner, then click or drag the bar, or use the arrow keys), F full screen, V picture format, Z screen size, W watch together, J ask to join, accept or watch along, N decline, A friends, U your profile, Y rate and review, H favorite, R reactions, S old TV look, T settings, O power off.
 
 Very short programs share a cell in the guide, shown like "Superman: 2 episodes" or "Duck and Cover +1". Left and Right still step through each one, and clicking picks the one under the mouse.
 

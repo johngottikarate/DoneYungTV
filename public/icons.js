@@ -17,6 +17,7 @@ export const icons = {
   episodes: svg('<path d="M8 6h13M8 12h13M8 18h13M3 6h1.5M3 12h1.5M3 18h1.5"/>'),
   previous: svg('<path d="M9 5L3 11l6 6"/><path d="M3 11h11a6 6 0 0 1 0 9h-3"/>'),
   restart: svg(`<path d="M5 5v14" /><path d="M20 5L9 12l11 7z" ${solid}/>`),
+  muted: svg(`<path d="M3 9h4l6-5v16l-6-5H3z" ${solid}/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>`),
   sound: svg(`<path d="M3 9h4l6-5v16l-6-5H3z" ${solid}/><path d="M16.5 8.5c2 2 2 5 0 7M19 6c3.5 3.5 3.5 8.5 0 12"/>`),
   format: svg('<rect x="2.5" y="5" width="19" height="14" rx="1"/><path d="M7 5v14M17 5v14"/>'),
   scanlines: svg('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M6 8h12M6 12h12M6 16h12"/>'),

@@ -290,9 +290,13 @@ body.idle { cursor: none; }
 
 /* ---- small overlays ---- */
 #entry { position: absolute; z-index: 5; right: 5rem; top: 3.4rem; padding: .2rem 1.2rem; font-size: 3rem; font-weight: 700; color: var(--status); background: var(--black); }
-#volume { position: absolute; z-index: 5; left: 50%; bottom: 4rem; transform: translateX(-50%); display: flex; gap: .35rem; align-items: center; padding: .8rem 1.2rem; background: var(--panel-clear); border: .15rem solid var(--edge); }
-#volume i { width: .9rem; height: 1.8rem; background: #24416a; } #volume i.lit { background: var(--status); }
-#volume b { width: 6.5rem; }
+#volume { position: absolute; z-index: 5; left: 50%; bottom: 4rem; transform: translateX(-50%); display: flex; gap: .8rem; align-items: center; padding: .5rem 1rem; user-select: none; touch-action: none; background: var(--panel-clear); border: .15rem solid var(--edge); }
+#volume .bars { display: flex; padding: .3rem 0; cursor: pointer; } /* the gaps count too, so every spot can be clicked */
+.dragging iframe { pointer-events: none; }
+#volume i { width: 1.25rem; height: 1.8rem; border-right: .35rem solid transparent; background: #24416a; background-clip: padding-box; } #volume i.lit { background-color: var(--status); }
+#volume b { width: 4.6rem; text-align: right; }
+#volume button { width: 2.6rem; height: 2.6rem; padding: .3rem; border: .15rem solid var(--edge); background: var(--cell); } #volume button:hover, #volume.picking { border-color: var(--select-edge); }
+.chatting[data-screen="tv"] #volume { left: calc((100% - var(--chat) + var(--x)) / 2); } /* under the picture, not over the chat */
 #toast { position: absolute; z-index: 5; left: 50%; bottom: 4rem; transform: translateX(-50%); max-width: 60rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: .6rem 1.4rem; background: var(--panel-clear); border: .15rem solid var(--edge); }
 #scanlines { position: absolute; z-index: 8; inset: calc(var(--y) * -1) calc(var(--x) * -1); pointer-events: none; background: repeating-linear-gradient(180deg, #0000 0 .13rem, #00000052 .13rem .2rem), radial-gradient(120% 120% at 50% 50%, #0000 62%, #0008); }
 #power { display: none; position: absolute; z-index: 9; inset: calc(var(--y) * -1) calc(var(--x) * -1); background: #000; }

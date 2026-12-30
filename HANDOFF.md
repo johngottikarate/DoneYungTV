@@ -26,6 +26,7 @@ From Elijah: **the textures are shared, so it all stays one UI. When one gets up
 Your `youtube-channels` branch is in `main`, under your name. These were built on top of it:
 
 - **It's a desktop app now.** The next time you run `npm start` and open the page, it puts an **Oldschool UI** shortcut on your desktop. After that, double-click it: the TV opens in its own window, with no terminal. This is Windows only so far.
+- **A volume selector** (Chris asked for it). The speaker in the channel banner opens the volume bar. Click or drag it, scroll on it, or use the arrow keys. Enter or Esc closes it, and it closes by itself after 6 seconds. The small speaker in the bar mutes. The +, - and M keys work like before. On YouTube channels the picture moves up for it, so it never covers the player.
 - **A startup screen that does real work.** It checks this PC's internet, updates, your videos, any web links, every YouTube stream and the guide, and shows each result as it comes in. After it, the guide opens first (Chris asked for that), with the last channel in the small picture. Turning the TV off and on with O still goes straight to the channel.
 - **Offline mode.** With no internet, the TV plays only the videos on this PC, and it switches back by itself. You can also turn it on in the new Settings screen (press T).
 - **PC offline and stream offline are now two different things.** Your check treated a dropped connection as the stream being offline. Now it asks whether this PC is online first, so channels come back as soon as the internet does.

@@ -281,7 +281,7 @@ const ACTIONS = [
   ['previous', 'Previous channel', () => press('previous')],
   ['rate', 'Rate and review (Y)', () => press('rate')],
   ['restart', 'Watch from the beginning', () => watch(current, playing?.episode)],
-  ['sound', 'Mute', () => press('mute')],
+  ['sound', 'Volume', () => press('volume')],
   ['format', 'Picture format', () => press('format')],
   ['scanlines', 'Old TV look', () => press('scanlines')],
   ['fullscreen', 'Full screen', () => press('fullscreen')],
@@ -1057,17 +1057,49 @@ function applySettings() {
 }
 function drawVolume() {
   const lit = video.muted ? 0 : Math.round(settings.volume * 20);
+  const label = video.muted ? 'Turn the sound on (M)' : 'Mute (M)';
   toastEl.hidden = true;
-  paint(volumeEl, `<b>${video.muted ? 'Mute' : 'Volume'}</b>${Array.from({ length: 20 }, (_, i) => `<i class="${i < lit ? 'lit' : ''}"></i>`).join('')}`);
-  flash(volumeEl, 1800);
+  volumeEl.classList.toggle('picking', pickingVolume);
+  paint(volumeEl, `<button type="button" tabindex="-1" data-mute="yes" title="${label}" aria-label="${label}">${icons[video.muted ? 'muted' : 'sound']}</button><div class="bars" title="Click or drag to set the volume">${Array.from({ length: 20 }, (_, i) => `<i class="${i < lit ? 'lit' : ''}"></i>`).join('')}</div><b>${video.muted ? 'Mute' : `${lit * 5}%`}</b>`);
+  keepVolume();
 }
-function setVolume(step) {
+let pickingVolume = false; // opened to pick a level, so the arrow keys are for the volume and not for the channels
+const volumeOpen = () => pickingVolume && !volumeEl.hidden;
+const keepVolume = () => flash(volumeEl, pickingVolume ? 6000 : 1800);
+function volumeKey() {
+  if (volumeOpen()) { volumeEl.hidden = true; return; }
+  pickingVolume = true;
+  drawVolume();
+}
+function setVolume(level) {
   silenced = video.muted = false;
-  settings.volume = Math.max(0, Math.min(1, Math.round((settings.volume + step) * 20) / 20));
+  settings.volume = Math.max(0, Math.min(1, Math.round(level * 20) / 20));
   applySettings();
   save();
   drawVolume();
 }
+/** The level at this spot of the bars. All the way to the left of them is silent. */
+function volumeAt(x) {
+  const { left, width } = volumeEl.querySelector('.bars').getBoundingClientRect();
+  return Math.ceil((x - left) / width * 20) / 20;
+}
+const dragging = (on) => tv.classList.toggle('dragging', on); // while you drag, YouTube's player doesn't get the mouse
+volumeEl.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 || !e.target.closest('.bars')) return;
+  e.preventDefault();
+  pickingVolume = true;
+  volumeEl.setPointerCapture(e.pointerId);
+  dragging(true);
+  setVolume(volumeAt(e.clientX));
+});
+volumeEl.addEventListener('pointermove', (e) => {
+  if (!tv.classList.contains('dragging')) return keepVolume();
+  if (e.buttons & 1) return setVolume(volumeAt(e.clientX));
+  volumeEl.releasePointerCapture(e.pointerId); // let go somewhere we couldn't see it
+  dragging(false);
+});
+volumeEl.addEventListener('lostpointercapture', () => dragging(false));
+volumeEl.addEventListener('wheel', (e) => { e.preventDefault(); if (e.deltaY) setVolume(settings.volume - Math.sign(e.deltaY) * 0.05); }, { passive: false });
 
 // ---- every button, from the keyboard or the mouse ----
 
@@ -1098,6 +1130,12 @@ function press(key) {
   if (video.paused && playing?.episode.src && video.readyState > 1 && !video.ended) video.play().catch(() => {});
   fitYouTube();
   if (key === 'react' && !members().length) return toast(settings.name ? (friends.ids().length ? 'You are not in a chat yet. Press W to invite a friend' : 'Press A first to add a friend') : 'Press W first to watch together');
+  if (volumeOpen()) {
+    const step = { left: -0.05, down: -0.05, right: 0.05, up: 0.05 }[key];
+    if (step) return setVolume(settings.volume + step);
+    if (key === 'select' || key === 'exit') return volumeKey();
+    if (!['mute', 'louder', 'quieter', 'volume'].includes(key)) volumeEl.hidden = true;
+  } else pickingVolume = false;
   if (reactions.press(key)) return;
   if (screen === 'profile' && profileScreen.press(key)) return;
 
@@ -1123,8 +1161,9 @@ function press(key) {
       if (performance.now() - soundOnAt > 300) video.muted = !video.muted;
       applySettings();
       return drawVolume();
-    case 'louder': return setVolume(0.05);
-    case 'quieter': return setVolume(-0.05);
+    case 'volume': return volumeKey();
+    case 'louder': return setVolume(settings.volume + 0.05);
+    case 'quieter': return setVolume(settings.volume - 0.05);
     case 'previous': {
       const back = stations.find((s) => s.number === previous);
       if (back) { show('tv'); tune(back); }
@@ -1215,6 +1254,7 @@ tv.addEventListener('click', (e) => {
   if (screen === 'startup') return leaveStartup();
   if (e.target.closest('#profile') && !e.target.closest('.icons')) return; // it takes its own clicks
   const hit = (name) => e.target.closest(`[data-${name}]`)?.getAttribute(`data-${name}`);
+  if (e.target.closest('#volume')) return hit('mute') ? press('mute') : undefined;
   const station = (n) => stations.find((s) => s.number === Number(n));
   if (hit('open') === 'genres') return toggleGenres();
   if (screen === 'guide' && guide.menu !== null) { // a click next to the list only closes it
