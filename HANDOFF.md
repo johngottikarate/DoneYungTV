@@ -20,12 +20,14 @@ Your `youtube-channels` branch is in `main`, under your name. These were built o
 - **A shared cloud.** One free Google Drive folder feeds channels to both our TVs, and shows up as an **Oldschool TV** folder on the desktop to drop mp4s in. It needs a [one-time setup](README.md#shared-cloud) from each of us.
 
 - **TVmaze is gone.** johngottikarate didn't want it, so the lookup and the descriptions on 750 to 752 are out. The channels themselves are the same.
-- **Channel 754, Happy Tree Friends, is in the shared cloud.** You'll get it once the **Oldschool TV** folder is shared with you and you've done the [setup](README.md#shared-cloud).
+- **Channel 754, Happy Tree Friends, is in the shared cloud.** It plays on Chris's PC too.
 
 **From Chris, after that merge:**
 
 - **Channels 710 to 740 are gone.** We only want shows we picked. See [which channels we want](#which-channels-do-we-want).
 - **Channel 753, The Spectacular Spider-Man, is on Chris's PC.** It plays Chris's own mp4s from `media/`, so it isn't on GitHub and won't show up on anyone else's TV. Putting that folder in the [shared cloud](#the-shared-cloud) gets it on both TVs. It also works in offline mode.
+- **The shared cloud works on Chris's PC.** The **Oldschool TV** folder is on the desktop, and channels 101 and 754 both played from it in the app on December 29, 2026.
+- **To decide: Spider-Man is on two channels.** The cloud folder `101 Spiderman` has the same three episodes as 753. Renaming it to `753 Spectacular Spider-Man` would make them one channel. Nothing has been renamed.
 
 ## Feature tasks for Chris
 
@@ -132,7 +134,7 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 | 750 | Phineas and Ferb | Season 1, around the clock | YouTube live stream | Yes, by Chris |
 | 751 | Super Hero Squad | The Super Hero Squad Show | YouTube live stream | Yes, by Chris |
 | 752 | Gravity Falls | Season 1, around the clock | YouTube live stream | Yes, by Chris |
-| 753 | Spectacular Spider-Man | Season 1, episodes 1, 2 and 4 | Chris's own mp4s, only on Chris's PC until they're in the shared cloud | Yes, by Chris |
+| 753 | Spectacular Spider-Man | Season 1, episodes 1, 2 and 4 | Chris's own mp4s on Chris's PC. The same episodes are in the shared cloud as channel 101 | Yes, by Chris |
 | 754 | Happy Tree Friends | TV series, episode 1 | An mp4 in the shared cloud | Yes, by johngottikarate |
 | | | | | |
 
@@ -200,7 +202,8 @@ This replaces the synced folder idea. One free Google Drive folder feeds channel
 
 - **Channel 753 is a good first thing to put in it.** Drop the `753 Spectacular Spider-Man` folder into **Oldschool TV** on the desktop, and it's on both TVs. The copy in `media/` can stay. It keeps the channel working offline.
 - `lib/cloud.js` finds the folder and reads it in the background, so a slow cloud never holds up the TV.
-- It works with a real Google Drive on one PC. Nobody has tried it on a second PC yet, so if channel 754 doesn't show up for you, start there.
+- It works with a real Google Drive on both our PCs. On Chris's, the folder took a short while to appear after the shortcut was added.
+- **Can't see a channel?** Scroll down in the guide, since only five rows fit at once. To get app updates, close every window and browser tab that has the TV open, wait 15 seconds, and open it again.
 
 ## Channels in the app now
 
@@ -290,6 +293,6 @@ Everything here was tried in one browser on Windows, using short generated clips
 - Our own full-length episodes, and large libraries.
 - How it sounds. The audio plays without errors, but nobody has listened to it yet.
 - Firefox, Safari, phones and smart TVs.
-- The shared cloud on a second PC, streaming a video that isn't already on it.
+- A whole episode from the shared cloud. On Chris's PC, 754 was only watched for a few seconds.
 - Pulling the plug for real. Offline mode was tested by blocking the server's connections, not by turning off Wi-Fi.
 - The desktop app on a Mac.
