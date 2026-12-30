@@ -10,6 +10,34 @@ This is a proof of concept. It's a TV for the PC that feels like an old DirecTV 
 
 This is a shared project. Nobody has a fixed job: build whatever you see fit, in any part of it. Everything below is ideas and background to use or ignore.
 
+## Where Elijah is at (December 30, 2026)
+
+**In `main` today, so your TV gets it by itself:**
+
+- The new name, DoneYungTV, and our own logo at the top right of every menu.
+- A choice of looks in Settings: Original or Frutiger Aero.
+- The window comes back the way you left it: size, place, maximized or full screen, also on a second screen.
+- An accent or emoji in a message no longer turns into odd signs now and then.
+- **No more gray window at the start.** On Elijah's PC the window stayed gray for about 6 seconds at every start. The TV was in a folder with a path of about 200 characters, and Chrome can't make its storage there. The window's storage now goes in a short place when that happens (`profileFolder` in `lib/window.js`). In a test with such a long folder, the startup screen was gone after about 3 seconds instead of 8.5.
+- The README and this file match how the TV works now, with new pictures.
+
+**Tried and parked: the background part in Rust** ([card 28](https://github.com/johngottikarate/DoneYungTV/issues/28)). Two of Elijah's AIs built a version that works, next to the normal one. It isn't on GitHub, and nothing changed for anyone.
+
+| | Now (Node.js) | Rust |
+| --- | --- | --- |
+| Setup file for friends | 35 MB | 7 MB |
+| Memory of the background part | 124 MB | 11 MB |
+| Its processor use while a channel plays | under 1% of one core | under 1% of one core |
+| Startup screen gone, in a short folder | about 2.4 s | about 2.5 s |
+
+- **Why it's parked:** everything you see and feel is in the Chrome window, and that is the same in both. So it doesn't make the TV smoother. It would be Windows only, harder to change, and everyone's TV would have to move over.
+- **When it could come back:** if the size of the setup file or the memory becomes a real problem.
+- **It did help:** comparing the two is how the emoji mistake and the gray window were found.
+
+**Now:** Elijah is using the TV to find what doesn't feel smooth. Seen something slow or choppy yourself? Make a card for it.
+
+**An idea nobody has started:** if an update doesn't start, the TV goes back to the version before it. The Rust version could do that.
+
 ## The rule: one look
 
 From Elijah: **the textures are shared, so it all stays one UI. When one gets updated, the others get updated too.** That goes for the guide, the chat and every screen we add later.
@@ -431,7 +459,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `public/friends.js` | The friends list: who added who, and since when |
 | `public/people.js` | The Friends tab: friends, requests, search and username |
 | `public/names.js` | What a username can be, when two are the same, and searching |
-| `public/boot.js`, `lib/saved.js` | A copy of everything the window saves, in `.cache/saved.json`. Chrome saves nothing, and doesn't say so, when the app sits in a folder with a very long path (around 200 characters and up for `.cache/window`). The TV then started as a new person each time. Now it gives the copy back. Anything you save in `localStorage` under a key that starts with `oldschool-tv` is kept by itself |
+| `public/boot.js`, `lib/saved.js` | A copy of everything the window saves, in `.cache/saved.json`. Chrome saves nothing, and doesn't say so, when its storage has a very long path. The TV then started as a new person each time. Now it gives the copy back, and with a long path the window's storage goes in `%LOCALAPPDATA%\TV window` (see `lib/window.js`). Anything you save in `localStorage` under a key that starts with `oldschool-tv` is kept by itself |
 | `lib/people.js` | The profiles in the shared folder: claiming, changing and finding usernames |
 | `public/pictures.js` | Profile pictures: the sections, the picker, and making a photo small |
 | `public/profiles.js` | The data of a profile: what counts as watched, reviews, the copy for friends, and checking theirs |
