@@ -8,7 +8,6 @@ export const icons = {
   movies: svg(`<circle cx="12" cy="12" r="9"/><g ${solid}><circle cx="12" cy="7.2" r="2"/><circle cx="16.6" cy="10.5" r="2"/><circle cx="14.8" cy="15.9" r="2"/><circle cx="9.2" cy="15.9" r="2"/><circle cx="7.4" cy="10.5" r="2"/></g>`),
   size: svg('<rect x="2.5" y="4" width="19" height="16" rx="1.5"/><path d="M13.5 7.5h4.5v4.5M18 7.5l-4.5 4.5M10.5 16.5H6V12M6 16.5l4.5-4.5"/>'), // not a category: the screen size button
   kids: svg('<rect x="8" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/><path d="M10.5 9L12 5l1.5 4M5.5 15v4M17 15v4"/>'),
-  comedy: svg('<path d="M4 4c5 2 11 2 16 0v8c0 5-4 8-8 9-4-1-8-4-8-9z"/><path d="M8 9.5h2M14 9.5h2M8 13.5c2 3 6 3 8 0"/>'),
   music: svg(`<path d="M9 18V5l11-2v13"/><g ${solid}><ellipse cx="6.5" cy="18" rx="3" ry="2.4"/><ellipse cx="17.5" cy="16" rx="3" ry="2.4"/></g>`),
   news: svg('<path d="M3 5h15v14H5a2 2 0 0 1-2-2zM18 9h3v8a2 2 0 0 1-2 2"/><path d="M6 9h9M6 12.5h4M6 15.5h4M13 12.5h2v3h-2z"/>'),
   variety: svg('<path d="M12 2l9 4.5v11L12 22l-9-4.5v-11zM3 6.5l9 4.5 9-4.5M12 11v11"/>'),

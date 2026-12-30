@@ -125,7 +125,9 @@ For a **profile picture**, press W and click the square with your letter. Pick a
 
 ### Profiles and reviews
 
-Press U for your profile. It lists what you've been watching and your reviews, and your friends can see it, also while your TV is off. To see a friend's, press A and choose **Profile** next to their name.
+Press U for your profile, or click the star at the bottom of the guide. It lists your favorites, what you've been watching and your reviews, and your friends can see it, also while your TV is off. To see a friend's, press A and choose **Profile** next to their name.
+
+To make a show a favorite, press H while it's on, or on it in the guide. Press H again to take it off.
 
 To rate a show or movie, press Y while it's on, or click the star in the channel banner. In the guide, Y rates the program you're on. You can also pick something from a watched list, or choose **Rate and Review** in a program's details. Give it up to 5 stars, halves too, and write something if you like.
 
@@ -172,7 +174,7 @@ New files show up within 30 seconds, without a restart. Show, season, episode an
 }
 ```
 
-- `category`: `movies`, `sports`, `kids`, `comedy`, `music`, `news` or `variety`. These are the icons along the bottom of the guide, except `sports`: its spot is now the [screen size](#screen-size) button, so a sports station is only under All Channels.
+- `category`: `movies`, `sports`, `kids`, `comedy`, `music`, `news` or `variety`. These are the icons along the bottom of the guide, except `sports` and `comedy`: their spots are now the [screen size](#screen-size) button and the star for favorites and reviews, so a sports station is only under All Channels.
 - `order`: `shuffle` or `sequential`.
 
 ### Stations that stream from the web
@@ -225,7 +227,7 @@ Click the picture to see what's on, with its description and the icons for the g
 | C | | Next category |
 | Esc | Hide the banner | Back to TV |
 
-Anywhere: P previous channel, M mute, + and - volume, F full screen, V picture format, Z screen size, W watch together, J join, A friends, U your profile, Y rate and review, R reactions, S old TV look, T settings, O power off.
+Anywhere: P previous channel, M mute, + and - volume, F full screen, V picture format, Z screen size, W watch together, J join, A friends, U your profile, Y rate and review, H favorite, R reactions, S old TV look, T settings, O power off.
 
 Very short programs share a cell in the guide, shown like "Superman: 2 episodes" or "Duck and Cover +1". Left and Right still step through each one, and clicking picks the one under the mouse.
 
