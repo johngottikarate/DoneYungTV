@@ -275,4 +275,4 @@ Everything here was tried in one browser on Windows, using short generated clips
 - Firefox, Safari, phones and smart TVs.
 - The shared folder.
 - Pulling the plug for real. Offline mode was tested by blocking the server's connections, not by turning off Wi-Fi.
-- The desktop app in Edge, or on a Mac.
+- The desktop app on a Mac.

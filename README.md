@@ -22,7 +22,7 @@ Browsers don't let a page make sound until you press or click something. If your
 
 ### The desktop app
 
-The shortcut opens the TV in a window of its own, with no terminal and no browser tabs. It uses Chrome, or Edge if you don't have Chrome. Sound is on from the start, and closing the window turns everything off a few seconds later.
+The shortcut opens the TV in a window of its own, with no terminal and no browser tabs. It uses Chrome, or Edge if you don't have Chrome. That window is kept apart from your normal browser: no sign-in, no sync, no extensions. Sound is on from the start, and closing the window turns everything off a few seconds later.
 
 - `npm run app` opens the same window from a terminal.
 - `npm run shortcut` puts the shortcut back if you deleted it, or if you installed Node.js somewhere else.
