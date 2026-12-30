@@ -21,6 +21,7 @@ const save = () => localStorage.setItem('oldschool-tv', JSON.stringify(settings)
 
 let stations = [];
 let demo = false;
+let cloud = {}; // { drive, found, videos, reading } for the folder we share in Google Drive
 let internet = { mode: 'online', chosen: false }; // chosen = offline mode was picked in Settings
 let current = null; //  the station we are tuned to
 let previous = null; // number of the channel before it, for PREV
@@ -226,6 +227,7 @@ video.addEventListener('playing', () => {
 video.addEventListener('error', () => {
   if (!video.getAttribute('src')) return;
   clearTimeout(picture.searching);
+  if (playing?.episode.cloud && video.error?.code !== MediaError.MEDIA_ERR_DECODE) return setNotice(WRONG_FORMAT[0], 'This one is in our Google Drive folder. Drive did not answer, or the video is not an mp4 with H.264 and AAC.');
   setNotice(WRONG_FORMAT[0], /^https:/.test(playing?.episode.src) ? 'It streams from the web, and the site did not answer. Check your internet connection.' : WRONG_FORMAT[1]);
 });
 video.addEventListener('ended', () => { if (playing && !playing.live) playLive(); });
@@ -490,6 +492,10 @@ const SETTINGS = [
   }, () => (internet.chosen
     ? 'Offline mode is on. The TV only plays videos on this PC and leaves the internet alone. That also means no updates.'
     : 'The TV uses the internet when there is some. Without it, offline mode turns itself on, and back off when the internet returns.')],
+  ['Shared cloud', () => (internet.mode === 'offline' ? 'Offline' : cloud.found ? 'On' : 'Not set up'), async () => { await order('/api/cloud'); await loadLineup(); if (screen === 'settings') drawSettings(); }, () => (cloud.found
+    ? `${cloud.videos} video${cloud.videos === 1 ? '' : 's'}${cloud.reading ? `, reading ${cloud.reading} more` : ''}. Drop mp4s in the "Oldschool TV" folder on your desktop, inside a channel folder like "101 Cartoons". They show up on everyone\'s TV.`
+    : cloud.drive ? 'Google Drive is on, but has no "Oldschool TV" folder. If someone shared one with you, open Google Drive on the web and add a shortcut to it. If not, press Enter to make it, then share it.'
+      : 'Share channels through a free Google Drive folder. They stream, so they don\'t fill this PC. The steps are in HANDOFF.md.')],
   ['Old TV look', () => (settings.scanlines ? 'On' : 'Off'), () => press('scanlines'), () => 'Adds scan lines like an old tube TV. YouTube channels are left as they are.'],
   ['Picture', () => FORMATS[settings.format], () => press('format'), () => 'How a picture that is not 4:3 fits the screen.'],
   ['Check again', () => '', () => { show('startup'); order('/api/startup'); }, () => 'Runs the startup checks again: internet, updates, shows and which YouTube streams are online.'],
@@ -724,7 +730,8 @@ async function loadLineup() {
   }
   if (text === lineupText) return;
   lineupText = text;
-  const { mode = 'online', chosen = false, stations: real } = JSON.parse(text);
+  const { mode = 'online', chosen = false, cloud: shared = {}, stations: real } = JSON.parse(text);
+  cloud = shared;
   const switched = mode !== internet.mode;
   internet = { mode, chosen };
   demo = !real.some((s) => s.episodes.length);

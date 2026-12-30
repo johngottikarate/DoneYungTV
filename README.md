@@ -2,7 +2,7 @@
 
 A TV in your browser that looks and behaves like a mid-2000s satellite box. Each folder of mp4s becomes a station. Stations run on your PC's clock, so changing the channel drops you into the middle of whatever is on, like real TV. You can also pick any episode and play it from the start.
 
-![The program guide](docs/guide.jpg)
+![The startup checks](docs/startup.png)
 
 ## Run it
 
@@ -40,6 +40,7 @@ Each line on the startup screen is a real check. Press any key to skip ahead; th
 | Newest version | Gets updates from GitHub |
 | Desktop shortcut | Adds it the first time |
 | Videos on this PC | Scans your `media/` folder |
+| Shared cloud videos | Reads the shared Google Drive folder, and puts it on your desktop the first time |
 | Shows from web links | Asks if each link still works, once a day, and hides the ones that are gone |
 | YouTube live streams | Finds out which streams are online, and hides the ones that aren't |
 | Episode descriptions | Looks up new episodes |
@@ -54,6 +55,33 @@ This is about your PC's connection. A YouTube stream being offline is separate: 
 ### Updates
 
 `npm start` and the shortcut get the newest version from GitHub at startup, show what changed, and restart into it. It only does this on the `main` branch, and it never overwrites your own changes: if they clash, it says so and starts the version you have. It doesn't update in offline mode. To skip it, run `node server.js` instead.
+
+## Shared cloud
+
+The shared cloud is a Google Drive folder named **Oldschool TV**. The app finds it by itself and turns what's in it into channels, for everyone it's shared with. Videos stream from the cloud, so they don't fill your PC. It's free, and there are no keys or passwords in this repo: Google Drive does the signing in.
+
+**Both of you, once**
+
+1. Install [Google Drive for desktop](https://www.google.com/drive/download/), or run `winget install -e --id Google.GoogleDrive`.
+2. Sign in, and leave it on **Stream files**. "Mirror files" would copy everything to your PC.
+
+**One of you**
+
+3. Open the TV, press T for Settings, pick **Shared cloud** and press Enter. That makes the folder.
+4. On [drive.google.com](https://drive.google.com), right-click the **Oldschool TV** folder, choose Share, and add the other person's Google address as **Editor**. Leave general access on **Restricted**.
+
+**The other one**
+
+5. On [drive.google.com](https://drive.google.com), open **Shared with me**, right-click **Oldschool TV**, and choose Organize, then **Add shortcut**, then My Drive.
+
+**From then on**
+
+The next time the TV starts, it puts an **Oldschool TV** folder on your desktop (on Windows). Drop mp4s in there, inside a channel folder like `101 Cartoons`. They show up on everyone's TV once they've uploaded. An mp4 dropped in without a channel folder plays on channel 100, New Videos.
+
+- **Space:** a Google account comes with up to 15 GB free, shared with its Gmail and Photos. Each video counts against whoever added it, so two people have up to 30 GB. As a rough guess, 15 GB is 60 to 100 half-hour episodes at 480p.
+- **Deleting** a video there removes it for everyone.
+- **Keep your originals.** Google can block files it decides break its rules, copyrighted shows included.
+- **Offline mode** leaves the cloud out. For a video you want offline, put a copy in `media/` with the same folder and file name. Your TV then plays the copy, and the schedule stays the same.
 
 ## Add a station
 
@@ -150,6 +178,6 @@ Very short programs share a cell in the guide, shown like "Superman: 2 episodes"
 
 ## Options
 
-Set these as environment variables: `PORT` (default 4206), `MEDIA_DIR` (default `media/`), `TV_SHORTCUT=off` (don't add a desktop shortcut), and `HOST`. `HOST=0.0.0.0` lets other devices on your home network watch. There is no password, so don't expose it to the internet.
+Set these as environment variables: `PORT` (default 4206), `MEDIA_DIR` (default `media/`), `CLOUD_DIR` (the shared folder, if it isn't found by itself), `TV_SHORTCUT=off` (don't put anything on the desktop), and `HOST`. `HOST=0.0.0.0` lets other devices on your home network watch. There is no password, so don't expose it to the internet.
 
 Working on the code? Start with [HANDOFF.md](HANDOFF.md).

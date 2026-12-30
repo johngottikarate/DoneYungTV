@@ -17,25 +17,86 @@ Your `youtube-channels` branch is in `main`, under your name. These were built o
 - **Offline mode.** With no internet, the TV plays only the videos on this PC, and it switches back by itself. You can also turn it on in the new Settings screen (press T).
 - **PC offline and stream offline are now two different things.** Your check treated a dropped connection as the stream being offline. Now it asks whether this PC is online first, so channels come back as soon as the internet does.
 - **Your "Still to check" about YouTube's rules is fixed.** [YouTube](https://developers.google.com/youtube/terms/required-minimum-functionality) doesn't allow anything over its player and wants at least 200x200 pixels. The picture now moves out from under our banner and pop-ups, scan lines are off on those channels, and the small picture stays at 200 pixels or more. In a window too small for that, the stream pauses.
+- **A shared cloud.** One free Google Drive folder feeds channels to both our TVs, and shows up as an **Oldschool TV** folder on the desktop to drop mp4s in. It needs a [one-time setup](README.md#shared-cloud) from each of us.
 
 **From Chris, after that merge:**
 
 - **Channels 710 to 740 are gone.** We only want shows we picked. See [which channels we want](#which-channels-do-we-want).
-- **Channel 753, The Spectacular Spider-Man, is on Chris's PC.** It plays Chris's own mp4s from `media/`, so it isn't on GitHub and won't show up on anyone else's TV. To get it too, put your own copies in a folder named `753 Spectacular Spider-Man`, or try the [shared folder](#idea-one-shared-folder). It also works in offline mode.
+- **Channel 753, The Spectacular Spider-Man, is on Chris's PC.** It plays Chris's own mp4s from `media/`, so it isn't on GitHub and won't show up on anyone else's TV. Putting that folder in the [shared cloud](#the-shared-cloud) gets it on both TVs. It also works in offline mode.
 
-## Pick anything from here
+## Feature tasks for Chris
 
-Nobody owns any of these. Tell the other person which one you're taking, so we don't both build it.
+Nobody is assigned anything. Take whichever you like, change it, or build something else. Tell the other person which one you're on, so we don't both build it. They're roughly in order of how much you'd notice them.
 
-| What | Why | Where to start |
-| --- | --- | --- |
-| Save web shows for offline | Offline mode is empty until you have your own mp4s. Shows from mp4 links could be downloaded, YouTube can't. We have no mp4 links right now, so this can wait until we approve some | `lib/scan.js`, a new file in `lib/`, Settings in `public/app.js` |
-| More channels | See the [open questions](#open-questions-about-the-channels) | `stations/` |
-| Commercials and bumpers | Shows could start on the hour and half hour | `public/schedule.js` |
-| Time blocks | Cartoons in the morning, movies at night | `public/schedule.js` |
-| Try the shared folder | It's how we'd both get each other's shows, and nobody has tested it | [Shared folder](#idea-one-shared-folder) |
-| Guide sounds | The old box beeped as you moved around | `public/app.js` |
-| Mac shortcut | Only if one of us uses a Mac | `lib/shortcut.js` |
+None of these adds a show. A task that needs a new channel says so, and that still needs a yes from both of us.
+
+### 1. Commercial breaks
+
+Put old commercials and bumpers between shows, so programs start on the hour and half hour like real TV.
+
+- **How:** treat a folder named `Commercials` in `media/` or the shared cloud as filler instead of a channel. In `airings()`, after each show, add commercials until the next half hour. Pick them with the seeded `shuffled()`, so both TVs show the same ones.
+- **Start in:** `lib/scan.js`, then `public/schedule.js`. The guide should hide them: skip filler in `toBlocks()`.
+- **Done when:** the guide lines up on half hours, both TVs match, and the tests in `test/schedule.test.js` cover it.
+
+### 2. Who's watching
+
+A small line in the banner: "Chris is watching 752". Because both TVs run on the same clock, tuning to the same channel is a watch party.
+
+- **How:** no server needed. Each TV writes a tiny file, like `.presence/<name>.json` with the channel and time, into the shared cloud folder, and reads the other one. Ignore anything older than 5 minutes. Folders that start with a dot are already left out of the channels.
+- **Start in:** a new `lib/presence.js`, sent along in `/api/lineup`. Show it in `drawBanner()`.
+- **Watch out for:** Google Drive can take a while to sync, so it's "recently", not live. Add an off switch in Settings.
+
+### 3. Reminders
+
+Pick a later program in the guide and get "Your show is starting" when it's time, with a button to switch. The old box did this.
+
+- **How:** keep a list of channel, episode and start time in `localStorage`. Check it in `tick()`.
+- **Start in:** `MENU` in `public/app.js` for a "Remind Me" item, and a small pop-up in `public/style.css`.
+- **Watch out for:** on YouTube channels nothing may cover the player. Use the same `.streaming` rules the banner uses.
+
+### 4. Time blocks
+
+Cartoons in the morning, movies at night, on the same channel.
+
+- **How:** let `station.json` have `"blocks": [{ "from": "06:00", "to": "12:00", "shows": ["Space Dogs"] }]`. Work out the running order per block instead of per station.
+- **Start in:** `public/schedule.js`. Keep it calculated from the time alone, never saved, or the TVs stop matching.
+- **Watch out for:** time zones. Decide if 6 AM means each person's own 6 AM, or the same moment for both.
+
+### 5. My List
+
+A recorder-style list: save any episode, and pick up where you left off.
+
+- **How:** save the episode id and position in `localStorage` when you leave a program you started yourself. Add a "My List" screen built like All Episodes.
+- **Start in:** `watch()` and `drawDetails()` in `public/app.js`.
+
+### 6. The feel of an old TV
+
+Static between channels, a click when the box responds, and the picture shrinking to a dot at power off.
+
+- **How:** draw the static on a canvas and make the sounds with the Web Audio API, so there are no files to license. Add an on/off row to `SETTINGS`.
+- **Start in:** `tune()` and `power()` in `public/app.js`.
+- **Watch out for:** no static on top of YouTube channels.
+
+### 7. Couch controls
+
+Run it from an Xbox or PlayStation controller.
+
+- **How:** read the browser's Gamepad API in `tick()` or an animation loop, and turn buttons into the same `press()` calls the keyboard makes. Repeat slowly while a direction is held.
+- **Start in:** a new `public/gamepad.js`. Nothing else should need to change.
+
+### 8. Six at once
+
+The old box had a "mix" channel that showed several channels in a grid, with sound on the one you picked.
+
+- **How:** a screen with six small muted videos at their live positions. Moving the highlight moves the sound, and Enter tunes in.
+- **Start in:** a new `public/mix.js`, using `nowPlaying()` for each station.
+- **Watch out for:** local and cloud videos only. YouTube allows one autoplaying player at a time. This is a screen, not a channel, so it needs no approval.
+
+### Smaller jobs
+
+- A Mac version of the desktop shortcut, only if one of us uses a Mac: `lib/shortcut.js`.
+- A search screen for finding a show by name: `public/app.js`.
+- More [channels we want](#which-channels-do-we-want).
 
 ## This changes often, so stay up to date
 
@@ -53,7 +114,7 @@ We're updating this all the time, so what you saw last time may already be diffe
 2. Clone the repo, run `npm start`, and open <http://localhost:4206>. There's nothing else to install.
 3. It runs its startup checks and starts playing by itself. If there's no sound, press any key. Press G for the guide and T for settings. All the keys are in [README.md](README.md#controls).
 
-To push changes, you need to be added as a collaborator on GitHub. Send over your username.
+You're already a collaborator on GitHub, so you can push.
 
 ## Open questions about the channels
 
@@ -68,7 +129,7 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 | 750 | Phineas and Ferb | Season 1, around the clock | YouTube live stream | Yes, by Chris |
 | 751 | Super Hero Squad | The Super Hero Squad Show | YouTube live stream | Yes, by Chris |
 | 752 | Gravity Falls | Season 1, around the clock | YouTube live stream | Yes, by Chris |
-| 753 | Spectacular Spider-Man | Season 1, episodes 1, 2 and 4 | Chris's own mp4s, only on Chris's PC | Yes, by Chris |
+| 753 | Spectacular Spider-Man | Season 1, episodes 1, 2 and 4 | Chris's own mp4s, only on Chris's PC until they're in the shared cloud | Yes, by Chris |
 | | | | | |
 
 **Removed on December 29, 2026:** the whole keep or drop list, at Chris's request. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back without approval.
@@ -77,7 +138,7 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 
 | Source | In the app today? | Good for | Watch out for |
 | --- | --- | --- | --- |
-| Our own mp4 files | Yes | Shows we already have | Big files. We'd each need a copy, or a shared folder |
+| Our own mp4 files | Yes | Shows we already have | Big files. Use the [shared cloud](#the-shared-cloud) so we both get them |
 | Web links straight to an mp4 | Yes | Free and public domain shows | Links can die, and some files use formats browsers can't play |
 | YouTube live streams | Yes | Shows, news and weather that run around the clock | Has to use YouTube's own player, so ads may show. Streams can go offline |
 | Other live streams | No | Real live channels | Needs new code, and permission to use the stream |
@@ -98,7 +159,7 @@ Either way, the guide, schedule and episode list pick it up on their own.
 
 Still open:
 
-- **Where our own videos live.** GitHub can't hold them: they're huge and the repo is public. The main idea so far is a [shared folder](#idea-one-shared-folder).
+- **Where our own videos live.** GitHub can't hold them: they're huge and the repo is public. They go in the [shared cloud](#the-shared-cloud).
 - **Commercials.** Do we want them between shows? They'd also let shows start on the hour and half hour. Right now shows run back to back.
 - **Time blocks.** Should a channel change through the day, like cartoons in the morning and movies at night? Or does each channel always play its own mix?
 - **Order.** Shuffled or in episode order? Each station can already do either.
@@ -122,17 +183,13 @@ Where to look for what you want to change:
 
 There's more detail in [how the code fits together](#how-the-code-fits-together).
 
-## Idea: one shared folder
+## The shared cloud
 
-If we both point the app at the same synced folder, a show either of us adds appears on both TVs. **We haven't tried this yet.**
+This replaces the synced folder idea. One free Google Drive folder feeds channels to both TVs, and it streams, so it doesn't use up our disks. **The setup steps are in the [README](README.md#shared-cloud).**
 
-1. Set up one folder that syncs between our PCs. [Syncthing](https://syncthing.net) is free with no storage limit. Dropbox or Google Drive work too, but free space runs out fast, and the folder has to be set to stay available offline.
-2. Tell the app where it is, once, then open a new terminal and run `npm start`:
-   - Windows: `setx MEDIA_DIR "D:\OldschoolTV"`
-   - Mac: `echo 'export MEDIA_DIR="$HOME/OldschoolTV"' >> ~/.zshrc`
-3. Put station folders in it, laid out as in [the README](README.md#add-a-station).
-
-A new show appears within 30 seconds of finishing its sync. With the same files, we see the same program at the same moment.
+- **Channel 753 is a good first thing to put in it.** Drop the `753 Spectacular Spider-Man` folder into **Oldschool TV** on the desktop, and it's on both TVs. The copy in `media/` can stay. It keeps the channel working offline.
+- `lib/cloud.js` finds the folder and reads it in the background, so a slow cloud never holds up the TV.
+- It was tested with a pretend Google Drive, not a real one. If something's off on the first real try, start there.
 
 ## Channels in the app now
 
@@ -171,6 +228,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `server.js` | Serves the page, the lineup (`/api/lineup`) and the videos (`/file/<id>`) |
 | `start.js` | What `npm start` and the shortcut run: starts the server, opens the window, and restarts after an update |
 | `lib/startup.js`, `public/startup.js` | The startup checks, and the screen that shows them |
+| `lib/cloud.js` | Finds the shared Google Drive folder and reads it in the background |
 | `lib/net.js` | Is this PC online? |
 | `lib/links.js` | Checks that web links to mp4s still work |
 | `lib/update.js`, `lib/shortcut.js`, `lib/window.js` | Gets the newest version, adds the desktop shortcut, opens the app window |
@@ -222,6 +280,6 @@ Everything here was tried in one browser on Windows, using short generated clips
 - Our own full-length episodes, and large libraries.
 - How it sounds. The audio plays without errors, but nobody has listened to it yet.
 - Firefox, Safari, phones and smart TVs.
-- The shared folder.
+- The shared cloud with a real Google Drive.
 - Pulling the plug for real. Offline mode was tested by blocking the server's connections, not by turning off Wi-Fi.
 - The desktop app on a Mac.

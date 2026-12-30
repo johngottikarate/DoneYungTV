@@ -5,12 +5,13 @@ import { stat } from 'node:fs/promises';
 import { basename, extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scanMedia } from './lib/scan.js';
+import { createCloud, makeFolder } from './lib/cloud.js';
 import { createSynopses } from './lib/synopsis.js';
 import { createLiveCheck } from './lib/live.js';
 import { createLinkCheck } from './lib/links.js';
 import { createNet } from './lib/net.js';
 import { createStartup } from './lib/startup.js';
-import { shortcutOnce } from './lib/shortcut.js';
+import { folderOnce, shortcutOnce } from './lib/shortcut.js';
 import { update } from './lib/update.js';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
@@ -51,12 +52,14 @@ const net = createNet();
 const live = createLiveCheck({ connected: net.probe });
 const links = createLinkCheck({ cacheFile: join(CACHE, 'links.json') });
 const synopses = createSynopses(join(CACHE, 'synopses.json'));
+const cloud = createCloud({ cacheFile: join(CACHE, 'cloud.json'), changed: () => tell('lineup', {}) });
 const isOffline = () => settings.offline || net.online === false;
 let files = new Map();
 let lastWarnings = '';
 
 async function scan() {
-  const result = await scanMedia(MEDIA, STATIONS);
+  if (net.online === null && !settings.offline) await net.check();
+  const result = await scanMedia(MEDIA, STATIONS, isOffline() ? [] : await cloud.scan());
   files = result.files;
   const text = result.warnings.join('\n');
   if (text && text !== lastWarnings) console.warn(text);
@@ -67,7 +70,6 @@ async function scan() {
 /** What can be watched right now. Offline that is only the videos on this PC. */
 async function lineup() {
   const result = await scan();
-  if (net.online === null && !settings.offline) await net.check();
   const offline = isOffline();
   const onThisPc = (s) => ({ ...s, episodes: s.episodes.filter((e) => e.src.startsWith('/file/')) });
   const stations = offline
@@ -75,7 +77,7 @@ async function lineup() {
     : await live.watchable(await links.working(result.stations)); // leaves out dead links and YouTube channels that are offline
   await synopses.apply(stations);
   if (!offline) synopses.refresh(stations); // runs in the background; the page picks up what it finds
-  return { stations, warnings: result.warnings, mode: offline ? 'offline' : 'online', chosen: settings.offline };
+  return { stations, warnings: result.warnings, mode: offline ? 'offline' : 'online', chosen: settings.offline, cloud: cloud.status };
 }
 scan.lineup = lineup;
 
@@ -84,9 +86,12 @@ scan.lineup = lineup;
 const pages = new Set();
 const tell = (event, data) => { for (const page of pages) page.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`); };
 
+const desktop = started && process.platform === 'win32' && process.env.TV_SHORTCUT !== 'off';
+
 const startup = createStartup({
-  settings, net, live, links, synopses, scan,
-  shortcut: started && process.platform === 'win32' && process.env.TV_SHORTCUT !== 'off' ? () => shortcutOnce(HERE) : null,
+  settings, net, live, links, synopses, scan, cloud,
+  shortcut: desktop ? () => shortcutOnce(HERE) : null,
+  cloudShortcut: desktop ? (folder) => folderOnce(HERE, folder) : null,
   async update() {
     if (process.env.TV_NEWS) return ['ok', process.env.TV_NEWS.replace(/\n\s*- /g, ' / ').replace(': / ', ': ')];
     if (!process.env.TV_STARTED) return started ? ['ok', 'Checked by npm start'] : ['skip', 'Only checked by npm start'];
@@ -137,6 +142,13 @@ async function change({ offline }) {
 const ORDERS = {
   '/api/settings': change,
   '/api/check': checkNet,
+  // Looks for the shared folder now, and makes it if there is a Google Drive without one.
+  '/api/cloud': async () => {
+    if (isOffline()) return;
+    await makeFolder();
+    await cloud.scan();
+    if (desktop && cloud.folder) await folderOnce(HERE, cloud.folder).catch(() => {});
+  },
   '/api/startup': () => { startup.start(); },
 };
 async function order(req, res, path) {
