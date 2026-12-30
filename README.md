@@ -36,7 +36,7 @@ The shortcut opens the TV in a window of its own, with no terminal and no browse
 
 The shortcut is Windows only for now. On a Mac, `npm run app` should work, but nobody has tried it.
 
-The window opens the way you left it: the same size and place, or full screen. F leaves full screen.
+The window opens the way you left it: the same size and place, also on a second screen, maximized or in full screen. F leaves full screen.
 
 ### What happens at startup
 

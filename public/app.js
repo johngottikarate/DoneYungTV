@@ -162,36 +162,44 @@ function fitYouTube() {
 }
 addEventListener('resize', () => { setScreen(tv, settings); fitYouTube(); if (screen === 'settings') drawSettings(); });
 /**
- * Keeps the size and place of our own window, so the TV opens the way you left it (lib/window.js). There's no
- * event for moving a window, so it looks every second. A place on a second screen isn't kept: that
- * screen may be off next time, and then you couldn't see the TV.
+ * Keeps the size and place of our own window, so the TV opens the way you left it (lib/window.js).
+ * There's no event for moving a window, so it looks every second.
  */
 const WINDOW_KEY = 'oldschool-tv-window';
 const inTab = matchMedia('(display-mode: browser)').matches; // an ordinary browser tab: not our window, so not ours to keep
+const windowKept = () => { try { return JSON.parse(localStorage.getItem(WINDOW_KEY)) ?? {}; } catch { return {}; } };
+const isFull = () => Boolean(document.fullscreenElement) || matchMedia('(display-mode: fullscreen)').matches;
+/** The real screen the window is on, or the nearest one. Not `screen`: in this file that's the menu that's open. */
+function monitor() {
+  const { availLeft: left = 0, availTop: top = 0, availWidth: width, availHeight: height } = window.screen;
+  return { left, top, width, height, has: (x, y) => x > left - 20 && y > top - 20 && x < left + width - 100 && y < top + height - 100 };
+}
 function keepWindow() {
   if (document.hidden || inTab) return;
-  if (isFull()) { wasFull = false; return keepFull(); }
-  if (wasFull) return; // an update reloaded the page, which ends full screen. The next key or click brings it back
+  const full = isFull();
+  if (full) wasFull = false;
+  else if (wasFull) return; // an update reloaded the page, which ends full screen. The next key or click brings it back
   const { outerWidth: width, outerHeight: height, screenX: x, screenY: y } = window;
-  if (width < 320 || height < 240 || x < -30000) return; // minimized
-  try {
-    const before = JSON.parse(localStorage.getItem(WINDOW_KEY) ?? '{}');
-    const max = width >= screen.availWidth && height >= screen.availHeight;
-    const first = !screen.availLeft && !screen.availTop && x > -20 && y > -20 && x < screen.availWidth - 100 && y < screen.availHeight - 100;
-    const { full, ...size } = before;
-    const next = max ? { ...size, max } : { width, height, ...(first ? { x, y } : {}) }; // it still knows the size from before you maximized it
-    if (JSON.stringify(next) !== JSON.stringify(before)) localStorage.setItem(WINDOW_KEY, JSON.stringify(next));
-  } catch { /* no storage */ }
+  if (!full && (width < 320 || height < 240 || x < -30000)) return; // minimized
+  const on = monitor();
+  const kept = windowKept();
+  const max = width >= on.width && height >= on.height;
+  const next = full || max // then it keeps the size from before, and a place on this same screen
+    ? { width: kept.width, height: kept.height, ...(on.has(kept.x, kept.y) ? { x: kept.x, y: kept.y } : { x: on.left + 60, y: on.top + 60 }), [full ? 'full' : 'max']: true }
+    : { width, height, ...(on.has(x, y) ? { x, y } : {}) };
+  if (JSON.stringify(next) !== JSON.stringify(kept)) try { localStorage.setItem(WINDOW_KEY, JSON.stringify(next)); } catch { /* no storage */ }
 }
 setInterval(keepWindow, 1000);
 
-const windowKept = () => { try { return JSON.parse(localStorage.getItem(WINDOW_KEY)) ?? {}; } catch { return {}; } };
-const isFull = () => Boolean(document.fullscreenElement) || matchMedia('(display-mode: fullscreen)').matches;
-/** Only that it's full screen. The size stays the one from before, for when you leave it. */
-function keepFull() {
-  const kept = windowKept();
-  if (!kept.full) try { localStorage.setItem(WINDOW_KEY, JSON.stringify({ ...kept, full: true })); } catch { /* no storage */ }
-}
+/** What Chrome leaves to us when it opens the window. */
+setTimeout(() => {
+  if (inTab || isFull() || screenX < -30000) return;
+  const on = monitor();
+  if (windowKept().max && !wasFull) { // it has no way to open an app window maximized
+    if (outerWidth < on.width || outerHeight < on.height) { moveTo(on.left, on.top); resizeTo(on.width, on.height); }
+  } else if (!on.has(screenX, screenY)) moveTo(on.left + 60, on.top + 60); // that screen is off or gone now, and it opens there anyway
+}, 300);
+
 let wasFull = Boolean(windowKept().full) && !isFull() && !inTab;
 for (const type of ['keydown', 'pointerdown']) addEventListener(type, (e) => {
   if (!wasFull || !e.isTrusted || e.key === 'Escape') return;
