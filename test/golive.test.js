@@ -12,6 +12,8 @@ class Peer extends EventTarget {
   async createAnswer() { return { type: 'answer', sdp: 'answer' }; }
   async setLocalDescription(d) { this.localDescription = d; }
   async setRemoteDescription(d) { this.remote = d; if (d.type === 'offer') this.ontrack({ streams: ['picture'] }); }
+  ices = [];
+  async addIceCandidate(c) { this.ices.push(c.candidate); }
   close() { this.connectionState = 'closed'; }
 }
 const track = (kind) => Object.assign(new EventTarget(), { kind, stopped: false, stop() { this.stopped = true; } });
@@ -19,11 +21,12 @@ const media = () => { const all = [track('video'), track('audio')]; return { get
 
 /** TVs that are all connected to each other. */
 function tvs(...names) {
+  const Kind = typeof names.at(-1) === 'function' ? names.pop() : Peer;
   const all = {};
   for (const me of names) {
     const tv = { got: [], failed: [], timers: [] };
     tv.live = createGoLive({
-      Peer, capture: async () => (tv.media = media()), wait: (fn) => tv.timers.push(fn), changed() {},
+      Peer: Kind, capture: async () => (tv.media = media()), wait: (fn) => tv.timers.push(fn), changed() {},
       send: (to, data) => { if (!all[to]) return false; all[to].live.hear(me, JSON.parse(JSON.stringify(data))); return true; },
       stream: (id, s) => tv.got.push([id, s]), failed: (id, why) => tv.failed.push([id, why]),
     });
@@ -41,6 +44,53 @@ test('go live: a friend asks, and gets the picture', async () => {
   assert.deepEqual(ann.live.viewers(), ['bob']);
   bob.live.leave();
   assert.deepEqual(ann.live.viewers(), []);
+});
+
+test('go live: nobody waits until a PC has found all its addresses', async () => {
+  const made = [];
+  class Slow extends Peer {
+    iceGatheringState = 'gathering'; // and it stays that way
+    constructor() { super(); made.push(this); }
+    async setLocalDescription(d) { this.localDescription = d; this.onicecandidate?.({ candidate: { candidate: 'early', sdpMid: '0', sdpMLineIndex: 0 } }); }
+  }
+  const { ann, bob } = tvs('ann', 'bob', Slow);
+  await ann.live.start();
+  bob.live.watch('ann', ann.live.id);
+  await settle();
+  assert.deepEqual(bob.got, [['ann', 'picture']]);
+  assert.equal(made[0].remote.type, 'answer');
+  made[0].onicecandidate({ candidate: { candidate: 'late', sdpMid: '0', sdpMLineIndex: 0 } });
+  made[0].onicecandidate({ candidate: null });
+  assert.deepEqual(made[1].ices, ['early', 'late']);
+  assert.deepEqual(made[0].ices, ['early']);
+  for (let i = 0; i < 200; i++) made[0].onicecandidate({ candidate: { candidate: 'more' } });
+  assert.ok(made[1].ices.length <= 60);
+});
+
+test('go live: a new viewer gets a still picture right away, and the frame rate stays as it was', async () => {
+  const made = [];
+  class Seen extends Peer { constructor() { super(); made.push(this); } }
+  const shared = media();
+  const asked = [];
+  const usual = { width: { max: 1280 }, frameRate: { max: 30 } };
+  Object.assign(shared.getVideoTracks()[0], { getConstraints: () => usual, applyConstraints: async (c) => { asked.push(c); } });
+  const ann = createGoLive({ Peer: Seen, capture: async () => shared, wait() {}, changed() {}, send: () => true });
+  await ann.start();
+  ann.hear('bob', { what: 'want', n: 'x', live: ann.id, quick: true });
+  await settle();
+  made[0].connectionState = 'connected';
+  made[0].onconnectionstatechange();
+  await settle();
+  assert.deepEqual(asked, [{ width: { max: 1280 }, frameRate: { max: 29 } }, usual]);
+});
+
+test('go live: an older version still gets everything in one message', async () => {
+  const said = [];
+  const ann = createGoLive({ Peer, capture: async () => media(), wait() {}, changed() {}, send: (to, data) => said.push(data) });
+  await ann.start();
+  ann.hear('old', { what: 'want', n: 'x', live: ann.id });
+  await settle();
+  assert.deepEqual(said.map((d) => [d.what, Boolean(d.quick)]), [['offer', false]]);
 });
 
 test('go live: stopping ends it for everyone, also when the shared window closes', async () => {

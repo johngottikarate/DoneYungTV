@@ -6,6 +6,10 @@
 //
 // Who watches asks with { what: 'want' }. Who is live answers with an 'offer', 'full' or 'gone', and
 // gets an 'answer' back. 'bye' ends it. `n` is one attempt, so a late message can't mix two of them up.
+//
+// Finding every address of a PC can take seconds, so nobody waits for that: the offer and the answer go
+// out right away, and each address follows in an 'ice' message. `quick` says a TV can do that. An older
+// version can't, so it still gets everything in one message.
 
 const HELPERS = [{ urls: 'stun:stun.l.google.com:19302' }]; // only tells a PC its own internet address
 export const MAX_VIEWERS = 5; //    everyone who watches gets a copy of their own, and home internet is slow at sending
@@ -14,6 +18,7 @@ const TRIES = 3;
 const PATIENCE = 12e3;
 const HICCUP = 6e3;
 const MAX_SDP = 20000;
+const MAX_ICE = 60; //              addresses we take from one friend, for one attempt
 
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 /** Browsers send speech in mono unless you ask for more, and this is for movies and games. */
@@ -25,7 +30,33 @@ const pick = () => navigator.mediaDevices.getDisplayMedia({
   systemAudio: 'include', windowAudio: 'window', selfBrowserSurface: 'exclude', surfaceSwitching: 'include',
 });
 
-/** All addresses in one message, so nothing has to follow. */
+/**
+ * Chrome only sends a shared window when something in it moves, so a paused movie took 3 seconds to
+ * show up for someone new. Changing the frame rate for a moment makes it send the picture right away.
+ */
+async function nudge(track) {
+  try {
+    const usual = track.getConstraints();
+    await track.applyConstraints({ ...usual, frameRate: { max: 29 } });
+    await track.applyConstraints(usual);
+  } catch { /* then it comes a little later */ }
+}
+/** Passes on our addresses as they turn up, but not before the message they belong to is out. */
+function addresses(pc, tell) {
+  let early = [];
+  pc.onicecandidate = ({ candidate: c }) => {
+    if (!c?.candidate) return;
+    const ice = { candidate: c.candidate, sdpMid: c.sdpMid, sdpMLineIndex: c.sdpMLineIndex };
+    if (early) early.push(ice); else tell(ice);
+  };
+  return () => { const all = early; early = null; for (const ice of all) tell(ice); };
+}
+/** An address a friend's TV sent. One we can't use does no harm, because there are others. */
+function takeAddress(to, ice) {
+  if (typeof ice?.candidate !== 'string' || ice.candidate.length > 500 || (to.ices = (to.ices ?? 0) + 1) > MAX_ICE) return;
+  to.pc?.addIceCandidate({ candidate: ice.candidate, sdpMid: typeof ice.sdpMid === 'string' ? ice.sdpMid : null, sdpMLineIndex: Number.isInteger(ice.sdpMLineIndex) ? ice.sdpMLineIndex : null }).catch(() => {});
+}
+/** For an older version: all addresses in one message, so nothing has to follow. */
 async function describe(pc, description) {
   await pc.setLocalDescription(description);
   await new Promise((done) => {
@@ -53,12 +84,15 @@ export function createGoLive({ send, stream, failed, changed, capture = pick, Pe
     viewer.pc.close();
     changed();
   }
-  async function serve(id, n) {
+  async function serve(id, n, quick) {
     dropViewer(id);
     const pc = new Peer({ iceServers: HELPERS });
     const viewer = { n, pc };
     viewers.set(id, viewer);
-    pc.onconnectionstatechange = () => { if (['failed', 'closed'].includes(pc.connectionState)) dropViewer(id, viewer); };
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === 'connected' && mine) nudge(mine.media.getVideoTracks()[0]);
+      if (['failed', 'closed'].includes(pc.connectionState)) dropViewer(id, viewer);
+    };
     changed();
     try {
       for (const track of mine.media.getTracks()) {
@@ -68,9 +102,13 @@ export function createGoLive({ send, stream, failed, changed, capture = pick, Pe
         for (const e of settings.encodings ?? []) e.maxBitrate = BITRATE;
         await sender.setParameters(settings).catch(() => {});
       }
-      const sdp = await describe(pc, await pc.createOffer());
+      const follow = quick && addresses(pc, (ice) => { if (viewers.get(id) === viewer) send(id, { what: 'ice', n, ice }); });
+      const offer = await pc.createOffer();
+      if (quick) await pc.setLocalDescription(offer);
+      const sdp = quick ? offer.sdp : await describe(pc, offer);
       if (viewers.get(id) !== viewer) return;
-      if (!send(id, { what: 'offer', n, sdp })) dropViewer(id, viewer);
+      if (!send(id, { what: 'offer', n, sdp, quick })) return dropViewer(id, viewer);
+      if (quick) follow();
     } catch { dropViewer(id, viewer); }
     wait(() => { if (pc.connectionState !== 'connected') dropViewer(id, viewer); }, PATIENCE * 2);
   }
@@ -78,10 +116,10 @@ export function createGoLive({ send, stream, failed, changed, capture = pick, Pe
   function ask() {
     const w = watching;
     w.pc?.close();
-    Object.assign(w, { pc: null, on: false, n: newId() });
+    Object.assign(w, { pc: null, on: false, n: newId(), ices: 0 });
     w.tries++;
     const { n } = w;
-    send(w.id, { what: 'want', live: w.live, n });
+    send(w.id, { what: 'want', live: w.live, n, quick: true });
     wait(() => { if (watching === w && w.n === n && !w.on) again(w, n); }, PATIENCE);
   }
   function again(w, n) {
@@ -93,7 +131,7 @@ export function createGoLive({ send, stream, failed, changed, capture = pick, Pe
     leave();
     failed(id, why);
   }
-  async function receive(w, sdp) {
+  async function receive(w, sdp, quick) {
     const { n } = w;
     const pc = new Peer({ iceServers: HELPERS });
     w.pc?.close();
@@ -106,10 +144,15 @@ export function createGoLive({ send, stream, failed, changed, capture = pick, Pe
       if (pc.connectionState === 'disconnected') wait(() => { if (w.pc === pc && pc.connectionState === 'disconnected') again(w, n); }, HICCUP);
     };
     try {
+      const here = () => watching === w && w.pc === pc;
+      const follow = quick && addresses(pc, (ice) => { if (here()) send(w.id, { what: 'ice', n, ice }); });
       await pc.setRemoteDescription({ type: 'offer', sdp });
-      const answer = await pc.createAnswer();
-      const local = await describe(pc, { type: 'answer', sdp: inStereo(answer.sdp) });
-      if (watching === w && w.pc === pc) send(w.id, { what: 'answer', n, sdp: local });
+      const answer = { type: 'answer', sdp: inStereo((await pc.createAnswer()).sdp) };
+      if (quick) await pc.setLocalDescription(answer);
+      const local = quick ? answer.sdp : await describe(pc, answer);
+      if (!here()) return;
+      send(w.id, { what: 'answer', n, sdp: local });
+      if (quick) follow();
     } catch { again(w, n); }
   }
   function leave() {
@@ -164,13 +207,15 @@ export function createGoLive({ send, stream, failed, changed, capture = pick, Pe
       if (what === 'want') {
         if (!mine || data.live !== mine.id) return void send(id, { what: 'gone', n });
         if (!viewers.has(id) && viewers.size >= MAX_VIEWERS) return void send(id, { what: 'full', n });
-        return void serve(id, n);
+        return void serve(id, n, data.quick === true);
       }
       const viewer = viewers.get(id);
       if (what === 'answer' && text && viewer?.n === n) viewer.pc.setRemoteDescription({ type: 'answer', sdp }).catch(() => dropViewer(id, viewer));
+      if (what === 'ice' && viewer?.n === n) takeAddress(viewer, data.ice);
       if (what === 'bye' && viewer?.n === n) dropViewer(id, viewer);
       if (watching?.id !== id || watching.n !== n) return;
-      if (what === 'offer' && text) receive(watching, sdp);
+      if (what === 'offer' && text) receive(watching, sdp, data.quick === true);
+      if (what === 'ice') takeAddress(watching, data.ice);
       if (what === 'full' || what === 'gone') giveUp(what);
     },
   };
