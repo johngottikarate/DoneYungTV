@@ -33,9 +33,12 @@ function cleanState(s, me) {
  * `state()` gives { name, following, watching } for this TV, or null while it isn't taking part.
  * `friends` is the friends list (friends.js). Everyone with the shared folder shows up in `everyone()`,
  * but only friends connect, get messages, and are in `others()`.
- * `changed()` is called when something about the others changed, `message(note)` for each message.
+ * `people()` also has those whose TV is off, from their profile (lib/people.js).
+ * `changed()` is called when something about the others changed, `message(note)` for each message, and
+ * `rename(why)` when our username can't be ours: 'taken', or 'rule' if it isn't a proper one.
+ * `named(name)` is called when it was changed in another window on this PC.
  */
-export function createTogether({ state, friends, changed, message }) {
+export function createTogether({ state, friends, changed, message, rename = () => {}, named = () => {} }) {
   const page = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`; // this visit to the page
   let me = null; //          this PC's id
   let status = 'off'; //     off, busy (another window has it), no-folder, or on
@@ -59,8 +62,22 @@ export function createTogether({ state, friends, changed, message }) {
     return friends.is(id) ? p : { ...p, picture: isPhoto(p.picture) ? '' : p.picture, following: null, watching: null };
   }).filter(Boolean);
   const others = () => everyone().filter((p) => friends.is(p.id));
+  let profiles = []; // of everyone else with a username, whether their TV is on or not
+  function people() {
+    const all = new Map(everyone().map((p) => [p.id, { ...p, on: true }]));
+    for (const raw of profiles) {
+      const id = text(raw?.id, 40);
+      if (!id || !Number.isFinite(raw.at)) continue;
+      const added = Number.isFinite(raw.added) && raw.added > 0 ? raw.added : null;
+      const p = { name: text(raw.name, 20) || 'Someone', added, at: raw.at, ...(raw.photo ? {} : { picture: readPicture(raw.picture) }) };
+      const live = all.get(id);
+      if (!live) all.set(id, { id, on: false, direct: false, following: null, watching: null, ...p });
+      else if (!live.direct && p.at > live.at) all.set(id, { ...live, ...p });
+    }
+    return [...all.values()];
+  }
   function check() {
-    const text = JSON.stringify([status, everyone()]);
+    const text = JSON.stringify([status, people()]);
     if (text !== told) { told = text; changed(); }
     for (const link of [...links.values()]) if (!friends.is(link.id)) drop(link); // one of us ended it
   }
@@ -166,6 +183,7 @@ export function createTogether({ state, friends, changed, message }) {
     for (const link of [...links.values()]) { if (link.open) send(link, { state: null, at: Date.now() }); drop(link); }
     files.clear();
     heard.clear();
+    profiles = [];
     waiting.length = 0;
     check();
   }
@@ -181,6 +199,11 @@ export function createTogether({ state, friends, changed, message }) {
       if (!state()) return;
       status = answer.status;
       me = answer.id ?? me;
+      if (Array.isArray(answer.people)) profiles = answer.people;
+      if (state()?.name === mine.name) { // not if it was changed while we asked
+        if (answer.rename) rename(answer.rename);
+        else if (answer.name && answer.name !== mine.name) named(answer.name);
+      }
       files.clear();
       for (const peer of answer.peers ?? []) {
         files.set(peer.id, peer);
@@ -199,6 +222,7 @@ export function createTogether({ state, friends, changed, message }) {
     get status() { return status; },
     others,
     everyone,
+    people,
     /** Call when this TV's state changed. */
     tell() {
       const mine = state();

@@ -102,18 +102,31 @@ Built December 29, 2026. Press W, type your name, and it's on. See what the othe
 | Trying it between two homes | It connects. What is left to try is on the [card](https://github.com/johngottikarate/oldschool-ui/issues/2) | Both |
 | GIF search | `lib/gifs.js`, `public/gifs.js` | Elijah, done |
 | Friends list | `public/friends.js` | Chris, done |
+| Friends tab in the guide, usernames and search | `public/people.js`, `public/names.js`, `lib/people.js` | Elijah, done |
 | Profile pictures | `public/pictures.js` | Chris, done |
 | "Elijah is typing" | `public/together.js` | Free, on [the to-do list](https://github.com/johngottikarate/oldschool-ui/issues/14) |
 
-**Friends.** Everyone starts with an empty list, also the two of us, so we have to add each other once. Press W, then A to add whoever is there. They get a request and say yes or no. Until both said yes, the other TV only shows a name: no channel, no Join, no messages and no direct connection.
+**Friends.** Everyone starts with an empty list, also the two of us, so we have to add each other once. Press A (or the people icon at the bottom of the guide), search for a username under **Find people** and add them. They get a request and say yes or no. Until both said yes, the other TV only shows a name: no channel, no Join, no messages and no direct connection.
 
 - **How:** each TV puts who it added, and when, in its file in `.together`. If both added each other, they're friends. The list itself is saved on each PC, in the browser's storage.
 - **How long you've been friends** counts from the second yes, so both TVs show the same. Removing someone and adding them again starts over.
 - **Removing** ends it on both TVs. If the other TV is off, it finds out when it's back on.
-- **Only people with the shared folder can be found,** and only while their TV is on.
+- **Only people with the shared folder can be found,** also when their TV is off. Finding anyone in the world would need a server on the internet, which we don't have.
 - **Not secret from the folder:** once you have a friend, what you watch is in your file in the shared folder. The app hides it from others, but someone with the folder could open the file.
 - **Both TVs need this version.** An older one doesn't know about friends and can't answer a request.
 - **Tested** with two copies on one PC: adding, yes, no, taking back, removing, restarting, and at 640x480. Not tried between our two homes.
+
+**Usernames.** Only one person can have a name. The Friends tab says if one is free while you type, and you can change yours there whenever you like.
+
+- **How:** each PC keeps a small profile in `.together/people`: username, picture, and who it added. It only writes its own. The profile stays when the TV goes off, so requests, new names and removals still arrive later.
+- **"Elijah", "elijah" and "El-ijah" are the same name.** Only letters and numbers count, so nobody can pass for someone else. 2 to 20 characters, any language.
+- **The names we already had** are claimed by themselves the first time each TV runs this version.
+- **Two people taking a name at once:** Google Drive needs a while to pass files on, so both can get a yes. Then whoever took it first keeps it, and the other TV asks for a new one.
+- **It's an agreement between our TVs, not a lock.** There are no passwords. Someone with the shared folder could edit the files by hand.
+- **A name belongs to a PC,** not to a person. On a second PC you need a second name.
+- **Turning Watch Together off** in Settings keeps your username yours.
+- **An own photo** isn't in the profile, only that you have one. Friends get it like before.
+- **Tested** with two copies on one PC: taken names, changing names, search, requests and removing while the other TV is off, Join and Message from the tab, a name that someone else had first, two windows on one PC, and 640x480. Not tried between our two homes.
 
 **Profile pictures.** Press W, then click the square with your letter, or **Pick a profile picture**. There are three sections: Xbox 360 (13 pictures), PS3 (15) and My photo. They show next to names, in friend requests and in the chat. Without one you get the first letter of your name.
 
@@ -339,6 +352,9 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `lib/together.js`, `public/together.js` | Watching together: finding each other through the shared folder, then the direct connection |
 | `public/reactions.js`, `public/reactions.css`, `public/sounds.js` | Quick reactions and chat sounds |
 | `public/friends.js` | The friends list: who added who, and since when |
+| `public/people.js` | The Friends tab: friends, requests, search and username |
+| `public/names.js` | What a username can be, when two are the same, and searching |
+| `lib/people.js` | The profiles in the shared folder: claiming, changing and finding usernames |
 | `public/pictures.js` | Profile pictures: the sections, the picker, and making a photo small |
 | `lib/gifs.js`, `public/gifs.js` | GIF search in the chat |
 | `lib/net.js` | Is this PC online? |

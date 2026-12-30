@@ -90,9 +90,9 @@ export function createFriends({ load, save, now = Date.now }) {
           if (asking.get(p.id) !== p.added) news.push({ what: 'asks', id: p.id, name: p.name });
         } else if (p.added != null) {
           if (!mine.theirs) news.push({ what: 'friends', id: p.id, name: p.name });
-          Object.assign(mine, { name: p.name, picture: p.picture, theirs: p.added, seen: Math.max(mine.seen, p.at) });
+          Object.assign(mine, { name: p.name, picture: p.picture ?? mine.picture, theirs: p.added, seen: Math.max(mine.seen, p.at) });
         } else if (mine.theirs && p.at > mine.seen + (p.direct ? 0 : SETTLE)) forget(p.id); // they removed me
-        else Object.assign(mine, { name: p.name, picture: p.picture });
+        else Object.assign(mine, { name: p.name, picture: p.picture ?? mine.picture }); // no picture given: it's a photo we already have
       }
       asking = open;
       if (JSON.stringify([added, declined]) !== before) keep();

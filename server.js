@@ -12,6 +12,7 @@ import { createLinkCheck } from './lib/links.js';
 import { createNet } from './lib/net.js';
 import { createStartup } from './lib/startup.js';
 import { createTogether } from './lib/together.js';
+import { createPeople } from './lib/people.js';
 import { folderOnce, shortcutOnce } from './lib/shortcut.js';
 import { update } from './lib/update.js';
 
@@ -54,6 +55,7 @@ const live = createLiveCheck({ connected: net.probe });
 const links = createLinkCheck({ cacheFile: join(CACHE, 'links.json') });
 const cloud = createCloud({ cacheFile: join(CACHE, 'cloud.json'), changed: () => tell('lineup', {}) });
 const together = createTogether({ idFile: join(CACHE, 'together.json'), folder: () => (isOffline() ? null : cloud.folder) });
+const people = createPeople({ myId: together.id, others: together.peers, folder: () => (isOffline() ? null : cloud.folder) });
 process.on('exit', () => together.leave());
 const isOffline = () => settings.offline || net.online === false;
 const findGifs = createGifs({ offline: isOffline });
@@ -151,7 +153,11 @@ const ORDERS = {
     if (desktop && cloud.folder) await folderOnce(HERE, cloud.folder).catch(() => {});
   },
   '/api/startup': () => { startup.start(); },
-  '/api/together': (data) => together.exchange(data),
+  '/api/together': async (data) => {
+    const answer = await together.exchange(data);
+    return answer.status === 'on' ? { ...answer, ...await people.update(data.state) } : answer;
+  },
+  '/api/people/name': (data) => people.name(data),
   '/api/gifs': (data) => findGifs(data.words, data.from),
 };
 async function order(req, res, path) {

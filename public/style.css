@@ -54,31 +54,31 @@ body.idle { cursor: none; }
 #picture.tuning #video { visibility: hidden; }
 #youtube { position: absolute; inset: 0; }
 #youtube iframe { display: block; width: 100%; height: 100%; border: 0; }
-[data-screen="guide"] #youtube, [data-screen="details"] #youtube, [data-screen="settings"] #youtube { pointer-events: none; } /* a click on the small picture goes back to TV */
+[data-screen="guide"] #youtube, [data-screen="details"] #youtube, [data-screen="settings"] #youtube, [data-screen="friends"] #youtube { pointer-events: none; } /* a click on the small picture goes back to TV */
 #pig-channel { display: none; }
-[data-screen="guide"] #picture, [data-screen="details"] #picture, [data-screen="settings"] #picture { z-index: 2; left: 4.4rem; top: 4rem; right: auto; bottom: auto; width: 15.3rem; height: 11.5rem; }
+[data-screen="guide"] #picture, [data-screen="details"] #picture, [data-screen="settings"] #picture, [data-screen="friends"] #picture { z-index: 2; left: 4.4rem; top: 4rem; right: auto; bottom: auto; width: 15.3rem; height: 11.5rem; }
 [data-screen="guide"] #pig-channel, [data-screen="details"] #pig-channel { display: block; position: absolute; right: .5rem; bottom: .1rem; text-shadow: .1rem .1rem 0 #000; }
 
 #testcard { position: absolute; inset: 0; background: linear-gradient(90deg, #b4b4b4 0 14.29%, #b4b410 0 28.57%, #10b4b4 0 42.86%, #10b410 0 57.14%, #b410b4 0 71.43%, #b41010 0 85.71%, #1010b4 0) 0 0 / 100% 72% no-repeat, linear-gradient(90deg, #10214c 0 18%, #fff 0 36%, #32106a 0 54%, #101010 0) 0 100% / 100% 28% no-repeat; }
 #testcard div { position: absolute; left: 50%; top: 60%; transform: translate(-50%, -50%); width: 42rem; padding: 1.2rem 1.6rem; background: var(--black); text-align: center; }
 #testcard b { display: block; font-size: 2.4rem; }
 #testcard small { display: block; font-size: 1.3rem; color: var(--dim); margin-top: .4rem; }
-[data-screen="guide"] #testcard div, [data-screen="details"] #testcard div, [data-screen="settings"] #testcard div { display: none; }
+[data-screen="guide"] #testcard div, [data-screen="details"] #testcard div, [data-screen="settings"] #testcard div, [data-screen="friends"] #testcard div { display: none; }
 
 #notice { position: absolute; left: 50%; top: 72%; transform: translate(-50%, -50%); width: 40rem; padding: 1.6rem 2rem; background: var(--panel); border: .15rem solid var(--edge); text-align: center; }
 #notice b { display: block; font-size: 1.7rem; margin-bottom: .5rem; }
-[data-screen="guide"] #notice, [data-screen="details"] #notice, [data-screen="settings"] #notice { top: 50%; width: 100%; height: 100%; padding: 2rem .5rem; border: 0; font-size: 0; }
-[data-screen="guide"] #notice b, [data-screen="details"] #notice b, [data-screen="settings"] #notice b { font-size: 1.1rem; }
+[data-screen="guide"] #notice, [data-screen="details"] #notice, [data-screen="settings"] #notice, [data-screen="friends"] #notice { top: 50%; width: 100%; height: 100%; padding: 2rem .5rem; border: 0; font-size: 0; }
+[data-screen="guide"] #notice b, [data-screen="details"] #notice b, [data-screen="settings"] #notice b, [data-screen="friends"] #notice b { font-size: 1.1rem; }
 
 /* ---- blue swirl shared by the full-screen menus ---- */
-#guide, #details, #settings, #startup {
+#guide, #details, #settings, #friends, #startup {
   display: none; position: absolute; inset: 0; isolation: isolate;
 }
-#guide::before, #details::before, #settings::before, #startup::before {
+#guide::before, #details::before, #settings::before, #friends::before, #startup::before {
   content: ""; position: absolute; z-index: -1; inset: calc(var(--y) * -1) calc(var(--x) * -1);
   background: var(--swirl);
 }
-[data-screen="guide"] #guide, [data-screen="details"] #details, [data-screen="settings"] #settings, [data-screen="startup"] #startup { display: block; }
+[data-screen="guide"] #guide, [data-screen="details"] #details, [data-screen="settings"] #settings, [data-screen="friends"] #friends, [data-screen="startup"] #startup { display: block; }
 
 .status { position: absolute; background: var(--black); color: var(--status); }
 .logo { display: grid; place-items: center; overflow: hidden; }
@@ -204,6 +204,28 @@ body.idle { cursor: none; }
 #banner h1 { font-size: 2.1rem; line-height: 2.7rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #banner .icons { gap: .45rem; padding: 1.1rem 0 0; } #banner .icons button { width: 3.65rem; height: 3.65rem; padding: .5rem; }
 #banner .more { padding: .5rem 5rem .8rem 7rem; font-size: 1.4rem; line-height: 1.4; }
+
+/* ---- friends: a tab of the guide, made of the guide's own pieces ---- */
+#friends .status { left: 19.9rem; top: 4rem; width: 39.7rem; height: 4.8rem; }
+#friends .status > span { position: absolute; top: .3rem; }
+#friends .status .me { position: absolute; left: .5rem; top: .4rem; } #friends .status .face { width: 4rem; height: 4rem; font-size: 2rem; } #friends .me:hover .face { border-color: var(--select-edge); }
+#friends .status .list-name { left: 5.4rem; } #friends .status .date { left: 20rem; } #friends .status .clock { right: .5rem; }
+#friends .status .station { left: 5.4rem; top: 2.4rem; color: var(--text); font-weight: 700; } #friends .status .slot { right: .5rem; top: 2.4rem; color: var(--dim); }
+#friends .about { position: absolute; left: 19.9rem; top: 9.1rem; width: 39.7rem; height: 6.4rem; padding: .3rem .6rem; background: var(--panel-clear); font-size: 1.32rem; overflow: hidden; }
+#friends .tabs { position: absolute; left: 4.4rem; top: 16.9rem; width: 55.2rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: .2rem; }
+#friends .cell { position: relative; } #friends .tabs .cell { height: 2.9rem; justify-content: center; } #friends .tabs .here { color: var(--status); background: var(--status); }
+#friends button.cell:hover { background: var(--select-edge); } #friends button.cell:hover::before { background: var(--highlight); }
+#friends form { position: absolute; left: 4.4rem; top: 20.2rem; width: 55.2rem; display: flex; gap: .4rem; }
+#friends input { flex: 1; min-width: 0; height: 3.2rem; padding: 0 .8rem; font: inherit; font-size: 1.5rem; color: var(--text); background: var(--black); border: .15rem solid var(--edge); outline: none; user-select: text; } #friends input:focus { border-color: var(--select-edge); }
+#friends form .cell { height: 3.2rem; padding: 0 1.4rem; }
+#friends .say { position: absolute; left: 4.4rem; top: 23.9rem; color: var(--status); font-size: 1.5rem; }
+#friends .list { position: absolute; left: 4.4rem; top: 20.2rem; width: 55.2rem; height: 19.2rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--edge) var(--black); } #friends form:not([hidden]) ~ .list { top: 23.8rem; height: 15.6rem; }
+#friends .row-line { display: flex; gap: .2rem; } #friends .row-line .cell { height: 3.65rem; flex: none; padding-left: .9rem; padding-right: 1.4rem; }
+#friends .who { flex: none; width: 17rem; height: 3.65rem; display: flex; align-items: center; gap: .7rem; padding: 0 .5rem; background: var(--name-block); color: var(--dim); } #friends .who b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #friends .row-line.on .who b { color: var(--text); font-weight: 700; }
+#friends .row-line .what { flex: 1; min-width: 0; padding-right: .6rem; color: var(--dim); font-size: 1.2rem; } #friends .what.lit { color: var(--text); } #friends .what span { -webkit-line-clamp: 2; }
+#friends .icons { position: absolute; left: 7rem; right: 6.6rem; top: 40.2rem; justify-content: space-between; }
+#friends .mode { position: absolute; left: 4.4rem; right: 4.4rem; top: 45.2rem; text-align: center; color: var(--dim); }
+.icons button { position: relative; } .icons .count { position: absolute; right: -.4rem; top: -.5rem; min-width: 1.7rem; padding: 0 .3rem; font-size: 1.15rem; line-height: 1.6rem; text-align: center; color: var(--black); background: var(--status); }
 
 /* ---- watching together: a column on the right, and the picture moves over for it ---- */
 #tv { --pad-x: min(var(--x), 4rem); --pad-y: min(var(--y), 4rem); --chat: calc(15.5rem + var(--pad-x)); }
