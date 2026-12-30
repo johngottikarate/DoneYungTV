@@ -7,6 +7,7 @@ export function createYouTube(box, on) {
   let ready = false;
   let current = null; // id of the video being shown
   let sound = { volume: 0.7, muted: false };
+  let clickedAt = -Infinity;
 
   const load = () => (api ??= new Promise((resolve, reject) => {
     window.onYouTubeIframeAPIReady = () => resolve(window.YT);
@@ -49,7 +50,10 @@ export function createYouTube(box, on) {
         playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, playsinline: 1, rel: 0 },
         events: {
           onReady: mine(() => { ready = true; applySound(); player.playVideo(); on.ready(); }),
-          onStateChange: mine((e) => { if (e.data === YT.PlayerState.ENDED) on.ended(); }),
+          onStateChange: mine((e) => {
+            if (e.data === YT.PlayerState.ENDED) on.ended();
+            if (e.data === YT.PlayerState.PAUSED && performance.now() - clickedAt < 1500) player.playVideo();
+          }),
           onError: mine((e) => on.error(e.data)),
           onAutoplayBlocked: mine(() => on.blocked()),
         },
@@ -64,7 +68,9 @@ export function createYouTube(box, on) {
     stop,
     showing: (id) => id != null && id === current,
     resume() { if (ready) player.playVideo(); },
-    pause() { if (ready) player.pauseVideo(); },
+    pause() { clickedAt = -Infinity; if (ready) player.pauseVideo(); },
+    /** Someone clicked the player. That pauses it, now or in a moment, and a TV channel doesn't pause. */
+    clicked() { clickedAt = performance.now(); if (ready) player.playVideo(); },
     setSound(volume, muted) { sound = { volume, muted }; applySound(); },
   };
 }
