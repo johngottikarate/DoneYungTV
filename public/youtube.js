@@ -64,6 +64,7 @@ export function createYouTube(box, on) {
     stop,
     showing: (id) => id != null && id === current,
     resume() { if (ready) player.playVideo(); },
+    pause() { if (ready) player.pauseVideo(); },
     setSound(volume, muted) { sound = { volume, muted }; applySound(); },
   };
 }

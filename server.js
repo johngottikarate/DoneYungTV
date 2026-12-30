@@ -1,18 +1,24 @@
 // Serves the UI, the channel lineup and the video files. No dependencies.
 import { createServer } from 'node:http';
-import { createReadStream } from 'node:fs';
+import { createReadStream, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { stat } from 'node:fs/promises';
-import { extname, join, normalize, sep } from 'node:path';
+import { basename, extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scanMedia } from './lib/scan.js';
 import { createSynopses } from './lib/synopsis.js';
 import { createLiveCheck } from './lib/live.js';
+import { createLinkCheck } from './lib/links.js';
+import { createNet } from './lib/net.js';
+import { createStartup } from './lib/startup.js';
+import { shortcutOnce } from './lib/shortcut.js';
+import { update } from './lib/update.js';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const PUBLIC = join(HERE, 'public');
 const MEDIA = process.env.MEDIA_DIR || join(HERE, 'media');
 const STATIONS = join(HERE, 'stations');
-const PORT = Number(process.env.PORT || 4206);
+const CACHE = join(HERE, '.cache');
+let port = Number(process.env.PORT || 4206);
 const HOST = process.env.HOST || '127.0.0.1'; // HOST=0.0.0.0 opens it to your home network
 
 const TYPES = {
@@ -25,25 +31,123 @@ const TYPES = {
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
   '.gif': 'image/gif',
+  '.ico': 'image/x-icon',
   '.mp4': 'video/mp4',
   '.m4v': 'video/mp4',
 };
 
-const synopses = createSynopses(join(HERE, '.cache', 'synopses.json'));
-const live = createLiveCheck();
+// How we were started. start.js can start us again after an update, and TV_APP means we run
+// behind the TV's own window, so closing the window turns us off.
+const APP = Boolean(process.env.TV_APP);
+const RESTART = 75;
+const BUILD = `${process.pid}-${Date.now()}`; // a page from before a restart sees this change and reloads
+const started = process.env.TV_STARTED || basename(process.argv[1] ?? '') === 'start.js';
+
+const SETTINGS = join(CACHE, 'settings.json');
+const settings = { offline: false };
+try { Object.assign(settings, JSON.parse(readFileSync(SETTINGS, 'utf8'))); } catch { /* none saved yet */ }
+
+const net = createNet();
+const live = createLiveCheck({ connected: net.probe });
+const links = createLinkCheck({ cacheFile: join(CACHE, 'links.json') });
+const synopses = createSynopses(join(CACHE, 'synopses.json'));
+const isOffline = () => settings.offline || net.online === false;
 let files = new Map();
 let lastWarnings = '';
 
-async function lineup() {
+async function scan() {
   const result = await scanMedia(MEDIA, STATIONS);
   files = result.files;
   const text = result.warnings.join('\n');
   if (text && text !== lastWarnings) console.warn(text);
   lastWarnings = text;
-  const stations = await live.watchable(result.stations); // leaves out YouTube channels that are offline
+  return result;
+}
+
+/** What can be watched right now. Offline that is only the videos on this PC. */
+async function lineup() {
+  const result = await scan();
+  if (net.online === null && !settings.offline) await net.check();
+  const offline = isOffline();
+  const onThisPc = (s) => ({ ...s, episodes: s.episodes.filter((e) => e.src.startsWith('/file/')) });
+  const stations = offline
+    ? result.stations.map(onThisPc).filter((s, i) => s.episodes.length || !result.stations[i].episodes.length)
+    : await live.watchable(await links.working(result.stations)); // leaves out dead links and YouTube channels that are offline
   await synopses.apply(stations);
-  synopses.refresh(stations); // runs in the background; the page picks up what it finds
-  return { stations, warnings: result.warnings };
+  if (!offline) synopses.refresh(stations); // runs in the background; the page picks up what it finds
+  return { stations, warnings: result.warnings, mode: offline ? 'offline' : 'online', chosen: settings.offline };
+}
+scan.lineup = lineup;
+
+// ---- talking to open pages -------------------------------------------------
+
+const pages = new Set();
+const tell = (event, data) => { for (const page of pages) page.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`); };
+
+const startup = createStartup({
+  settings, net, live, links, synopses, scan,
+  shortcut: started && process.platform === 'win32' && process.env.TV_SHORTCUT !== 'off' ? () => shortcutOnce(HERE) : null,
+  async update() {
+    if (process.env.TV_NEWS) return ['ok', process.env.TV_NEWS.replace(/\n\s*- /g, ' / ').replace(': / ', ': ')];
+    if (!process.env.TV_STARTED) return started ? ['ok', 'Checked by npm start'] : ['skip', 'Only checked by npm start'];
+    const news = await update(HERE);
+    console.log(news);
+    if (!news.startsWith('Updated')) return [news.startsWith('You have') ? 'ok' : 'warn', news];
+    process.send({ news });
+    setTimeout(() => process.exit(RESTART), 200);
+    return new Promise(() => {}); // the new version takes over from here
+  },
+}, (state) => tell('startup', state));
+
+function openPage(res) {
+  res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });
+  pages.add(res);
+  if (!startup.state.steps.length) startup.start(); // the first page to open is what turns the TV on
+  res.write(`retry: 700\nevent: hello\ndata: ${JSON.stringify({ build: BUILD, startup: startup.state })}\n\n`);
+  res.on('close', () => { pages.delete(res); leaveIfAlone(15000); });
+}
+let leaving;
+function leaveIfAlone(ms) {
+  if (!APP) return;
+  clearTimeout(leaving);
+  leaving = setTimeout(() => { if (!pages.size) process.exit(0); }, ms);
+}
+
+/** Has the internet gone, or come back? Open pages get a new lineup if so. */
+async function checkNet() {
+  if (settings.offline) return;
+  const before = net.online;
+  const after = await net.check();
+  if (before === null || before === after) return;
+  console.log(after ? 'Back online.' : 'No internet. Offline mode is on.');
+  if (after) live.forget();
+  tell('lineup', {});
+}
+setInterval(checkNet, 15000).unref();
+
+async function change({ offline }) {
+  if (typeof offline !== 'boolean') return;
+  settings.offline = offline;
+  mkdirSync(CACHE, { recursive: true });
+  writeFileSync(SETTINGS, JSON.stringify(settings));
+  if (!offline) { await net.check(); live.forget(); }
+  tell('lineup', {});
+}
+
+const ORDERS = {
+  '/api/settings': change,
+  '/api/check': checkNet,
+  '/api/startup': () => { startup.start(); },
+};
+async function order(req, res, path) {
+  // Only our own page may do this, not some other site you have open.
+  if (!['same-origin', undefined].includes(req.headers['sec-fetch-site']) || !/^application\/json/.test(req.headers['content-type'] ?? '')) return res.writeHead(403).end();
+  let body = '';
+  for await (const part of req) { body += part; if (body.length > 1000) return res.writeHead(413).end(); }
+  let data;
+  try { data = JSON.parse(body || '{}') ?? {}; } catch { return res.writeHead(400).end(); }
+  await ORDERS[path](data);
+  res.writeHead(204).end();
 }
 
 /** Sends a file, honouring Range so the browser can jump into the middle of an episode. */
@@ -81,14 +185,17 @@ async function sendFile(req, res, path) {
 
 const server = createServer(async (req, res) => {
   try {
-    if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405).end();
     const path = decodeURIComponent(new URL(req.url, 'http://tv').pathname);
+    if (req.method === 'POST' && Object.hasOwn(ORDERS, path)) return await order(req, res, path);
+    if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405).end();
+    if (path === '/api/events') return openPage(res);
+    if (path === '/api/ping') return res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"app":"oldschool-ui"}');
     if (path === '/api/lineup') {
       const body = JSON.stringify(await lineup());
       return res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body);
     }
     if (path.startsWith('/file/')) {
-      if (!files.size) await lineup();
+      if (!files.size) await scan();
       const file = files.get(path.slice(6));
       return file ? await sendFile(req, res, file) : res.writeHead(404).end('Not found');
     }
@@ -102,9 +209,17 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, HOST, async () => {
-  const { stations } = await lineup();
-  const count = stations.reduce((n, s) => n + s.episodes.length, 0);
-  console.log(`TV is on:  http://localhost:${PORT}`);
-  console.log(`${stations.length} stations, ${count} episodes. Your own videos go in ${MEDIA}`);
+server.on('error', (err) => {
+  if (err.code !== 'EADDRINUSE') throw err;
+  if (APP && port < 4300) return server.listen(++port, HOST); // something else has that number: use the next one
+  console.error(`Port ${port} is in use. Is the TV already on? Open http://localhost:${port}, or pick another with PORT.`);
+  process.exit(1);
 });
+server.on('listening', () => {
+  const url = `http://localhost:${port}`;
+  console.log(`TV is on:  ${url}`);
+  console.log(`Your own videos go in ${MEDIA}`);
+  process.send?.({ url });
+  leaveIfAlone(120000); // the window never opened
+});
+server.listen(port, HOST);

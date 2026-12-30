@@ -3,10 +3,11 @@ import { blockLabel, toBlocks } from './blocks.js';
 import { icons } from './icons.js';
 import { demoStations } from './demo.js';
 import { createYouTube } from './youtube.js';
+import { connect, order, startupScreen } from './startup.js';
 
 const $ = (id) => document.getElementById(id);
-const [tv, picture, video, testcard, notice, guideEl, detailsEl, banner, entry, volumeEl, toastEl] =
-  ['tv', 'picture', 'video', 'testcard', 'notice', 'guide', 'details', 'banner', 'entry', 'volume', 'toast'].map($);
+const [tv, picture, video, testcard, notice, guideEl, detailsEl, settingsEl, startupEl, banner, entry, volumeEl, toastEl] =
+  ['tv', 'picture', 'video', 'testcard', 'notice', 'guide', 'details', 'settings', 'startup', 'banner', 'entry', 'volume', 'toast'].map($);
 
 const HALF_HOUR = 1800;
 const WINDOW = 3 * HALF_HOUR; // the guide shows 90 minutes at a time...
@@ -20,10 +21,11 @@ const save = () => localStorage.setItem('oldschool-tv', JSON.stringify(settings)
 
 let stations = [];
 let demo = false;
+let internet = { mode: 'online', chosen: false }; // chosen = offline mode was picked in Settings
 let current = null; //  the station we are tuned to
 let previous = null; // number of the channel before it, for PREV
 let playing = null; //  { episode, start, end, live } being shown
-let screen = 'off';
+let screen = 'startup';
 const guide = { from: 0, station: null, airing: null, top: 0, category: 'all' };
 let details = null; //  { station, airing, item, times, pick }; pick is the row in All Episodes
 let bannerIcon = 0;
@@ -101,6 +103,7 @@ function toast(text, ms = 1800) { volumeEl.hidden = true; toastEl.textContent = 
 function show(name) {
   screen = tv.dataset.screen = name;
   if (name !== 'tv') banner.hidden = true;
+  fitYouTube();
 }
 
 // ---- picture ---------------------------------------------------------------
@@ -110,8 +113,24 @@ function setNotice(title, text = '') {
   if (title) paint(notice, `<b>${esc(title)}</b>${esc(text)}`);
 }
 
+/**
+ * YouTube asks for two things: nothing may cover its player, and it may not be smaller than
+ * 200x200. The CSS for .streaming moves the player out from under our banner and pop-ups.
+ * In a window too small for the guide's little picture, the stream pauses until you're back.
+ */
+const cramped = matchMedia('(max-height: 685px), (max-width: 914px)');
+function fitYouTube() {
+  const streaming = Boolean(playing?.episode.youtube);
+  const tooSmall = streaming && (screen === 'startup' || (screen !== 'tv' && cramped.matches));
+  tv.classList.toggle('streaming', streaming);
+  tv.classList.toggle('too-small', tooSmall);
+  if (streaming) { if (tooSmall) youtube.pause(); else youtube.resume(); }
+}
+cramped.addEventListener('change', fitYouTube);
+
 function play(airing, live = true) {
   playing = airing && { ...airing, live };
+  fitYouTube();
   clearTimeout(picture.searching);
   setNotice(null);
   testcard.hidden = true;
@@ -122,7 +141,7 @@ function play(airing, live = true) {
     video.load();
     picture.classList.remove('tuning');
     if (youtube.showing(stream)) return; // a new block in the guide, but the same stream
-    picture.searching = setTimeout(() => setNotice('Searching for satellite signal...', 'Please stand by. (771)'), 4000);
+    picture.searching = setTimeout(() => { if ($('youtube').hidden) setNotice('Searching for satellite signal...', 'Please stand by. (771)'); }, 4000);
     youtube.play(stream);
     return;
   }
@@ -132,7 +151,7 @@ function play(airing, live = true) {
     video.load();
     picture.classList.remove('tuning');
     testcard.hidden = false;
-    const hint = demo ? `Demo station. Add mp4s to media/${current.number} ${current.name}/ to go live.` : `No episodes yet. Add mp4s to this station's folder in media/.`;
+    const hint = internet.mode === 'offline' ? 'Offline mode plays the videos on this PC, and there are none yet. Add mp4s to the media folder.' : demo ? `Demo station. Add mp4s to media/${current.number} ${current.name}/ to go live.` : `No episodes yet. Add mp4s to this station's folder in media/.`;
     paint(testcard, `<div><b>${esc(airing?.episode.show ?? 'Off the air')}</b><small>${esc(hint)}</small></div>`);
     return;
   }
@@ -178,9 +197,10 @@ const youtube = createYouTube($('youtube'), {
     youtube.resume();
     toast('Press any key for sound', 6000);
   },
-  ended() { setNotice('This station is off the air.', 'The YouTube stream has ended. It may have moved to a new link.'); },
+  ended() { youtube.stop(); setNotice('This station is off the air.', 'The YouTube stream has ended. It may have moved to a new link.'); },
   error(code) {
     clearTimeout(picture.searching);
+    youtube.stop();
     setNotice('This program cannot be shown. (721)', code == null ? 'YouTube did not answer. Check your internet connection.' : `YouTube could not play this stream. It may have ended or moved. (${code})`);
   },
 });
@@ -242,6 +262,7 @@ const ACTIONS = [
   ['format', 'Picture format', () => press('format')],
   ['scanlines', 'Old TV look', () => press('scanlines')],
   ['fullscreen', 'Full screen', () => press('fullscreen')],
+  ['settings', 'Settings', () => openSettings()],
 ];
 
 function drawBanner() {
@@ -369,6 +390,7 @@ function drawGuide() {
     <div class="about"><p>${e ? `${esc(e.show)}. [${esc(e.rating ?? 'No Rating')}] ${esc(about(e).slice(e.show.length + 2))}` : 'Nothing is scheduled on this station.'}</p></div>
     <div class="times"><span class="day">${day(from)}</span>${[0, 1, 2].map((i) => `<span style="left:${8.8 + (i * 46.4) / 3}rem">${clock(from + i * HALF_HOUR)}</span>`).join('')}</div>
     <div class="rows">${rows.join('')}</div>
+    ${internet.mode === 'offline' ? '<div class="mode">Offline mode: only videos on this PC</div>' : ''}
     ${marker > 59.6 || now() < from ? '' : `<i class="now top" style="left:${marker.toFixed(1)}rem"></i><i class="now bottom" style="left:${marker.toFixed(1)}rem"></i>`}
     <div class="icons">${CATEGORIES.map((c) => `<button type="button" tabindex="-1" data-category="${c}" title="${c}" aria-label="${c}" class="${c === guide.category ? 'on' : ''} ${c === 'all' || stations.some((s) => s.category === c) ? '' : 'none'}">${icons[c]}</button>`).join('')}</div>`);
 }
@@ -454,6 +476,37 @@ function drawPanel(body, corner) {
     <div class="panel"><header><span>${esc(station.callsign)} - ${station.number}</span><span>${corner}</span></header>${body}</div>`);
 }
 
+// ---- settings --------------------------------------------------------------
+
+const FORMATS = { fit: 'Original', fill: 'Zoom', stretch: 'Stretch' };
+let choice = 0;
+let lastStartup = null;
+const SETTINGS = [
+  ['Internet', () => (internet.chosen ? 'Offline' : 'Automatic'), async () => {
+    internet = { ...internet, chosen: !internet.chosen };
+    drawSettings();
+    await order('/api/settings', { offline: internet.chosen });
+    await loadLineup();
+  }, () => (internet.chosen
+    ? 'Offline mode is on. The TV only plays videos on this PC and leaves the internet alone. That also means no updates.'
+    : 'The TV uses the internet when there is some. Without it, offline mode turns itself on, and back off when the internet returns.')],
+  ['Old TV look', () => (settings.scanlines ? 'On' : 'Off'), () => press('scanlines'), () => 'Adds scan lines like an old tube TV. YouTube channels are left as they are.'],
+  ['Picture', () => FORMATS[settings.format], () => press('format'), () => 'How a picture that is not 4:3 fits the screen.'],
+  ['Check again', () => '', () => { show('startup'); order('/api/startup'); }, () => 'Runs the startup checks again: internet, updates, shows and which YouTube streams are online.'],
+  ['Back to TV', () => '', () => show('tv'), () => ''],
+];
+function openSettings() { choice = 0; show('settings'); drawSettings(); }
+function drawSettings() {
+  const streams = lastStartup?.steps.find((s) => s.id === 'streams')?.items ?? [];
+  const status = internet.mode === 'offline' ? (internet.chosen ? 'Offline mode, chosen here' : 'Offline mode, no internet') : 'Online';
+  paint(settingsEl, `
+    <h1>Settings</h1>
+    <ol>${SETTINGS.map(([label, value], i) => `<li><button type="button" tabindex="-1" data-setting="${i}" class="cell ${i === choice ? 'on' : ''}"><span>${label}</span><em>${value()}</em></button></li>`).join('')}</ol>
+    <div class="panel"><header><span>${status}</span></header><p>${SETTINGS[choice][3]()}</p>
+      ${streams.length && internet.mode === 'online' ? `<div class="streams"><b>YouTube streams at the last check</b>${streams.map((s) => `<div class="${s.state}"><i></i><span>${esc(s.name)}</span><em>${s.state === 'on' ? 'Online' : 'Offline'}</em></div>`).join('')}</div>` : ''}</div>`);
+}
+function changeSetting(i) { choice = i; SETTINGS[i][2](); if (screen === 'settings') drawSettings(); }
+
 // ---- channel number entry --------------------------------------------------
 
 function digit(d) {
@@ -515,13 +568,15 @@ function power() {
 
 function press(key) {
   if (screen === 'off') return power();
+  if (screen === 'startup') return leaveStartup();
   if (video.paused && playing?.episode.src && video.readyState > 1 && !video.ended) video.play().catch(() => {});
-  if (playing?.episode.youtube) youtube.resume();
+  fitYouTube();
 
   if (key === 'episodes') return openEpisodes(screen === 'guide' ? guide.station : screen === 'details' ? details.station : current);
   if (/^\d$/.test(key)) return screen === 'details' ? menuSelect(Number(key)) : digit(key);
   switch (key) {
     case 'power': return power();
+    case 'settings': return screen === 'settings' ? show('tv') : openSettings();
     case 'guide': return screen === 'guide' ? show('tv') : openGuide();
     case 'mute':
       // If this same press just turned the sound on, don't turn it straight back off.
@@ -539,7 +594,7 @@ function press(key) {
       const modes = ['fit', 'fill', 'stretch'];
       settings.format = modes[(modes.indexOf(settings.format) + 1) % modes.length];
       applySettings(); save();
-      return toast(`Picture: ${{ fit: 'Original', fill: 'Zoom', stretch: 'Stretch' }[settings.format]}`);
+      return toast(`Picture: ${FORMATS[settings.format]}`);
     }
     case 'scanlines': settings.scanlines = !settings.scanlines; applySettings(); return save();
     case 'fullscreen': return document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => toast('Full screen is blocked here'));
@@ -547,7 +602,11 @@ function press(key) {
 
   if (key === 'select' && !entry.hidden) return enterNumber();
 
-  if (screen === 'tv') {
+  if (screen === 'settings') {
+    if (key === 'up' || key === 'down') { choice = (choice + (key === 'down' ? 1 : -1) + SETTINGS.length) % SETTINGS.length; return drawSettings(); }
+    if (key === 'select' || key === 'right' || key === 'left') return changeSetting(choice);
+    if (key === 'exit') return show('tv');
+  } else if (screen === 'tv') {
     const step = { up: 1, 'page-up': 1, down: -1, 'page-down': -1 }[key];
     if (step) return channelStep(step);
     if (key === 'exit') banner.hidden = true;
@@ -582,23 +641,25 @@ function press(key) {
 const KEYS = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'select', ' ': 'select',
   Escape: 'exit', Backspace: 'exit', PageUp: 'page-up', PageDown: 'page-down',
-  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', v: 'format', s: 'scanlines', o: 'power',
+  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', v: 'format', s: 'scanlines', t: 'settings', o: 'power',
   '+': 'louder', '=': 'louder', '-': 'quieter', _: 'quieter',
 };
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const key = /^\d$/.test(e.key) ? e.key : KEYS[e.key] ?? KEYS[e.key.toLowerCase()];
-  if (screen === 'off' ? !['Tab', 'Shift'].includes(e.key) : key) {
+  if (screen === 'off' || screen === 'startup' ? !['Tab', 'Shift'].includes(e.key) : key) {
     e.preventDefault();
     press(key);
   }
 });
 tv.addEventListener('click', (e) => {
   if (screen === 'off') return power();
+  if (screen === 'startup') return leaveStartup();
   const hit = (name) => e.target.closest(`[data-${name}]`)?.dataset[name];
   const station = (n) => stations.find((s) => s.number === Number(n));
   if (hit('action')) { bannerIcon = Number(hit('action')); return ACTIONS[bannerIcon][2](); }
   if (hit('pick')) return watch(details.station, details.station.episodes[hit('pick')]);
+  if (hit('setting')) return changeSetting(Number(hit('setting')));
   if (hit('item')) return menuSelect(Number(hit('item')));
   if (hit('category')) return setCategory(hit('category'));
   if (hit('tune')) { show('tv'); return tune(station(hit('tune'))); }
@@ -663,18 +724,23 @@ async function loadLineup() {
   }
   if (text === lineupText) return;
   lineupText = text;
-  const real = JSON.parse(text).stations;
+  const { mode = 'online', chosen = false, stations: real } = JSON.parse(text);
+  const switched = mode !== internet.mode;
+  internet = { mode, chosen };
   demo = !real.some((s) => s.episodes.length);
   stations = demo ? demoStations : real;
+  if (demo && mode === 'offline') stations = [{ number: 100, name: 'Offline Mode', callsign: 'OFFLN', category: 'variety', episodes: [] }];
   if (!current || screen === 'off') return;
   // Files were added or removed while the TV is on: stay on the same channel number.
   const gone = !stations.some((s) => s.number === current.number);
-  if (gone) toast(`Channel ${current.number} went offline`);
+  if (switched) toast(mode === 'online' ? 'Back online' : chosen ? 'Offline mode is on' : 'No internet. Offline mode is on', 5000);
+  else if (gone) toast(`Channel ${current.number} went offline`);
   current = stations.find((s) => s.number === current.number) ?? stations[0];
   if (gone) showBanner(true);
   const fresh = (s, e) => s.episodes.find((x) => x.id === e?.id) ?? e;
   if (playing) playing.episode = fresh(current, playing.episode);
-  if (playing?.live !== false && nowPlaying(current, now())?.episode.id !== playing?.episode.id) playLive();
+  if (gone) playLive();
+  else if (playing?.live !== false && nowPlaying(current, now())?.episode.id !== playing?.episode.id) playLive();
   if (screen === 'details') {
     const picked = details.pick != null && details.station.episodes[details.pick].id;
     details.station = stations.find((s) => s.number === details.station.number) ?? current;
@@ -683,11 +749,37 @@ async function loadLineup() {
     if (details.station.episodes.length) drawDetails(); else show('tv');
   }
   if (!stations.some((s) => s.category === guide.category)) guide.category = 'all';
+  if (screen === 'settings') drawSettings();
   if (screen === 'guide') { focusGuide(stations.find((s) => s.number === guide.station?.number) ?? current, guideTime()); drawGuide(); }
 }
 
+// ---- starting up -----------------------------------------------------------
+
+let leaving = false;
+/** Off the startup screen and on to whatever is playing. */
+async function leaveStartup() {
+  if (leaving) return;
+  leaving = true;
+  await loadLineup();
+  if (current) show('tv'); // "Check again" in Settings: the TV was on all along
+  else { screen = 'off'; power(); }
+  leaving = false;
+}
+connect({
+  startup(state) {
+    lastStartup = state;
+    if (screen === 'startup' && state.running) paint(startupEl, startupScreen(state));
+    if (!state.done) return;
+    if (screen !== 'startup') { loadLineup(); return; }
+    if (!startupEl.firstChild) return leaveStartup(); // the TV was already running: nothing to show
+    paint(startupEl, startupScreen(state));
+    setTimeout(() => { if (screen === 'startup') leaveStartup(); }, 1200); // time to read how it ended
+  },
+  lineup: () => { if (screen !== 'startup') loadLineup(); },
+  missing: leaveStartup,
+});
+for (const event of ['online', 'offline']) addEventListener(event, () => order('/api/check'));
+
 applySettings();
-await loadLineup();
-power(); // on as soon as the page opens
 setInterval(tick, 250);
-setInterval(loadLineup, 30000);
+setInterval(() => { if (screen !== 'startup') loadLineup(); }, 30000);
