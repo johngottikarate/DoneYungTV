@@ -66,14 +66,25 @@ Put old commercials and bumpers between shows, so programs start on the hour and
 - **Start in:** `lib/scan.js`, then `public/schedule.js`. The guide should hide them: skip filler in `toBlocks()`.
 - **Done when:** the guide lines up on half hours, both TVs match, and the tests in `test/schedule.test.js` cover it.
 
-### 2. Who's watching
+### 2. Watching together (Chris is building this now)
 
-A small line in the banner: "Chris is watching 752". Because both TVs run on the same clock, tuning to the same channel is a watch party.
+Started December 29, 2026, on the branch `watch-together`. See what the other person is watching, press Join to watch the same thing at the same moment, and type to each other while it plays. Text only, Chris decided against voice for now.
 
-- **How:** no server needed. Each TV writes a tiny file, like `.presence/<name>.json` with the channel and time, into the shared cloud folder, and reads the other one. Ignore anything older than 5 minutes. Folders that start with a dot are already left out of the channels.
-- **Start in:** a new `lib/presence.js`, sent along in `/api/lineup`. Show it in `drawBanner()`.
-- **Watch out for:** Google Drive can take a while to sync, so it's "recently", not live. Add an off switch in Settings.
+- **How it connects:** each TV keeps one small file in `Oldschool TV/.together`. Google Drive passes those on, and they hold what the two browsers need to connect directly (WebRTC). After that, messages and channel changes go straight from PC to PC. If a home network blocks that, messages still go through the shared folder, slower.
+- **Joining** means you follow the other person until you change the channel yourself.
+- **Off until you type your name,** on each PC separately. Nothing is shared before that.
 
+| Part | Where | Who |
+| --- | --- | --- |
+| Finding each other through the shared folder | `lib/together.js`, `/api/together` in `server.js` | Chris, written |
+| The direct connection | `public/together.js` | Chris, written, being tested |
+| Who's watching, Join, and the chat panel | `public/app.js`, `public/index.html`, `public/style.css` | Chris, in progress |
+| Trying it between two homes | Needs both of us with the TV on | Both |
+| A sound when a message comes in, with an off switch | A new `public/sounds.js`, using Web Audio | Free, Elijah? |
+| Quick reactions, like a laugh or a wow, on one key | A new `public/reactions.js`. Nothing may cover a YouTube player | Free, Elijah? |
+| "Elijah is typing" | `public/together.js` | Free, but wait until this is in `main` |
+
+Elijah: the free parts are yours if you want them. Start the new files on a branch of your own, and leave the files marked Chris alone until this is in `main`, so we don't build it twice again. If you'd rather do one of Chris's parts, say so first.
 ### 3. Reminders
 
 Pick a later program in the guide and get "Your show is starting" when it's time, with a button to switch. The old box did this.
