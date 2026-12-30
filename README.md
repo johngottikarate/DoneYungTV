@@ -14,7 +14,7 @@ cd oldschool-ui
 npm start
 ```
 
-Open <http://localhost:4206>. It runs its startup checks and starts playing. On Windows, this also puts an **Oldschool UI** shortcut on your desktop, so next time you can just double-click that. Three stations (channels 750 to 752) are YouTube live streams, so there's something on right away. You need an internet connection for those.
+Open <http://localhost:4206>. It runs its startup checks and opens the guide, with your last channel in the small picture. Pick a show and press Enter to watch it. On Windows, this also puts an **Oldschool UI** shortcut on your desktop, so next time you can just double-click that. Three stations (channels 750 to 752) are YouTube live streams, so there's something on right away. You need an internet connection for those.
 
 ### For a friend: one file
 
@@ -36,7 +36,7 @@ The shortcut is Windows only for now. On a Mac, `npm run app` should work, but n
 
 ### What happens at startup
 
-Each line on the startup screen is a real check. Press any key to skip ahead; the rest finishes in the background.
+Each line on the startup screen is a real check. Press any key to skip ahead to the guide; the rest finishes in the background.
 
 | Check | What it does |
 | --- | --- |

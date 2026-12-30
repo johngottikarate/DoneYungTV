@@ -1235,13 +1235,13 @@ async function loadLineup() {
 // ---- starting up -----------------------------------------------------------
 
 let leaving = false;
-/** Off the startup screen and on to whatever is playing. */
+/** Off the startup screen and on to the guide. */
 async function leaveStartup() {
   if (leaving) return;
   leaving = true;
   await loadLineup();
   if (current) show('tv'); // "Check again" in Settings: the TV was on all along
-  else { screen = 'off'; power(); }
+  else { screen = 'off'; power(); if (current) openGuide(); } // the guide comes first, with the channel in its small picture
   if (cloud.invited && !cloud.found && !settings.invited) { // the first time only
     settings.invited = true;
     save();

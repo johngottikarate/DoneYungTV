@@ -41,5 +41,5 @@ export function startupScreen({ steps, done, mode }) {
       ? streams.map((s) => `<div class="${s.state}"><i></i><span>${esc(s.name)}</span><em>${STREAM[s.state]}</em></div>`).join('')
       : `<p>${mode === 'offline' ? 'Not checked in offline mode.' : 'Waiting for the internet check.'}</p>`}</div>
     <div class="meter"><i style="width:${steps.length ? (finished / steps.length) * 100 : 0}%"></i></div>
-    <footer>${done ? '' : 'Press any key to skip to TV'}</footer>`;
+    <footer>${done ? '' : 'Press any key to skip to the guide'}</footer>`;
 }

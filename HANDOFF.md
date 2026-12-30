@@ -26,7 +26,7 @@ From Elijah: **the textures are shared, so it all stays one UI. When one gets up
 Your `youtube-channels` branch is in `main`, under your name. These were built on top of it:
 
 - **It's a desktop app now.** The next time you run `npm start` and open the page, it puts an **Oldschool UI** shortcut on your desktop. After that, double-click it: the TV opens in its own window, with no terminal. This is Windows only so far.
-- **A startup screen that does real work.** It checks this PC's internet, updates, your videos, any web links, every YouTube stream and the guide, and shows each result as it comes in.
+- **A startup screen that does real work.** It checks this PC's internet, updates, your videos, any web links, every YouTube stream and the guide, and shows each result as it comes in. After it, the guide opens first (Chris asked for that), with the last channel in the small picture. Turning the TV off and on with O still goes straight to the channel.
 - **Offline mode.** With no internet, the TV plays only the videos on this PC, and it switches back by itself. You can also turn it on in the new Settings screen (press T).
 - **PC offline and stream offline are now two different things.** Your check treated a dropped connection as the stream being offline. Now it asks whether this PC is online first, so channels come back as soon as the internet does.
 - **Your "Still to check" about YouTube's rules is fixed.** [YouTube](https://developers.google.com/youtube/terms/required-minimum-functionality) doesn't allow anything over its player and wants at least 200x200 pixels. The picture now moves out from under our banner and pop-ups, scan lines are off on those channels, and the small picture stays at 200 pixels or more. In a window too small for that, the stream pauses.
@@ -236,7 +236,7 @@ We're updating this all the time, so what you saw last time may already be diffe
 
 1. Install [Node.js](https://nodejs.org) 20 or newer.
 2. Clone the repo, run `npm start`, and open <http://localhost:4206>. There's nothing else to install.
-3. It runs its startup checks and starts playing by itself. If there's no sound, press any key. Press G for the guide and T for settings. All the keys are in [README.md](README.md#controls).
+3. It runs its startup checks and opens the guide. Pick a show and press Enter to watch it. If there's no sound, press any key. Press G for the guide and T for settings. All the keys are in [README.md](README.md#controls).
 
 You're already a collaborator on GitHub, so you can push.
 
