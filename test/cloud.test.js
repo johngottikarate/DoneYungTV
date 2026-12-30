@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
@@ -86,4 +87,39 @@ test('a slow or broken cloud never holds up the TV', async (t) => {
   await flaky.scan();
   await flaky.settled();
   assert.equal(flaky.status.videos, 2);
+});
+
+test('finds a shared folder that Google Drive does not list yet', async (t) => {
+  const g = await folder(t);
+  await mkdir(join(g, 'My Drive'));
+  const shared = join(g, '.shortcut-targets-by-id', 'abc123', 'Oldschool TV');
+  assert.deepEqual(await findFolders([g], ['abc123']), { drive: true, folders: [] });
+  await mkdir(shared, { recursive: true });
+  assert.deepEqual((await findFolders([g], ['abc123'])).folders, [shared]); // listed and invited is still one folder
+});
+
+test('follows the shortcut in My Drive, like a double-click', { skip: process.platform !== 'win32' && 'Windows only' }, async (t) => {
+  const g = await folder(t);
+  const target = join(g, 'somewhere we never look', 'Oldschool TV');
+  await mkdir(join(g, 'My Drive'));
+  await mkdir(target, { recursive: true });
+  const link = (name, to) => execFileSync('powershell.exe', ['-NoProfile', '-Command', '$l = (New-Object -ComObject WScript.Shell).CreateShortcut($env:AT); $l.TargetPath = $env:TO; $l.Save()'], { env: { ...process.env, AT: join(g, 'My Drive', name), TO: to } });
+  link('Oldschool TV (1).lnk', target);
+  assert.deepEqual(await findFolders([g]), { drive: true, folders: [target] });
+  await rm(target, { recursive: true }); // there, but it can't be opened
+  assert.deepEqual(await findFolders([g]), { drive: true, folders: [], shortcut: join(g, 'My Drive', 'Oldschool TV (1).lnk') });
+  await rm(join(g, 'My Drive', 'Oldschool TV (1).lnk'));
+  link('Homework.lnk', g);
+  assert.deepEqual(await findFolders([g]), { drive: true, folders: [] });
+});
+
+test('a folder we found counts, also while reading it is slow or fails', async (t) => {
+  const dir = await folder(t);
+  await put(join(dir, 'c', '101 Cartoons', 'a.mp4'));
+  let answer;
+  const cloud = createCloud({ cacheFile: join(dir, '1.json'), patience: 200, find: async () => ({ drive: true, folders: [join(dir, 'c')] }), read: () => new Promise((done) => { answer = done; }) });
+  await cloud.scan();
+  assert.equal(cloud.status.found, true);
+  assert.equal(cloud.folder, join(dir, 'c'));
+  answer(60);
 });

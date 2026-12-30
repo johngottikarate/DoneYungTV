@@ -337,6 +337,7 @@ This replaces the synced folder idea. One free Google Drive folder feeds channel
 
 - **Want a cloud channel in offline mode too?** Put a copy of its folder, with the same folder and file names, in `media/` on your PC. The TV then plays your copy and still shows one channel.
 - `lib/cloud.js` finds the folder and reads it in the background, so a slow cloud never holds up the TV.
+- **A friend's TV once didn't find the folder,** although the shortcut was in My Drive. It worked a few minutes later. The likely cause: Google Drive only shows a shared folder to programs after it was opened once. So the TV now also goes by the id in the invite and by the shortcut itself, and Enter on Shared cloud opens the shortcut if it has to. Tested with pretend folders and real Windows shortcuts, not on a PC that has the problem.
 - It works with a real Google Drive on both our PCs. On Chris's, the folder took a short while to appear after the shortcut was added.
 - **Can't see a channel?** Scroll down in the guide, since only five rows fit at once. To get app updates, close every window and browser tab that has the TV open, wait 15 seconds, and open it again.
 

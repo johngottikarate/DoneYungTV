@@ -541,6 +541,7 @@ const SETTINGS = [
     : 'The TV uses the internet when there is some. Without it, offline mode turns itself on, and back off when the internet returns.')],
   ['Shared cloud', () => (internet.mode === 'offline' ? 'Offline' : cloud.found ? 'On' : 'Not set up'), async () => { await order('/api/cloud'); await loadLineup(); if (screen === 'settings') drawSettings(); }, () => (cloud.found
     ? `${cloud.videos} video${cloud.videos === 1 ? '' : 's'}${cloud.reading ? `, reading ${cloud.reading} more` : ''}. Drop mp4s in the "${esc(cloud.name)}" folder on your desktop, inside a channel folder like "101 Cartoons". They show up on everyone\'s TV.`
+    : cloud.shortcut ? 'Almost there. The shortcut is in your Google Drive, but the folder isn\'t open to the TV yet.</p><p>1. Press Enter. The shared folder opens in a window of its own.</p><p>2. Do you see the shows in there? Close that window. They turn up here in a moment.</p><p>Does it say you have no access? Then ask whoever shared the folder to add your Google account as Editor.'
     : cloud.invited ? invitation()
     : cloud.drive ? 'Google Drive is on, but the shared folder isn\'t in it yet. If someone shared one with you, open Google Drive on the web and add a shortcut to it. If not, press Enter to make it, then share it.'
       : 'Share channels through a free Google Drive folder. They stream, so they don\'t fill this PC. The steps are in HANDOFF.md.')],

@@ -14,7 +14,7 @@ import { createStartup } from './lib/startup.js';
 import { createTogether } from './lib/together.js';
 import { createPeople } from './lib/people.js';
 import { createSaved } from './lib/saved.js';
-import { GET_DRIVE, makeShows, openInBrowser, readInstalled } from './lib/installed.js';
+import { GET_DRIVE, makeShows, openFolder, openInBrowser, readInstalled } from './lib/installed.js';
 import { folderOnce, shortcutOnce, showsOnce } from './lib/shortcut.js';
 import { update } from './lib/update.js';
 
@@ -56,7 +56,7 @@ try { Object.assign(settings, JSON.parse(readFileSync(SETTINGS, 'utf8'))); } cat
 const net = createNet();
 const live = createLiveCheck({ connected: net.probe });
 const links = createLinkCheck({ cacheFile: join(CACHE, 'links.json') });
-const cloud = createCloud({ cacheFile: join(CACHE, 'cloud.json'), changed: () => tell('lineup', {}) });
+const cloud = createCloud({ cacheFile: join(CACHE, 'cloud.json'), ids: installed?.invite ? [basename(installed.invite)] : [], changed: () => tell('lineup', {}) });
 const together = createTogether({ idFile: join(CACHE, 'together.json'), folder: () => (isOffline() ? null : cloud.folder) });
 const people = createPeople({ myId: together.id, others: together.peers, folder: () => (isOffline() ? null : cloud.folder) });
 const saved = createSaved(join(CACHE, 'saved.json'));
@@ -165,8 +165,11 @@ const ORDERS = {
   '/api/cloud': async () => {
     if (isOffline()) return;
     // With an invite there is a folder already, so never make a second one: show the way in.
-    if (installed?.invite) {
-      await cloud.scan();
+    await cloud.scan();
+    if (!cloud.folder && cloud.shortcut) {
+      openFolder(cloud.shortcut); // like a double-click: after that, Google Drive shows it to programs too
+      await new Promise((done) => { setTimeout(done, 4000); });
+    } else if (installed?.invite) {
       if (!cloud.folder) openInBrowser(cloud.status.drive ? installed.invite : GET_DRIVE);
     } else await makeFolder();
     await cloud.scan();
