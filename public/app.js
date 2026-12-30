@@ -7,6 +7,7 @@ import { SIZES, aboutSize, sizeOf } from './sizes.js';
 import { MAX_TEXT, createTogether } from './together.js';
 import { createReactions, readReaction } from './reactions.js';
 import { SOUND_SETTING, playSound } from './sounds.js';
+import { createGifs, gifImage, readGif } from './gifs.js';
 import { connect, order, startupScreen } from './startup.js';
 import { EDGES, SHAPES, setScreen, windowSize } from './screen.js';
 
@@ -608,7 +609,7 @@ const together = createTogether({
     playSound(reaction ? 'reaction' : 'message', { volume: settings.volume, muted: video.muted });
     if (reaction) return; // it's on the screen, so it needs no line in the chat
     log.push(note);
-    if (togetherEl.hidden || screen !== 'tv') toast(`${note.name}: ${note.text}`, 6000);
+    if (togetherEl.hidden || screen !== 'tv') toast(readGif(note.text) ? `${note.name} sent a GIF. Press W to see it` : `${note.name}: ${note.text}`, 6000);
     drawTogether();
   },
 });
@@ -695,6 +696,7 @@ function openTogether() {
   if (!settings.name || together.others().some(isWith)) wordsEl.focus();
 }
 function closeTogether() {
+  gifs.close();
   togetherEl.hidden = true;
   tv.classList.remove('chatting');
   wordsEl.blur();
@@ -712,20 +714,27 @@ function drawTogether() {
     : `${TITLE}${people.map((p) => `<div class="person"><b>${esc(p.name)}</b> ${isWith(p) ? 'is watching with you' : 'is watching'}<div>${esc(place(p.watching))}</div>${p.watching ? `<div class="small">${esc([p.watching.show, p.watching.title].filter(Boolean).join(': '))}</div>` : ''}
       ${isWith(p) && following !== p.id ? '' : `<button type="button" tabindex="-1" data-join="${esc(p.id)}">${following === p.id ? 'Leave' : 'Join'} (J)</button>`}<div class="small">${p.direct ? 'Connected' : 'Connecting. Until then, messages take longer.'}</div></div>`).join('') || `<p class="small">${none}</p>`}`);
   const had = logEl.painted;
-  paint(logEl, log.slice(-60).map((n) => `<p class="${n.mine ? 'mine' : ''}"><b>${esc(n.name)}</b> ${esc(n.text)}</p>`).join(''));
+  paint(logEl, log.slice(-60).map((n) => `<p class="${n.mine ? 'mine' : ''}"><b>${esc(n.name)}</b> ${readGif(n.text) ? gifImage(readGif(n.text)) : esc(n.text)}</p>`).join(''));
   if (had !== logEl.painted) logEl.scrollTop = logEl.scrollHeight;
   wordsEl.placeholder = settings.name ? 'Message' : 'Your name';
   wordsEl.maxLength = settings.name ? MAX_TEXT : 20;
+  $('gif').hidden = !settings.name;
 }
+function sayWords(words) {
+  log.push({ mine: true, name: settings.name, text: words });
+  together.say(words);
+  drawTogether();
+}
+const gifs = createGifs($('gifs'), { send: sayWords, closed: () => wordsEl.focus() });
+$('gif').addEventListener('click', () => gifs.toggle());
+logEl.addEventListener('load', () => { logEl.scrollTop = logEl.scrollHeight; }, true); // a GIF makes the chat longer once it's in
 sayEl.addEventListener('submit', (e) => {
   e.preventDefault();
   const words = wordsEl.value.trim();
   if (!words) return;
   wordsEl.value = '';
   if (!settings.name) { settings.name = words; save(); shareState(); wordsEl.blur(); return drawTogether(); }
-  log.push({ mine: true, name: settings.name, text: words });
-  together.say(words);
-  drawTogether();
+  sayWords(words);
 });
 
 // ---- channel number entry --------------------------------------------------
@@ -884,7 +893,7 @@ const KEYS = {
 };
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.target === wordsEl) { if (e.key === 'Escape') { e.preventDefault(); closeTogether(); } return; } // typing, not using the remote
+  if (e.target.closest?.('#together input')) { if (e.key === 'Escape') { e.preventDefault(); closeTogether(); } return; } // typing, not using the remote
   const key = /^\d$/.test(e.key) ? e.key : KEYS[e.key] ?? KEYS[e.key.toLowerCase()];
   if (screen === 'off' || screen === 'startup' ? !['Tab', 'Shift'].includes(e.key) : key) {
     e.preventDefault();

@@ -217,8 +217,16 @@ body.idle { cursor: none; }
 #together button { margin-top: .4rem; padding: .2rem .7rem; background: var(--highlight); border: .15rem solid var(--select-edge); }
 #log { flex: 1; min-height: 0; overflow-y: auto; border-top: .1rem solid var(--edge); padding-top: .6rem; overflow-wrap: anywhere; }
 #log p { margin-bottom: .5rem; } #log b { color: var(--status); font-weight: 500; } #log .mine b { color: var(--dim); }
-#say { display: flex; gap: .4rem; } #say button { margin: 0; }
-#say input { flex: 1; min-width: 0; padding: .25rem .5rem; font: inherit; color: var(--text); background: var(--black); border: .15rem solid var(--edge); }
+#say { display: flex; flex-wrap: wrap; gap: .4rem; } #say input { flex-basis: 100%; } #say button { flex: 1; margin: 0; }
+#log, #gifs .found { scrollbar-width: thin; scrollbar-color: var(--edge) var(--black); }
+#log .gif { display: block; max-width: 100%; max-height: 12rem; margin-top: .2rem; }
+#gifs { flex: 2 1 0; min-height: 0; display: flex; flex-direction: column; gap: .5rem; border-top: .1rem solid var(--edge); padding-top: .6rem; }
+#gifs form { display: flex; gap: .4rem; } #gifs form button { margin: 0; } #gifs .small { margin: 0; }
+#say input, #gifs input { flex-grow: 1; min-width: 0; padding: .25rem .5rem; font: inherit; color: var(--text); background: var(--black); border: .15rem solid var(--edge); }
+#gifs .found { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 5.5rem; gap: .4rem; }
+#gifs .found button { margin: 0; padding: .2rem; min-width: 0; display: grid; place-items: center; overflow: hidden; background: var(--black); border-color: var(--edge); }
+#gifs .found button:hover, #gifs .found button.on { background: var(--highlight); border-color: var(--select-edge); padding: .45rem; }
+#gifs .found img { max-width: 100%; max-height: 100%; }
 .who-line { color: var(--status); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; padding: 0 1rem; }
 
 /* ---- small overlays ---- */
