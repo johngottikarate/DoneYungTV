@@ -97,7 +97,7 @@ Built December 29, 2026. Press W, type your name, and it's on. See what the othe
 | A sound when a message comes in, with an off switch | `public/sounds.js` | Elijah, done and connected |
 | Quick reactions, like a laugh or a wow, on one key | `public/reactions.js`, `public/reactions.css` | Elijah, done and connected |
 | Trying it between two homes | Both turn on the TV and press W. Does it say Connected, and how long did it take? | Both |
-| "Elijah is typing" | `public/together.js` | Free, but wait until this is in `main` |
+| "Elijah is typing" | `public/together.js` | Free, on [the to-do list](https://github.com/johngottikarate/oldschool-ui/issues/14) |
 
 **The sound and reactions.** R opens the row, Left and Right pick, and R or Enter sends. A reaction travels as a normal message like `:laugh:`, and shows on the screen instead of in the chat. One that takes over 2 minutes to arrive is skipped. If a message comes in at the same moment, it goes above the bar. Nobody has listened to how the sounds come across yet.
 
