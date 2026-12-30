@@ -6,6 +6,7 @@
 // doesn't allow that, messages keep going through the shared folder: slower, but they arrive.
 
 import { MAX_PHOTO, isPhoto, readPicture } from './pictures.js';
+import { MAX_PROFILE } from './profiles.js';
 
 const HELPERS = [{ urls: 'stun:stun.l.google.com:19302' }]; // only tells a PC its own internet address
 const POLL = 3000;
@@ -34,11 +35,12 @@ function cleanState(s, me) {
  * `friends` is the friends list (friends.js). Everyone with the shared folder shows up in `everyone()`,
  * but only friends connect, get messages, and are in `others()`.
  * `people()` also has those whose TV is off, from their profile (lib/people.js).
+ * `profile()` gives this TV's profile for friends, or null, and `heardProfile(id, profile)` gets theirs, unchecked.
  * `changed()` is called when something about the others changed, `message(note)` for each message, and
  * `rename(why)` when our username can't be ours: 'taken', or 'rule' if it isn't a proper one.
  * `named(name)` is called when it was changed in another window on this PC.
  */
-export function createTogether({ state, friends, changed, message, rename = () => {}, named = () => {} }) {
+export function createTogether({ state, friends, changed, message, rename = () => {}, named = () => {}, profile = () => null, heardProfile = () => {} }) {
   const page = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`; // this visit to the page
   let me = null; //          this PC's id
   let status = 'off'; //     off, busy (another window has it), no-folder, or on
@@ -114,16 +116,18 @@ export function createTogether({ state, friends, changed, message, rename = () =
       link.open = true;
       link.local = null;
       send(link, { state: state(), at: Date.now() });
+      send(link, { profile: profile() }); // on its own, because an older version skips big messages
       for (const note of waiting) if (note.to.includes(link.id)) send(link, { note });
       check();
     };
     dc.onclose = () => drop(link);
     dc.onmessage = (e) => {
-      if (typeof e.data !== 'string' || e.data.length > MAX_PHOTO + 5000) return;
+      if (typeof e.data !== 'string' || e.data.length > Math.max(MAX_PHOTO, MAX_PROFILE) + 5000) return;
       let data;
       try { data = JSON.parse(e.data); } catch { return; }
       if (data && 'state' in data && Number.isFinite(data.at)) { heard.set(link.id, { at: data.at, here: Date.now(), state: data.state }); check(); }
       if (data?.note) receive(link.id, data.note);
+      if (data?.profile && friends.is(link.id)) heardProfile(link.id, data.profile);
     };
   }
   /** Our side of the connection as one piece of text, with every address we can be reached at. */
@@ -195,7 +199,7 @@ export function createTogether({ state, friends, changed, message, rename = () =
     try {
       while (waiting.length && Date.now() - waiting[0].at > KEEP) waiting.shift();
       const offers = Object.fromEntries([...links.values()].filter((l) => l.local).map((l) => [l.page, l.local]));
-      const answer = await post({ page, state: { ...mine, page, links: offers, notes: waiting } });
+      const answer = await post({ page, state: { ...mine, profile: profile(), page, links: offers, notes: waiting } });
       if (!state()) return;
       status = answer.status;
       me = answer.id ?? me;
@@ -207,6 +211,7 @@ export function createTogether({ state, friends, changed, message, rename = () =
       files.clear();
       for (const peer of answer.peers ?? []) {
         files.set(peer.id, peer);
+        if (peer.profile && friends.is(peer.id)) heardProfile(peer.id, peer.profile);
         connect(peer).catch(() => { const link = links.get(peer.id); if (link && !link.open) drop(link); });
       }
       check();
@@ -228,6 +233,11 @@ export function createTogether({ state, friends, changed, message, rename = () =
       const mine = state();
       if (mine) for (const link of links.values()) if (link.open) send(link, { state: mine, at: Date.now() });
       check();
+      poll();
+    },
+    /** Call when this TV's profile changed. */
+    tellProfile() {
+      if (state()) for (const link of links.values()) if (link.open) send(link, { profile: profile() });
       poll();
     },
     say(words) {

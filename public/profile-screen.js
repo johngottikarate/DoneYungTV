@@ -2,8 +2,8 @@
 // what they thought of it. Also where you rate something. The data is in profiles.js.
 
 import { howLong } from './friends.js';
-import { pictureOf } from './pictures.js';
-import { MAX_ABOUT, MAX_REVIEW, reviewOf } from './profiles.js';
+import { pictureOf, shrink } from './pictures.js';
+import { BANNER, MAX_ABOUT, MAX_REVIEW, reviewOf } from './profiles.js';
 
 const PEOPLE = 7; // rows on the left
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -27,7 +27,19 @@ export function createProfileScreen(el, { mine, copyOf, me, friends, changed, pi
   const tabs = () => (who === 'me' ? ['watched', 'reviews', 'edit'] : ['watched', 'reviews']);
   const ago = (at) => `${howLong(at)} ago`;
 
-  // ---- the rows on the right: [html, what Enter does, is it a tall one?] ----
+  const file = document.createElement('input');
+  Object.assign(file, { type: 'file', accept: 'image/*', hidden: true });
+  el.after(file);
+  file.addEventListener('change', async () => {
+    const [photo] = file.files;
+    file.value = ''; // so the same one can be picked again
+    if (!photo) return;
+    try { mine.decorate(await shrink(photo, BANNER.width, BANNER.height, BANNER.max)); } catch { return toast('That file did not work. Try a JPG or PNG', 4000); }
+    changed();
+    draw();
+  });
+
+  // ---- the rows on the right: [html, what Enter does] ----
 
   function rows() {
     const p = profile();
@@ -41,10 +53,13 @@ export function createProfileScreen(el, { mine, copyOf, me, friends, changed, pi
     return [
       [`<span>About me</span><small>${esc(p.about || 'Nothing yet')}</small>`, () => { edit = { what: 'about', text: p.about, field: 0 }; }],
       ['<span>Profile picture</span><small>Xbox 360, PS3, or your own photo</small>', pickPicture],
+      [`<span>Banner</span><small>${p.banner ? 'Choose another picture from this PC' : 'A picture from this PC, behind your name'}</small>`, () => file.click()],
+      ...(p.banner ? [['<span>Remove banner</span>', () => { mine.decorate(''); changed(); }]] : []),
       [`<span>Friends see what I watched</span><em>${p.hidden ? 'Off' : 'On'}</em><small>${p.hidden ? 'Only you see the list. Reviews still show.' : 'The list of what you watched is on your profile.'}</small>`, () => { mine.share(p.hidden); changed(); }],
-      [`<span>${sure ? 'Clear it? Press again' : 'Clear what I watched'}</span><small>Empties the list, also for your friends. Your reviews stay.</small>`, () => { if (sure) { mine.clear(); changed(); } sure = !sure; }],
+      [`<span>${sure ? 'Clear it? Press again' : 'Clear what I watched'}</span><small>Empties the list, also for your friends. Your reviews stay.</small>`, clear],
     ];
   }
+  function clear() { if (sure) { mine.clear(); changed(); } sure = !sure; }
   function empty() {
     const p = profile();
     if (!p) return `Nothing from ${esc(person().name)} yet. It comes in once both TVs are on and have this version.`;
@@ -112,7 +127,7 @@ export function createProfileScreen(el, { mine, copyOf, me, friends, changed, pi
     const names = { watched: 'Watched', reviews: `Reviews${data?.reviews.length ? ` (${data.reviews.length})` : ''}`, edit: 'Edit' };
     const facts = p.watching ? `Watching ${p.watching.channel} ${p.watching.station}` : who === 'me' ? 'This is you' : 'TV is off';
     const html = `
-      <header>${pictureOf(p.picture, p.name)}<div><h1>${esc(p.name)}</h1><small>${esc(facts)}${p.since ? ` - Friends for ${howLong(p.since)}` : ''}</small><p>${esc(data?.about)}</p></div></header>
+      <header class="${data?.banner ? 'has-banner' : ''}">${data?.banner ? `<img class="banner" src="${esc(data.banner)}" alt="" draggable="false">` : ''}${pictureOf(p.picture, p.name)}<div><h1>${esc(p.name)}</h1><small>${esc(facts)}${p.since ? ` - Friends for ${howLong(p.since)}` : ''}</small><p>${esc(data?.about)}</p></div></header>
       <ol>${all.slice(top, top + PEOPLE).map((x) => `<li><button type="button" tabindex="-1" class="cell ${x.id === who ? 'on' : ''}" data-who="${esc(x.id)}">${pictureOf(x.picture, x.name)}<span>${x.id === 'me' ? 'You' : esc(x.name)}</span></button></li>`).join('')}</ol>
       <div class="panel">${edit ? `<div class="editor">${editor()}</div>` : `<nav>${tabs().map((t) => `<button type="button" tabindex="-1" data-tab="${t}" class="${t === tab ? 'on' : ''}">${names[t]}</button>`).join('')}</nav>
         <div class="list">${list.map(([inside], i) => `<button type="button" tabindex="-1" class="item ${i === row ? 'on' : ''}" data-row="${i}">${inside}</button>`).join('') || `<p>${empty()}</p>`}</div>`}</div>`;
@@ -125,7 +140,7 @@ export function createProfileScreen(el, { mine, copyOf, me, friends, changed, pi
   }
   function goTo(where) { [who, tab, row, sure] = [where, 'watched', -1, false]; draw(); }
   function setTab(to) { [tab, sure] = [to, false]; row = rows().length ? 0 : -1; el.painted = null; draw(); const list = el.querySelector('.list'); if (list) list.scrollTop = 0; }
-  function use(i) { row = i; if (tab !== 'edit' || i !== 3) sure = false; rows()[i]?.[1](); draw(); }
+  function use(i) { row = i; const act = rows()[i]?.[1]; if (act !== clear) sure = false; act?.(); draw(); }
 
   /** Takes a button of the remote. False if it isn't for this screen. */
   function press(key) {

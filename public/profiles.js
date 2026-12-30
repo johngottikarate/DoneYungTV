@@ -4,9 +4,12 @@
 // and keep the last one, so they can also look while your TV is off. Nobody else gets it.
 // The screen that shows them is profile-screen.js.
 
+import { isPhoto } from './pictures.js';
+
 export const MAX_ABOUT = 160;
 export const MAX_REVIEW = 500;
-export const MAX_PROFILE = 24000; // characters in the copy for friends. It has to fit in one message
+export const BANNER = { width: 576, height: 132, max: 18000 }; // pixels, and characters
+export const MAX_PROFILE = 40000; // characters in the copy for friends. It has to fit in one message
 const WATCHED = 40;
 const REVIEWS = 300;
 const SAME = 12 * 3600e3; // back to the same episode within this time is still one time
@@ -18,13 +21,14 @@ const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 const cleanWatched = (w) => ({ show: text(w?.show, 100), title: text(w?.title, 100), part: text(w?.part, 20), station: text(w?.station, 60), at: time(w?.at), times: Number.isInteger(w?.times) && w.times > 0 ? Math.min(w.times, 9999) : 1 });
 /** `stars` counts halves, so 7 is three and a half. */
-const cleanReview = (r) => ({ show: text(r?.show, 100), stars: Number.isInteger(r?.stars) ? Math.max(1, Math.min(r.stars, 10)) : 0, text: text(r?.text, MAX_REVIEW), at: time(r?.at) });
+const cleanReview = (r) => ({ show: text(r?.show, 100), stars: Number.isInteger(r?.stars) && r.stars > 0 ? Math.min(r.stars, 10) : 0, text: text(r?.text, MAX_REVIEW), at: time(r?.at) });
 
 /** Only what we expect, in the sizes we expect. Use it on anything from another PC. */
 export function cleanProfile(p) {
   return {
     at: time(p?.at),
     about: text(p?.about, MAX_ABOUT),
+    banner: isPhoto(p?.banner, BANNER.max) ? p.banner : '', // the picture behind your name
     hidden: p?.hidden === true, // they don't share what they watched
     watched: list(p?.watched).slice(0, WATCHED).map(cleanWatched).filter((w) => w.show),
     reviews: list(p?.reviews).slice(0, REVIEWS).map(cleanReview).filter((r) => r.show && r.stars),
@@ -67,6 +71,7 @@ export function createProfile({ load, save, now = Date.now }) {
     },
     unrate(show) { data.reviews = data.reviews.filter((r) => !same(r.show, show)); keep(); },
     describe(words) { data.about = text(words.trim(), MAX_ABOUT); keep(); },
+    decorate(banner) { data.banner = isPhoto(banner, BANNER.max) ? banner : ''; keep(); },
     share(on) { data.hidden = !on; keep(); },
     /** The copy for friends. With a lot of reviews, the oldest stay home. */
     told() {

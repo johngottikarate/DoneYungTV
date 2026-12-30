@@ -9,6 +9,8 @@ import { createFriends, howLong } from './friends.js';
 import { createPeopleScreen } from './people.js';
 import { MAX_NAME } from './names.js';
 import { createPictures, isPhoto, pictureOf, readPicture } from './pictures.js';
+import { createCopies, createCounter, createProfile } from './profiles.js';
+import { createProfileScreen } from './profile-screen.js';
 import { createReactions, readReaction } from './reactions.js';
 import { SOUND_SETTING, playSound } from './sounds.js';
 import { createGifs, gifPicture, readGif } from './gifs.js';
@@ -464,6 +466,7 @@ const MENU = [
     details.times = airings(station, now(), now() + 7 * 86400).filter((a) => a.episode.id === airing.episode.id && !sameAiring(a, airing)).slice(0, 11);
     drawDetails();
   }],
+  ['Rate and Review', () => rateShow(details.airing.episode.show)],
 ];
 const EPISODES = 4; // where All Episodes sits in MENU
 const LIST_ROWS = 8;
@@ -496,7 +499,7 @@ function drawPanel(body, corner) {
   const e = airing.episode;
   paint(detailsEl, `
     <h1>${esc(e.show)}</h1>
-    <ol>${MENU.map(([label], i) => `<li><i>${i}</i><button type="button" tabindex="-1" data-item="${i}" class="cell ${i === item ? 'on' : ''}"><span style="${fitStyle(label ?? e.show, 13.6, [[1.35, 1], [1.05, 2]])}">${esc(label ?? e.show)}</span></button></li>`).join('')}</ol>
+    <ol>${MENU.map(([label], i) => `<li><i>${i}</i><button type="button" tabindex="-1" data-item="${i}" class="cell ${i === item ? 'on' : ''}"><span style="${fitStyle(label ?? e.show, 13.6, [[1.35, 1], [1.15, 1], [.92, 2]])}">${esc(label ?? e.show)}</span></button></li>`).join('')}</ol>
     ${logo(station)}
     <div class="panel"><header><span>${esc(station.callsign)} - ${station.number}</span><span>${corner}</span></header>${body}</div>`);
 }
@@ -608,12 +611,15 @@ let start = 0; //        when what we watch began, as last told to the others
 const log = [];
 let seen = new Map(); // id -> how that person was the last time we looked
 
-const FRIENDS = 'oldschool-tv-friends';
-const friends = createFriends({
-  load() { try { return JSON.parse(localStorage.getItem(FRIENDS)); } catch { return null; } },
-  save(data) { try { localStorage.setItem(FRIENDS, JSON.stringify(data)); } catch { /* it still counts for now */ } },
+const [FRIENDS, PROFILE, COPIES] = ['oldschool-tv-friends', 'oldschool-tv-profile', 'oldschool-tv-profiles'];
+const storedAs = (key) => ({
+  load() { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } },
+  save(data) { try { localStorage.setItem(key, JSON.stringify(data)); } catch { /* it still counts for now */ } },
 });
-addEventListener('storage', (e) => { if (e.key === FRIENDS) { friends.reload(); drawTogether(); friendsScreen.draw(); } }); // the TV in another window
+const friends = createFriends(storedAs(FRIENDS));
+const profile = createProfile(storedAs(PROFILE));
+const copies = createCopies(storedAs(COPIES)); // the last we heard of our friends' profiles
+addEventListener('storage', (e) => { if (e.key === FRIENDS) { friends.reload(); drawTogether(); friendsScreen.draw(); } if (e.key === PROFILE) { profile.reload(); together.tellProfile(); } }); // the TV in another window
 let nameProblem = ''; // why the username you typed next to the picture didn't work
 let ending = null; // id of the friend you're about to remove: it asks once more
 
@@ -629,6 +635,8 @@ const together = createTogether({
     if (alone) return mine; // nobody to show it to, so it doesn't leave this PC
     return { ...mine, following, watching: { channel: current.number, station: current.name, episode: e.id, show: e.show, title: e.title ?? '', live: playing.live, start } };
   },
+  profile: () => (friends.ids().length ? profile.told() : null),
+  heardProfile(id, theirs) { if (copies.hear(id, theirs)) profileScreen.refresh(); },
   changed: othersChanged,
   named(name) { Object.assign(settings, { name, lastName: name }); save(); drawTogether(); friendsScreen.draw(); },
   rename(why) {
@@ -710,6 +718,7 @@ function joinOrLeave(id) {
 const sameThing = (a, b) => a && b && a.channel === b.channel && a.live === b.live && (a.live || (a.episode === b.episode && Math.abs(a.start - b.start) < 3));
 function othersChanged() {
   const news = friends.hear(together.people());
+  copies.only(friends.ids());
   const people = together.others();
   for (const p of people) {
     const before = seen.get(p.id);
@@ -727,7 +736,7 @@ function othersChanged() {
     else if (!people.some((p) => p.id === id)) toast(`You and ${name} are friends now`, 5000);
     playSound('message', { volume: settings.volume, muted: video.muted });
   }
-  if (news.length) setTimeout(shareState);
+  if (news.length) setTimeout(() => { shareState(); together.tellProfile(); });
   seen = new Map(people.map((p) => [p.id, p]));
   drawTogether();
   if (!banner.hidden) drawBanner();
@@ -777,6 +786,7 @@ const friendsScreen = createPeopleScreen($('friends'), {
   ending: () => ending,
   act(what, id) {
     if (what === 'join') return joinOrLeave(id);
+    if (what === 'profile') return openProfile(id);
     if (what === 'message') { openTogether(); return wordsEl.focus(); }
     friendAction(what, id);
   },
@@ -826,7 +836,7 @@ function drawTogether() {
   // The rows are the guide's own cells: orange for the main choice, blue for the rest.
   const row = (data, label, main) => `<button type="button" tabindex="-1" class="cell goes-on ${main ? 'on' : ''}" ${data}><span>${label}</span></button>`;
   const action = (what, id, label, main) => row(`data-friend="${what}" data-id="${esc(id)}"`, label, main);
-  const card = ({ name, picture }, about, rest) => `<div class="person"><div class="name">${pictureOf(picture, name)}<div><b>${esc(name)}</b> ${about}</div></div>${rest}</div>`;
+  const card = ({ id, name, picture }, about, rest) => `<div class="person"><div class="name"${friends.is(id) ? ` data-profile="${esc(id)}" title="See profile"` : ''}>${pictureOf(picture, name)}<div><b>${esc(name)}</b> ${about}</div></div>${rest}</div>`;
   const pair = (...rows) => `<div class="pair">${rows.join('')}</div>`;
   const end = (id) => (ending === id ? pair(action('end', id, 'Remove?', true), action('keep', id, 'Keep')) : action('end', id, 'Remove friend'));
   const since = (id) => {
@@ -841,6 +851,7 @@ function drawTogether() {
     ? `${title()}<p>Pick a username</p><p class="small" role="status">${esc(nameProblem)}</p><p class="small">Only one person can have it. Everyone with the shared Oldschool TV folder can find you by it and add you. Once you are friends, they see what you watch, and your two PCs connect directly. For that they learn each other's internet address, with help from a Google server.</p>`
     : [title(),
       settings.picture ? '' : row('data-picture="yes"', 'Pick a profile picture'),
+      row('data-profile="me"', 'Your profile (U)'),
       ...asks.map((p, i) => card(p, 'wants to be friends', pair(action('add', p.id, `Yes${i ? '' : ' (A)'}`, true), action('no', p.id, 'No')))),
       ...people.map((p) => card(p, isWith(p) ? 'is watching with you' : p.watching ? 'is watching' : 'is on', [
         p.watching ? `<div class="cell goes-on"><span>${esc(place(p.watching))}</span></div>` : '',
@@ -894,6 +905,41 @@ sayEl.addEventListener('submit', async (e) => {
   wordsEl.value = '';
   sayWords(words);
 });
+
+// ---- profiles -----------------------------------------------------------------
+
+const profileScreen = createProfileScreen($('profile'), {
+  mine: profile,
+  copyOf: copies.get,
+  me: () => ({ name: settings.name || settings.lastName || 'You', picture: settings.picture }),
+  friends: () => friends.list().filter((f) => f.friend).map((f) => ({ ...f, watching: together.others().find((p) => p.id === f.id)?.watching })),
+  changed: () => together.tellProfile(),
+  pickPicture() { openTogether(); if (settings.name) pics.open(); },
+  close: closeProfile,
+  toast,
+});
+let profileFrom = 'tv';
+/** Opens the profile of a friend by id, or yours. */
+function openProfile(id) {
+  if (screen !== 'profile') profileFrom = ['guide', 'details', 'friends'].includes(screen) ? screen : 'tv';
+  show('profile');
+  profileScreen.open(id);
+}
+function closeProfile() {
+  if (profileFrom === 'guide') { show('guide'); drawGuide(); } else if (profileFrom === 'details') { show('details'); drawDetails(); } else if (profileFrom === 'friends') { show('friends'); friendsScreen.draw(); } else show('tv');
+}
+function rateShow(name) { openProfile('me'); profileScreen.review(name); }
+
+const watchedEnough = createCounter();
+/** Puts what's on in your list once you've watched enough of it. */
+function countWatching() {
+  const e = playing?.episode;
+  const on = e && (e.youtube ? !$('youtube').hidden && !tv.classList.contains('too-small') : e.src && !video.paused && video.readyState > 2);
+  const id = e?.youtube ? `stream ${current.number}` : e?.id;
+  if (!watchedEnough(on ? id : null, e?.youtube ? Infinity : e?.duration)) return;
+  profile.watch({ id, show: e.show, title: e.title ?? '', part: e.season != null ? `S${e.season} E${e.episode}` : '', station: `${current.number} ${current.name}` });
+  together.tellProfile();
+}
 
 // ---- channel number entry --------------------------------------------------
 
@@ -967,6 +1013,7 @@ function press(key) {
   fitYouTube();
   if (key === 'react' && !together.others().length) return toast(settings.name ? (friends.ids().length ? 'None of your friends are watching right now' : 'Press W first to add a friend') : 'Press W first to watch together');
   if (reactions.press(key)) return;
+  if (screen === 'profile' && profileScreen.press(key)) return;
 
   if (key === 'episodes') return openEpisodes(screen === 'guide' ? guide.station : screen === 'details' ? details.station : current);
   if (/^\d$/.test(key) && screen === 'friends') return;
@@ -994,6 +1041,7 @@ function press(key) {
       return toast(`Picture: ${FORMATS[settings.format]}`);
     }
     case 'together': return togetherEl.hidden || screen !== 'tv' ? openTogether() : closeTogether();
+    case 'profile': return screen === 'profile' ? closeProfile() : openProfile();
     case 'join': return joinOrLeave();
     case 'friends': return friendsKey();
     case 'size': return screen === 'settings' && sizing ? closeSizes() : openSizes();
@@ -1049,7 +1097,7 @@ function press(key) {
 const KEYS = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'select', ' ': 'select',
   Escape: 'exit', Backspace: 'exit', PageUp: 'page-up', PageDown: 'page-down',
-  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', v: 'format', s: 'scanlines', z: 'size', w: 'together', j: 'join', a: 'friends', r: 'react', t: 'settings', o: 'power',
+  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', v: 'format', s: 'scanlines', z: 'size', w: 'together', j: 'join', a: 'friends', r: 'react', u: 'profile', t: 'settings', o: 'power',
   '+': 'louder', '=': 'louder', '-': 'quieter', _: 'quieter',
 };
 addEventListener('keydown', (e) => {
@@ -1065,6 +1113,7 @@ addEventListener('keydown', (e) => {
 tv.addEventListener('click', (e) => {
   if (screen === 'off') return power();
   if (screen === 'startup') return leaveStartup();
+  if (e.target.closest('#profile')) return; // it takes its own clicks
   const hit = (name) => e.target.closest(`[data-${name}]`)?.getAttribute(`data-${name}`);
   const station = (n) => stations.find((s) => s.number === Number(n));
   if (hit('action')) { bannerIcon = Number(hit('action')); return ACTIONS[bannerIcon][2](); }
@@ -1075,6 +1124,7 @@ tv.addEventListener('click', (e) => {
   if (hit('pick-size')) return sizeSelect(Number(hit('pick-size')));
   if (hit('join')) return joinOrLeave(hit('join'));
   if (hit('picture')) return pics.toggle();
+  if (hit('profile')) return openProfile(hit('profile'));
   if (hit('friend')) return friendAction(hit('friend'), hit('id'));
   if (hit('open') === 'friends') return screen === 'friends' ? undefined : openFriends();
   if (hit('open')) return hit('open') === 'together' ? openTogether() : openSettings();
@@ -1126,6 +1176,8 @@ function tick() {
     if (Math.abs(video.currentTime - expected) > (following ? 3 : 20) && expected < video.duration - 1) video.currentTime = expected;
   }
   if (!banner.hidden) drawBanner();
+  countWatching();
+  if (screen === 'profile') profileScreen.refresh();
   drawTogether(); // how long you've been friends
   friendsScreen.draw();
   if (screen === 'guide') {
