@@ -13,6 +13,7 @@ import { createNet } from './lib/net.js';
 import { createStartup } from './lib/startup.js';
 import { createTogether } from './lib/together.js';
 import { createPeople } from './lib/people.js';
+import { createSaved } from './lib/saved.js';
 import { GET_DRIVE, makeShows, openInBrowser, readInstalled } from './lib/installed.js';
 import { folderOnce, shortcutOnce, showsOnce } from './lib/shortcut.js';
 import { update } from './lib/update.js';
@@ -58,6 +59,7 @@ const links = createLinkCheck({ cacheFile: join(CACHE, 'links.json') });
 const cloud = createCloud({ cacheFile: join(CACHE, 'cloud.json'), changed: () => tell('lineup', {}) });
 const together = createTogether({ idFile: join(CACHE, 'together.json'), folder: () => (isOffline() ? null : cloud.folder) });
 const people = createPeople({ myId: together.id, others: together.peers, folder: () => (isOffline() ? null : cloud.folder) });
+const saved = createSaved(join(CACHE, 'saved.json'));
 process.on('exit', () => together.leave());
 const isOffline = () => settings.offline || net.online === false;
 const findGifs = createGifs({ offline: isOffline });
@@ -176,13 +178,15 @@ const ORDERS = {
     return answer.status === 'on' ? { ...answer, ...await people.update(data.state) } : answer;
   },
   '/api/people/name': (data) => people.name(data),
+  '/api/saved': ({ keep }) => (keep ? saved.keep(keep) : { saved: saved.read() }),
   '/api/gifs': (data) => findGifs(data.words, data.from),
 };
 async function order(req, res, path) {
   // Only our own page may do this, not some other site you have open.
   if (!['same-origin', undefined].includes(req.headers['sec-fetch-site']) || !/^application\/json/.test(req.headers['content-type'] ?? '')) return res.writeHead(403).end();
   let body = '';
-  const most = path === '/api/together' ? 90000 : 1000; // that one carries messages, connection details and your profile
+  // The first carries messages, connection details and your profile. The second is all a browser can save.
+  const most = { '/api/together': 90000, '/api/saved': 6e6 }[path] ?? 1000;
   for await (const part of req) { body += part; if (body.length > most) return res.writeHead(413).end(); }
   let data;
   try { data = JSON.parse(body || '{}') ?? {}; } catch { return res.writeHead(400).end(); }

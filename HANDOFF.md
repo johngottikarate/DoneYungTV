@@ -110,7 +110,7 @@ Built December 29, 2026. Press W, type your name, and it's on. See what the othe
 
 **Friends.** Everyone starts with an empty list, also the two of us, so we have to add each other once. Press A (or the people icon at the bottom of the guide), search for a username under **Find people** and add them. They get a request and say yes or no. Until both said yes, the other TV only shows a name: no channel, no Join, no messages and no direct connection.
 
-- **How:** each TV puts who it added, and when, in its file in `.together`. If both added each other, they're friends. The list itself is saved on each PC, in the browser's storage.
+- **How:** each TV puts who it added, and when, in its file in `.together`. If both added each other, they're friends. The list itself is saved on each PC, in the browser's storage, with a copy in `.cache/saved.json`.
 - **How long you've been friends** counts from the second yes, so both TVs show the same. Removing someone and adding them again starts over.
 - **Removing** ends it on both TVs. If the other TV is off, it finds out when it's back on.
 - **Only people with the shared folder can be found,** also when their TV is off. Finding anyone in the world would need a server on the internet, which we don't have.
@@ -396,6 +396,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `public/friends.js` | The friends list: who added who, and since when |
 | `public/people.js` | The Friends tab: friends, requests, search and username |
 | `public/names.js` | What a username can be, when two are the same, and searching |
+| `public/boot.js`, `lib/saved.js` | A copy of everything the window saves, in `.cache/saved.json`. Chrome saves nothing, and doesn't say so, when the app sits in a folder with a very long path (around 200 characters and up for `.cache/window`). The TV then started as a new person each time. Now it gives the copy back. Anything you save in `localStorage` under a key that starts with `oldschool-tv` is kept by itself |
 | `lib/people.js` | The profiles in the shared folder: claiming, changing and finding usernames |
 | `public/pictures.js` | Profile pictures: the sections, the picker, and making a photo small |
 | `public/profiles.js` | The data of a profile: what counts as watched, reviews, the copy for friends, and checking theirs |
