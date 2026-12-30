@@ -161,6 +161,25 @@ function fitYouTube() {
   if (streaming) { if (tooSmall) youtube.pause(); else youtube.resume(); }
 }
 addEventListener('resize', () => { setScreen(tv, settings); fitYouTube(); if (screen === 'settings') drawSettings(); });
+/**
+ * Keeps the size and place of our own window, so the TV opens the way you left it (lib/window.js). There's no
+ * event for moving a window, so it looks every second. A place on a second screen isn't kept: that
+ * screen may be off next time, and then you couldn't see the TV.
+ */
+const WINDOW_KEY = 'oldschool-tv-window';
+function keepWindow() {
+  if (document.hidden || document.fullscreenElement || matchMedia('(display-mode: browser)').matches || matchMedia('(display-mode: fullscreen)').matches) return;
+  const { outerWidth: width, outerHeight: height, screenX: x, screenY: y } = window;
+  if (width < 320 || height < 240 || x < -30000) return; // minimized
+  try {
+    const before = JSON.parse(localStorage.getItem(WINDOW_KEY) ?? '{}');
+    const max = width >= screen.availWidth && height >= screen.availHeight;
+    const first = !screen.availLeft && !screen.availTop && x > -20 && y > -20 && x < screen.availWidth - 100 && y < screen.availHeight - 100;
+    const next = max ? { ...before, max } : { width, height, ...(first ? { x, y } : {}) }; // it still knows the size from before you maximized it
+    if (JSON.stringify(next) !== JSON.stringify(before)) localStorage.setItem(WINDOW_KEY, JSON.stringify(next));
+  } catch { /* no storage */ }
+}
+setInterval(keepWindow, 1000);
 
 function play(airing, live = true, joined = false) {
   playing = airing && { ...airing, live, joined }; // joined: someone else started it, and we keep up with them
@@ -568,7 +587,7 @@ const SETTINGS = [
   ['Look', () => LOOKS[lookNow()], () => { const all = Object.keys(LOOKS); settings.look = all[(all.indexOf(lookNow()) + 1) % all.length]; applySettings(); save(); }, () => (lookNow() === 'aero'
     ? 'Frutiger Aero: blue sky, green grass, glass and bubbles, like computers around 2007. Press Enter to go back to the original look.'
     : 'The original look, like satellite TV in the 2000s. Press Enter for Frutiger Aero: bright, round and glossy. It only changes your own TV.')],
-  ['Picture', () => FORMATS[settings.format], () => openSettings(PICTURE), () => 'Picture shape, fitting a CRT or another screen, and the old TV look.'],
+  ['Picture', () => (settings.format === 'fit' ? sizeOf(settings.size).name : FORMATS[settings.format]), () => openSettings(PICTURE), () => 'Picture shape, fitting a CRT or another screen, and the old TV look.'],
   ['Watch together', () => settings.name || 'Off', () => { if (settings.name) { Object.assign(settings, { name: '', lastName: settings.name }); save(); shareState(); } else if (settings.lastName) { settings.name = settings.lastName; save(); shareState(); } else openFriends(); }, () => (settings.name
     ? `On, as ${esc(settings.name)}. Your friends can see what you watch, invite you and ask to join you. Others with the shared folder can find you by your username. Press Enter to turn it off. Your username stays yours.`
     : `Add friends, see what they are watching, join them, and write to each other. ${settings.lastName ? `Press Enter to turn it on as ${esc(settings.lastName)}.` : 'Off until you pick a username.'}`)],
