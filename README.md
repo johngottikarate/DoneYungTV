@@ -2,7 +2,7 @@
 
 A TV for your PC that looks and behaves like a mid-2000s satellite box. It has live channels from YouTube, and every folder of mp4s you add becomes a channel too. Channels run on your PC's clock, so changing the channel drops you into the middle of whatever is on, like real TV. You can also pick any episode and play it from the start. With friends you can see what the others watch, chat, and watch along.
 
-![The guide in its two looks: Original and Frutiger Aero](docs/looks.png)
+![The guide in two of its looks: Original and Frutiger Aero](docs/looks.png)
 
 It's a proof of concept that two friends build together, so it changes often.
 
@@ -57,7 +57,9 @@ Each line on the startup screen is a real check. Press any key to skip ahead to 
 
 ### Looks
 
-Press T for Settings, go to **Look** and press Enter. **Original** is the satellite TV look, and what you get until you pick something else. **Frutiger Aero** is bright, round and glossy. It only changes your own TV.
+Press T for Settings and open **Look**. **Original** is the satellite TV look, and what you get until you pick something else. **Frutiger Aero** is bright, round and glossy. **Chrome** is polished grey metal. It only changes your own TV.
+
+You can give each look your own colors. Go to **Background** or **Highlight** and click a color, or press Enter and use the arrow keys: you see it on the whole TV right away. Enter keeps it and Esc undoes it. The three sliders make a color of your own, **Surprise me** picks two at random, and **Normal colors** puts the look back.
 
 ### Settings, and fitting your screen
 

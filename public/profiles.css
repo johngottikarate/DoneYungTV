@@ -37,12 +37,12 @@
 #profile .item small { grid-column: 1 / -1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #profile .item q { grid-column: 1 / -1; margin-top: .3rem; font-size: 1.2rem; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; quotes: none; }
 #profile .item em { font-style: normal; color: var(--status); }
-#profile .item.on, #profile .item:hover { background: var(--highlight); border-color: var(--select-edge); }
+#profile .item.on, #profile .item:hover { color: var(--on); text-shadow: var(--on-shade); background: var(--highlight); border-color: var(--select-edge); }
 #profile .item.on :is(small, em), #profile .item:hover :is(small, em) { color: var(--text); }
 
 .stars { position: relative; display: inline-block; color: var(--edge); line-height: 1; white-space: nowrap; }
 .stars b { position: absolute; left: 0; top: 0; overflow: hidden; font-weight: inherit; color: var(--status); }
-#profile .item.on .stars, #profile .item:hover .stars { color: var(--select-dark); } #profile .item.on .stars b, #profile .item:hover .stars b { color: var(--text); }
+#profile .item.on .stars, #profile .item:hover .stars { color: var(--select-dark); } #profile .item.on .stars b, #profile .item:hover .stars b { color: inherit; }
 
 #profile .editor { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .3rem; padding: .5rem 1rem; }
 #profile .editor h2 { font-size: 1.5rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -49,13 +49,18 @@ From Elijah: **the textures are shared, so it all stays one UI. When one gets up
 - **`npm test` checks this.** It fails if a new screen brings its own colors (`test/look.test.js`).
 - **Tidied up by Chris:** the see-through panel color is now `var(--panel-clear)`, and the orange highlight is `var(--highlight)` with `var(--select-edge)` around it. Every screen shares them, and Watch Together uses them too.
 
-### Looks: Original and Frutiger Aero
+### Looks: Original, Frutiger Aero and Chrome
 
-Elijah asked for a choice of looks. It's **Look** in Settings. Original is the default, and each person picks their own.
+Elijah asked for a choice of looks, and Chris for Chrome (polished grey metal) and for picking your own colors. It's all on the **Look** page in Settings. Original is the default, and each person picks their own.
 
 - **A look is the shared colors with other values,** plus rounder or squarer shapes. It's all in `public/looks.css`. The original stays in `public/style.css`.
 - **Made a new screen?** Use the shared colors and the `cell` class, and it follows every look. Then try it in both.
-- **Added a shared color?** Give it a value in every look too. `npm test` fails if one is missing.
+- **Added a shared color?** Give it a value in every look too, and put its name in `PARTS` in `public/colors.js`, so it changes along with a picked color. `npm test` fails if one is missing.
+- **Text on the highlight** uses `var(--on)`, never white, because a picked highlight can be pale. `--on-shade` is the shadow under it.
+- **Your own colors:** every look has a **Background** and a **Highlight** to pick, from 66 colors (22 of them go from one color to another) or with three sliders. Each look remembers its own two. **Surprise me** picks two at random, and **Normal colors** puts the look back.
+- **How that works:** `public/colors.js` reads the shared colors of the look and gives them another hue. Light and dark mostly stay as they are, so the shine and the glass stay too. A new look can be recolored without extra work. The tests check that text stays readable with every color in every look.
+- **More colors to pick?** Add them to `COLORS` in `public/colors.js`, in full rows of 11.
+- **Tested** at 1024x768 and 640x480: guide, banner, profile, friends, Settings and an empty chat panel, in all three looks but not every screen in each. Not tried: a real chat with messages in the new colors, and a real CRT.
 - **A third look:** add its name to `LOOKS` in `public/app.js` and its colors to `public/looks.css`.
 
 **The logo** at the top right of the menus is drawn from the app's name (`public/logo.js`), so a new name gives a new logo. It isn't shown over a full-screen show, because nothing may cover YouTube's player.
@@ -480,7 +485,8 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `public/blocks.js` | Lets very short shows share a guide cell so their names can be read |
 | `public/youtube.js` | YouTube's player, for stations that are live streams |
 | `public/style.css` | The original look, and the colors every look shares |
-| `public/looks.css` | The other looks: Frutiger Aero |
+| `public/looks.css` | The other looks: Frutiger Aero and Chrome |
+| `public/colors.js` | Your own colors on any look: the list to pick from, and the recoloring |
 | `public/logo.js` | Our logo, drawn from the app's name |
 | `public/genres.js` | The genres in the guide's menu |
 | `public/icons.js`, `public/demo.js` | Icon drawings, and made-up stations that only show if there are no real ones |

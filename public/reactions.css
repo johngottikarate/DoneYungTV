@@ -2,7 +2,7 @@
 #reactions { position: absolute; z-index: 6; left: 50%; bottom: 4rem; transform: translateX(-50%); display: flex; align-items: center; gap: .6rem; height: 3.8rem; padding: 0 1rem; white-space: nowrap; background: var(--panel-clear); border: .15rem solid var(--edge); }
 #reactions svg { display: block; width: 100%; height: 100%; }
 #reactions button { width: 3rem; height: 3rem; padding: .3rem; border: .15rem solid transparent; }
-#reactions button.on { border-color: var(--text); background: var(--highlight); }
+#reactions button.on { color: var(--on); border-color: var(--text); background: var(--highlight); }
 #reactions.pick b { min-width: 6rem; font-weight: 500; color: var(--status); }
 #reactions.shown i { width: 2.8rem; height: 2.8rem; animation: react .5s ease-out; }
 #reactions.shown span { max-width: 16rem; overflow: hidden; text-overflow: ellipsis; color: var(--status); }

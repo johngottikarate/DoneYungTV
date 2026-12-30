@@ -19,6 +19,7 @@ import { createReactions, readReaction } from './reactions.js';
 import { SOUND_SETTING, playSound } from './sounds.js';
 import { createGifs, gifPicture, readGif } from './gifs.js';
 import { connect, order, startupScreen } from './startup.js';
+import { COLORS, COLUMNS, PARTS, colorOf, ownColor, recolor, slidersOf } from './colors.js';
 import { EDGES, SHAPES, setScreen, windowSize } from './screen.js';
 
 const $ = (id) => document.getElementById(id);
@@ -33,7 +34,7 @@ const PALETTE = ['#ff8a1f', '#5aa9ff', '#4fc36b', '#e2483d', '#ffd23f', '#c86bff
 document.title = NAME; // also the name of the window
 $('logo').innerHTML = ourLogo();
 const saved = JSON.parse(localStorage.getItem('oldschool-tv') ?? '{}');
-const settings = { channel: null, volume: 0.7, format: 'fit', scanlines: false, name: '', lastName: '', picture: '', photo: '', size: 'classic', look: 'original', shape: 'keep', edges: saved.size === 'crt' ? 'medium' : 'none', ...saved };
+const settings = { channel: null, volume: 0.7, format: 'fit', scanlines: false, name: '', lastName: '', picture: '', photo: '', size: 'classic', look: 'original', colors: {}, shape: 'keep', edges: saved.size === 'crt' ? 'medium' : 'none', ...saved };
 const save = () => localStorage.setItem('oldschool-tv', JSON.stringify(settings));
 
 let stations = [];
@@ -601,7 +602,12 @@ let lastStartup = null;
 const invitation = () => (cloud.drive
   ? 'You\'re invited to our shared shows. Google Drive is on, so one thing is left.</p><p>1. Press Enter. The shared folder opens in your browser.</p><p>2. Does Google say you need access? Click Request access, and wait for the yes in your email.</p><p>3. Click the folder\'s name at the top, then Organize, Add shortcut, My Drive.</p><p>The shows then turn up here by themselves.'
   : 'You\'re invited to our shared shows. They come through Google Drive, which is free.</p><p>1. Press Enter. The Google Drive page opens in your browser. Install it, and sign in with your own Google account.</p><p>2. Come back here for the last step.</p><p>You can watch TV and add your own shows in the meantime.');
-const LOOKS = { original: 'Original', aero: 'Frutiger Aero' }; // looks.css
+const LOOKS = { original: 'Original', aero: 'Frutiger Aero', chrome: 'Chrome' }; // looks.css
+const ABOUT_LOOK = {
+  original: 'The original look, like satellite TV in the 2000s.',
+  aero: 'Frutiger Aero: glass, bubbles, sky and grass, like computers around 2007. Bright, round and glossy.',
+  chrome: 'Chrome: polished grey metal with a hard shine.',
+};
 const lookNow = () => (Object.hasOwn(LOOKS, settings.look) ? settings.look : 'original');
 const SETTINGS = [
   ['Internet', () => (internet.chosen ? 'Offline' : 'Automatic'), async () => {
@@ -618,9 +624,7 @@ const SETTINGS = [
     : cloud.invited ? invitation()
     : cloud.drive ? 'Google Drive is on, but the shared folder isn\'t in it yet. If someone shared one with you, open Google Drive on the web and add a shortcut to it. If not, press Enter to make it, then share it.'
       : 'Share channels through a free Google Drive folder. They stream, so they don\'t fill this PC. The steps are in HANDOFF.md.')],
-  ['Look', () => LOOKS[lookNow()], () => { const all = Object.keys(LOOKS); settings.look = all[(all.indexOf(lookNow()) + 1) % all.length]; applySettings(); save(); }, () => (lookNow() === 'aero'
-    ? 'Frutiger Aero: blue sky, green grass, glass and bubbles, like computers around 2007. Press Enter to go back to the original look.'
-    : 'The original look, like satellite TV in the 2000s. Press Enter for Frutiger Aero: bright, round and glossy. It only changes your own TV.')],
+  ['Look', () => LOOKS[lookNow()], () => openSettings(LOOK), () => `${ABOUT_LOOK[lookNow()]}</p><p>Press Enter to pick another look, or to give it your own colors. It only changes your own TV.`],
   ['Picture', () => (settings.format === 'fit' ? sizeOf(settings.size).name : FORMATS[settings.format]), () => openSettings(PICTURE), () => 'Picture shape, fitting a CRT or another screen, and the old TV look.'],
   ['Watch together', () => settings.name || 'Off', () => { if (settings.name) { Object.assign(settings, { name: '', lastName: settings.name }); save(); shareState(); } else if (settings.lastName) { settings.name = settings.lastName; save(); shareState(); } else openFriends(); }, () => (settings.name
     ? `On, as ${esc(settings.name)}. Your friends can see what you watch, invite you and ask to join you. Others with the shared folder can find you by your username. Press Enter to turn it off. Your username stays yours.`
@@ -638,19 +642,126 @@ const PICTURE = [
   ['Old TV look', () => (settings.scanlines ? 'On' : 'Off'), () => press('scanlines'), () => 'Adds scan lines like an old tube TV. YouTube channels are left as they are.'],
   ['Back to Settings', () => '', () => leaveSettings(), () => ''],
 ];
+// ---- the look, and its colors ----
+const PART_NAMES = { main: 'Background', accent: 'Highlight' };
+const picksNow = () => ({ ...settings.colors?.[lookNow()] });
+const partOf = (row) => (page === LOOK ? { Background: 'main', Highlight: 'accent' }[page[row][0]] : null);
+let coloring = null; // { part, at, was } while you go through the colors. `at` past the last color is one of the sliders
+const SLIDERS = [['hue', 'Color', 360, 5], ['strong', 'Strength', 100, 5], ['bright', 'Brightness', 100, 5]];
+let lookColors = {}; // the look's own colors, as its CSS has them
+/** Puts the picked colors over the ones from the look. */
+function colorTv() {
+  const { style } = document.documentElement;
+  const names = [...Object.values(PARTS).flat(), '--on', '--on-shade'];
+  for (const name of names) style.removeProperty(name);
+  const css = getComputedStyle(document.documentElement);
+  lookColors = Object.fromEntries(names.map((name) => [name, css.getPropertyValue(name).trim()]));
+  for (const [name, value] of Object.entries(recolor(lookColors, picksNow()))) style.setProperty(name, value);
+}
+function pickColor(part, id) {
+  const picks = picksNow();
+  if (id) picks[part] = id; else delete picks[part];
+  settings.colors = { ...settings.colors, [lookNow()]: picks };
+  colorTv();
+  save();
+}
+const swatches = new Map();
+/** What a color looks like in this look. One that goes from one color to another shows both ends. */
+function swatch(part, id) {
+  const key = `${lookNow()} ${part} ${id}`;
+  if (!swatches.has(key)) {
+    const c = recolor(lookColors, { [part]: id });
+    const { from, to } = colorOf(id);
+    swatches.set(key, part === 'accent' ? c['--highlight'] : from === to ? `linear-gradient(135deg, ${c['--edge']}, ${c['--bg']} 45%)` : `linear-gradient(135deg, ${from}, ${to})`);
+  }
+  return swatches.get(key);
+}
+function openColors(part) { coloring = { part, at: Math.max(0, COLORS.findIndex((c) => c.id === picksNow()[part])), was: picksNow()[part] }; if (picksNow()[part]?.startsWith('own:')) coloring.at = COLORS.length; drawSettings(); }
+function closeColors(keep) { if (!keep) pickColor(coloring.part, coloring.was); coloring = null; drawSettings(); }
+function slide(part, i, to) {
+  const now = slidersOf(picksNow()[part]);
+  const [key, , max] = SLIDERS[i];
+  now[key] = key === 'hue' ? (to + 360) % 360 : Math.max(0, Math.min(to, max));
+  if (key === 'hue' && !now.strong) now.strong = 50; // a grey has no color to change
+  pickColor(part, ownColor(now));
+  drawSettings();
+}
+function colorKey(key) {
+  const { part, at } = coloring;
+  if (key === 'select') return closeColors(true);
+  if (key === 'exit') return closeColors(false);
+  const slider = at - COLORS.length;
+  const side = { left: -1, right: 1 }[key];
+  if (slider >= 0 && side) return slide(part, slider, slidersOf(picksNow()[part])[SLIDERS[slider][0]] + side * SLIDERS[slider][3]);
+  const up = { up: -1, down: 1, 'page-up': -COLUMNS, 'page-down': COLUMNS }[key];
+  if (!side && !up) return;
+  let to = at;
+  if (side) to = Math.max(0, Math.min(at + side, COLORS.length - 1));
+  else if (up < 0) to = slider > 0 ? at - 1 : slider === 0 ? COLORS.length - COLUMNS : at < COLUMNS ? at : at - COLUMNS;
+  else to = slider >= 0 ? Math.min(at + 1, COLORS.length + SLIDERS.length - 1) : at + COLUMNS < COLORS.length ? at + COLUMNS : COLORS.length;
+  coloring.at = to;
+  if (to < COLORS.length) pickColor(part, COLORS[to].id); // you see it on the whole TV right away
+  drawSettings();
+}
+function surprise() {
+  const any = () => COLORS[Math.floor(Math.random() * COLORS.length)].id;
+  pickColor('main', any());
+  pickColor('accent', any());
+}
+let sliding = null; // the slider you're dragging: { part, i }
+function slideTo(e) {
+  const { left, width } = settingsEl.querySelector(`[data-slide="${sliding.i}"]`).getBoundingClientRect();
+  const [, , max, step] = SLIDERS[sliding.i];
+  const to = Math.round(Math.max(0, Math.min((e.clientX - left) / width, 1)) * max / step) * step;
+  slide(sliding.part, sliding.i, Math.min(to, sliding.i ? max : max - step));
+}
+settingsEl.addEventListener('pointerdown', (e) => {
+  const bar = e.target.closest('[data-slide]');
+  if (!bar || e.button) return;
+  sliding = { part: bar.dataset.part, i: Number(bar.dataset.slide) };
+  if (coloring) coloring.at = COLORS.length + sliding.i;
+  tv.classList.add('dragging');
+  slideTo(e);
+});
+addEventListener('pointermove', (e) => { if (sliding && screen === 'settings' && partOf(choice)) slideTo(e); });
+for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => { if (sliding) { sliding = null; tv.classList.remove('dragging'); } });
+const colorName = (part) => colorOf(picksNow()[part])?.name ?? 'Normal';
+function colorsPanel(part) {
+  const id = picksNow()[part];
+  const now = slidersOf(id);
+  const at = coloring?.part === part ? coloring.at : -1;
+  const own = (change) => colorOf(ownColor({ ...now, ...change })).from;
+  const tracks = [
+    [0, 60, 120, 180, 240, 300, 359].map((hue) => own({ hue, strong: Math.max(now.strong, 40) })),
+    [0, 50, 100].map((strong) => own({ strong })), [0, 50, 100].map((bright) => own({ bright })),
+  ];
+  return `<p class="pick">${esc(colorName(part))}${id ? '' : ' colors of this look'}</p>
+    <div class="colors">${COLORS.map((c, i) => `<button type="button" tabindex="-1" data-color="${c.id}" data-part="${part}" title="${c.name}" aria-label="${c.name}" class="${i === at ? 'on' : ''} ${c.id === id ? 'used' : ''}" style="--swatch: ${swatch(part, c.id)}"></button>`).join('')}</div>
+    ${SLIDERS.map(([key, label, max], i) => `<div class="slide ${at === COLORS.length + i ? 'on' : ''}"><b>${label}</b><div data-slide="${i}" data-part="${part}" style="--swatch: linear-gradient(90deg, ${tracks[i].join(', ')})"><i style="left: ${now[key] / max * 100}%"></i></div></div>`).join('')}
+    <p class="pick">${coloring ? 'Arrows to look, Enter to keep it, Esc to undo.' : 'Click a color, or press Enter to use the arrows.'}</p>`;
+}
+const LOOK = [
+  ['Look', () => LOOKS[lookNow()], () => { settings.look = next(Object.keys(LOOKS), lookNow()); applySettings(); save(); }, () => `${ABOUT_LOOK[lookNow()]}</p><p>Press Enter for the next look. Each look keeps its own colors, and it only changes your own TV.`],
+  ['Background', () => colorName('main'), () => openColors('main'), () => ''],
+  ['Highlight', () => colorName('accent'), () => openColors('accent'), () => ''],
+  ['Surprise me', () => '', () => surprise(), () => `Two colors at random. Press Enter again for other ones.</p><p>Now: ${esc(colorName('main'))} with ${esc(colorName('accent'))}.`],
+  ['Normal colors', () => '', () => { settings.colors = { ...settings.colors, [lookNow()]: {} }; colorTv(); save(); }, () => `Puts back the colors ${LOOKS[lookNow()]} came with. Your other looks keep theirs.`],
+  ['Back to Settings', () => '', () => leaveSettings(), () => ''],
+];
 let page = SETTINGS;
 let cameFrom = 'tv'; // the guide or the TV: where Settings was opened, and where it goes back to
 function openSettings(to = SETTINGS) {
   if (screen !== 'settings') cameFrom = screen === 'guide' ? 'guide' : 'tv';
-  choice = to === SETTINGS && page === PICTURE && screen === 'settings' ? SETTINGS.findIndex(([label]) => label === 'Picture') : 0;
+  choice = to === SETTINGS && page !== SETTINGS && screen === 'settings' ? SETTINGS.findIndex(([label]) => label === (page === LOOK ? 'Look' : 'Picture')) : 0;
   page = to;
+  coloring = null;
   sizing = null;
   show('settings');
   drawSettings();
 }
-/** One step back: from Picture to Settings, and from there to where you were. */
+/** One step back: from Picture or Look to Settings, and from there to where you were. */
 function leaveSettings() {
-  if (page === PICTURE) return openSettings();
+  if (page !== SETTINGS) return openSettings();
   if (cameFrom === 'guide') openGuide(); else show('tv');
 }
 function setFit(change) { Object.assign(settings, change); applySettings(); save(); }
@@ -693,12 +804,12 @@ function drawSettings() {
   const streams = lastStartup?.steps.find((s) => s.id === 'streams')?.items ?? [];
   const status = internet.mode === 'offline' ? (internet.chosen ? 'Offline mode, chosen here' : 'Offline mode, no internet') : 'Online';
   paint(settingsEl, `
-    <h1>${page === PICTURE ? 'Picture' : 'Settings'}</h1>
+    <h1>${page === PICTURE ? 'Picture' : page === LOOK ? 'Look' : 'Settings'}</h1>
     <ol>${page.map(([label, value], i) => `<li><button type="button" tabindex="-1" data-setting="${i}" class="cell ${i === choice ? 'on' : ''}"><span>${typeof label === 'function' ? label() : label}</span><em>${value()}</em></button></li>`).join('')}</ol>
-    <div class="panel"><header><span>${page === PICTURE ? `This window: ${windowSize().slice(0, 2).map((n) => Math.round(n * devicePixelRatio)).join(' x ')}` : status}</span></header><p>${page[choice][3]()}</p>
+    <div class="panel"><header><span>${page === PICTURE ? `This window: ${windowSize().slice(0, 2).map((n) => Math.round(n * devicePixelRatio)).join(' x ')}` : page === LOOK ? `${LOOKS[lookNow()]}${partOf(choice) ? `: ${PART_NAMES[partOf(choice)]}` : ''}` : status}</span></header>${partOf(choice) ? colorsPanel(partOf(choice)) : `<p>${page[choice][3]()}</p>`}
       ${page === SETTINGS && streams.length && internet.mode === 'online' ? `<div class="streams"><b>YouTube streams at the last check</b>${streams.map((s) => `<div class="${s.state}"><i></i><span>${esc(s.name)}</span><em>${s.state === 'on' ? 'Online' : 'Offline'}</em></div>`).join('')}</div>` : ''}</div>`);
 }
-function changeSetting(i) { choice = i; page[i][2](); if (screen === 'settings') drawSettings(); }
+function changeSetting(i) { choice = i; coloring = null; page[i][2](); if (screen === 'settings') drawSettings(); }
 
 // ---- watching together ------------------------------------------------------
 
@@ -1147,7 +1258,7 @@ function applySettings() {
   youtube.setSound(settings.volume, video.muted);
   video.dataset.format = settings.format;
   $('scanlines').hidden = !settings.scanlines;
-  document.documentElement.dataset.look = lookNow();
+  if (document.documentElement.dataset.look !== lookNow()) { document.documentElement.dataset.look = lookNow(); colorTv(); }
   setScreen(tv, settings);
   fitYouTube();
 }
@@ -1298,6 +1409,7 @@ function press(key) {
     if (key === 'select' || key === 'right') return sizeSelect(sizing.pick);
     if (key === 'exit' || key === 'left') return closeSizes();
   } else if (screen === 'settings') {
+    if (coloring) return colorKey(key);
     if (key === 'up' || key === 'down') { choice = (choice + (key === 'down' ? 1 : -1) + page.length) % page.length; return drawSettings(); }
     if (key === 'select' || key === 'right' || key === 'left') return changeSetting(choice);
     if (key === 'exit') return leaveSettings();
@@ -1361,6 +1473,8 @@ tv.addEventListener('click', (e) => {
   }
   if (hit('action')) { bannerIcon = Number(hit('action')); return ACTIONS[bannerIcon][2](); }
   if (hit('pick')) return watch(details.station, details.station.episodes[hit('pick')]);
+  if (hit('color')) { if (coloring) coloring.at = COLORS.findIndex((c) => c.id === hit('color')); pickColor(hit('part'), hit('color')); return drawSettings(); }
+  if (hit('slide')) return; // see the pointer below
   if (hit('setting')) return changeSetting(Number(hit('setting')));
   if (hit('item')) return menuSelect(Number(hit('item')));
   if (e.target.closest('.icons [data-size]')) return openSizes();
