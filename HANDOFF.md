@@ -104,13 +104,19 @@ Built December 29, 2026. Press W, type your name, and it's on. See what the othe
 
 **The sound and reactions.** R opens the row, Left and Right pick, and R or Enter sends. A reaction travels as a normal message like `:laugh:`, and shows on the screen instead of in the chat. One that takes over 2 minutes to arrive is skipped. If a message comes in at the same moment, it goes above the bar. Nobody has listened to how the sounds come across yet.
 
-**GIFs.** The GIF button in the chat opens a search bar. Click a result to send it, or press Down, pick with the arrow keys and press Enter.
+**GIFs.** The GIF button in the chat opens a search bar with two tabs. Click a result to send it, or press Down, pick with the arrow keys and press Enter.
 
-- **Where they come from:** [GifCities](https://gifcities.org), the Internet Archive's GIFs from old GeoCities pages. It needs no account or key. It has no official API, so `lib/gifs.js` reads its search page, and a change there could break the search.
-- **How they're sent:** as a message like `:gif:<code>:`. Only the GIF's code is sent, never a web address, so a message can't make the other TV load something from elsewhere.
-- **Nobody checks these GIFs.** Results from pages with an obvious adult address are left out, but others can still show up.
-- **Want modern GIFs?** Giphy needs a free key from an account, which can't go in this public project. Each of us would have to put one in on our own PC.
-- **Tested** with two copies on one PC, at 1280x720 and 640x480, sending and receiving, also with the chat closed. Not tried between two homes.
+| Tab | From | Needs |
+| --- | --- | --- |
+| Modern | [Giphy](https://developers.giphy.com/docs/api/), rated PG-13 or lower | A free Giphy key |
+| Old school | [GifCities](https://gifcities.org), the Internet Archive's GIFs from old GeoCities pages | Nothing |
+
+- **The Giphy key is shared.** One of us makes a free account at developers.giphy.com, creates an API key and pastes it in under Modern. It's kept in `.together/giphy.json` in our shared folder, so the other TV has it too. **Never put a key in this project: it's public.**
+- **Giphy allows 100 requests an hour** on a free key. Searching counts, and so does showing a GIF someone sent.
+- **Giphy's rules shape the code:** the page asks Giphy itself and not through our server, their GIFs don't share a grid with others, nothing of theirs is stored, and "Powered By GIPHY" is shown.
+- **How they're sent:** as a message like `:giphy:<code>:`. Only the GIF's code is sent, never a web address, so a message can't make the other TV load something from elsewhere.
+- **Nobody checks the Old school ones.** Results from pages with an obvious adult address are left out, but others can still show up. GifCities has no official API, so `lib/gifs.js` reads its search page, and a change there could break it.
+- **Tested** with two copies on one PC, at 640x480 and larger. Modern was tested with pretend Giphy answers, real Giphy pictures and a made-up key that Giphy turned down. **Not tried:** a real key, and two homes.
 
 **The look:** the chat follows [the rule: one look](#the-rule-one-look), so it has the same textures as the guide and changes along with it.
 

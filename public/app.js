@@ -7,7 +7,7 @@ import { SIZES, aboutSize, sizeOf } from './sizes.js';
 import { MAX_TEXT, createTogether } from './together.js';
 import { createReactions, readReaction } from './reactions.js';
 import { SOUND_SETTING, playSound } from './sounds.js';
-import { createGifs, gifImage, readGif } from './gifs.js';
+import { createGifs, readGif } from './gifs.js';
 import { connect, order, startupScreen } from './startup.js';
 import { EDGES, SHAPES, setScreen, windowSize } from './screen.js';
 
@@ -714,7 +714,7 @@ function drawTogether() {
     : `${TITLE}${people.map((p) => `<div class="person"><b>${esc(p.name)}</b> ${isWith(p) ? 'is watching with you' : 'is watching'}<div>${esc(place(p.watching))}</div>${p.watching ? `<div class="small">${esc([p.watching.show, p.watching.title].filter(Boolean).join(': '))}</div>` : ''}
       ${isWith(p) && following !== p.id ? '' : `<button type="button" tabindex="-1" data-join="${esc(p.id)}">${following === p.id ? 'Leave' : 'Join'} (J)</button>`}<div class="small">${p.direct ? 'Connected' : 'Connecting. Until then, messages take longer.'}</div></div>`).join('') || `<p class="small">${none}</p>`}`);
   const had = logEl.painted;
-  paint(logEl, log.slice(-60).map((n) => `<p class="${n.mine ? 'mine' : ''}"><b>${esc(n.name)}</b> ${readGif(n.text) ? gifImage(readGif(n.text)) : esc(n.text)}</p>`).join(''));
+  paint(logEl, log.slice(-60).map((n) => `<p class="${n.mine ? 'mine' : ''}"><b>${esc(n.name)}</b> ${gifs.picture(n.text) ?? esc(n.text)}</p>`).join(''));
   if (had !== logEl.painted) logEl.scrollTop = logEl.scrollHeight;
   wordsEl.placeholder = settings.name ? 'Message' : 'Your name';
   wordsEl.maxLength = settings.name ? MAX_TEXT : 20;
@@ -725,7 +725,7 @@ function sayWords(words) {
   together.say(words);
   drawTogether();
 }
-const gifs = createGifs($('gifs'), { send: sayWords, closed: () => wordsEl.focus() });
+const gifs = createGifs($('gifs'), { send: sayWords, closed: () => wordsEl.focus(), changed: () => drawTogether(), offline: () => internet.mode === 'offline' });
 $('gif').addEventListener('click', () => gifs.toggle());
 logEl.addEventListener('load', () => { logEl.scrollTop = logEl.scrollHeight; }, true); // a GIF makes the chat longer once it's in
 sayEl.addEventListener('submit', (e) => {

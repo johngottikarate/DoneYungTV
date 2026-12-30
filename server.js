@@ -6,7 +6,7 @@ import { basename, extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scanMedia } from './lib/scan.js';
 import { createCloud, makeFolder } from './lib/cloud.js';
-import { createGifs } from './lib/gifs.js';
+import { createGifs, createGiphyKey } from './lib/gifs.js';
 import { createLiveCheck } from './lib/live.js';
 import { createLinkCheck } from './lib/links.js';
 import { createNet } from './lib/net.js';
@@ -57,6 +57,7 @@ const together = createTogether({ idFile: join(CACHE, 'together.json'), folder: 
 process.on('exit', () => together.leave());
 const isOffline = () => settings.offline || net.online === false;
 const findGifs = createGifs({ offline: isOffline });
+const giphyKey = createGiphyKey({ cacheFile: join(CACHE, 'giphy.json'), folder: () => cloud.folder });
 let files = new Map();
 let lastWarnings = '';
 
@@ -153,6 +154,7 @@ const ORDERS = {
   '/api/startup': () => { startup.start(); },
   '/api/together': (data) => together.exchange(data),
   '/api/gifs': (data) => findGifs(data.words),
+  '/api/gifs/key': (data) => giphyKey(data),
 };
 async function order(req, res, path) {
   // Only our own page may do this, not some other site you have open.
