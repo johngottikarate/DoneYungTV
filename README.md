@@ -114,10 +114,11 @@ See what the other person is watching, join them, and write to each other while 
 3. Press J to join. You then see the same moment, and go where they go, until you change the channel yourself or press J again.
 4. Press W to write. Enter sends, and Esc closes the panel. Messages pop up while it's closed.
 5. Press R for a quick reaction, like a laugh or a wow. Left and Right pick one, and R or Enter sends it.
+6. Click GIF in the chat to search for a GIF, and click one to send it. They come from [GifCities](https://gifcities.org), old GeoCities GIFs kept by the Internet Archive. Nobody checks them, so an odd one can show up.
 
 A short sound plays when a message or reaction comes in. Turn it off in Settings, under Chat sounds.
 
-**What is shared:** your name, what you're watching, your messages, and your PC's internet address, so the two PCs can connect directly. Anyone with the shared folder can see your name and what you watch. A public Google server is asked for that address. It's off until you type your name, and you can turn it off in Settings. If your networks don't allow a direct connection, messages go through the shared folder and take longer.
+**What is shared:** your name, what you're watching, your messages, and your PC's internet address, so the two PCs can connect directly. Anyone with the shared folder can see your name and what you watch. A public Google server is asked for that address. It's off until you type your name, and you can turn it off in Settings. If your networks don't allow a direct connection, messages go through the shared folder and take longer. Your GIF searches go to GifCities, and both TVs load the GIFs you send from there.
 
 ## Add a station
 Make a folder in `media/` named with a channel number and a station name, and put mp4s in it:
