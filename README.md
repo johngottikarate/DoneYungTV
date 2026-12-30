@@ -14,15 +14,46 @@ cd oldschool-ui
 npm start
 ```
 
-Open <http://localhost:4206> and it starts playing. Four free stations (channels 710 to 740) stream from the [Internet Archive](https://archive.org), so there's something on right away. You need an internet connection for those.
+Open <http://localhost:4206>. It runs its startup checks and starts playing. On Windows, this also puts an **Oldschool UI** shortcut on your desktop, so next time you can just double-click that. Four free stations (channels 710 to 740) stream from the [Internet Archive](https://archive.org), so there's something on right away. You need an internet connection for those.
 
 ### Sound when it opens
 
 Browsers don't let a page make sound until you press or click something. If yours blocks it, the picture starts right away and the sound comes on at your first key or click. To get sound from the start, open your browser's settings for this site (the icon left of the address) and allow sound or autoplay.
 
+### The desktop app
+
+The shortcut opens the TV in a window of its own, with no terminal and no browser tabs. It uses Chrome, or Edge if you don't have Chrome. Sound is on from the start, and closing the window turns everything off a few seconds later.
+
+- `npm run app` opens the same window from a terminal.
+- `npm run shortcut` puts the shortcut back if you deleted it, or if you installed Node.js somewhere else.
+- If the window doesn't open, look in `.cache/app.log`.
+
+The shortcut is Windows only for now. On a Mac, `npm run app` should work, but nobody has tried it.
+
+### What happens at startup
+
+Each line on the startup screen is a real check. Press any key to skip ahead; the rest finishes in the background.
+
+| Check | What it does |
+| --- | --- |
+| Internet connection | Finds out if this PC is online |
+| Newest version | Gets updates from GitHub |
+| Desktop shortcut | Adds it the first time |
+| Videos on this PC | Scans your `media/` folder |
+| Free shows on the web | Asks if each link still works, once a day, and hides the ones that are gone |
+| YouTube live streams | Finds out which streams are online, and hides the ones that aren't |
+| Episode descriptions | Looks up new episodes |
+| Program guide | Builds the schedule |
+
+### Offline mode
+
+With no internet, the TV plays only the videos on this PC. It switches by itself, also while you're watching, and switches back within about 15 seconds of the internet returning. To stay offline on purpose, press T for Settings and set Internet to Offline.
+
+This is about your PC's connection. A YouTube stream being offline is separate: only that channel disappears.
+
 ### Updates
 
-`npm start` gets the newest version from GitHub before it turns the TV on, and lists what changed. It only does this on the `main` branch, and it never overwrites your own changes: if they clash, it says so and starts the version you have. To skip it, run `node server.js` instead.
+`npm start` and the shortcut get the newest version from GitHub at startup, show what changed, and restart into it. It only does this on the `main` branch, and it never overwrites your own changes: if they clash, it says so and starts the version you have. It doesn't update in offline mode. To skip it, run `node server.js` instead.
 
 ## Add a station
 
@@ -113,12 +144,12 @@ Click the picture to open the guide. Click any program to watch it: one that is 
 | C | | Next category |
 | Esc | Hide the banner | Back to TV |
 
-Anywhere: P previous channel, M mute, + and - volume, F full screen, V picture format, S old TV look, O power off.
+Anywhere: P previous channel, M mute, + and - volume, F full screen, V picture format, S old TV look, T settings, O power off.
 
 Very short programs share a cell in the guide, shown like "Superman: 2 episodes" or "Duck and Cover +1". Left and Right still step through each one, and clicking picks the one under the mouse.
 
 ## Options
 
-Set these as environment variables: `PORT` (default 4206), `MEDIA_DIR` (default `media/`), and `HOST`. `HOST=0.0.0.0` lets other devices on your home network watch. There is no password, so don't expose it to the internet.
+Set these as environment variables: `PORT` (default 4206), `MEDIA_DIR` (default `media/`), `TV_SHORTCUT=off` (don't add a desktop shortcut), and `HOST`. `HOST=0.0.0.0` lets other devices on your home network watch. There is no password, so don't expose it to the internet.
 
 Working on the code? Start with [HANDOFF.md](HANDOFF.md).

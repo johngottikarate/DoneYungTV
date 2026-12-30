@@ -21,5 +21,6 @@ export const icons = {
   sound: svg(`<path d="M3 9h4l6-5v16l-6-5H3z" ${solid}/><path d="M16.5 8.5c2 2 2 5 0 7M19 6c3.5 3.5 3.5 8.5 0 12"/>`),
   format: svg('<rect x="2.5" y="5" width="19" height="14" rx="1"/><path d="M7 5v14M17 5v14"/>'),
   scanlines: svg('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M6 8h12M6 12h12M6 16h12"/>'),
+  settings: svg('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h7M15 18h5"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="13" cy="18" r="2"/>'),
   fullscreen: svg('<path d="M3 9V4h6M15 4h6v5M21 15v5h-6M9 20H3v-5"/>'),
 };

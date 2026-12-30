@@ -8,12 +8,36 @@ This is a proof of concept. It's a TV in the browser that feels like an old Dire
 
 This is a shared project. Nobody has a fixed job: build whatever you see fit, in any part of it. Most of the work so far has gone into the UI, so the channels are the most open part, but that's a pointer and not an assignment. Everything below is ideas and background to use or ignore.
 
+## New since you stopped
+
+Your `youtube-channels` branch is in `main`, under your name. These were built on top of it:
+
+- **It's a desktop app now.** The next time you run `npm start` and open the page, it puts an **Oldschool UI** shortcut on your desktop. After that, double-click it: the TV opens in its own window, with no terminal. This is Windows only so far.
+- **A startup screen that does real work.** It checks this PC's internet, updates, your videos, all 42 free links, every YouTube stream, descriptions and the guide, and shows each result as it comes in.
+- **Offline mode.** With no internet, the TV plays only the videos on this PC, and it switches back by itself. You can also turn it on in the new Settings screen (press T).
+- **PC offline and stream offline are now two different things.** Your check treated a dropped connection as the stream being offline. Now it asks whether this PC is online first, so channels come back as soon as the internet does.
+- **Your "Still to check" about YouTube's rules is fixed.** [YouTube](https://developers.google.com/youtube/terms/required-minimum-functionality) doesn't allow anything over its player and wants at least 200x200 pixels. The picture now moves out from under our banner and pop-ups, scan lines are off on those channels, and the small picture stays at 200 pixels or more. In a window too small for that, the stream pauses.
+
+## Pick anything from here
+
+Nobody owns any of these. Tell the other person which one you're taking, so we don't both build it.
+
+| What | Why | Where to start |
+| --- | --- | --- |
+| Save free shows for offline | Offline mode is empty until you have your own mp4s. The shows on 710 to 740 could be downloaded, YouTube can't | `lib/scan.js`, a new file in `lib/`, Settings in `public/app.js` |
+| More channels | See the [open questions](#open-questions-about-the-channels) | `stations/` |
+| Commercials and bumpers | Shows could start on the hour and half hour | `public/schedule.js` |
+| Time blocks | Cartoons in the morning, movies at night | `public/schedule.js` |
+| Try the shared folder | It's how we'd both get each other's shows, and nobody has tested it | [Shared folder](#idea-one-shared-folder) |
+| Guide sounds | The old box beeped as you moved around | `public/app.js` |
+| Mac shortcut | Only if one of us uses a Mac | `lib/shortcut.js` |
+
 ## This changes often, so stay up to date
 
-We're updating this all the time, so what you saw last time may already be different. `npm start` gets the newest version from GitHub before it turns the TV on, and lists what changed. **Start it that way each time you check on the project, and you're looking at the current build.**
+We're updating this all the time, so what you saw last time may already be different. Both `npm start` and the desktop shortcut get the newest version from GitHub at startup, show what changed, and restart into it. **Open it that way each time, and you're looking at the current build.**
 
-- **Don't see "Checking for updates..." when it starts?** Your copy is from before this was added. Run `git pull` once, and after that `npm start` does it.
-- **Already running?** Stop it with Ctrl+C, run `npm start` again, then refresh the page.
+- **Don't see a startup screen with a list of checks?** Your copy is from before this was added. Run `git checkout main`, then `git pull`, then `npm start`.
+- **Already running?** Close the app and open it again. In a terminal, stop it with Ctrl+C and run `npm start`.
 - **It only updates the `main` branch.** On your own branch, bring in the newest version with `git pull origin main`.
 - **It never overwrites your work.** If your changes clash with an update, it tells you and starts the version you have.
 - **It works both ways.** Once your change is on `main`, everyone else gets it the next time they start. Test before you put something there.
@@ -22,7 +46,7 @@ We're updating this all the time, so what you saw last time may already be diffe
 
 1. Install [Node.js](https://nodejs.org) 20 or newer.
 2. Clone the repo, run `npm start`, and open <http://localhost:4206>. There's nothing else to install.
-3. It starts playing by itself. If there's no sound, press any key. Press G for the guide. All the keys are in [README.md](README.md#controls).
+3. It runs its startup checks and starts playing by itself. If there's no sound, press any key. Press G for the guide and T for settings. All the keys are in [README.md](README.md#controls).
 
 To push changes, you need to be added as a collaborator on GitHub. Send over your username.
 
@@ -177,7 +201,6 @@ Unlike the shows above, these aren't free to copy. They play in YouTube's own pl
 - If a stream ends for good, its channel stays hidden until someone puts the new video id in its file in `stations/`. The terminal says which channels are offline.
 - The check reads YouTube's normal watch page, so a change on YouTube's side could break it. If it can't understand the page, it leaves the channel as it was.
 - YouTube's ads and branding can appear. Leave them alone.
-- **Still to check:** our banner and pop-ups draw over YouTube's player, and the guide's small picture can be under the 200x200 pixels YouTube asks for in a small window. We should compare both with YouTube's rules before sharing the app more widely.
 
 **Left out on purpose:** The Beverly Hillbillies, Dragnet, One Step Beyond and Betty Boop. Episodes are on the Archive, but it isn't clear they're free to use.
 
@@ -197,7 +220,11 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | File | Job |
 | --- | --- |
 | `server.js` | Serves the page, the lineup (`/api/lineup`) and the videos (`/file/<id>`) |
-| `start.js`, `lib/update.js` | What `npm start` runs: gets the newest version, then starts the server |
+| `start.js` | What `npm start` and the shortcut run: starts the server, opens the window, and restarts after an update |
+| `lib/startup.js`, `public/startup.js` | The startup checks, and the screen that shows them |
+| `lib/net.js` | Is this PC online? |
+| `lib/links.js` | Checks that the free shows' links still work |
+| `lib/update.js`, `lib/shortcut.js`, `lib/window.js` | Gets the newest version, adds the desktop shortcut, opens the app window |
 | `lib/scan.js` | Turns station folders and `stations/` files into a lineup, and reads episode names |
 | `stations/*.json` | The free stations: web addresses, lengths and descriptions |
 | `lib/synopsis.js` | Looks up synopses on TVmaze and saves them in `.cache/` |
@@ -210,7 +237,9 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `public/style.css` | The look |
 | `public/icons.js`, `public/demo.js` | Icon drawings, and made-up stations that only show if there are no real ones |
 
-- **No build step.** Edit a file in `public/` and refresh. Restart `npm start` after editing `server.js` or `lib/`.
+- **No build step.** Edit a file in `public/` and refresh. Restart `npm start` after editing `server.js` or `lib/`; the page reloads by itself.
+- **The page and server stay connected.** The server sends startup progress and internet changes over `/api/events`. In the desktop app, that connection closing is also how the server knows to stop.
+- **To add a startup check,** add a label and a `step()` in `lib/startup.js`. Only add real work, never a delay for show.
 - **The schedule is calculated, not saved.** `schedule.js` lays a station's episodes end to end from a fixed date in 2006 and works out where "now" lands. The guide and the player both ask it, so they can't disagree. Adding or removing files changes that station's schedule.
 - **Sizes are in 2006 pixels.** The CSS treats the screen as 640x480, and `1rem` is 10 of those pixels. If something is 153 pixels wide in the reference footage, it's `15.3rem`.
 - **One function handles keys.** They all go through `press()` in `app.js`. To add a shortcut, add it to `KEYS` and handle it there.
@@ -245,3 +274,5 @@ Everything here was tried in one browser on Windows, using short generated clips
 - How it sounds. The audio plays without errors, but nobody has listened to it yet.
 - Firefox, Safari, phones and smart TVs.
 - The shared folder.
+- Pulling the plug for real. Offline mode was tested by blocking the server's connections, not by turning off Wi-Fi.
+- The desktop app in Edge, or on a Mac.
