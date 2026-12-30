@@ -45,6 +45,17 @@ Each line on the startup screen is a real check. Press any key to skip ahead; th
 | YouTube live streams | Finds out which streams are online, and hides the ones that aren't |
 | Program guide | Builds the schedule |
 
+### Screen size
+
+Press Z, or the button with the two arrows at the bottom of the guide, to fit the TV to your screen. It's also in Settings. Your choice is saved on that PC.
+
+- **Automatic** uses the whole screen, whatever its shape.
+- **CRT** does the same, but keeps the menus away from the edges, which a tube often cuts off.
+- **Classic 4:3** is the original look, and what you get until you pick something else.
+- **25 resolutions**, from 640 x 480 to 4K and ultrawide. Each is drawn at exactly that size in the middle of the window, or shrunk to fit if the window is smaller.
+
+This changes how the TV is drawn, not your monitor's own resolution. To use it on a second monitor, drag the window there and press F.
+
 ### Offline mode
 
 With no internet, the TV plays only the videos on this PC. It switches by itself, also while you're watching, and switches back within about 15 seconds of the internet returning. To stay offline on purpose, press T for Settings and set Internet to Offline.
@@ -116,7 +127,7 @@ New files show up within 30 seconds, without a restart. Show, season, episode an
 }
 ```
 
-- `category`: `movies`, `sports`, `kids`, `comedy`, `music`, `news` or `variety`. These are the icons along the bottom of the guide.
+- `category`: `movies`, `sports`, `kids`, `comedy`, `music`, `news` or `variety`. These are the icons along the bottom of the guide, except `sports`: its spot is now the [screen size](#screen-size) button, so a sports station is only under All Channels.
 - `order`: `shuffle` or `sequential`.
 
 ### Stations that stream from the web
@@ -169,7 +180,7 @@ Click the picture to open the guide. Click any program to watch it: one that is 
 | C | | Next category |
 | Esc | Hide the banner | Back to TV |
 
-Anywhere: P previous channel, M mute, + and - volume, F full screen, V picture format, S old TV look, T settings, O power off.
+Anywhere: P previous channel, M mute, + and - volume, F full screen, V picture format, Z screen size, S old TV look, T settings, O power off.
 
 Very short programs share a cell in the guide, shown like "Superman: 2 episodes" or "Duck and Cover +1". Left and Right still step through each one, and clicking picks the one under the mouse.
 

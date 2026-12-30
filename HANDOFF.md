@@ -28,6 +28,11 @@ Your `youtube-channels` branch is in `main`, under your name. These were built o
 - **Spider-Man is channel 101 now, and 753 is gone.** Chris removed 753 on December 29, 2026, because the shared cloud folder `101 Spiderman` has the same three episodes and plays on both TVs. It needs the internet, so it doesn't play in offline mode.
 - **The shared cloud works on Chris's PC.** The **Oldschool TV** folder is on the desktop, and channels 101 and 754 both played from it in the app on December 29, 2026.
 
+- **The TV fits other screens now.** Chris wanted it on a CRT monitor and on many other resolutions. The ball (Sports) at the bottom of the guide is now a [screen size](README.md#screen-size) button, also on Z and in Settings. It lists Automatic, CRT, Classic 4:3 and 25 resolutions. Classic 4:3 is still what you start with, so nothing changes until you pick another.
+  - The list is in `public/sizes.js`: add a line to add a resolution. `applySize()` in `public/app.js` hands the size to the CSS, where `--x` and `--y` stretch the picture and backgrounds beyond the 4:3 menus.
+  - All 28 were checked in windows of 640x480, 760x570, 1080x1920, 1920x1080 and 3440x1440. That was in a browser made to act like those sizes, not on a real CRT.
+  - On a small screen like Chris's 760x570 CRT, YouTube channels still pause while a menu is open, because of YouTube's 200x200 rule.
+
 ## Feature tasks for Chris
 
 Nobody is assigned anything. Take whichever you like, change it, or build something else. Tell the other person which one you're on, so we don't both build it. They're roughly in order of how much you'd notice them.
@@ -294,4 +299,5 @@ Everything here was tried in one browser on Windows, using short generated clips
 - Firefox, Safari, phones and smart TVs.
 - A whole episode from the shared cloud. On Chris's PC, 754 was only watched for a few seconds.
 - Pulling the plug for real. Offline mode was tested by blocking the server's connections, not by turning off Wi-Fi.
+- The screen sizes on a real CRT, and whether the CRT size leaves enough room at the edges. If not, change `--scale` in `public/style.css`.
 - The desktop app on a Mac.

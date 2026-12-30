@@ -16,7 +16,16 @@
 }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
-html { font-size: min(100vw / 64, 100vh / 48); background: #000; }
+html { font-size: calc(min(var(--w, 100vw) / 64, var(--h, 100vh) / 48) * var(--scale, 1)); background: #000; }
+/*
+ * Screen sizes. The menus are always laid out in the 64x48rem box, centered in the window.
+ * --w and --h are the size of the screen we draw, set in app.js: the window, or a picked resolution.
+ * --x and --y are how far that screen goes on beyond the box, to the sides and up and down.
+ * The picture and the backgrounds stretch out over it, except in classic, where they're 0.
+ */
+#tv { --x: 0rem; --y: 0rem; }
+[data-size="auto"] #tv, [data-size="crt"] #tv, [data-size="fixed"] #tv { --x: calc((var(--w) - 64rem) / 2); --y: calc((var(--h) - 48rem) / 2); overflow: visible; }
+[data-size="crt"] { --scale: .9; } /* a tube TV hides up to about 5% at each edge */
 body {
   height: 100vh; overflow: hidden; display: grid; place-items: center;
   background: #000; color: var(--text);
@@ -28,7 +37,7 @@ body.idle { cursor: none; }
 #tv { position: relative; width: 64rem; height: 48rem; overflow: hidden; background: #000; user-select: none; }
 
 /* ---- picture ---- */
-#picture { position: absolute; inset: 0; background: #000; overflow: hidden; }
+#picture { position: absolute; inset: calc(var(--y) * -1) calc(var(--x) * -1); background: #000; overflow: hidden; }
 #video { width: 100%; height: 100%; display: block; object-fit: contain; }
 #video[data-format="fill"] { object-fit: cover; }
 #video[data-format="stretch"] { object-fit: fill; }
@@ -53,7 +62,10 @@ body.idle { cursor: none; }
 
 /* ---- blue swirl shared by the full-screen menus ---- */
 #guide, #details, #settings, #startup {
-  display: none; position: absolute; inset: 0;
+  display: none; position: absolute; inset: 0; isolation: isolate;
+}
+#guide::before, #details::before, #settings::before, #startup::before {
+  content: ""; position: absolute; z-index: -1; inset: calc(var(--y) * -1) calc(var(--x) * -1);
   background:
     radial-gradient(60% 34% at 74% 100%, #0b6b86aa, transparent 70%),
     radial-gradient(42% 30% at 20% 96%, #0f78b088, transparent 70%),
@@ -135,7 +147,7 @@ body.idle { cursor: none; }
 #settings .cell { position: relative; width: 100%; height: 3.1rem; justify-content: space-between; --r: .7rem; padding-right: 1.2rem; }
 .cell em { font-style: normal; color: var(--status); } .cell.on em { color: #fff; }
 #settings .panel { position: absolute; left: 23.6rem; top: 8.6rem; width: 36rem; height: 34rem; background: #021e3ce0; border: .15rem solid var(--edge); }
-#settings .panel header { padding: .4rem 1rem; background: var(--black); color: var(--status); }
+#settings .panel header { display: flex; justify-content: space-between; padding: .4rem 1rem; background: var(--black); color: var(--status); }
 #settings .panel p { margin: 1rem; line-height: 1.4; }
 #settings .streams { margin: 2rem 1rem; }
 .streams b { display: block; font-weight: 500; color: var(--dim); margin-bottom: .5rem; }
@@ -176,7 +188,8 @@ body.idle { cursor: none; }
 .streaming.too-small:not([data-screen="tv"]) #picture { visibility: hidden; }
 
 /* ---- channel banner ---- */
-#banner { position: absolute; left: 0; right: 0; top: 0; padding-top: 3.2rem; background: linear-gradient(180deg, #091e43e6 0 3.2rem, #0b2f28e6 3.2rem 10.6rem, #062f5ce6 10.6rem 16.4rem, #00301fe6 16.4rem); }
+#banner { position: absolute; left: 0; right: 0; top: 0; padding-top: 3.2rem; isolation: isolate; }
+#banner::before { content: ""; position: absolute; z-index: -1; inset: calc(var(--y) * -1) calc(var(--x) * -1) 0; background: linear-gradient(180deg, #091e43e6 0 calc(var(--y) + 3.2rem), #0b2f28e6 0 calc(var(--y) + 10.6rem), #062f5ce6 0 calc(var(--y) + 16.4rem), #00301fe6 0); }
 #banner .side { position: absolute; left: 1.4rem; top: 3rem; width: 12rem; height: 13.4rem; background: var(--black); text-align: center; color: #d6d6d0; padding-top: .8rem; }
 #banner .side .logo { height: 5rem; padding: 0 .8rem; }
 #banner .main { margin-left: 14rem; height: 13.2rem; padding-right: 5rem; }
@@ -192,8 +205,8 @@ body.idle { cursor: none; }
 #volume i { width: .9rem; height: 1.8rem; background: #24416a; } #volume i.lit { background: var(--status); }
 #volume b { width: 6.5rem; }
 #toast { position: absolute; z-index: 5; left: 50%; bottom: 4rem; transform: translateX(-50%); padding: .6rem 1.4rem; background: #021e3ce0; border: .15rem solid var(--edge); }
-#scanlines { position: absolute; z-index: 8; inset: 0; pointer-events: none; background: repeating-linear-gradient(180deg, #0000 0 .13rem, #00000052 .13rem .2rem), radial-gradient(120% 120% at 50% 50%, #0000 62%, #0008); }
-#power { display: none; position: absolute; z-index: 9; inset: 0; width: 100%; background: #000; }
+#scanlines { position: absolute; z-index: 8; inset: calc(var(--y) * -1) calc(var(--x) * -1); pointer-events: none; background: repeating-linear-gradient(180deg, #0000 0 .13rem, #00000052 .13rem .2rem), radial-gradient(120% 120% at 50% 50%, #0000 62%, #0008); }
+#power { display: none; position: absolute; z-index: 9; inset: calc(var(--y) * -1) calc(var(--x) * -1); background: #000; }
 [data-screen="off"] #power { display: grid; place-content: center; gap: .6rem; }
 #power b { font-size: 2.2rem; font-weight: 500; } #power span { color: var(--dim); }
 
