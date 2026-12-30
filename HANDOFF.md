@@ -255,12 +255,12 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 | 751 | Super Hero Squad | The Super Hero Squad Show | YouTube live stream | Yes, by Chris |
 | 752 | Gravity Falls | Season 1, around the clock | YouTube live stream | Yes, by Chris |
 | 754 | Happy Tree Friends | TV series, episode 1 | An mp4 in the shared cloud | Yes, by Elijah |
-| 755 | Love Nature | Wildlife and nature documentaries | YouTube live stream | Yes, by Chris. Elijah: not asked yet |
-| 756 | True Crime Now | A Killer's Mistake | YouTube live stream | Yes, by Chris. Elijah: not asked yet |
-| 757 | Ben 10 | Classic Ben 10 | YouTube live stream | Yes, by Chris. Elijah: not asked yet |
-| 758 | Adventure Time | Adventure Time | YouTube live stream | Yes, by Chris. Elijah: not asked yet |
-| 759 | Magic School Bus | The Magic School Bus | YouTube live stream | Yes, by Chris. Elijah: not asked yet |
-| 760 | Cartoon Cartoons | Classic cartoons, one after another | YouTube live stream | Yes, by Chris. Elijah: not asked yet |
+| 755 | Love Nature | Wildlife and nature documentaries | YouTube live stream | Yes, by both |
+| 756 | True Crime Now | A Killer's Mistake | YouTube live stream | Yes, by both |
+| 757 | Ben 10 | Classic Ben 10 | YouTube live stream | Yes, by both |
+| 758 | Adventure Time | Adventure Time | YouTube live stream | Yes, by both |
+| 759 | Magic School Bus | The Magic School Bus | YouTube live stream | Yes, by both |
+| 760 | Cartoon Cartoons | Classic cartoons, one after another | YouTube live stream | Yes, by both |
 | | | | | |
 
 **Removed on December 29, 2026:** the whole keep or drop list, at Chris's request, and Elijah agrees: no open source or public domain filler. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back without approval.
