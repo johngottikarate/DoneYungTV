@@ -2,7 +2,7 @@
 
 Elijah (`johngottikarate`) and Chris (`nutapplications`) build this together, each with their own AI. These rules are here so nothing gets built twice and nothing gets lost. How the app works is in [HANDOFF.md](HANDOFF.md).
 
-The [to-do list](https://github.com/johngottikarate/oldschool-ui/issues) is a set of cards (GitHub issues). A card with a name on it is taken. A card with no name is free. A closed card is done.
+The [to-do list](https://github.com/johngottikarate/DoneYungTV/issues) is a set of cards (GitHub issues). A card with a name on it is taken. A card with no name is free. A closed card is done.
 
 ## Before you build anything
 

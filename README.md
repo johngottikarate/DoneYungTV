@@ -1,4 +1,4 @@
-# oldschool-ui
+# DoneYungTv
 
 A TV in your browser that looks and behaves like a mid-2000s satellite box. Each folder of mp4s becomes a station. Stations run on your PC's clock, so changing the channel drops you into the middle of whatever is on, like real TV. You can also pick any episode and play it from the start.
 
@@ -9,8 +9,8 @@ A TV in your browser that looks and behaves like a mid-2000s satellite box. Each
 You need [Node.js](https://nodejs.org) 20 or newer. There is nothing to install.
 
 ```
-git clone https://github.com/johngottikarate/oldschool-ui.git
-cd oldschool-ui
+git clone https://github.com/johngottikarate/DoneYungTV.git
+cd DoneYungTV
 npm start
 ```
 

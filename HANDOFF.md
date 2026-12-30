@@ -2,7 +2,7 @@
 
 Last updated December 29, 2026.
 
-**Who is building what is on the [to-do list](https://github.com/johngottikarate/oldschool-ui/issues).** Look there first, and put your name on a card before you start. The rules for our AIs are in [AGENTS.md](AGENTS.md). If your AI doesn't read that file by itself, tell it to.
+**Who is building what is on the [to-do list](https://github.com/johngottikarate/DoneYungTV/issues).** Look there first, and put your name on a card before you start. The rules for our AIs are in [AGENTS.md](AGENTS.md). If your AI doesn't read that file by itself, tell it to.
 
 ## Where this stands
 
@@ -69,7 +69,7 @@ Chris and Elijah each built a version of this at the same time, on December 29, 
 
 ## Feature tasks for Chris
 
-Nobody is assigned anything. Take whichever you like, change it, or build something else. Each one has a card on the [to-do list](https://github.com/johngottikarate/oldschool-ui/issues): put your name on it when you start, so we don't both build it. The cards say who has what, and this part has the details. They're roughly in order of how much you'd notice them.
+Nobody is assigned anything. Take whichever you like, change it, or build something else. Each one has a card on the [to-do list](https://github.com/johngottikarate/DoneYungTV/issues): put your name on it when you start, so we don't both build it. The cards say who has what, and this part has the details. They're roughly in order of how much you'd notice them.
 
 None of these adds a show. A task that needs a new channel says so, and that still needs a yes from both of us.
 
@@ -110,13 +110,13 @@ Built December 29, 2026. Press W, type your name, and it's on. See what the othe
 | Who's watching, Join, and the chat panel | `public/app.js`, `public/index.html`, `public/style.css` | Chris, done |
 | A sound when a message comes in, with an off switch | `public/sounds.js` | Elijah, done and connected |
 | Quick reactions, like a laugh or a wow, on one key | `public/reactions.js`, `public/reactions.css` | Elijah, done and connected |
-| Trying it between two homes | It connects. What is left to try is on the [card](https://github.com/johngottikarate/oldschool-ui/issues/2) | Both |
+| Trying it between two homes | It connects. What is left to try is on the [card](https://github.com/johngottikarate/DoneYungTV/issues/2) | Both |
 | GIF search | `lib/gifs.js`, `public/gifs.js` | Elijah, done |
 | Friends list | `public/friends.js` | Chris, done |
 | Friends tab in the guide, usernames and search | `public/people.js`, `public/names.js`, `lib/people.js` | Elijah, done |
 | Profile pictures | `public/pictures.js` | Chris, done |
 | Profiles, watched list, ratings and reviews | `public/profiles.js`, `public/profile-screen.js`, `public/profiles.css` | Chris, done |
-| "Elijah is typing" | `public/together.js` | Free, on [the to-do list](https://github.com/johngottikarate/oldschool-ui/issues/14) |
+| "Elijah is typing" | `public/together.js` | Free, on [the to-do list](https://github.com/johngottikarate/DoneYungTV/issues/14) |
 
 **Friends.** Everyone starts with an empty list, also the two of us, so we have to add each other once. Press A (or the people icon at the bottom of the guide), search for a username under **Find people** and add them. They get a request and say yes or no. Until both said yes, the other TV only shows a name: no channel, no Join, no messages and no direct connection.
 
@@ -313,7 +313,7 @@ Still open:
 Any file is open to either of us. To avoid overwriting each other:
 
 - Use a branch for each change and open a pull request.
-- Take a card on the [to-do list](https://github.com/johngottikarate/oldschool-ui/issues) first, so we don't both build it.
+- Take a card on the [to-do list](https://github.com/johngottikarate/DoneYungTV/issues) first, so we don't both build it.
 - Push early, also when it isn't finished.
 - Run `npm test` before you push.
 
@@ -353,10 +353,10 @@ This replaces the synced folder idea. One free Google Drive folder feeds channel
 - **Nothing gets lost.** Settings, friends, usernames, profiles and shows are kept under names that never change, like `oldschool-tv` in the browser's storage. Please leave those as they are.
 - **Icons:** an icon that someone threw away stays away. One that's ours gets the new name, and the old one goes.
 - **The shared folder** can be renamed in Google Drive whenever we like, once every TV has this version. The app knows it by the `.together` folder in it. An older version only finds "Oldschool TV".
-- **The project on GitHub** can be renamed too. GitHub sends our `git` copies on to the new name, and a TV that came as an .exe uses the project's number, which never changes. Two things to avoid: don't make a new project with the old name, and don't delete this one.
+- **The project on GitHub** is called DoneYungTV now. GitHub sends our `git` copies on to the new name, and a TV that came as an .exe uses the project's number, which never changes. Two things to avoid: don't make a new project with the old name, and don't delete this one.
 - **A .exe that was already sent** still says the old name on the file itself. The TV it installs gets the new one.
 - **The TV has to start once** to get an update. One that stays on says there's an update, and keeps the old version until someone restarts it.
-- **Tested** with a pretend rename on two copies on one PC, both from the version before this one or a fresh .exe: window, icons, shared folder, and own shows still there. The app went from Oldschool UI to DoneYungTv on December 30, 2026. The project on GitHub still has its old name.
+- **Tested** with a pretend rename on two copies on one PC, both from the version before this one or a fresh .exe: window, icons, shared folder, and own shows still there. The app went from Oldschool UI to DoneYungTv on December 30, 2026. The project on GitHub was renamed the same day, and both kinds of updates still came through by the old address and by the number.
 
 ## One .exe for a friend
 
