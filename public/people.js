@@ -20,7 +20,7 @@ const FIELD = { find: ['Search for a username', 'Search'], name: ['Your username
  *   mine()        the friends list: { id, name, picture, friend, since }
  *   status(id)    friend, asked, asks or none
  *   where(p), howLong(since), with(p), following(id), ending()
- *   act(what, id) add, no, take-back, end, keep, join or message
+ *   act(what, id) add, no, take-back, end, keep, join, message or profile
  *   name(text, take)  asks if a username is free, or takes it: { name } or { problem }
  *   picture(), back()
  */
@@ -52,6 +52,7 @@ export function createPeopleScreen(el, tv) {
         ...(p.watching && (tv.following(p.id) || !tv.with(p)) ? [button('join', tv.following(p.id) ? 'Leave' : 'Join')] : []),
         ...(p.on ? [button('message', 'Message')] : []),
         ...remove(p.id),
+        ...(tv.ending() === p.id ? [] : [button('profile', 'Profile')]),
       ] }));
     }
     if (tab === 'requests') {

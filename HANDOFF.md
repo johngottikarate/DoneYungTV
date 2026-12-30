@@ -86,6 +86,7 @@ Built December 29, 2026. Press W, type your name, and it's on. See what the othe
 - **How it connects:** each TV keeps one small file in `Oldschool TV/.together`. Google Drive passes those on, and they hold what the two browsers need to connect directly (WebRTC). After that, messages and channel changes go straight from PC to PC. If a home network blocks that, messages still go through the shared folder, slower.
 - **Joining** means you follow the other person until you change the channel yourself.
 - **Off until you type your name,** on each PC separately. Nothing is shared before that. Turn it off again in Settings.
+- **The panel is for watching and talking only:** who is on, Join or Leave, and the chat. Chris wants the friends list kept apart, so adding, answering and removing friends is only in the Friends tab (A). Please don't put it back in the panel.
 - **The panel is small and closes** with W, Esc or its X. While it's closed, messages pop up at the bottom.
 - **What was tested:** two copies of the app on one PC, with a pretend Google Drive that took 15 seconds per file. They saw each other, connected in 51 seconds, and stayed in step on live channels and on Watch From Start. Nothing covered YouTube's player. Reactions and sounds were tried the same way, also muted, with Chat sounds off, and at 640x480.
 - **Tried between our two homes** on December 29, 2026, over the real Google Drive: we saw each other, joining worked, messages went both ways, and the PCs connected directly. Elijah's messages were slow at first and quick after that.
@@ -104,6 +105,7 @@ Built December 29, 2026. Press W, type your name, and it's on. See what the othe
 | Friends list | `public/friends.js` | Chris, done |
 | Friends tab in the guide, usernames and search | `public/people.js`, `public/names.js`, `lib/people.js` | Elijah, done |
 | Profile pictures | `public/pictures.js` | Chris, done |
+| Profiles, watched list, ratings and reviews | `public/profiles.js`, `public/profile-screen.js`, `public/profiles.css` | Chris, done |
 | "Elijah is typing" | `public/together.js` | Free, on [the to-do list](https://github.com/johngottikarate/oldschool-ui/issues/14) |
 
 **Friends.** Everyone starts with an empty list, also the two of us, so we have to add each other once. Press A (or the people icon at the bottom of the guide), search for a username under **Find people** and add them. They get a request and say yes or no. Until both said yes, the other TV only shows a name: no channel, no Join, no messages and no direct connection.
@@ -128,7 +130,7 @@ Built December 29, 2026. Press W, type your name, and it's on. See what the othe
 - **An own photo** isn't in the profile, only that you have one. Friends get it like before.
 - **Tested** with two copies on one PC: taken names, changing names, search, requests and removing while the other TV is off, Join and Message from the tab, a name that someone else had first, two windows on one PC, and 640x480. Not tried between our two homes.
 
-**Profile pictures.** Press W, then click the square with your letter, or **Pick a profile picture**. There are three sections: Xbox 360 (13 pictures), PS3 (15) and My photo. They show next to names, in friend requests and in the chat. Without one you get the first letter of your name.
+**Profile pictures.** Press W, then click the square with your letter, or press U and go to **Edit**. There are three sections: Xbox 360 (13 pictures), PS3 (15) and My photo. They show next to names, in friend requests and in the chat. Without one you get the first letter of your name.
 
 - **The console pictures aren't in this project,** because they belong to Microsoft and Sony and this project is public. The TV loads them from those companies' own servers. If a server stops, people see the letter instead.
 - **The 15 PS3 pictures are a pick, not a count.** Chris asked for the 15 most used, but nobody published numbers. The first six are ones people on a PS3 forum said they saw a lot, the rest are easy to recognize. To swap one, change its id in `PS3` in `public/pictures.js`.
@@ -137,6 +139,19 @@ Built December 29, 2026. Press W, type your name, and it's on. See what the othe
 - **Who sees a photo:** the app shows it only to friends, and it isn't in the shared folder until you have added someone. After that it's in your file there, so someone with the folder could open it. A console picture shows to everyone you can add.
 - **Both TVs need this version** to see pictures.
 - **Tested** with two copies on one PC: all three sections, a photo before and after becoming friends, a file that isn't a picture, no picture, a picture that won't load, the TV turned off, and 640x480 and 1920x1080. Not tried between our two homes. The photos were handed to the page by a script, so the Windows window for picking a file still needs a try.
+
+**Profiles.** Press U for yours. For a friend's, choose **Profile** next to them in the Friends tab, or click their name in the Watch Together panel. It shows their picture, a line about them, what they watch now, how long you've been friends, and two tabs: **Watched** and **Reviews**. Yours also has **Edit**.
+
+- **Watched** fills itself: something goes on it after 5 minutes, or half of it if it's shorter. The last 40 are kept, one line per episode, with how often. It starts empty, because nothing was kept before this version.
+- **Rate and Review** is number 6 in a program's details. You can also pick anything on a watched list, a friend's too. Half a star to 5 stars, and up to 500 characters if you want to write something. It's one review per show or movie, not per episode. Picking it again changes it.
+- **Only friends get it.** Your profile goes straight to your friends' TVs, or through your file in `.together` until they're connected. While your TV is on, someone with the shared folder could open that file, like with what you're watching.
+- **Hiding it:** under Edit you can stop sharing what you watched, or clear it. One show comes off through its review page. Reviews always show to friends.
+- **Your own banner** goes behind your name: Edit, then Banner. The middle of the picture is used, made small (576 by 132 pixels, at most 18000 characters). It travels inside the profile, so only friends get it.
+- **It works when a friend's TV is off.** Each TV keeps the last copy it got, and throws it away when you stop being friends.
+- **It's saved in the browser on each PC,** like the friends list. A second PC has its own profile, and clearing the browser's data empties it.
+- **For Elijah's AI:** `openProfile(id)` in `app.js` opens a friend's profile, `openProfile('me')` yours, and `rateShow(name)` the stars. In the Friends tab I only added the Profile button. The profiles in `lib/people.js` are something else: those are the usernames, and nothing from here goes in them. The rows in a program's details are a little lower, to make room for a seventh.
+- **Both TVs need this version** to see each other's.
+- **Tested** with two copies on one PC: reviews from the details, from a friend's list and by mouse, the banner, hiding and clearing the list, a friend whose TV is off, removing a friend, and 640x480 and 1920x1080 with a YouTube channel on. The 5 minutes were shortened for that, the real ones are checked by the automatic tests. The banner was handed over by a script, so picking one in the Windows file window still needs a try. Not tried between our two homes.
 
 **The sound and reactions.** R opens the row, Left and Right pick, and R or Enter sends. A reaction travels as a normal message like `:laugh:`, and shows on the screen instead of in the chat. One that takes over 2 minutes to arrive is skipped. If a message comes in at the same moment, it goes above the bar. Nobody has listened to how the sounds come across yet.
 
@@ -369,6 +384,8 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `public/names.js` | What a username can be, when two are the same, and searching |
 | `lib/people.js` | The profiles in the shared folder: claiming, changing and finding usernames |
 | `public/pictures.js` | Profile pictures: the sections, the picker, and making a photo small |
+| `public/profiles.js` | The data of a profile: what counts as watched, reviews, the copy for friends, and checking theirs |
+| `public/profile-screen.js`, `public/profiles.css` | The profile screen, and where you rate something |
 | `lib/gifs.js`, `public/gifs.js` | GIF search in the chat |
 | `tools/friend-exe/` | Makes the .exe for a friend, and the small program that unpacks and starts it |
 | `lib/installed.js`, `lib/update-installed.js` | A TV that came as an .exe: its shows folder, its invite, and updates without git |

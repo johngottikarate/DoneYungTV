@@ -40,7 +40,7 @@ const PHOTO = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
 export const MAX_PHOTO = 12000; // characters. It has to fit in one message
 const SIDE = 112; //              pixels
 
-export const isPhoto = (code) => typeof code === 'string' && code.length <= MAX_PHOTO && PHOTO.test(code);
+export const isPhoto = (code, max = MAX_PHOTO) => typeof code === 'string' && code.length <= max && PHOTO.test(code);
 /** The code if it's one of ours or a small photo, otherwise ''. Use it on anything from another PC. */
 export const readPicture = (code) => (KNOWN.has(code) || isPhoto(code) ? code : '');
 
@@ -58,20 +58,21 @@ export function pictureOf(code, name) {
 }
 
 /** Cuts the middle out of a photo and makes it small. Drawing it again also leaves out what cameras add, like the place. */
-async function shrink(file) {
+export async function shrink(file, width = SIDE, height = SIDE, max = MAX_PHOTO) {
   const photo = await createImageBitmap(file, { imageOrientation: 'from-image' });
-  const side = Math.min(photo.width, photo.height);
+  const scale = Math.min(photo.width / width, photo.height / height);
+  const [w, h] = [width * scale, height * scale]; // the part of the photo that's used
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = SIDE;
+  Object.assign(canvas, { width, height });
   const draw = canvas.getContext('2d');
   draw.fillStyle = 'white'; // behind see-through pictures
-  draw.fillRect(0, 0, SIDE, SIDE);
+  draw.fillRect(0, 0, width, height);
   draw.imageSmoothingQuality = 'high';
-  draw.drawImage(photo, (photo.width - side) / 2, (photo.height - side) / 2, side, side, 0, 0, SIDE, SIDE);
+  draw.drawImage(photo, (photo.width - w) / 2, (photo.height - h) / 2, w, h, 0, 0, width, height);
   photo.close();
-  for (const quality of [0.88, 0.75, 0.6, 0.4, 0.2]) {
+  for (const quality of [0.88, 0.75, 0.6, 0.4, 0.2, 0.05]) {
     const code = canvas.toDataURL('image/jpeg', quality);
-    if (isPhoto(code)) return code;
+    if (isPhoto(code, max)) return code;
   }
   throw new Error('too big');
 }

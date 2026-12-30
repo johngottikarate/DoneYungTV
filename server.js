@@ -182,7 +182,7 @@ async function order(req, res, path) {
   // Only our own page may do this, not some other site you have open.
   if (!['same-origin', undefined].includes(req.headers['sec-fetch-site']) || !/^application\/json/.test(req.headers['content-type'] ?? '')) return res.writeHead(403).end();
   let body = '';
-  const most = path === '/api/together' ? 60000 : 1000; // that one carries messages and connection details
+  const most = path === '/api/together' ? 90000 : 1000; // that one carries messages, connection details and your profile
   for await (const part of req) { body += part; if (body.length > most) return res.writeHead(413).end(); }
   let data;
   try { data = JSON.parse(body || '{}') ?? {}; } catch { return res.writeHead(400).end(); }
