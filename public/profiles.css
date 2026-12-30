@@ -59,4 +59,3 @@
 
 /* Room for a seventh row, Rate and Review. */
 #details li { height: 2.52rem; } #details li .cell { height: 2.42rem; } #details li i { line-height: 2.4rem; }
-#together .name[data-profile] { cursor: pointer; } #together .name[data-profile]:hover b { color: var(--status); }
