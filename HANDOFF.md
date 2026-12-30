@@ -66,20 +66,23 @@ Put old commercials and bumpers between shows, so programs start on the hour and
 - **Start in:** `lib/scan.js`, then `public/schedule.js`. The guide should hide them: skip filler in `toBlocks()`.
 - **Done when:** the guide lines up on half hours, both TVs match, and the tests in `test/schedule.test.js` cover it.
 
-### 2. Watching together (Chris is building this now)
+### 2. Watching together (built by Chris, needs a try between two homes)
 
-Started December 29, 2026, on the branch `watch-together`. See what the other person is watching, press Join to watch the same thing at the same moment, and type to each other while it plays. Text only, Chris decided against voice for now.
+Built December 29, 2026. Press W, type your name, and it's on. See what the other person is watching, press Join to watch the same thing at the same moment, and type to each other while it plays. Text only, Chris decided against voice for now.
 
 - **How it connects:** each TV keeps one small file in `Oldschool TV/.together`. Google Drive passes those on, and they hold what the two browsers need to connect directly (WebRTC). After that, messages and channel changes go straight from PC to PC. If a home network blocks that, messages still go through the shared folder, slower.
 - **Joining** means you follow the other person until you change the channel yourself.
-- **Off until you type your name,** on each PC separately. Nothing is shared before that.
+- **Off until you type your name,** on each PC separately. Nothing is shared before that. Turn it off again in Settings.
+- **The panel is small and closes** with W, Esc or its X. While it's closed, messages pop up at the bottom.
+- **What was tested:** two copies of the app on one PC, with a pretend Google Drive that took 15 seconds per file. They saw each other, connected in 51 seconds, and stayed in step on live channels and on Watch From Start. Nothing covered YouTube's player.
+- **What wasn't:** two PCs in two homes, and the real Google Drive, which may be slower.
 
 | Part | Where | Who |
 | --- | --- | --- |
-| Finding each other through the shared folder | `lib/together.js`, `/api/together` in `server.js` | Chris, written |
-| The direct connection | `public/together.js` | Chris, written, being tested |
-| Who's watching, Join, and the chat panel | `public/app.js`, `public/index.html`, `public/style.css` | Chris, in progress |
-| Trying it between two homes | Needs both of us with the TV on | Both |
+| Finding each other through the shared folder | `lib/together.js`, `/api/together` in `server.js` | Chris, done |
+| The direct connection | `public/together.js` | Chris, done |
+| Who's watching, Join, and the chat panel | `public/app.js`, `public/index.html`, `public/style.css` | Chris, done |
+| Trying it between two homes | Both turn on the TV and press W. Does it say Connected, and how long did it take? | Both |
 | A sound when a message comes in, with an off switch | A new `public/sounds.js`, using Web Audio | Free, Elijah? |
 | Quick reactions, like a laugh or a wow, on one key | A new `public/reactions.js`. Nothing may cover a YouTube player | Free, Elijah? |
 | "Elijah is typing" | `public/together.js` | Free, but wait until this is in `main` |
@@ -278,6 +281,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `public/screen.js` | Fits the TV to the screen: 4:3 or filled, and room for a CRT's hidden edges |
 | `lib/startup.js`, `public/startup.js` | The startup checks, and the screen that shows them |
 | `lib/cloud.js` | Finds the shared Google Drive folder and reads it in the background |
+| `lib/together.js`, `public/together.js` | Watching together: finding each other through the shared folder, then the direct connection |
 | `lib/net.js` | Is this PC online? |
 | `lib/links.js` | Checks that web links to mp4s still work |
 | `lib/update.js`, `lib/shortcut.js`, `lib/window.js` | Gets the newest version, adds the desktop shortcut, opens the app window |
@@ -331,4 +335,5 @@ Everything here was tried in one browser on Windows, using short generated clips
 - A whole episode from the shared cloud. On Chris's PC, 754 was only watched for a few seconds.
 - Pulling the plug for real. Offline mode was tested by blocking the server's connections, not by turning off Wi-Fi.
 - The screen sizes on a real CRT: is the text readable, and which CRT edges setting is right?
+- Watching together between two homes. Some home networks block direct connections; then messages should still arrive through the shared folder, only slower.
 - The desktop app on a Mac.

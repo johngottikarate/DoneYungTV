@@ -10,6 +10,7 @@ import { createLiveCheck } from './lib/live.js';
 import { createLinkCheck } from './lib/links.js';
 import { createNet } from './lib/net.js';
 import { createStartup } from './lib/startup.js';
+import { createTogether } from './lib/together.js';
 import { folderOnce, shortcutOnce } from './lib/shortcut.js';
 import { update } from './lib/update.js';
 
@@ -51,6 +52,8 @@ const net = createNet();
 const live = createLiveCheck({ connected: net.probe });
 const links = createLinkCheck({ cacheFile: join(CACHE, 'links.json') });
 const cloud = createCloud({ cacheFile: join(CACHE, 'cloud.json'), changed: () => tell('lineup', {}) });
+const together = createTogether({ idFile: join(CACHE, 'together.json'), folder: () => (isOffline() ? null : cloud.folder) });
+process.on('exit', () => together.leave());
 const isOffline = () => settings.offline || net.online === false;
 let files = new Map();
 let lastWarnings = '';
@@ -146,16 +149,19 @@ const ORDERS = {
     if (desktop && cloud.folder) await folderOnce(HERE, cloud.folder).catch(() => {});
   },
   '/api/startup': () => { startup.start(); },
+  '/api/together': (data) => together.exchange(data),
 };
 async function order(req, res, path) {
   // Only our own page may do this, not some other site you have open.
   if (!['same-origin', undefined].includes(req.headers['sec-fetch-site']) || !/^application\/json/.test(req.headers['content-type'] ?? '')) return res.writeHead(403).end();
   let body = '';
-  for await (const part of req) { body += part; if (body.length > 1000) return res.writeHead(413).end(); }
+  const most = path === '/api/together' ? 60000 : 1000; // that one carries messages and connection details
+  for await (const part of req) { body += part; if (body.length > most) return res.writeHead(413).end(); }
   let data;
   try { data = JSON.parse(body || '{}') ?? {}; } catch { return res.writeHead(400).end(); }
-  await ORDERS[path](data);
-  res.writeHead(204).end();
+  const answer = await ORDERS[path](data);
+  if (answer) res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(answer));
+  else res.writeHead(204).end();
 }
 
 /** Sends a file, honouring Range so the browser can jump into the middle of an episode. */

@@ -197,15 +197,33 @@ body.idle { cursor: none; }
 #banner .line { display: flex; justify-content: space-between; color: var(--status); }
 #banner .line.sub { color: var(--text); }
 #banner h1 { font-size: 2.1rem; line-height: 2.7rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#banner .icons { gap: .5rem; padding: 1.1rem 0 0; } #banner .icons button { width: 4rem; height: 4rem; padding: .6rem; }
+#banner .icons { gap: .45rem; padding: 1.1rem 0 0; } #banner .icons button { width: 3.65rem; height: 3.65rem; padding: .5rem; }
 #banner .more { padding: .5rem 5rem .8rem 7rem; font-size: 1.4rem; line-height: 1.4; }
+
+/* ---- watching together: a column on the right, and the picture moves over for it ---- */
+#tv { --pad-x: min(var(--x), 4rem); --pad-y: min(var(--y), 4rem); --chat: calc(15.5rem + var(--pad-x)); }
+#together { position: absolute; z-index: 3; right: calc(var(--x) * -1); top: calc(var(--y) * -1); bottom: calc(var(--y) * -1); width: var(--chat); padding: calc(var(--pad-y) + .8rem) calc(var(--pad-x) + .8rem) calc(var(--pad-y) + .8rem) .8rem; display: flex; flex-direction: column; gap: .7rem; font-size: 1.15rem; background: var(--panel); border-left: .15rem solid var(--edge); user-select: text; }
+#tv:not([data-screen="tv"]) #together { display: none; }
+.chatting[data-screen="tv"] #picture { right: calc(var(--chat) - var(--x)); }
+#banner { z-index: 4; }
+.chatting #banner::before { background-color: #000; } /* so the chat doesn't show through */
+#together h2 { display: flex; justify-content: space-between; align-items: center; font-size: 1.25rem; font-weight: 500; color: var(--status); margin-bottom: .4rem; }
+#together h2 button { margin: 0; padding: 0 .55rem; background: none; border-color: var(--edge); color: var(--text); }
+#together .small { font-size: 1rem; color: var(--dim); margin-top: .3rem; }
+#together .person + .person { margin-top: 1rem; }
+#together button { margin-top: .4rem; padding: .2rem .7rem; background: linear-gradient(180deg, #d58421, var(--select) 40%, var(--select-dark)); border: .15rem solid #ffd9a0; }
+#log { flex: 1; min-height: 0; overflow-y: auto; border-top: .1rem solid var(--edge); padding-top: .6rem; overflow-wrap: anywhere; }
+#log p { margin-bottom: .5rem; } #log b { color: var(--status); font-weight: 500; } #log .mine b { color: var(--dim); }
+#say { display: flex; gap: .4rem; } #say button { margin: 0; }
+#say input { flex: 1; min-width: 0; padding: .25rem .5rem; font: inherit; color: var(--text); background: var(--black); border: .15rem solid var(--edge); }
+.who-line { color: var(--status); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; padding: 0 1rem; }
 
 /* ---- small overlays ---- */
 #entry { position: absolute; z-index: 5; right: 5rem; top: 3.4rem; padding: .2rem 1.2rem; font-size: 3rem; font-weight: 700; color: var(--status); background: var(--black); }
 #volume { position: absolute; z-index: 5; left: 50%; bottom: 4rem; transform: translateX(-50%); display: flex; gap: .35rem; align-items: center; padding: .8rem 1.2rem; background: #021e3ce0; border: .15rem solid var(--edge); }
 #volume i { width: .9rem; height: 1.8rem; background: #24416a; } #volume i.lit { background: var(--status); }
 #volume b { width: 6.5rem; }
-#toast { position: absolute; z-index: 5; left: 50%; bottom: 4rem; transform: translateX(-50%); padding: .6rem 1.4rem; background: #021e3ce0; border: .15rem solid var(--edge); }
+#toast { position: absolute; z-index: 5; left: 50%; bottom: 4rem; transform: translateX(-50%); max-width: 60rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: .6rem 1.4rem; background: #021e3ce0; border: .15rem solid var(--edge); }
 #scanlines { position: absolute; z-index: 8; inset: calc(var(--y) * -1) calc(var(--x) * -1); pointer-events: none; background: repeating-linear-gradient(180deg, #0000 0 .13rem, #00000052 .13rem .2rem), radial-gradient(120% 120% at 50% 50%, #0000 62%, #0008); }
 #power { display: none; position: absolute; z-index: 9; inset: calc(var(--y) * -1) calc(var(--x) * -1); background: #000; }
 [data-screen="off"] #power { display: grid; place-content: center; gap: .6rem; }

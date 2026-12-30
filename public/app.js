@@ -4,6 +4,7 @@ import { icons } from './icons.js';
 import { demoStations } from './demo.js';
 import { createYouTube } from './youtube.js';
 import { SIZES, aboutSize, sizeOf } from './sizes.js';
+import { MAX_TEXT, createTogether } from './together.js';
 import { connect, order, startupScreen } from './startup.js';
 import { EDGES, SHAPES, setScreen, windowSize } from './screen.js';
 
@@ -18,7 +19,7 @@ const PALETTE = ['#ff8a1f', '#5aa9ff', '#4fc36b', '#e2483d', '#ffd23f', '#c86bff
 const CATEGORIES = ['all', 'movies', 'kids', 'comedy', 'music', 'news', 'variety'];
 
 const saved = JSON.parse(localStorage.getItem('oldschool-tv') ?? '{}');
-const settings = { channel: null, volume: 0.7, format: 'fit', scanlines: false, size: 'classic', shape: 'keep', edges: saved.size === 'crt' ? 'medium' : 'none', ...saved };
+const settings = { channel: null, volume: 0.7, format: 'fit', scanlines: false, name: '', size: 'classic', shape: 'keep', edges: saved.size === 'crt' ? 'medium' : 'none', ...saved };
 const save = () => localStorage.setItem('oldschool-tv', JSON.stringify(settings));
 
 let stations = [];
@@ -131,8 +132,9 @@ function fitYouTube() {
 }
 addEventListener('resize', () => { setScreen(tv, settings); fitYouTube(); if (screen === 'settings') drawSettings(); });
 
-function play(airing, live = true) {
-  playing = airing && { ...airing, live };
+function play(airing, live = true, joined = false) {
+  playing = airing && { ...airing, live, joined }; // joined: someone else started it, and we keep up with them
+  setTimeout(shareState);
   fitYouTube();
   clearTimeout(picture.searching);
   setNotice(null);
@@ -217,7 +219,7 @@ addEventListener('blur', () => setTimeout(() => {
 }, 200));
 
 video.addEventListener('loadedmetadata', () => {
-  if (playing?.live) video.currentTime = Math.min(Math.max(0, now() - playing.start), Math.max(0, video.duration - 0.2));
+  if (playing?.live || playing?.joined) video.currentTime = Math.min(Math.max(0, now() - playing.start), Math.max(0, video.duration - 0.2));
   startVideo();
 });
 video.addEventListener('playing', () => {
@@ -236,6 +238,7 @@ video.addEventListener('ended', () => { if (playing && !playing.live) playLive()
 
 function tune(station) {
   if (!station) return;
+  if (station !== current || !playing?.live) stopFollowing();
   if (station !== current) {
     if (current) previous = current.number;
     current = station;
@@ -266,6 +269,7 @@ const ACTIONS = [
   ['format', 'Picture format', () => press('format')],
   ['scanlines', 'Old TV look', () => press('scanlines')],
   ['fullscreen', 'Full screen', () => press('fullscreen')],
+  ['together', 'Watch together', () => press('together')],
   ['settings', 'Settings', () => openSettings()],
 ];
 
@@ -277,7 +281,7 @@ function drawBanner() {
     <div class="main">
       <div class="line"><span>${esc(current.name)}</span><span>${weekday(now())}</span><span>${clock(now())}</span></div>
       <h1 style="${fitStyle(e?.show ?? '', 44, [[2.1, 1], [1.8, 1], [1.5, 1]])}">${esc(e?.show ?? 'Off the air')}</h1>
-      <div class="line sub"><span>${esc(e?.rating ?? 'No Rating')}</span><span>${time}</span></div>
+      <div class="line sub"><span>${esc(e?.rating ?? 'No Rating')}</span>${whoLine()}<span>${time}</span></div>
       <div class="icons">${ACTIONS.map(([icon, label], i) => `<button type="button" tabindex="-1" data-action="${i}" title="${label}" aria-label="${label}" class="${i === bannerIcon ? 'on' : ''}">${icons[icon]}</button>`).join('')}</div>
     </div>
     ${banner.full && e && about(e) !== `${e.show}.` ? `<div class="more"><p>${esc(about(e))}</p></div>` : ''}`);
@@ -394,7 +398,7 @@ function drawGuide() {
     <div class="about"><p>${e ? `${esc(e.show)}. [${esc(e.rating ?? 'No Rating')}] ${esc(about(e).slice(e.show.length + 2))}` : 'Nothing is scheduled on this station.'}</p></div>
     <div class="times"><span class="day">${day(from)}</span>${[0, 1, 2].map((i) => `<span style="left:${8.8 + (i * 46.4) / 3}rem">${clock(from + i * HALF_HOUR)}</span>`).join('')}</div>
     <div class="rows">${rows.join('')}</div>
-    ${internet.mode === 'offline' ? '<div class="mode">Offline mode: only videos on this PC</div>' : ''}
+    <div class="mode">${internet.mode === 'offline' ? 'Offline mode: only videos on this PC' : whoLine()}</div>
     ${marker > 59.6 || now() < from ? '' : `<i class="now top" style="left:${marker.toFixed(1)}rem"></i><i class="now bottom" style="left:${marker.toFixed(1)}rem"></i>`}
     <div class="icons">${CATEGORIES.map((c) => `${c === 'kids' ? `<button type="button" tabindex="-1" data-size title="Screen size: ${sizeOf(settings.size).name}" aria-label="Screen size">${icons.size}</button>` : ''}<button type="button" tabindex="-1" data-category="${c}" title="${c}" aria-label="${c}" class="${c === guide.category ? 'on' : ''} ${c === 'all' || stations.some((s) => s.category === c) ? '' : 'none'}">${icons[c]}</button>`).join('')}<button type="button" tabindex="-1" data-open="settings" title="Settings" aria-label="Settings">${icons.settings}</button></div>`);
 }
@@ -419,6 +423,7 @@ function closeDetails() {
 function watch(station, episode) {
   if (!episode) return;
   if (!episode.src) return toast('Demo program. Add your own mp4s to watch something');
+  stopFollowing();
   show('tv');
   if (episode.youtube) return tune(station); // a live stream has no beginning to go back to
   if (station !== current) { previous = current.number; current = station; settings.channel = station.number; save(); }
@@ -499,6 +504,9 @@ const SETTINGS = [
     : cloud.drive ? 'Google Drive is on, but has no "Oldschool TV" folder. If someone shared one with you, open Google Drive on the web and add a shortcut to it. If not, press Enter to make it, then share it.'
       : 'Share channels through a free Google Drive folder. They stream, so they don\'t fill this PC. The steps are in HANDOFF.md.')],
   ['Picture', () => FORMATS[settings.format], () => openSettings(PICTURE), () => 'Picture shape, fitting a CRT or another screen, and the old TV look.'],
+  ['Watch together', () => settings.name || 'Off', () => { if (settings.name) { settings.name = ''; save(); shareState(); } else openTogether(); }, () => (settings.name
+    ? `On, as ${esc(settings.name)}. Others with the shared folder can see what you watch, join you and write to you. Press Enter to turn it off.`
+    : 'See what the other person is watching, join them, and write to each other. Off until you type your name.')],
   ['Check again', () => '', () => { show('startup'); order('/api/startup'); }, () => 'Runs the startup checks again: internet, updates, shows and which YouTube streams are online.'],
   [() => (cameFrom === 'guide' ? 'Back to Guide' : 'Back to TV'), () => '', () => leaveSettings(), () => ''],
 ];
@@ -573,6 +581,145 @@ function drawSettings() {
 }
 function changeSetting(i) { choice = i; page[i][2](); if (screen === 'settings') drawSettings(); }
 
+// ---- watching together ------------------------------------------------------
+
+const [togetherEl, whoEl, logEl, sayEl, wordsEl] = ['together', 'who', 'log', 'say', 'words'].map($);
+let following = null; // id of the person we joined; we go where they go until we change the channel
+let matching = false; // true while we tune to what they watch, which isn't us changing the channel
+let start = 0; //        when what we watch began, as last told to the others
+const log = [];
+let seen = new Map(); // id -> how that person was the last time we looked
+
+const together = createTogether({
+  state() {
+    if (!settings.name || !current || !playing || internet.mode === 'offline' || screen === 'off') return null;
+    const e = playing.episode;
+    const began = !playing.live && !playing.joined && video.readyState ? now() - video.currentTime : playing.start;
+    if (Math.abs(began - start) > 2) start = began; // small hiccups aren't news
+    return { name: settings.name, following, watching: { channel: current.number, station: current.name, episode: e.id, show: e.show, title: e.title ?? '', live: playing.live, start } };
+  },
+  changed: othersChanged,
+  message(note) {
+    log.push(note);
+    if (togetherEl.hidden || screen !== 'tv') toast(`${note.name}: ${note.text}`, 6000);
+    drawTogether();
+  },
+});
+const shareState = () => together.tell();
+const isWith = (p) => following === p.id || (p.following && p.following === together.me);
+const place = (w) => (w ? `${w.channel} ${w.station}` : 'nothing');
+
+/** One line for the banner and the guide: who is on, and where. */
+function whoLine() {
+  const [p] = together.others();
+  if (!p) return '';
+  return `<button type="button" tabindex="-1" class="who-line" data-open="together">${esc(p.name)} ${isWith(p) ? 'is watching with you' : `is watching ${esc(place(p.watching))}`}</button>`;
+}
+function stopFollowing() {
+  if (!following || matching) return;
+  const p = together.others().find((x) => x.id === following);
+  following = null;
+  if (p) toast(`You left ${p.name}`);
+  drawTogether();
+  setTimeout(shareState);
+}
+/** Puts on what they are watching, at the moment they are at. */
+function match(p) {
+  const w = p.watching;
+  const station = w && stations.find((s) => s.number === w.channel);
+  if (!station) { toast(w ? `Your TV doesn't have channel ${w.channel}` : `${p.name} isn't watching anything`); return false; }
+  const episode = station.episodes.find((e) => e.id === w.episode);
+  matching = true;
+  try {
+    if (w.live || episode?.youtube) {
+      if (station !== current || !playing?.live) tune(station);
+      if (screen !== 'tv') show('tv');
+      if (playing?.episode.id !== w.episode) toast(`Your channel ${w.channel} has other videos, so you may not see the same thing`, 5000);
+    } else if (!episode) {
+      toast("Your TV doesn't have that video. Put it in the shared folder to watch it together", 5000);
+      return false;
+    } else if (playing?.joined && playing.episode.id === episode.id) {
+      playing.start = w.start;
+      playing.end = w.start + episode.duration;
+    } else {
+      if (station !== current) { previous = current.number; current = station; settings.channel = station.number; save(); }
+      if (screen !== 'tv') show('tv');
+      play({ episode, start: w.start, end: w.start + episode.duration }, false, true);
+      showBanner(true);
+    }
+  } finally { matching = false; }
+  return true;
+}
+function joinOrLeave(id) {
+  const p = together.others().find((x) => (id ? x.id === id : true));
+  if (!p) return openTogether();
+  if (following === p.id) { stopFollowing(); return; }
+  if (isWith(p)) { toast(`${p.name} is already watching with you`); return openTogether(); }
+  if (!match(p)) return;
+  following = p.id;
+  shareState();
+  openTogether();
+}
+const sameThing = (a, b) => a && b && a.channel === b.channel && a.live === b.live && (a.live || (a.episode === b.episode && Math.abs(a.start - b.start) < 3));
+function othersChanged() {
+  const people = together.others();
+  for (const p of people) {
+    const before = seen.get(p.id);
+    if (!before) toast(`${p.name} is watching ${place(p.watching)}. Press W`, 5000);
+    else if (p.following === together.me && before.following !== together.me) toast(`${p.name} joined you. Press W to talk`, 5000);
+    if (following === p.id && before && !sameThing(before.watching, p.watching) && !match(p)) { following = null; setTimeout(shareState); }
+  }
+  if (following && !people.some((p) => p.id === following)) {
+    toast(`${seen.get(following)?.name ?? 'The other person'} turned off the TV`, 4000);
+    following = null;
+  }
+  seen = new Map(people.map((p) => [p.id, p]));
+  drawTogether();
+  if (!banner.hidden) drawBanner();
+  if (screen === 'guide') drawGuide();
+}
+function openTogether() {
+  if (screen !== 'tv') show('tv');
+  banner.hidden = true;
+  togetherEl.hidden = false;
+  tv.classList.add('chatting');
+  drawTogether();
+  if (!settings.name || together.others().some(isWith)) wordsEl.focus();
+}
+function closeTogether() {
+  togetherEl.hidden = true;
+  tv.classList.remove('chatting');
+  wordsEl.blur();
+}
+const TITLE = '<h2>Watch Together<button type="button" tabindex="-1" data-close="yes" title="Close (W)" aria-label="Close">&times;</button></h2>';
+function drawTogether() {
+  if (togetherEl.hidden) return;
+  const people = together.others();
+  const none = {
+    'no-folder': internet.mode === 'offline' ? 'This needs the internet.' : 'This needs the shared Oldschool TV folder. See Settings, Shared cloud.',
+    busy: 'The TV is also open in another window on this PC. Use that one.',
+  }[together.status] ?? 'Nobody else is watching right now. When they turn on their TV, it can take a minute before they show up here.';
+  paint(whoEl, !settings.name
+    ? `${TITLE}<p>What is your name?</p><p class="small">Your name and what you watch go in the shared Oldschool TV folder. Then your two PCs connect directly. For that they learn each other's internet address, with help from a Google server.</p>`
+    : `${TITLE}${people.map((p) => `<div class="person"><b>${esc(p.name)}</b> ${isWith(p) ? 'is watching with you' : 'is watching'}<div>${esc(place(p.watching))}</div>${p.watching ? `<div class="small">${esc([p.watching.show, p.watching.title].filter(Boolean).join(': '))}</div>` : ''}
+      ${isWith(p) && following !== p.id ? '' : `<button type="button" tabindex="-1" data-join="${esc(p.id)}">${following === p.id ? 'Leave' : 'Join'} (J)</button>`}<div class="small">${p.direct ? 'Connected' : 'Connecting. Until then, messages take longer.'}</div></div>`).join('') || `<p class="small">${none}</p>`}`);
+  const had = logEl.painted;
+  paint(logEl, log.slice(-60).map((n) => `<p class="${n.mine ? 'mine' : ''}"><b>${esc(n.name)}</b> ${esc(n.text)}</p>`).join(''));
+  if (had !== logEl.painted) logEl.scrollTop = logEl.scrollHeight;
+  wordsEl.placeholder = settings.name ? 'Message' : 'Your name';
+  wordsEl.maxLength = settings.name ? MAX_TEXT : 20;
+}
+sayEl.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const words = wordsEl.value.trim();
+  if (!words) return;
+  wordsEl.value = '';
+  if (!settings.name) { settings.name = words; save(); shareState(); wordsEl.blur(); return drawTogether(); }
+  log.push({ mine: true, name: settings.name, text: words });
+  together.say(words);
+  drawTogether();
+});
+
 // ---- channel number entry --------------------------------------------------
 
 function digit(d) {
@@ -624,7 +771,10 @@ function power() {
     current = null;
     tune(stations.find((s) => s.number === settings.channel) ?? stations[0]);
   } else {
+    following = null;
+    closeTogether();
     show('off');
+    shareState();
     playing = null;
     entry.hidden = volumeEl.hidden = toastEl.hidden = true;
     clearTimeout(picture.searching);
@@ -664,6 +814,8 @@ function press(key) {
       applySettings(); save();
       return toast(`Picture: ${FORMATS[settings.format]}`);
     }
+    case 'together': return togetherEl.hidden || screen !== 'tv' ? openTogether() : closeTogether();
+    case 'join': return joinOrLeave();
     case 'size': return screen === 'settings' && sizing ? closeSizes() : openSizes();
     case 'scanlines': settings.scanlines = !settings.scanlines; applySettings(); return save();
     case 'fullscreen': return document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => toast('Full screen is blocked here'));
@@ -683,7 +835,8 @@ function press(key) {
   } else if (screen === 'tv') {
     const step = { up: 1, 'page-up': 1, down: -1, 'page-down': -1 }[key];
     if (step) return channelStep(step);
-    if (key === 'exit') banner.hidden = true;
+    if (key === 'exit') { if (banner.hidden) closeTogether(); banner.hidden = true; }
+    if (key === 'select' && banner.hidden && !togetherEl.hidden) return settings.name && together.others().length && !together.others().some(isWith) ? joinOrLeave() : wordsEl.focus();
     if (key === 'info') return banner.hidden || !banner.full ? showBanner(true) : (banner.hidden = true);
     if (key === 'select') return banner.hidden ? showBanner(false) : ACTIONS[bannerIcon][2]();
     if (key === 'left' || key === 'right') {
@@ -715,11 +868,12 @@ function press(key) {
 const KEYS = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'select', ' ': 'select',
   Escape: 'exit', Backspace: 'exit', PageUp: 'page-up', PageDown: 'page-down',
-  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', v: 'format', s: 'scanlines', z: 'size', t: 'settings', o: 'power',
+  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', v: 'format', s: 'scanlines', z: 'size', w: 'together', j: 'join', t: 'settings', o: 'power',
   '+': 'louder', '=': 'louder', '-': 'quieter', _: 'quieter',
 };
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target === wordsEl) { if (e.key === 'Escape') { e.preventDefault(); closeTogether(); } return; } // typing, not using the remote
   const key = /^\d$/.test(e.key) ? e.key : KEYS[e.key] ?? KEYS[e.key.toLowerCase()];
   if (screen === 'off' || screen === 'startup' ? !['Tab', 'Shift'].includes(e.key) : key) {
     e.preventDefault();
@@ -737,7 +891,10 @@ tv.addEventListener('click', (e) => {
   if (hit('item')) return menuSelect(Number(hit('item')));
   if (e.target.closest('#guide [data-size]')) return openSizes();
   if (hit('pick-size')) return sizeSelect(Number(hit('pick-size')));
-  if (hit('open')) return openSettings();
+  if (hit('join')) return joinOrLeave(hit('join'));
+  if (hit('open')) return hit('open') === 'together' ? openTogether() : openSettings();
+  if (hit('close')) return closeTogether();
+  if (e.target.closest('#together')) return;
   if (hit('category')) return setCategory(hit('category'));
   if (hit('tune')) { show('tv'); return tune(station(hit('tune'))); }
   if (hit('channel')) { pointAt(e.target.closest('[data-channel]'), e.clientX); return guideSelect(); }
@@ -778,9 +935,9 @@ function tick() {
   if (screen === 'off' || !current) return;
   if (playing?.live && now() >= playing.end) playLive();
   // Catch up after the computer slept or the stream stalled.
-  if (playing?.live && video.readyState > 2 && !video.seeking && !video.ended) {
+  if ((playing?.live || playing?.joined) && video.readyState > 2 && !video.seeking && !video.ended) {
     const expected = now() - playing.start;
-    if (Math.abs(video.currentTime - expected) > 20 && expected < video.duration - 1) video.currentTime = expected;
+    if (Math.abs(video.currentTime - expected) > (following ? 3 : 20) && expected < video.duration - 1) video.currentTime = expected;
   }
   if (!banner.hidden) drawBanner();
   if (screen === 'guide') {

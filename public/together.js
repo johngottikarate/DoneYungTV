@@ -8,6 +8,7 @@
 const HELPERS = [{ urls: 'stun:stun.l.google.com:19302' }]; // only tells a PC its own internet address
 const POLL = 3000;
 const GIVE_UP = 4 * 60e3; // the shared folder is slow, so give an offer time to be answered
+const LINGER = 90e3; //      a dropped connection may be a hiccup, so don't call them gone right away
 const KEEP = 10 * 60e3; //   how long a message waits in the shared folder
 export const MAX_TEXT = 300;
 
@@ -36,14 +37,19 @@ export function createTogether({ state, changed, message }) {
   let told = '';
   const files = new Map(); // id -> what the shared folder says about them
   const links = new Map(); // id -> our direct connection, or the attempt at one
+  const heard = new Map(); // id -> { at, state } they last told us directly; state is null when they said goodbye
   const answered = new Map(); // id -> the newest offer we answered
   const waiting = []; //     messages for whoever is not connected directly
   const got = new Set(); //  ids of messages we have shown
 
-  const others = () => [...new Set([...files.keys(), ...[...links].filter(([, l]) => l.open).map(([id]) => id)])].map((id) => {
-    const link = links.get(id);
-    return { id, direct: Boolean(link?.open), ...cleanState((link?.open && link.state) || files.get(id)) };
-  });
+  const others = () => [...new Set([...files.keys(), ...heard.keys()])].map((id) => {
+    const direct = Boolean(links.get(id)?.open);
+    const file = files.get(id);
+    const last = heard.get(id);
+    // The shared folder lags behind, so what they told us directly counts until a newer file arrives.
+    const newest = !last || (!direct && file?.at > last.at) ? file : direct || Date.now() - last.here < LINGER ? last.state : null;
+    return newest && { id, direct, ...cleanState(newest) };
+  }).filter(Boolean);
   function check() {
     const text = JSON.stringify([status, others()]);
     if (text !== told) { told = text; changed(); }
@@ -60,15 +66,16 @@ export function createTogether({ state, changed, message }) {
   }
   function drop(link) {
     if (links.get(link.id) === link) links.delete(link.id);
+    if (link.open && heard.get(link.id)) heard.get(link.id).here = Date.now();
     link.open = false;
-    link.pc.close();
+    setTimeout(() => link.pc.close(), 300); // lets a goodbye get through
     check();
   }
   function newLink(peer, n) {
     const old = links.get(peer.id);
     if (old) drop(old);
     const pc = new RTCPeerConnection({ iceServers: HELPERS });
-    const link = { id: peer.id, page: peer.page, n, pc, dc: null, open: false, local: null, remote: null, since: Date.now(), state: null };
+    const link = { id: peer.id, page: peer.page, n, pc, dc: null, open: false, local: null, remote: null, since: Date.now() };
     links.set(peer.id, link);
     pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' && link.open) drop(link); };
     return link;
@@ -78,7 +85,7 @@ export function createTogether({ state, changed, message }) {
     dc.onopen = () => {
       link.open = true;
       link.local = null;
-      send(link, { state: state() });
+      send(link, { state: state(), at: Date.now() });
       for (const note of waiting) send(link, { note });
       check();
     };
@@ -87,7 +94,7 @@ export function createTogether({ state, changed, message }) {
       if (typeof e.data !== 'string' || e.data.length > 5000) return;
       let data;
       try { data = JSON.parse(e.data); } catch { return; }
-      if (data?.state) { link.state = data.state; check(); }
+      if (data && 'state' in data && Number.isFinite(data.at)) { heard.set(link.id, { at: data.at, here: Date.now(), state: data.state }); check(); }
       if (data?.note) receive(link.id, data.note);
     };
   }
@@ -119,7 +126,7 @@ export function createTogether({ state, changed, message }) {
   }
   async function connect(peer) {
     let link = links.get(peer.id);
-    if (link?.open || !peer.page || typeof RTCPeerConnection === 'undefined') return;
+    if (link?.open || !peer.page || peer.at <= heard.get(peer.id)?.at || typeof RTCPeerConnection === 'undefined') return;
     if (link && link.page !== peer.page) { drop(link); link = null; } // they opened the TV again
     const theirs = peer.links?.[page];
     if (me < peer.id) { // one of the two makes the offer: the one whose id comes first
@@ -145,8 +152,9 @@ export function createTogether({ state, changed, message }) {
     if (status === 'off') return;
     status = 'off';
     navigator.sendBeacon('/api/together', new Blob([JSON.stringify({ page, state: null })], { type: 'application/json' }));
-    for (const link of [...links.values()]) drop(link);
+    for (const link of [...links.values()]) { if (link.open) send(link, { state: null, at: Date.now() }); drop(link); }
     files.clear();
+    heard.clear();
     waiting.length = 0;
     check();
   }
@@ -182,7 +190,7 @@ export function createTogether({ state, changed, message }) {
     /** Call when this TV's state changed. */
     tell() {
       const mine = state();
-      if (mine) for (const link of links.values()) if (link.open) send(link, { state: mine });
+      if (mine) for (const link of links.values()) if (link.open) send(link, { state: mine, at: Date.now() });
       poll();
     },
     say(words) {
