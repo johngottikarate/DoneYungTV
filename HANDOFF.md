@@ -8,6 +8,16 @@ This is a proof of concept. It's a TV in the browser that feels like an old Dire
 
 This is a shared project. Nobody has a fixed job: build whatever you see fit, in any part of it. Most of the work so far has gone into the UI, so the channels are the most open part, but that's a pointer and not an assignment. Everything below is ideas and background to use or ignore.
 
+## The rule: one look
+
+From Elijah: **the textures are shared, so it all stays one UI. When one gets updated, the others get updated too.** That goes for the guide, the chat and every screen we add later.
+
+- **Change a color or texture where it's shared,** at the top of `public/style.css`, never for one screen only.
+- **A new screen uses what's there:** the shared colors, like `var(--panel)` and `var(--edge)`, the `cell` class for rows and buttons, and the blue swirl. For the swirl, add the screen to the `#guide, #details, #settings, #startup` rules.
+- **Need a new color?** Add it to the shared ones at the top and use it from there.
+- **`npm test` checks this.** It fails if a new screen brings its own colors (`test/look.test.js`).
+- **Still to tidy up:** a few older parts of `public/style.css` repeat the same color instead of sharing it, like the see-through panel color `#021e3ce0` and the orange highlight. Until they're shared, change every copy together. Chris is working in that file now, so that's best done there or after his work is in `main`.
+
 ## New since you stopped
 
 Your `youtube-channels` branch is in `main`, under your name. These were built on top of it:
