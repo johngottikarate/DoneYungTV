@@ -1,8 +1,10 @@
 # DoneYungTV
 
-A TV in your browser that looks and behaves like a mid-2000s satellite box. Each folder of mp4s becomes a station. Stations run on your PC's clock, so changing the channel drops you into the middle of whatever is on, like real TV. You can also pick any episode and play it from the start.
+A TV for your PC that looks and behaves like a mid-2000s satellite box. It has live channels from YouTube, and every folder of mp4s you add becomes a channel too. Channels run on your PC's clock, so changing the channel drops you into the middle of whatever is on, like real TV. You can also pick any episode and play it from the start. With friends you can see what the others watch, chat, and watch along.
 
-![The startup checks](docs/startup.png)
+![The guide in its two looks: Original and Frutiger Aero](docs/looks.png)
+
+It's a proof of concept that two friends build together, so it changes often.
 
 ## Run it
 
@@ -18,7 +20,7 @@ Open <http://localhost:4206>. It runs its startup checks and opens the guide, wi
 
 ### For a friend: one file
 
-On Windows, `npm run friend -- <link to your shared Google Drive folder>` makes `dist/DoneYungTV Setup.exe`. Your friend opens it and has the TV, without installing Node.js or Git. It also makes a **My TV Shows** folder for their own mp4s, and helps them into the shared folder. The link is inside the file, so only send it to people you want in there.
+On Windows, `npm run friend -- <link to your shared Google Drive folder>` makes `dist/DoneYungTV Setup.exe`. Your friend opens it and has the TV, without installing Node.js or Git, and it gets its updates by itself. It also makes a **My TV Shows** folder for their own mp4s, and helps them into the shared folder. The link is inside the file, so only send it to people you want in there.
 
 ### Sound when it opens
 
@@ -34,7 +36,11 @@ The shortcut opens the TV in a window of its own, with no terminal and no browse
 
 The shortcut is Windows only for now. On a Mac, `npm run app` should work, but nobody has tried it.
 
+The window opens at the size and place you left it. Full screen (F) isn't remembered.
+
 ### What happens at startup
+
+![The startup checks](docs/startup.png)
 
 Each line on the startup screen is a real check. Press any key to skip ahead to the guide; the rest finishes in the background.
 
@@ -48,6 +54,10 @@ Each line on the startup screen is a real check. Press any key to skip ahead to 
 | Shows from web links | Asks if each link still works, once a day, and hides the ones that are gone |
 | YouTube live streams | Finds out which streams are online, and hides the ones that aren't |
 | Program guide | Builds the schedule |
+
+### Looks
+
+Press T for Settings, go to **Look** and press Enter. **Original** is the satellite TV look, and what you get until you pick something else. **Frutiger Aero** is bright, round and glossy. It only changes your own TV.
 
 ### Settings, and fitting your screen
 
@@ -67,7 +77,7 @@ Press Z, or the button with the two arrows at the bottom of the guide, to go str
 
 - **Automatic** uses the whole screen, whatever its shape.
 - **CRT** does the same, and turns on CRT edges.
-- **Classic 4:3** is the original look, and what you get until you pick something else.
+- **Classic 4:3** keeps everything in a 4:3 box, like an old TV. It's what you get until you pick something else.
 - **25 resolutions**, from 640 x 480 to 4K and ultrawide. Each is drawn at exactly that size in the middle of the window, or shrunk to fit if the window is smaller.
 
 This changes how the TV is drawn, not your monitor's own resolution. To use it on a second monitor, drag the window there and press F.
@@ -77,10 +87,6 @@ This changes how the TV is drawn, not your monitor's own resolution. To use it o
 With no internet, the TV plays only the videos on this PC. It switches by itself, also while you're watching, and switches back within about 15 seconds of the internet returning. To stay offline on purpose, press T for Settings and set Internet to Offline.
 
 This is about your PC's connection. A YouTube stream being offline is separate: only that channel disappears.
-
-### Looks
-
-Press T for Settings, go to **Look** and press Enter. Original is the satellite TV look. Frutiger Aero is bright, round and glossy. It only changes your own TV.
 
 ### Updates
 
@@ -92,7 +98,7 @@ While the TV is on, it looks every 3 minutes. When there's something new, it say
 
 The shared cloud is a Google Drive folder named **Oldschool TV**. The app finds it by itself and turns what's in it into channels, for everyone it's shared with. Videos stream from the cloud, so they don't fill your PC. It's free, and there are no keys or passwords in this repo: Google Drive does the signing in.
 
-**Both of you, once**
+**Everyone, once**
 
 1. Install [Google Drive for desktop](https://www.google.com/drive/download/), or run `winget install -e --id Google.GoogleDrive`.
 2. Sign in, and leave it on **Stream files**. "Mirror files" would copy everything to your PC.
@@ -100,9 +106,9 @@ The shared cloud is a Google Drive folder named **Oldschool TV**. The app finds 
 **One of you**
 
 3. Open the TV, open Settings (press T, or use the last icon in the guide), pick **Shared cloud** and press Enter. That makes the folder.
-4. On [drive.google.com](https://drive.google.com), right-click the **Oldschool TV** folder, choose Share, and add the other person's Google address as **Editor**. Leave general access on **Restricted**.
+4. On [drive.google.com](https://drive.google.com), right-click the **Oldschool TV** folder, choose Share, and add the Google address of everyone who joins as **Editor**. Leave general access on **Restricted**.
 
-**The other one**
+**Everyone else**
 
 5. On [drive.google.com](https://drive.google.com), open **Shared with me**, right-click **Oldschool TV**, and choose Organize, then **Add shortcut**, then My Drive.
 
@@ -110,14 +116,14 @@ The shared cloud is a Google Drive folder named **Oldschool TV**. The app finds 
 
 The next time the TV starts, it puts an **Oldschool TV** folder on your desktop (on Windows). Drop mp4s in there, inside a channel folder like `201 Cartoons`. They show up on everyone's TV once they've uploaded. An mp4 dropped in without a channel folder plays on channel 100, New Videos.
 
-- **Space:** a Google account comes with up to 15 GB free, shared with its Gmail and Photos. Each video counts against whoever added it, so two people have up to 30 GB. As a rough guess, 15 GB is 60 to 100 half-hour episodes at 480p.
+- **Space:** a Google account comes with up to 15 GB free, shared with its Gmail and Photos. Each video counts against whoever added it, so with two people there's up to 30 GB. As a rough guess, 15 GB is 60 to 100 half-hour episodes at 480p.
 - **Deleting** a video there removes it for everyone.
 - **Keep your originals.** Google can block files it decides break its rules, copyrighted shows included.
 - **Offline mode** leaves the cloud out. For a video you want offline, put a copy in `media/` with the same folder and file name. Your TV then plays the copy, and the schedule stays the same.
 
 ## Watch together
 
-Add friends, see what they are watching, join them, and write to each other while it plays. Both of you need the [shared cloud](#shared-cloud).
+Add friends, see what they are watching, join them, and write to each other while it plays. Everyone needs the same [shared cloud](#shared-cloud).
 
 1. Press W, or pick the icon with the two people in the banner. Pick a username, once on each PC. Only one person can have it, and you can change it later under **Username** in the Friends tab.
 2. Add each other as friends, once. Press A, or click the people icon at the bottom of the guide, and go to **Find people**. Search for their username and choose **Add friend**. They get a request to answer, also if their TV is off right now. This can take a minute or more, because Google Drive has to pass the first files on.
@@ -147,14 +153,14 @@ Something counts as watched after 5 minutes. To keep that list to yourself, turn
 
 A short sound plays when a message or reaction comes in. Turn it off in Settings, under Chat sounds.
 
-**What is shared:** your name, what you're watching, your profile with what you watched and your reviews, your messages, and your PC's internet address, so the two PCs can connect directly. Anyone with the shared folder can see your name, and your Xbox 360 or PS3 picture if you picked one. The app shows the rest only to friends, also your own photo. Once you have added someone, your photo, your profile, what you watch, and messages that can't go directly, are in a file in that folder, so someone with the folder could still open it. A public Google server is asked for that address. It's off until you type your name, and you can turn it off in Settings. If your networks don't allow a direct connection, messages go through the shared folder and take longer. Your GIF searches go to Tenor or GifCities, and both TVs load the GIFs you send from there. Xbox 360 and PS3 pictures load from Microsoft and Sony.
+**What is shared:** your name, what you're watching, your profile with what you watched and your reviews, your messages, and your PC's internet address, so the two PCs can connect directly. Anyone with the shared folder can see your name, and your Xbox 360 or PS3 picture if you picked one. The app shows the rest only to friends, also your own photo. Once you have added someone, your photo, your profile, what you watch, and messages that can't go directly, are in a file in that folder, so someone with the folder could still open it. A public Google server is asked for that address. It's off until you pick a username, and you can turn it off in Settings. If your networks don't allow a direct connection, messages go through the shared folder and take longer. Your GIF searches go to Tenor or GifCities, and both TVs load the GIFs you send from there. Xbox 360 and PS3 pictures load from Microsoft and Sony.
 
 ## Add a station
 Make a folder in `media/` named with a channel number and a station name, and put mp4s in it:
 
 ```
 media/
-  101 Cartoon Attic/
+  201 Cartoon Attic/
     station.json                          (optional)
     logo.png                              (optional)
     Space Dogs - S01E01 - Lift Off.mp4
@@ -162,6 +168,8 @@ media/
   202 Movie Vault/
     The Last Rental.mp4
 ```
+
+Numbers 101 to 111 are taken by the channels we have now. With one of those, your videos join that channel.
 
 New files show up within 30 seconds, without a restart. Show, season, episode and title come from the file name. Subfolders such as `Space Dogs/Season 1/S01E01.mp4` work too.
 

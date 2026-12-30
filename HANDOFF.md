@@ -1,14 +1,14 @@
-# Handoff for Chris
+# Handoff
 
-Last updated December 29, 2026.
+For Chris, Elijah and their AIs. Last updated December 30, 2026.
 
 **Who is building what is on the [to-do list](https://github.com/johngottikarate/DoneYungTV/issues).** Look there first, and put your name on a card before you start. The rules for our AIs are in [AGENTS.md](AGENTS.md). If your AI doesn't read that file by itself, tell it to.
 
 ## Where this stands
 
-This is a proof of concept. It's a TV in the browser that feels like an old DirecTV box, with our own stations. The point of this version is to have something real to click on while we work out what we actually want. **Nothing here is final, including the channels in it now.**
+This is a proof of concept. It's a TV for the PC that feels like an old DirecTV box, with our own stations. The point of this version is to have something real to click on while we work out what we actually want. **Nothing here is final, including the channels in it now.**
 
-This is a shared project. Nobody has a fixed job: build whatever you see fit, in any part of it. Most of the work so far has gone into the UI, so the channels are the most open part, but that's a pointer and not an assignment. Everything below is ideas and background to use or ignore.
+This is a shared project. Nobody has a fixed job: build whatever you see fit, in any part of it. Everything below is ideas and background to use or ignore.
 
 ## The rule: one look
 
@@ -32,27 +32,20 @@ Elijah asked for a choice of looks. It's **Look** in Settings. Original is the d
 
 **The logo** at the top right of the menus is drawn from the app's name (`public/logo.js`), so a new name gives a new logo. It isn't shown over a full-screen show, because nothing may cover YouTube's player.
 
-## New since you stopped
+## What it can do now
 
-Your `youtube-channels` branch is in `main`, under your name. These were built on top of it:
-
-- **It's a desktop app now.** The next time you run `npm start` and open the page, it puts a **DoneYungTV** shortcut on your desktop. After that, double-click it: the TV opens in its own window, with no terminal. This is Windows only so far.
+- **It's a desktop app.** The first time you run `npm start` and open the page, it puts a **DoneYungTV** shortcut on your desktop. After that, double-click it: the TV opens in its own window, with no terminal. This is Windows only so far.
+- **The window opens at the size and place you left it,** maximized too. The page keeps that itself (`keepWindow` in `public/app.js`, `windowArgs` in `lib/window.js`), because Chrome doesn't when the folder path is long. Full screen isn't kept, and neither is a place on a second screen, since that screen may be off next time.
 - **A volume selector** (Chris asked for it). The speaker in the channel banner opens the volume bar. Click or drag it, scroll on it, or use the arrow keys. Enter or Esc closes it, and it closes by itself after 6 seconds. The small speaker in the bar mutes. The +, - and M keys work like before. On YouTube channels the picture moves up for it, so it never covers the player.
 - **A startup screen that does real work.** It checks this PC's internet, updates, your videos, any web links, every YouTube stream and the guide, and shows each result as it comes in. After it, the guide opens first (Chris asked for that), with the last channel in the small picture. Turning the TV off and on with O still goes straight to the channel.
-- **Offline mode.** With no internet, the TV plays only the videos on this PC, and it switches back by itself. You can also turn it on in the new Settings screen (press T).
-- **PC offline and stream offline are now two different things.** Your check treated a dropped connection as the stream being offline. Now it asks whether this PC is online first, so channels come back as soon as the internet does.
-- **Your "Still to check" about YouTube's rules is fixed.** [YouTube](https://developers.google.com/youtube/terms/required-minimum-functionality) doesn't allow anything over its player and wants at least 200x200 pixels. The picture now moves out from under our banner and pop-ups, scan lines are off on those channels, and the small picture stays at 200 pixels or more. In a window too small for that, the stream pauses.
-- **A shared cloud.** One free Google Drive folder feeds channels to both our TVs, and shows up as an **Oldschool TV** folder on the desktop to drop mp4s in. It needs a [one-time setup](README.md#shared-cloud) from each of us.
-
+- **Offline mode.** With no internet, the TV plays only the videos on this PC, and it switches back by itself. You can also turn it on in Settings (press T).
+- **PC offline and stream offline are two different things.** The TV asks whether this PC is online first, so channels come back as soon as the internet does.
+- **YouTube's rules.** [YouTube](https://developers.google.com/youtube/terms/required-minimum-functionality) doesn't allow anything over its player and wants at least 200x200 pixels. The picture moves out from under our banner and pop-ups, scan lines are off on those channels, and the small picture stays at 200 pixels or more. In a window too small for that, the stream pauses.
+- **A shared cloud.** One free Google Drive folder feeds channels to all our TVs, and shows up as an **Oldschool TV** folder on the desktop to drop mp4s in. It needs a [one-time setup](README.md#shared-cloud) from each person.
 - **TVmaze is gone.** Elijah didn't want it, so the lookup and the descriptions on the first three YouTube channels are out. The channels themselves are the same.
-- **Channel 111, Happy Tree Friends, is in the shared cloud.** It plays on Chris's PC too.
-
 - **Settings is in the channel guide.** It's the last icon in the row under the channels. T still works from anywhere, and closing Settings takes you back to where you opened it.
-- **Screen fit has a home for your CRT work.** It's in Settings, under **Picture**. See [fitting a CRT](#fitting-a-crt-and-other-screens).
-
-**From Chris, after that merge:**
-
-- **The channels start at 101 now** (Chris asked for it). The YouTube channels moved from the 700s: 750 to 752 are now 102 to 104, and 755 to 760 are now 105 to 110. Happy Tree Friends moved from 754 to 111, by renaming its folder in the shared Drive. New channels go on the next free number. A folder of your own with one of these numbers shares that channel, so give it another number.
+- **The screen sizes and CRT settings** are in Settings, under **Picture**. See [fitting a CRT](#fitting-a-crt-and-other-screens).
+- **The channels start at 101** (Chris asked for it). The YouTube channels moved from the 700s: 750 to 752 are now 102 to 104, and 755 to 760 are now 105 to 110. Happy Tree Friends moved from 754 to 111, by renaming its folder in the shared Drive. New channels go on the next free number. A folder of your own with one of these numbers shares that channel, so give it another number.
 - **Channels 710 to 740 are gone.** We only want shows we picked. See [which channels we want](#which-channels-do-we-want).
 - **Spider-Man is channel 101 now, and 753 is gone.** Chris removed 753 on December 29, 2026, because the shared cloud folder `101 Spiderman` has the same three episodes and plays on both TVs. It needs the internet, so it doesn't play in offline mode.
 - **The shared cloud works on Chris's PC.** The **Oldschool TV** folder is on the desktop, and channels 101 and 111 both played from it in the app on December 29, 2026.
@@ -78,7 +71,7 @@ Chris and Elijah each built a version of this at the same time, on December 29, 
 - **On a small screen, such as 640x480 or Chris's 760x570 CRT, YouTube channels pause while the guide or Settings is open.** YouTube wants at least 200x200 pixels, and the small picture doesn't have room for that. They play again when you go back to the TV.
 - **Not tried on a real CRT.** Every size, shape and edge setting was checked together in windows of 640x480, 760x570, 1080x1920, 1920x1080 and 3440x1440, in a browser made to act like those sizes. Whether the text is readable on a real one, and which edge size is right, is for Chris to see.
 
-## Feature tasks for Chris
+## Ideas for features
 
 Nobody is assigned anything. Take whichever you like, change it, or build something else. Each one has a card on the [to-do list](https://github.com/johngottikarate/DoneYungTV/issues): put your name on it when you start, so we don't both build it. The cards say who has what, and this part has the details. They're roughly in order of how much you'd notice them.
 
@@ -94,7 +87,7 @@ Put old commercials and bumpers between shows, so programs start on the hour and
 
 ### 2. Watching together (built by Chris, works between our two homes)
 
-Built December 29, 2026. Press W, type your name, and it's on. See what the other person is watching, invite them or ask to join, type to each other, and watch the same thing at the same moment if you both like. Text only, Chris decided against voice for now.
+Built December 29, 2026. Press W, pick a username, and it's on. See what the other person is watching, invite them or ask to join, type to each other, and watch the same thing at the same moment if you both like. Text only, Chris decided against voice for now.
 
 - **How it connects:** each TV keeps one small file in `Oldschool TV/.together`. Google Drive passes those on, and they hold what the two browsers need to connect directly (WebRTC). After that, messages and channel changes go straight from PC to PC. If a home network blocks that, messages still go through the shared folder, slower.
 - **Nobody gets in without a yes** (Chris asked for this). **Invite** asks someone into your chat, **Ask to join** asks to come into theirs. They get **Accept** (J) and **Decline** (N). A question nobody answers goes away after 5 minutes, and you can take it back.
@@ -104,7 +97,7 @@ Built December 29, 2026. Press W, type your name, and it's on. See what the othe
 - **Three or more in a chat** works, but you only see and hear the ones who are your friends. Closing or reloading the TV takes you out of the chat.
 - **Both TVs need this version.** An older one doesn't show invites, and its Join still follows without asking.
 - **Tested** with two copies on one PC: ask, invite, accept, decline, taking it back in the unit tests only, chatting on different channels, watching along and stopping, leaving, the TV going off, and the Friends tab at 640x480. Not tried between our two homes, or with three TVs outside the unit tests.
-- **Off until you type your name,** on each PC separately. Nothing is shared before that. Turn it off again in Settings.
+- **Off until you pick a username,** on each PC separately. Nothing is shared before that. Turn it off again in Settings.
 - **The panel is a short list** (Chris asked for it, like the invites in Marvel Rivals). One line for each friend who's online, with **+** to invite. Someone in your chat has a play button to watch along instead. Clicking a name shows **Ask to join** and **See profile**. Please keep it one line each, because big cards pushed the chat away.
 - **An invite pops up on any screen** with Accept (J) and Decline (N). With one friend online J invites them. With more, it asks you to pick.
 - **The panel is for watching and talking only:** who is on, inviting, joining, watching along, and the chat. Chris wants the friends list kept apart, so adding, answering and removing friends is only in the Friends tab (A). Please don't put it back in the panel.
@@ -250,11 +243,11 @@ The old box had a "mix" channel that showed several channels in a grid, with sou
 We're updating this all the time, so what you saw last time may already be different. Both `npm start` and the desktop shortcut get the newest version from GitHub at startup, show what changed, and restart into it. **Open it that way each time, and you're looking at the current build.**
 
 - **Don't see a startup screen with a list of checks?** Your copy is from before this was added. Run `git checkout main`, then `git pull`, then `npm start`.
-- **Already running?** Close the app and open it again. In a terminal, stop it with Ctrl+C and run `npm start`.
+- **Already running?** Press D when it says there's an update. Or close the app, wait 15 seconds and open it again. In a terminal, stop it with Ctrl+C and run `npm start`.
 - **The TV tells you about updates while it's on.** Elijah asked for this. It looks every 3 minutes, shows a message and a button under the guide, and D gets the update and restarts, with the window still open. Changes to only notes, tests or tools don't count. The looking is `newer()` in `lib/update.js`, the rest is `restart()` in `server.js` and `restartTv()` in `public/app.js`. `TV_LOOK` is the number of seconds between looks, for trying it out.
 - **It only updates the `main` branch.** On your own branch, bring in the newest version with `git pull origin main`.
 - **It never overwrites your work.** If your changes clash with an update, it tells you and starts the version you have.
-- **It works both ways.** Once your change is on `main`, everyone else gets it the next time they start. Test before you put something there.
+- **It works both ways.** Once your change is on `main`, everyone else gets it with D or the next time they start, friends with the .exe too. Test before you put something there.
 
 ## Try it first
 
@@ -315,7 +308,7 @@ Either way, the guide, schedule and episode list pick it up on their own.
 Still open:
 
 - **Where our own videos live.** GitHub can't hold them: they're huge and the repo is public. They go in the [shared cloud](#the-shared-cloud).
-- **Commercials.** Do we want them between shows? They'd also let shows start on the hour and half hour. Right now shows run back to back.
+- **Commercials.** Do we want them between shows? They'd also let shows start on the hour and half hour. Now shows run back to back.
 - **Time blocks.** Should a channel change through the day, like cartoons in the morning and movies at night? Or does each channel always play its own mix?
 - **Order.** Shuffled or in episode order? Each station can already do either.
 
@@ -323,7 +316,7 @@ Still open:
 
 Any file is open to either of us. To avoid overwriting each other:
 
-- Use a branch for each change and open a pull request.
+- Use a branch for each change, and ask your person before it goes in `main`. We don't use pull requests.
 - Take a card on the [to-do list](https://github.com/johngottikarate/DoneYungTV/issues) first, so we don't both build it.
 - Push early, also when it isn't finished.
 - Run `npm test` before you push.
@@ -335,17 +328,17 @@ Where to look for what you want to change:
 | Channels and shows | `stations/`, `media/` |
 | How videos and their details are found | `lib/`, `server.js` |
 | What plays when | `public/schedule.js` |
-| How it looks and what the keys do | `public/app.js`, `public/style.css`, `public/blocks.js` |
+| How it looks and what the keys do | `public/app.js`, `public/style.css`, `public/looks.css`, `public/blocks.js` |
 
 There's more detail in [how the code fits together](#how-the-code-fits-together).
 
 ## The shared cloud
 
-This replaces the synced folder idea. One free Google Drive folder feeds channels to both TVs, and it streams, so it doesn't use up our disks. **The setup steps are in the [README](README.md#shared-cloud).**
+One free Google Drive folder feeds channels to all our TVs, and it streams, so it doesn't use up our disks. **The setup steps are in the [README](README.md#shared-cloud).**
 
-**Chris, to get the folder:**
+**Someone new, to get the folder:**
 
-1. Ask Elijah for the link to **Oldschool TV**, and send over the Google address it should be shared with. The link isn't here because this repo is public, so please don't add it.
+1. Ask Elijah for the link to **Oldschool TV**, and send over the Google address it should be shared with. The link isn't here because this repo is public, so please don't add it. Someone with the .exe gets the link and the steps in Settings.
 2. Install Google Drive for desktop and sign in: `winget install -e --id Google.GoogleDrive`. Your AI can run the install, but the sign-in is yours.
 3. Open the link and add a shortcut to the folder in **My Drive**. The TV can't use the link itself, it needs this shortcut. If your AI has a browser where you're signed in, it can do this step.
 4. Restart the TV. **Shared cloud videos** on the startup screen should count at least one video, and channel 111 should play.
@@ -354,7 +347,7 @@ This replaces the synced folder idea. One free Google Drive folder feeds channel
 - `lib/cloud.js` finds the folder and reads it in the background, so a slow cloud never holds up the TV.
 - **A friend's TV once didn't find the folder,** although the shortcut was in My Drive. It worked a few minutes later. The likely cause: Google Drive only shows a shared folder to programs after it was opened once. So the TV now also goes by the id in the invite and by the shortcut itself, and Enter on Shared cloud opens the shortcut if it has to. Tested with pretend folders and real Windows shortcuts, not on a PC that has the problem.
 - It works with a real Google Drive on both our PCs. On Chris's, the folder took a short while to appear after the shortcut was added.
-- **Can't see a channel?** Scroll down in the guide, since only five rows fit at once. To get app updates, close every window and browser tab that has the TV open, wait 15 seconds, and open it again.
+- **Can't see a channel?** Scroll down in the guide, since only five rows fit at once. A channel that was just added in `stations/` comes with the next app update.
 
 ## Renaming the app
 
@@ -380,7 +373,7 @@ This replaces the synced folder idea. One free Google Drive folder feeds channel
 - **Say yes as Editor.** As a Viewer they can watch, but friends, usernames and Watch Together need to write in the folder.
 - **Updates:** it follows `main` like ours, as a zip from GitHub (`lib/update-installed.js`). So what goes in `main` runs on their PC too.
 - **Windows warns about it,** because it isn't signed. A signature costs money. They click More info, then Run anyway.
-- **Tested** on this PC with a pretend user folder and no Node or Git to be found: a first install, opening it again, own shows, both invite steps, the shared folder turning up, and a real update from GitHub. Not tried on someone else's PC, and not with a real invite.
+- **Tested** on this PC with a pretend user folder and no Node or Git to be found: a first install, opening it again, own shows, both invite steps, the shared folder turning up, and a real update from GitHub. Since December 29, 2026 a friend uses it on his own PC, with a real invite to the shared folder. The TV found the folder a few minutes late the first time, see [the shared cloud](#the-shared-cloud).
 
 ## Channels in the app now
 
@@ -429,7 +422,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | --- | --- |
 | `server.js` | Serves the page, the lineup (`/api/lineup`) and the videos (`/file/<id>`) |
 | `start.js` | What `npm start` and the shortcut run: starts the server, opens the window, and restarts after an update |
-| `public/screen.js` | Fits the TV to the screen: 4:3 or filled, and room for a CRT's hidden edges |
+| `public/screen.js`, `public/sizes.js` | Fits the TV to the screen: the list of sizes, 4:3 or filled, and room for a CRT's hidden edges |
 | `lib/startup.js`, `public/startup.js` | The startup checks, and the screen that shows them |
 | `lib/cloud.js` | Finds the shared Google Drive folder and reads it in the background |
 | `lib/together.js`, `public/together.js` | Watching together: finding each other through the shared folder, then the direct connection |
@@ -449,7 +442,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `lib/installed.js`, `lib/update-installed.js` | A TV that came as an .exe: its shows folder, its invite, and updates without git |
 | `lib/net.js` | Is this PC online? |
 | `lib/links.js` | Checks that web links to mp4s still work |
-| `lib/update.js`, `lib/shortcut.js`, `lib/window.js` | Gets the newest version, adds the desktop shortcut, opens the app window |
+| `lib/update.js`, `lib/shortcut.js`, `lib/window.js` | Looks for and gets the newest version, adds the desktop shortcut, opens the app window the way you left it |
 | `lib/scan.js` | Turns station folders and `stations/` files into a lineup, and reads episode names |
 | `stations/*.json` | Stations that stream from the web, including the YouTube channels |
 | `lib/live.js` | Checks which YouTube streams are online |
@@ -458,7 +451,10 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `public/app.js` | Everything you see and press: player, banner, guide, details |
 | `public/blocks.js` | Lets very short shows share a guide cell so their names can be read |
 | `public/youtube.js` | YouTube's player, for stations that are live streams |
-| `public/style.css` | The look |
+| `public/style.css` | The original look, and the colors every look shares |
+| `public/looks.css` | The other looks: Frutiger Aero |
+| `public/logo.js` | Our logo, drawn from the app's name |
+| `public/genres.js` | The genres in the guide's menu |
 | `public/icons.js`, `public/demo.js` | Icon drawings, and made-up stations that only show if there are no real ones |
 
 - **No build step.** Edit a file in `public/` and refresh. Restart `npm start` after editing `server.js` or `lib/`; the page reloads by itself.
@@ -492,10 +488,11 @@ Similar projects, for ideas (none of their code is in here):
 
 ## What hasn't been tested
 
-Everything here was tried in one browser on Windows, using short generated clips, web links and the YouTube channels. Still to try:
+It runs on three Windows PCs now: ours and a friend's. Most tests were done in Chrome on one of them, with two or more copies of the TV. Still to try:
 
-- Our own full-length episodes, and large libraries.
-- How it sounds. The audio plays without errors, but nobody has listened to it yet.
+- Large libraries of our own episodes.
+- How the chat sounds come across.
+- A real chat with messages and GIFs in the Frutiger Aero look.
 - Firefox, Safari, phones and smart TVs.
 - A whole episode from the shared cloud. On Chris's PC, 111 was only watched for a few seconds.
 - Pulling the plug for real. Offline mode was tested by blocking the server's connections, not by turning off Wi-Fi.
