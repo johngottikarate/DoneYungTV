@@ -34,17 +34,17 @@ Your `youtube-channels` branch is in `main`, under your name. These were built o
 - **A shared cloud.** One free Google Drive folder feeds channels to both our TVs, and shows up as an **Oldschool TV** folder on the desktop to drop mp4s in. It needs a [one-time setup](README.md#shared-cloud) from each of us.
 
 - **TVmaze is gone.** Elijah didn't want it, so the lookup and the descriptions on the first three YouTube channels are out. The channels themselves are the same.
-- **Channel 754, Happy Tree Friends, is in the shared cloud.** It plays on Chris's PC too.
+- **Channel 111, Happy Tree Friends, is in the shared cloud.** It plays on Chris's PC too.
 
 - **Settings is in the channel guide.** It's the last icon in the row under the channels. T still works from anywhere, and closing Settings takes you back to where you opened it.
 - **Screen fit has a home for your CRT work.** It's in Settings, under **Picture**. See [fitting a CRT](#fitting-a-crt-and-other-screens).
 
 **From Chris, after that merge:**
 
-- **The channels start at 101 now** (Chris asked for it). The YouTube channels moved from the 700s: 750 to 752 are now 102 to 104, and 755 to 760 are now 105 to 110. New channels go on the next free number. A folder of your own with one of these numbers shares that channel, so give it another number.
+- **The channels start at 101 now** (Chris asked for it). The YouTube channels moved from the 700s: 750 to 752 are now 102 to 104, and 755 to 760 are now 105 to 110. Happy Tree Friends moved from 754 to 111, by renaming its folder in the shared Drive. New channels go on the next free number. A folder of your own with one of these numbers shares that channel, so give it another number.
 - **Channels 710 to 740 are gone.** We only want shows we picked. See [which channels we want](#which-channels-do-we-want).
 - **Spider-Man is channel 101 now, and 753 is gone.** Chris removed 753 on December 29, 2026, because the shared cloud folder `101 Spiderman` has the same three episodes and plays on both TVs. It needs the internet, so it doesn't play in offline mode.
-- **The shared cloud works on Chris's PC.** The **Oldschool TV** folder is on the desktop, and channels 101 and 754 both played from it in the app on December 29, 2026.
+- **The shared cloud works on Chris's PC.** The **Oldschool TV** folder is on the desktop, and channels 101 and 111 both played from it in the app on December 29, 2026.
 
 ## Fitting a CRT and other screens
 
@@ -267,13 +267,13 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 | 102 | Phineas and Ferb | Season 1, around the clock | YouTube live stream | Yes, by Chris |
 | 103 | Super Hero Squad | The Super Hero Squad Show | YouTube live stream | Yes, by Chris |
 | 104 | Gravity Falls | Season 1, around the clock | YouTube live stream | Yes, by Chris |
-| 754 | Happy Tree Friends | TV series, episode 1 | An mp4 in the shared cloud | Yes, by Elijah |
 | 105 | Love Nature | Wildlife and nature documentaries | YouTube live stream | Yes, by both |
 | 106 | True Crime Now | A Killer's Mistake | YouTube live stream | Yes, by both |
 | 107 | Ben 10 | Classic Ben 10 | YouTube live stream | Yes, by both |
 | 108 | Adventure Time | Adventure Time | YouTube live stream | Yes, by both |
 | 109 | Magic School Bus | The Magic School Bus | YouTube live stream | Yes, by both |
 | 110 | Cartoon Cartoons | Classic cartoons, one after another | YouTube live stream | Yes, by both |
+| 111 | Happy Tree Friends | TV series, episode 1 | An mp4 in the shared cloud | Yes, by Elijah |
 | | | | | |
 
 **Removed on December 29, 2026:** the whole keep or drop list, at Chris's request, and Elijah agrees: no open source or public domain filler. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back without approval.
@@ -337,7 +337,7 @@ This replaces the synced folder idea. One free Google Drive folder feeds channel
 1. Ask Elijah for the link to **Oldschool TV**, and send over the Google address it should be shared with. The link isn't here because this repo is public, so please don't add it.
 2. Install Google Drive for desktop and sign in: `winget install -e --id Google.GoogleDrive`. Your AI can run the install, but the sign-in is yours.
 3. Open the link and add a shortcut to the folder in **My Drive**. The TV can't use the link itself, it needs this shortcut. If your AI has a browser where you're signed in, it can do this step.
-4. Restart the TV. **Shared cloud videos** on the startup screen should count at least one video, and channel 754 should play.
+4. Restart the TV. **Shared cloud videos** on the startup screen should count at least one video, and channel 111 should play.
 
 - **Want a cloud channel in offline mode too?** Put a copy of its folder, with the same folder and file names, in `media/` on your PC. The TV then plays your copy and still shows one channel.
 - `lib/cloud.js` finds the folder and reads it in the background, so a slow cloud never holds up the TV.
@@ -486,7 +486,7 @@ Everything here was tried in one browser on Windows, using short generated clips
 - Our own full-length episodes, and large libraries.
 - How it sounds. The audio plays without errors, but nobody has listened to it yet.
 - Firefox, Safari, phones and smart TVs.
-- A whole episode from the shared cloud. On Chris's PC, 754 was only watched for a few seconds.
+- A whole episode from the shared cloud. On Chris's PC, 111 was only watched for a few seconds.
 - Pulling the plug for real. Offline mode was tested by blocking the server's connections, not by turning off Wi-Fi.
 - The screen sizes on a real CRT: is the text readable, and which CRT edges setting is right?
 - Watching together on a home network that blocks direct connections. Messages should still arrive through the shared folder, only slower. Ours don't block it.
