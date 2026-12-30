@@ -113,6 +113,9 @@ See what the other person is watching, join them, and write to each other while 
 2. When you're both on, the panel shows what the other one is watching. It can take a minute or more, because Google Drive has to pass the first files on.
 3. Press J to join. You then see the same moment, and go where they go, until you change the channel yourself or press J again.
 4. Press W to write. Enter sends, and Esc closes the panel. Messages pop up while it's closed.
+5. Press R for a quick reaction, like a laugh or a wow. Left and Right pick one, and R or Enter sends it.
+
+A short sound plays when a message or reaction comes in. Turn it off in Settings, under Chat sounds.
 
 **What is shared:** your name, what you're watching, your messages, and your PC's internet address, so the two PCs can connect directly. Anyone with the shared folder can see your name and what you watch. A public Google server is asked for that address. It's off until you type your name, and you can turn it off in Settings. If your networks don't allow a direct connection, messages go through the shared folder and take longer.
 
@@ -202,7 +205,7 @@ Click the picture to open the guide. Click any program to watch it: one that is 
 | C | | Next category |
 | Esc | Hide the banner | Back to TV |
 
-Anywhere: P previous channel, M mute, + and - volume, F full screen, V picture format, Z screen size, W watch together, J join, S old TV look, T settings, O power off.
+Anywhere: P previous channel, M mute, + and - volume, F full screen, V picture format, Z screen size, W watch together, J join, R reactions, S old TV look, T settings, O power off.
 
 Very short programs share a cell in the guide, shown like "Superman: 2 episodes" or "Duck and Cover +1". Left and Right still step through each one, and clicking picks the one under the mouse.
 

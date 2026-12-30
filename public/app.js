@@ -5,6 +5,8 @@ import { demoStations } from './demo.js';
 import { createYouTube } from './youtube.js';
 import { SIZES, aboutSize, sizeOf } from './sizes.js';
 import { MAX_TEXT, createTogether } from './together.js';
+import { createReactions, readReaction } from './reactions.js';
+import { SOUND_SETTING, playSound } from './sounds.js';
 import { connect, order, startupScreen } from './startup.js';
 import { EDGES, SHAPES, setScreen, windowSize } from './screen.js';
 
@@ -507,6 +509,7 @@ const SETTINGS = [
   ['Watch together', () => settings.name || 'Off', () => { if (settings.name) { settings.name = ''; save(); shareState(); } else openTogether(); }, () => (settings.name
     ? `On, as ${esc(settings.name)}. Others with the shared folder can see what you watch, join you and write to you. Press Enter to turn it off.`
     : 'See what the other person is watching, join them, and write to each other. Off until you type your name.')],
+  SOUND_SETTING,
   ['Check again', () => '', () => { show('startup'); order('/api/startup'); }, () => 'Runs the startup checks again: internet, updates, shows and which YouTube streams are online.'],
   [() => (cameFrom === 'guide' ? 'Back to Guide' : 'Back to TV'), () => '', () => leaveSettings(), () => ''],
 ];
@@ -600,11 +603,16 @@ const together = createTogether({
   },
   changed: othersChanged,
   message(note) {
+    if (readReaction(note.text) && Date.now() - note.at > 2 * 60e3) return; // too late to mean anything
+    const reaction = reactions.incoming(note);
+    playSound(reaction ? 'reaction' : 'message', { volume: settings.volume, muted: video.muted });
+    if (reaction) return; // it's on the screen, so it needs no line in the chat
     log.push(note);
     if (togetherEl.hidden || screen !== 'tv') toast(`${note.name}: ${note.text}`, 6000);
     drawTogether();
   },
 });
+const reactions = createReactions(tv, { send: (words) => together.say(words), ready: () => together.others().length > 0 });
 const shareState = () => together.tell();
 const isWith = (p) => following === p.id || (p.following && p.following === together.me);
 const place = (w) => (w ? `${w.channel} ${w.station}` : 'nothing');
@@ -773,6 +781,7 @@ function power() {
   } else {
     following = null;
     closeTogether();
+    reactions.close();
     show('off');
     shareState();
     playing = null;
@@ -789,6 +798,8 @@ function press(key) {
   if (screen === 'startup') return leaveStartup();
   if (video.paused && playing?.episode.src && video.readyState > 1 && !video.ended) video.play().catch(() => {});
   fitYouTube();
+  if (key === 'react' && !together.others().length) return toast(settings.name ? 'Nobody else is watching right now' : 'Press W first to watch together');
+  if (reactions.press(key)) return;
 
   if (key === 'episodes') return openEpisodes(screen === 'guide' ? guide.station : screen === 'details' ? details.station : current);
   if (/^\d$/.test(key)) return screen === 'details' ? menuSelect(Number(key)) : digit(key);
@@ -868,7 +879,7 @@ function press(key) {
 const KEYS = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'select', ' ': 'select',
   Escape: 'exit', Backspace: 'exit', PageUp: 'page-up', PageDown: 'page-down',
-  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', v: 'format', s: 'scanlines', z: 'size', w: 'together', j: 'join', t: 'settings', o: 'power',
+  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', v: 'format', s: 'scanlines', z: 'size', w: 'together', j: 'join', r: 'react', t: 'settings', o: 'power',
   '+': 'louder', '=': 'louder', '-': 'quieter', _: 'quieter',
 };
 addEventListener('keydown', (e) => {

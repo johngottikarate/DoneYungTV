@@ -84,7 +84,7 @@ Built December 29, 2026. Press W, type your name, and it's on. See what the othe
 - **Joining** means you follow the other person until you change the channel yourself.
 - **Off until you type your name,** on each PC separately. Nothing is shared before that. Turn it off again in Settings.
 - **The panel is small and closes** with W, Esc or its X. While it's closed, messages pop up at the bottom.
-- **What was tested:** two copies of the app on one PC, with a pretend Google Drive that took 15 seconds per file. They saw each other, connected in 51 seconds, and stayed in step on live channels and on Watch From Start. Nothing covered YouTube's player.
+- **What was tested:** two copies of the app on one PC, with a pretend Google Drive that took 15 seconds per file. They saw each other, connected in 51 seconds, and stayed in step on live channels and on Watch From Start. Nothing covered YouTube's player. Reactions and sounds were tried the same way, also muted, with Chat sounds off, and at 640x480.
 - **What wasn't:** two PCs in two homes, and the real Google Drive, which may be slower.
 
 | Part | Where | Who |
@@ -92,12 +92,15 @@ Built December 29, 2026. Press W, type your name, and it's on. See what the othe
 | Finding each other through the shared folder | `lib/together.js`, `/api/together` in `server.js` | Chris, done |
 | The direct connection | `public/together.js` | Chris, done |
 | Who's watching, Join, and the chat panel | `public/app.js`, `public/index.html`, `public/style.css` | Chris, done |
+| A sound when a message comes in, with an off switch | `public/sounds.js` | Elijah, done and connected |
+| Quick reactions, like a laugh or a wow, on one key | `public/reactions.js`, `public/reactions.css` | Elijah, done and connected |
 | Trying it between two homes | Both turn on the TV and press W. Does it say Connected, and how long did it take? | Both |
-| A sound when a message comes in, with an off switch | A new `public/sounds.js`, using Web Audio | Free, Elijah? |
-| Quick reactions, like a laugh or a wow, on one key | A new `public/reactions.js`. Nothing may cover a YouTube player | Free, Elijah? |
 | "Elijah is typing" | `public/together.js` | Free, but wait until this is in `main` |
 
-Elijah: the free parts are yours if you want them. Start the new files on a branch of your own, and leave the files marked Chris alone until this is in `main`, so we don't build it twice again. If you'd rather do one of Chris's parts, say so first.
+**The sound and reactions.** R opens the row, Left and Right pick, and R or Enter sends. A reaction travels as a normal message like `:laugh:`, and shows on the screen instead of in the chat. One that takes over 2 minutes to arrive is skipped. If a message comes in at the same moment, it goes above the bar. Nobody has listened to how the sounds come across yet.
+
+**The look:** the chat follows [the rule: one look](#the-rule-one-look), so it has the same textures as the guide and changes along with it.
+
 ### 3. Reminders
 
 Pick a later program in the guide and get "Your show is starting" when it's time, with a button to switch. The old box did this.
@@ -292,6 +295,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `lib/startup.js`, `public/startup.js` | The startup checks, and the screen that shows them |
 | `lib/cloud.js` | Finds the shared Google Drive folder and reads it in the background |
 | `lib/together.js`, `public/together.js` | Watching together: finding each other through the shared folder, then the direct connection |
+| `public/reactions.js`, `public/reactions.css`, `public/sounds.js` | Quick reactions and chat sounds |
 | `lib/net.js` | Is this PC online? |
 | `lib/links.js` | Checks that web links to mp4s still work |
 | `lib/update.js`, `lib/shortcut.js`, `lib/window.js` | Gets the newest version, adds the desktop shortcut, opens the app window |

@@ -62,7 +62,7 @@ export function createTogether({ state, changed, message }) {
     const id = text(note?.id, 60);
     if (!id || got.has(id) || !text(note.text, MAX_TEXT).trim()) return;
     got.add(id);
-    message({ from, name: others().find((p) => p.id === from)?.name ?? 'Someone', text: text(note.text, MAX_TEXT) });
+    message({ from, name: others().find((p) => p.id === from)?.name ?? 'Someone', text: text(note.text, MAX_TEXT), at: Number.isFinite(note.at) ? note.at : 0 });
   }
   function drop(link) {
     if (links.get(link.id) === link) links.delete(link.id);
