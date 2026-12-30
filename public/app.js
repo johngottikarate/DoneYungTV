@@ -5,6 +5,7 @@ import { demoStations } from './demo.js';
 import { createYouTube } from './youtube.js';
 import { SIZES, aboutSize, sizeOf } from './sizes.js';
 import { MAX_TEXT, createTogether } from './together.js';
+import { createFriends, howLong } from './friends.js';
 import { createReactions, readReaction } from './reactions.js';
 import { SOUND_SETTING, playSound } from './sounds.js';
 import { createGifs, gifPicture, readGif } from './gifs.js';
@@ -508,8 +509,8 @@ const SETTINGS = [
       : 'Share channels through a free Google Drive folder. They stream, so they don\'t fill this PC. The steps are in HANDOFF.md.')],
   ['Picture', () => FORMATS[settings.format], () => openSettings(PICTURE), () => 'Picture shape, fitting a CRT or another screen, and the old TV look.'],
   ['Watch together', () => settings.name || 'Off', () => { if (settings.name) { settings.name = ''; save(); shareState(); } else openTogether(); }, () => (settings.name
-    ? `On, as ${esc(settings.name)}. Others with the shared folder can see what you watch, join you and write to you. Press Enter to turn it off.`
-    : 'See what the other person is watching, join them, and write to each other. Off until you type your name.')],
+    ? `On, as ${esc(settings.name)}. Your friends can see what you watch, join you and write to you. Others with the shared folder only see your name. Press Enter to turn it off.`
+    : 'Add friends, see what they are watching, join them, and write to each other. Off until you type your name.')],
   SOUND_SETTING,
   ['Check again', () => '', () => { show('startup'); order('/api/startup'); }, () => 'Runs the startup checks again: internet, updates, shows and which YouTube streams are online.'],
   [() => (cameFrom === 'guide' ? 'Back to Guide' : 'Back to TV'), () => '', () => leaveSettings(), () => ''],
@@ -594,13 +595,24 @@ let start = 0; //        when what we watch began, as last told to the others
 const log = [];
 let seen = new Map(); // id -> how that person was the last time we looked
 
+const FRIENDS = 'oldschool-tv-friends';
+const friends = createFriends({
+  load() { try { return JSON.parse(localStorage.getItem(FRIENDS)); } catch { return null; } },
+  save(data) { try { localStorage.setItem(FRIENDS, JSON.stringify(data)); } catch { /* it still counts for now */ } },
+});
+addEventListener('storage', (e) => { if (e.key === FRIENDS) { friends.reload(); drawTogether(); } }); // the TV in another window
+let ending = null; // id of the friend you're about to remove: it asks once more
+
 const together = createTogether({
+  friends,
   state() {
     if (!settings.name || !current || !playing || internet.mode === 'offline' || screen === 'off') return null;
     const e = playing.episode;
     const began = !playing.live && !playing.joined && video.readyState ? now() - video.currentTime : playing.start;
     if (Math.abs(began - start) > 2) start = began; // small hiccups aren't news
-    return { name: settings.name, following, watching: { channel: current.number, station: current.name, episode: e.id, show: e.show, title: e.title ?? '', live: playing.live, start } };
+    const mine = { name: settings.name, friends: friends.told() };
+    if (!friends.ids().length) return mine; // nobody to show it to, so it doesn't leave this PC
+    return { ...mine, following, watching: { channel: current.number, station: current.name, episode: e.id, show: e.show, title: e.title ?? '', live: playing.live, start } };
   },
   changed: othersChanged,
   message(note) {
@@ -621,6 +633,8 @@ const place = (w) => (w ? `${w.channel} ${w.station}` : 'nothing');
 /** One line for the banner and the guide: who is on, and where. */
 function whoLine() {
   const [p] = together.others();
+  const asks = !p && together.everyone().find((x) => friends.status(x.id) === 'asks');
+  if (asks) return `<button type="button" tabindex="-1" class="who-line" data-open="together">${esc(asks.name)} wants to be friends</button>`;
   if (!p) return '';
   return `<button type="button" tabindex="-1" class="who-line" data-open="together">${esc(p.name)} ${isWith(p) ? 'is watching with you' : `is watching ${esc(place(p.watching))}`}</button>`;
 }
@@ -671,21 +685,48 @@ function joinOrLeave(id) {
 }
 const sameThing = (a, b) => a && b && a.channel === b.channel && a.live === b.live && (a.live || (a.episode === b.episode && Math.abs(a.start - b.start) < 3));
 function othersChanged() {
+  const news = friends.hear(together.everyone());
   const people = together.others();
   for (const p of people) {
     const before = seen.get(p.id);
-    if (!before) toast(`${p.name} is watching ${place(p.watching)}. Press W`, 5000);
+    if (!before) toast(news.some((n) => n.id === p.id) ? `You and ${p.name} are friends now. Press W` : `${p.name} is watching ${place(p.watching)}. Press W`, 5000);
     else if (p.following === together.me && before.following !== together.me) toast(`${p.name} joined you. Press W to talk`, 5000);
     if (following === p.id && before && !sameThing(before.watching, p.watching) && !match(p)) { following = null; setTimeout(shareState); }
   }
   if (following && !people.some((p) => p.id === following)) {
-    toast(`${seen.get(following)?.name ?? 'The other person'} turned off the TV`, 4000);
+    const { name = 'The other person' } = seen.get(following) ?? {};
+    toast(friends.is(following) ? `${name} turned off the TV` : `You and ${name} aren't friends any more`, 4000);
     following = null;
   }
+  for (const { what, name } of news) {
+    if (what === 'asks') toast(`${name} wants to be friends. Press W`, 6000);
+    playSound('message', { volume: settings.volume, muted: video.muted });
+  }
+  if (news.length) setTimeout(shareState);
   seen = new Map(people.map((p) => [p.id, p]));
   drawTogether();
   if (!banner.hidden) drawBanner();
   if (screen === 'guide') drawGuide();
+}
+/** Add, say yes, say no, or remove. */
+function friendAction(what, id) {
+  const name = together.everyone().find((p) => p.id === id)?.name ?? friends.list().find((f) => f.id === id)?.name ?? 'Someone';
+  if (what === 'end' && ending !== id) { ending = id; return drawTogether(); }
+  ending = null;
+  if (what === 'add') friends.add(id, name);
+  if (what === 'no') friends.decline(id);
+  if (what === 'take-back') friends.remove(id);
+  if (what === 'end') { if (following === id) stopFollowing(); friends.remove(id); }
+  othersChanged();
+  shareState();
+}
+/** The A key: say yes to whoever asked, or else add whoever is there. */
+function addFriend() {
+  if (!settings.name) return openTogether();
+  const people = together.everyone();
+  const p = people.find((x) => friends.status(x.id) === 'asks') ?? people.find((x) => friends.status(x.id) === 'none');
+  if (togetherEl.hidden || screen !== 'tv') return openTogether(); // see who it is first
+  if (p) friendAction('add', p.id); else toast('Nobody new to add right now');
 }
 function openTogether() {
   if (screen !== 'tv') show('tv');
@@ -705,20 +746,47 @@ const TITLE = '<h2>Watch Together<button type="button" tabindex="-1" data-close=
 function drawTogether() {
   if (togetherEl.hidden) return;
   const people = together.others();
+  const everyone = together.everyone();
+  const mine = friends.list();
+  const [asks, strangers] = ['asks', 'none'].map((s) => everyone.filter((p) => friends.status(p.id) === s));
+  // The rows are the guide's own cells: orange for the main choice, blue for the rest.
+  const row = (data, label, main) => `<button type="button" tabindex="-1" class="cell goes-on ${main ? 'on' : ''}" ${data}><span>${label}</span></button>`;
+  const action = (what, id, label, main) => row(`data-friend="${what}" data-id="${esc(id)}"`, label, main);
+  const card = (name, about, rest) => `<div class="person"><div class="name"><b>${esc(name)}</b> ${about}</div>${rest}</div>`;
+  const pair = (...rows) => `<div class="pair">${rows.join('')}</div>`;
+  const end = (id) => (ending === id ? pair(action('end', id, 'Remove?', true), action('keep', id, 'Keep')) : action('end', id, 'Remove'));
+  const since = (id) => {
+    const f = mine.find((x) => x.id === id);
+    return f?.since ? `<div class="small" title="Since ${esc(new Date(f.since).toLocaleString())}">Friends for ${howLong(f.since)}</div>` : '';
+  };
   const none = {
     'no-folder': internet.mode === 'offline' ? 'This needs the internet.' : 'This needs the shared Oldschool TV folder. See Settings, Shared cloud.',
     busy: 'The TV is also open in another window on this PC. Use that one.',
-  }[together.status] ?? 'Nobody else is watching right now. When they turn on their TV, it can take a minute before they show up here.';
+  }[together.status] ?? (friends.ids().length ? 'None of your friends are watching right now.' : 'You have no friends here yet. People with the shared folder show up when their TV is on. It can take a minute.');
   paint(whoEl, !settings.name
-    ? `${TITLE}<p>What is your name?</p><p class="small">Your name and what you watch go in the shared Oldschool TV folder. Then your two PCs connect directly. For that they learn each other's internet address, with help from a Google server.</p>`
-    : `${TITLE}${people.map((p) => `<div class="person"><b>${esc(p.name)}</b> ${isWith(p) ? 'is watching with you' : 'is watching'}<div>${esc(place(p.watching))}</div>${p.watching ? `<div class="small">${esc([p.watching.show, p.watching.title].filter(Boolean).join(': '))}</div>` : ''}
-      ${isWith(p) && following !== p.id ? '' : `<button type="button" tabindex="-1" data-join="${esc(p.id)}">${following === p.id ? 'Leave' : 'Join'} (J)</button>`}<div class="small">${p.direct ? 'Connected' : 'Connecting. Until then, messages take longer.'}</div></div>`).join('') || `<p class="small">${none}</p>`}`);
+    ? `${TITLE}<p>What is your name?</p><p class="small">Everyone with the shared Oldschool TV folder can see your name and add you. Once you are friends, they see what you watch, and your two PCs connect directly. For that they learn each other's internet address, with help from a Google server.</p>`
+    : [TITLE,
+      ...asks.map((p, i) => card(p.name, 'wants to be friends', pair(action('add', p.id, `Accept${i ? '' : ' (A)'}`, true), action('no', p.id, 'No')))),
+      ...people.map((p) => card(p.name, isWith(p) ? 'is watching with you' : 'is watching', [
+        `<div class="cell goes-on"><span>${esc(place(p.watching))}</span></div>`,
+        p.watching ? `<div class="small">${esc([p.watching.show, p.watching.title].filter(Boolean).join(': '))}</div>` : '',
+        since(p.id),
+        `<div class="small">${p.direct ? 'Connected' : 'Connecting. Until then, messages take longer.'}</div>`,
+        isWith(p) && following !== p.id ? '' : row(`data-join="${esc(p.id)}"`, `${following === p.id ? 'Leave' : 'Join'} (J)`, true),
+        end(p.id),
+      ].join(''))),
+      people.length || asks.length ? '' : `<p class="small">${none}</p>`,
+      ...mine.filter((f) => !people.some((p) => p.id === f.id)).map((f) => card(f.name, `<span class="small">${f.friend ? 'TV is off' : 'has not answered yet'}</span>`, since(f.id) + (f.friend ? end(f.id) : action('take-back', f.id, 'Take back')))),
+      strangers.length ? '<h3>People you can add</h3>' : '',
+      ...strangers.map((p, i) => card(p.name, '', action('add', p.id, `Add friend${i || asks.length ? '' : ' (A)'}`, true))),
+    ].join(''));
   const had = logEl.painted;
   paint(logEl, log.slice(-60).map((n) => `<p class="${n.mine ? 'mine' : ''}"><b>${esc(n.name)}</b> ${gifPicture(n.text) ?? esc(n.text)}</p>`).join(''));
   if (had !== logEl.painted) logEl.scrollTop = logEl.scrollHeight;
   wordsEl.placeholder = settings.name ? 'Message' : 'Your name';
   wordsEl.maxLength = settings.name ? MAX_TEXT : 20;
   $('gif').hidden = !settings.name;
+  sayEl.hidden = Boolean(settings.name) && !friends.ids().length; // nobody to write to yet
 }
 function sayWords(words) {
   log.push({ mine: true, name: settings.name, text: words });
@@ -807,7 +875,7 @@ function press(key) {
   if (screen === 'startup') return leaveStartup();
   if (video.paused && playing?.episode.src && video.readyState > 1 && !video.ended) video.play().catch(() => {});
   fitYouTube();
-  if (key === 'react' && !together.others().length) return toast(settings.name ? 'Nobody else is watching right now' : 'Press W first to watch together');
+  if (key === 'react' && !together.others().length) return toast(settings.name ? (friends.ids().length ? 'None of your friends are watching right now' : 'Press W first to add a friend') : 'Press W first to watch together');
   if (reactions.press(key)) return;
 
   if (key === 'episodes') return openEpisodes(screen === 'guide' ? guide.station : screen === 'details' ? details.station : current);
@@ -836,6 +904,7 @@ function press(key) {
     }
     case 'together': return togetherEl.hidden || screen !== 'tv' ? openTogether() : closeTogether();
     case 'join': return joinOrLeave();
+    case 'add-friend': return addFriend();
     case 'size': return screen === 'settings' && sizing ? closeSizes() : openSizes();
     case 'scanlines': settings.scanlines = !settings.scanlines; applySettings(); return save();
     case 'fullscreen': return document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => toast('Full screen is blocked here'));
@@ -888,7 +957,7 @@ function press(key) {
 const KEYS = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'select', ' ': 'select',
   Escape: 'exit', Backspace: 'exit', PageUp: 'page-up', PageDown: 'page-down',
-  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', v: 'format', s: 'scanlines', z: 'size', w: 'together', j: 'join', r: 'react', t: 'settings', o: 'power',
+  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', v: 'format', s: 'scanlines', z: 'size', w: 'together', j: 'join', a: 'add-friend', r: 'react', t: 'settings', o: 'power',
   '+': 'louder', '=': 'louder', '-': 'quieter', _: 'quieter',
 };
 addEventListener('keydown', (e) => {
@@ -912,6 +981,7 @@ tv.addEventListener('click', (e) => {
   if (e.target.closest('#guide [data-size]')) return openSizes();
   if (hit('pick-size')) return sizeSelect(Number(hit('pick-size')));
   if (hit('join')) return joinOrLeave(hit('join'));
+  if (hit('friend')) return friendAction(hit('friend'), hit('id'));
   if (hit('open')) return hit('open') === 'together' ? openTogether() : openSettings();
   if (hit('close')) return closeTogether();
   if (e.target.closest('#together')) return;
@@ -960,6 +1030,7 @@ function tick() {
     if (Math.abs(video.currentTime - expected) > (following ? 3 : 20) && expected < video.duration - 1) video.currentTime = expected;
   }
   if (!banner.hidden) drawBanner();
+  drawTogether(); // how long you've been friends
   if (screen === 'guide') {
     if (guide.from < earliest()) guide.from = earliest();
     if (guide.airing && guide.airing.end <= guide.from) focusGuide(guide.station, now());

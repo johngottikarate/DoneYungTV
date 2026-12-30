@@ -14,10 +14,11 @@ export const MAX_TEXT = 300;
 
 const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 /** Only what we expect, in the sizes we expect. This comes from another PC. */
-function cleanState(s) {
+function cleanState(s, me) {
   const w = s?.watching;
   return {
     name: text(s?.name, 20) || 'Someone',
+    added: s?.friends && Object.hasOwn(s.friends, me) && Number.isFinite(s.friends[me]) && s.friends[me] > 0 ? s.friends[me] : null, // when they added us as a friend
     following: text(s?.following, 40) || null,
     watching: w && Number.isFinite(w.channel) && Number.isFinite(w.start)
       ? { channel: w.channel, start: w.start, live: Boolean(w.live), episode: text(w.episode, 80), station: text(w.station, 60), show: text(w.show, 100), title: text(w.title, 100) }
@@ -27,9 +28,11 @@ function cleanState(s) {
 
 /**
  * `state()` gives { name, following, watching } for this TV, or null while it isn't taking part.
+ * `friends` is the friends list (friends.js). Everyone with the shared folder shows up in `everyone()`,
+ * but only friends connect, get messages, and are in `others()`.
  * `changed()` is called when something about the others changed, `message(note)` for each message.
  */
-export function createTogether({ state, changed, message }) {
+export function createTogether({ state, friends, changed, message }) {
   const page = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`; // this visit to the page
   let me = null; //          this PC's id
   let status = 'off'; //     off, busy (another window has it), no-folder, or on
@@ -42,17 +45,21 @@ export function createTogether({ state, changed, message }) {
   const waiting = []; //     messages for whoever is not connected directly
   const got = new Set(); //  ids of messages we have shown
 
-  const others = () => [...new Set([...files.keys(), ...heard.keys()])].map((id) => {
+  const everyone = () => [...new Set([...files.keys(), ...heard.keys()])].map((id) => {
     const direct = Boolean(links.get(id)?.open);
     const file = files.get(id);
     const last = heard.get(id);
     // The shared folder lags behind, so what they told us directly counts until a newer file arrives.
     const newest = !last || (!direct && file?.at > last.at) ? file : direct || Date.now() - last.here < LINGER ? last.state : null;
-    return newest && { id, direct, ...cleanState(newest) };
+    if (!newest) return null;
+    const p = { id, direct, at: (newest === file ? file : last).at, ...cleanState(newest, me) };
+    return friends.is(id) ? p : { ...p, following: null, watching: null };
   }).filter(Boolean);
+  const others = () => everyone().filter((p) => friends.is(p.id));
   function check() {
-    const text = JSON.stringify([status, others()]);
+    const text = JSON.stringify([status, everyone()]);
     if (text !== told) { told = text; changed(); }
+    for (const link of [...links.values()]) if (!friends.is(link.id)) drop(link); // one of us ended it
   }
 
   // ---- the direct connection ----
@@ -60,6 +67,7 @@ export function createTogether({ state, changed, message }) {
   const send = (link, data) => { try { link.dc.send(JSON.stringify(data)); return true; } catch { return false; } };
   function receive(from, note) {
     const id = text(note?.id, 60);
+    if (!friends.is(from) || (Array.isArray(note?.to) && !note.to.includes(me))) return;
     if (!id || got.has(id) || !text(note.text, MAX_TEXT).trim()) return;
     got.add(id);
     message({ from, name: others().find((p) => p.id === from)?.name ?? 'Someone', text: text(note.text, MAX_TEXT), at: Number.isFinite(note.at) ? note.at : 0 });
@@ -86,7 +94,7 @@ export function createTogether({ state, changed, message }) {
       link.open = true;
       link.local = null;
       send(link, { state: state(), at: Date.now() });
-      for (const note of waiting) send(link, { note });
+      for (const note of waiting) if (note.to.includes(link.id)) send(link, { note });
       check();
     };
     dc.onclose = () => drop(link);
@@ -126,7 +134,7 @@ export function createTogether({ state, changed, message }) {
   }
   async function connect(peer) {
     let link = links.get(peer.id);
-    if (link?.open || !peer.page || peer.at <= heard.get(peer.id)?.at || typeof RTCPeerConnection === 'undefined') return;
+    if (!friends.is(peer.id) || link?.open || !peer.page || peer.at <= heard.get(peer.id)?.at || typeof RTCPeerConnection === 'undefined') return;
     if (link && link.page !== peer.page) { drop(link); link = null; } // they opened the TV again
     const theirs = peer.links?.[page];
     if (me < peer.id) { // one of the two makes the offer: the one whose id comes first
@@ -187,14 +195,16 @@ export function createTogether({ state, changed, message }) {
     get me() { return me; },
     get status() { return status; },
     others,
+    everyone,
     /** Call when this TV's state changed. */
     tell() {
       const mine = state();
       if (mine) for (const link of links.values()) if (link.open) send(link, { state: mine, at: Date.now() });
+      check();
       poll();
     },
     say(words) {
-      const note = { id: `${page}-${Math.random().toString(36).slice(2)}`, at: Date.now(), text: words.slice(0, MAX_TEXT) };
+      const note = { id: `${page}-${Math.random().toString(36).slice(2)}`, at: Date.now(), text: words.slice(0, MAX_TEXT), to: friends.ids() };
       const everyone = others();
       const missed = everyone.filter((p) => !(p.direct && send(links.get(p.id), { note })));
       if (missed.length || !everyone.length) { waiting.push(note); if (waiting.length > 30) waiting.shift(); poll(); }
