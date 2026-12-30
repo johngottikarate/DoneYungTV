@@ -2,6 +2,8 @@
 
 Last updated December 29, 2026.
 
+**Who is building what is on the [to-do list](https://github.com/johngottikarate/oldschool-ui/issues).** Look there first, and put your name on a card before you start. The rules for our AIs are in [AGENTS.md](AGENTS.md). If your AI doesn't read that file by itself, tell it to.
+
 ## Where this stands
 
 This is a proof of concept. It's a TV in the browser that feels like an old DirecTV box, with our own stations. The point of this version is to have something real to click on while we work out what we actually want. **Nothing here is final, including the channels in it now.**
@@ -64,7 +66,7 @@ Chris and Elijah each built a version of this at the same time, on December 29, 
 
 ## Feature tasks for Chris
 
-Nobody is assigned anything. Take whichever you like, change it, or build something else. Tell the other person which one you're on, so we don't both build it. They're roughly in order of how much you'd notice them.
+Nobody is assigned anything. Take whichever you like, change it, or build something else. Each one has a card on the [to-do list](https://github.com/johngottikarate/oldschool-ui/issues): put your name on it when you start, so we don't both build it. The cards say who has what, and this part has the details. They're roughly in order of how much you'd notice them.
 
 None of these adds a show. A task that needs a new channel says so, and that still needs a yes from both of us.
 
@@ -225,7 +227,8 @@ Still open:
 Any file is open to either of us. To avoid overwriting each other:
 
 - Use a branch for each change and open a pull request.
-- If you're starting something big, say so first, so we don't both build it.
+- Take a card on the [to-do list](https://github.com/johngottikarate/oldschool-ui/issues) first, so we don't both build it.
+- Push early, also when it isn't finished.
 - Run `npm test` before you push.
 
 Where to look for what you want to change:
