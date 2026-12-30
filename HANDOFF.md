@@ -20,6 +20,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - An accent or emoji in a message no longer turns into odd signs now and then.
 - **No more gray window at the start.** On Elijah's PC the window stayed gray for about 6 seconds at every start. The TV was in a folder with a path of about 200 characters, and Chrome can't make its storage there. The window's storage now goes in a short place when that happens (`profileFolder` in `lib/window.js`). In a test with such a long folder, the startup screen was gone after about 3 seconds instead of 8.5.
 - The README and this file match how the TV works now, with new pictures.
+- **Two new channels, with a yes from both of you:** 112 Gospel, our church channel, in the shared cloud, and 113 Village, a live street camera. See [which channels we want](#which-channels-do-we-want).
 
 **Tried and parked: the background part in Rust** ([card 28](https://github.com/johngottikarate/DoneYungTV/issues/28)). Two of Elijah's AIs built a version that works, next to the normal one. It isn't on GitHub, and nothing changed for anyone.
 
@@ -311,6 +312,8 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 | 109 | Magic School Bus | The Magic School Bus | YouTube live stream | Yes, by both |
 | 110 | Cartoon Cartoons | Classic cartoons, one after another | YouTube live stream | Yes, by both |
 | 111 | Happy Tree Friends | TV series, episode 1 | An mp4 in the shared cloud | Yes, by Elijah |
+| 112 | Gospel | Our church channel: The Spirit of Truth (May 20, 1997) and The One Man Show (July 22, 1997), five parts | mp4s in the shared cloud | Yes, by both |
+| 113 | Village | Broad Street Live, a camera in the village of Greendale, Wisconsin | YouTube live stream | Yes, by both |
 | | | | | |
 
 **Removed on December 29, 2026:** the whole keep or drop list, at Chris's request, and Elijah agrees: no open source or public domain filler. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back without approval.
@@ -334,7 +337,7 @@ What works now, all described in the [README](README.md#add-a-station):
 
 - **A folder of mp4s** in `media/`, named like `201 Cartoons`.
 - **A file in `stations/`** that lists web links, named like `202 Movie Vault.json`. The README has an example to copy.
-- **A YouTube live stream**, also a file in `stations/`. See [the YouTube channels](#the-youtube-live-streams-102-to-110).
+- **A YouTube live stream**, also a file in `stations/`. See [the YouTube channels](#the-youtube-live-streams-102-to-110-and-113).
 
 Either way, the guide, schedule and episode list pick it up on their own.
 
@@ -410,9 +413,9 @@ One free Google Drive folder feeds channels to all our TVs, and it streams, so i
 
 ## Channels in the app now
 
-### The YouTube live streams: 102 to 110
+### The YouTube live streams: 102 to 110, and 113
 
-These aren't free to copy. They play in YouTube's own player, from channels that allow embedding. All nine were playing in the app on December 29, 2026. 104 dropped out twice that day for a few minutes. The second time the app had hidden it after a single bad check, which it no longer does.
+These aren't free to copy. They play in YouTube's own player, from channels that allow embedding. 102 to 110 were all playing in the app on December 29, 2026, and 113 on December 30. 104 dropped out twice that day for a few minutes. The second time the app had hidden it after a single bad check, which it no longer does.
 
 | Channel | Show | Streamed by |
 | --- | --- | --- |
@@ -425,6 +428,7 @@ These aren't free to copy. They play in YouTube's own player, from channels that
 | 108 | [Adventure Time](https://www.youtube.com/watch?v=uZkaJ3e9nfY) | Adventure Time |
 | 109 | [The Magic School Bus](https://www.youtube.com/watch?v=eIIPSKzpQPc) | The Magic School Bus |
 | 110 | [Classic Cartoons](https://www.youtube.com/watch?v=fccqawtx-ig) | Cartoon Cartoons |
+| 113 | [Broad Street Live](https://www.youtube.com/watch?v=ADsY4BQWZOU) | Village of Greendale |
 
 - The Magic School Bus link Chris gave first (`vM_wJmr6Xy8`) ended in October 2024. 109 is the stream the same channel has on now.
 - Once while testing, 102 was hidden at startup while YouTube had it live, and it was back after a restart. The cause isn't known.
