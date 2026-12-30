@@ -78,7 +78,7 @@ Put old commercials and bumpers between shows, so programs start on the hour and
 - **Start in:** `lib/scan.js`, then `public/schedule.js`. The guide should hide them: skip filler in `toBlocks()`.
 - **Done when:** the guide lines up on half hours, both TVs match, and the tests in `test/schedule.test.js` cover it.
 
-### 2. Watching together (built by Chris, needs a try between two homes)
+### 2. Watching together (built by Chris, works between our two homes)
 
 Built December 29, 2026. Press W, type your name, and it's on. See what the other person is watching, press Join to watch the same thing at the same moment, and type to each other while it plays. Text only, Chris decided against voice for now.
 
@@ -87,7 +87,9 @@ Built December 29, 2026. Press W, type your name, and it's on. See what the othe
 - **Off until you type your name,** on each PC separately. Nothing is shared before that. Turn it off again in Settings.
 - **The panel is small and closes** with W, Esc or its X. While it's closed, messages pop up at the bottom.
 - **What was tested:** two copies of the app on one PC, with a pretend Google Drive that took 15 seconds per file. They saw each other, connected in 51 seconds, and stayed in step on live channels and on Watch From Start. Nothing covered YouTube's player. Reactions and sounds were tried the same way, also muted, with Chat sounds off, and at 640x480.
-- **What wasn't:** two PCs in two homes, and the real Google Drive, which may be slower.
+- **Tried between our two homes** on December 29, 2026, over the real Google Drive: we saw each other, joining worked, messages went both ways, and the PCs connected directly. Elijah's messages were slow at first and quick after that.
+- **Slow at the start is normal.** Until the panel says Connected, messages go through Google Drive. That starts over each time one of us reopens the app.
+- **What wasn't tried:** exactly how long connecting takes, if both see the same moment, and how reactions and sounds come across.
 
 | Part | Where | Who |
 | --- | --- | --- |
@@ -96,7 +98,7 @@ Built December 29, 2026. Press W, type your name, and it's on. See what the othe
 | Who's watching, Join, and the chat panel | `public/app.js`, `public/index.html`, `public/style.css` | Chris, done |
 | A sound when a message comes in, with an off switch | `public/sounds.js` | Elijah, done and connected |
 | Quick reactions, like a laugh or a wow, on one key | `public/reactions.js`, `public/reactions.css` | Elijah, done and connected |
-| Trying it between two homes | Both turn on the TV and press W. Does it say Connected, and how long did it take? | Both |
+| Trying it between two homes | It connects. What is left to try is on the [card](https://github.com/johngottikarate/oldschool-ui/issues/2) | Both |
 | "Elijah is typing" | `public/together.js` | Free, on [the to-do list](https://github.com/johngottikarate/oldschool-ui/issues/14) |
 
 **The sound and reactions.** R opens the row, Left and Right pick, and R or Enter sends. A reaction travels as a normal message like `:laugh:`, and shows on the screen instead of in the chat. One that takes over 2 minutes to arrive is skipped. If a message comes in at the same moment, it goes above the bar. Nobody has listened to how the sounds come across yet.
@@ -352,5 +354,5 @@ Everything here was tried in one browser on Windows, using short generated clips
 - A whole episode from the shared cloud. On Chris's PC, 754 was only watched for a few seconds.
 - Pulling the plug for real. Offline mode was tested by blocking the server's connections, not by turning off Wi-Fi.
 - The screen sizes on a real CRT: is the text readable, and which CRT edges setting is right?
-- Watching together between two homes. Some home networks block direct connections; then messages should still arrive through the shared folder, only slower.
+- Watching together on a home network that blocks direct connections. Messages should still arrive through the shared folder, only slower. Ours don't block it.
 - The desktop app on a Mac.
