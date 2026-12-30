@@ -37,6 +37,7 @@ const save = () => localStorage.setItem('oldschool-tv', JSON.stringify(settings)
 let stations = [];
 let demo = false;
 let cloud = {}; // { drive, found, videos, reading } for the folder we share in Google Drive
+let update = null; // the newest change that's waiting for a restart
 let internet = { mode: 'online', chosen: false }; // chosen = offline mode was picked in Settings
 let current = null; //  the station we are tuned to
 let previous = null; // number of the channel before it, for PREV
@@ -120,6 +121,14 @@ function show(name) {
   screen = tv.dataset.screen = name;
   if (name !== 'tv') banner.hidden = true;
   fitYouTube();
+  setTimeout(tellUpdate);
+}
+let toldUpdate = null;
+/** Says once that there's an update. The guide has its own button for it, so there it waits until you go on. */
+function tellUpdate() {
+  if (!update || update === toldUpdate || restarting || ['guide', 'startup', 'off'].includes(screen)) return;
+  toldUpdate = update;
+  toast('There\'s an update. Press D to restart the TV', 12000);
 }
 
 // ---- picture ---------------------------------------------------------------
@@ -431,7 +440,7 @@ function drawGuide() {
     <div class="about"><p>${e ? `${esc(e.show)}. [${esc(e.rating ?? 'No Rating')}] ${esc(about(e).slice(e.show.length + 2))}` : 'Nothing is scheduled on this station.'}</p></div>
     <div class="times"><span class="day">${day(from)}</span>${[0, 1, 2].map((i) => `<span style="left:${8.8 + (i * 46.4) / 3}rem">${clock(from + i * HALF_HOUR)}</span>`).join('')}</div>
     <div class="rows">${rows.join('')}</div>
-    <div class="mode">${internet.mode === 'offline' ? 'Offline mode: only videos on this PC' : whoLine()}</div>
+    <div class="mode">${internet.mode === 'offline' ? '<span>Offline mode: only videos on this PC</span>' : `${update ? '<button type="button" tabindex="-1" class="who-line" data-restart="1">Update ready: press D to restart</button>' : ''}${whoLine()}`}</div>
     ${marker > 59.6 || now() < from ? '' : `<i class="now top" style="left:${marker.toFixed(1)}rem"></i><i class="now bottom" style="left:${marker.toFixed(1)}rem"></i>`}
     <div class="icons">${iconRow('guide')}</div>
     ${guide.menu === null ? '' : `<div class="genres" role="menu" aria-label="Genres">${genresOf(stations).map((g, i) => `<button type="button" tabindex="-1" role="menuitem" class="cell ${i === guide.menu ? 'on' : ''}" data-genre="${i}">${icons[g.id] ?? icons.variety}<span>${esc(g.name)}</span><em>${g.count}</em></button>`).join('')}</div>`}`);
@@ -688,6 +697,19 @@ const isWith = (p) => chat.isIn(p) && (following === p.id || (p.following && p.f
 const ASKS = { invite: 'invites you to chat', join: 'wants to join you' };
 const asksUs = (p) => Object.hasOwn(ASKS, chat.status(p));
 const place = (w) => (w ? `${w.channel} ${w.station}` : 'nothing');
+
+let restarting = false;
+/** Gets the update. The page loads again by itself once the new version is on. */
+async function restartTv() {
+  if (restarting) return;
+  if (!update) return toast('You have the newest version', 3000);
+  restarting = true;
+  toast('Getting the update. The TV restarts by itself', 60000);
+  const answer = await order('/api/restart').then((r) => r?.json()).catch(() => null);
+  if (answer?.restarting) return;
+  restarting = false;
+  toast(answer?.problem ?? 'That didn\'t work. Close the TV and open it again', 9000);
+}
 
 /** One line for the banner and the guide: who is on, and where. */
 function whoLine() {
@@ -1140,6 +1162,7 @@ function press(key) {
   if (reactions.press(key)) return;
   if (screen === 'profile' && profileScreen.press(key)) return;
 
+  if (key === 'update') return restartTv();
   if (key === 'category') return toggleGenres();
   if (screen === 'guide' && guide.menu !== null) {
     const all = genresOf(stations);
@@ -1237,7 +1260,7 @@ function press(key) {
 const KEYS = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'select', ' ': 'select',
   Escape: 'exit', Backspace: 'exit', PageUp: 'page-up', PageDown: 'page-down',
-  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', v: 'format', s: 'scanlines', z: 'size', w: 'together', j: 'join', n: 'decline', a: 'friends', r: 'react', u: 'profile', y: 'rate', h: 'favorite', t: 'settings', o: 'power',
+  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', d: 'update', v: 'format', s: 'scanlines', z: 'size', w: 'together', j: 'join', n: 'decline', a: 'friends', r: 'react', u: 'profile', y: 'rate', h: 'favorite', t: 'settings', o: 'power',
   '+': 'louder', '=': 'louder', '-': 'quieter', _: 'quieter',
 };
 addEventListener('keydown', (e) => {
@@ -1257,6 +1280,7 @@ tv.addEventListener('click', (e) => {
   const hit = (name) => e.target.closest(`[data-${name}]`)?.getAttribute(`data-${name}`);
   if (e.target.closest('#volume')) return hit('mute') ? press('mute') : undefined;
   const station = (n) => stations.find((s) => s.number === Number(n));
+  if (hit('restart')) return restartTv();
   if (hit('open') === 'genres') return toggleGenres();
   if (screen === 'guide' && guide.menu !== null) { // a click next to the list only closes it
     setGenre(genresOf(stations)[hit('genre') ?? -1]);
@@ -1350,8 +1374,10 @@ async function loadLineup() {
   }
   if (text === lineupText) return;
   lineupText = text;
-  const { mode = 'online', chosen = false, cloud: shared = {}, stations: real } = JSON.parse(text);
+  const { mode = 'online', chosen = false, cloud: shared = {}, stations: real, update: ready = null } = JSON.parse(text);
   cloud = shared;
+  update = ready;
+  setTimeout(tellUpdate); // after the other news in here
   const switched = mode !== internet.mode;
   internet = { mode, chosen };
   demo = !real.some((s) => s.episodes.length);

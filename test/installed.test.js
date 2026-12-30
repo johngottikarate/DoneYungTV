@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { makeShows, readInstalled } from '../lib/installed.js';
 import { scanMedia } from '../lib/scan.js';
 import { updateInstalled } from '../lib/update-installed.js';
+import { newer, version } from '../lib/update.js';
 
 const [OLD, NEW] = ['a'.repeat(40), 'b'.repeat(40)];
 const INVITE = 'https://drive.google.com/drive/folders/abcdefghij_K-lmnop';
@@ -29,10 +30,20 @@ async function setup(t, { answer, files }) {
   await new Promise((done) => hub.listen(0, '127.0.0.1', done));
   t.after(async () => { hub.close(); await rm(root, { recursive: true, force: true, maxRetries: 5 }); });
   const url = `http://127.0.0.1:${hub.address().port}`;
-  return { tv, asked, go: () => updateInstalled(tv, { from: url }), read: (file) => readFile(join(tv, file), 'utf8') };
+  return { tv, url, asked, go: () => updateInstalled(tv, { from: url }), read: (file) => readFile(join(tv, file), 'utf8') };
 }
 const NEWER = { 'start.js': 'new', 'server.js': 'new', 'package.json': '{}', 'public/index.html': 'new', 'public/extra/more.js': 'new', 'stations/751 Here.json': '{}', 'test/a.test.js': 'x' };
 const AHEAD = { status: 'ahead', commits: [{ sha: OLD.replace('a', 'c'), commit: { message: 'First\n\nMore words' } }, { sha: NEW, commit: { message: 'Second' } }] };
+
+test('an installed TV that is on hears about an update', async (t) => {
+  for (const [files, news] of [[['public/app.js'], ['Second', 'First']], [['HANDOFF.md'], []]]) {
+    const { tv, url } = await setup(t, { answer: { ...AHEAD, files: files.map((filename) => ({ filename })) }, files: NEWER });
+    assert.equal(await version(tv), OLD);
+    assert.deepEqual(await newer(tv, OLD, { from: url }), news);
+  }
+  const down = await setup(t, { answer: null, files: NEWER });
+  assert.deepEqual(await newer(down.tv, OLD, { from: down.url }), []);
+});
 
 test('an installed TV updates without git, and keeps what is yours', async (t) => {
   const { tv, asked, go, read } = await setup(t, { answer: AHEAD, files: NEWER });

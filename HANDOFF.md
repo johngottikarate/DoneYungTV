@@ -237,6 +237,7 @@ We're updating this all the time, so what you saw last time may already be diffe
 
 - **Don't see a startup screen with a list of checks?** Your copy is from before this was added. Run `git checkout main`, then `git pull`, then `npm start`.
 - **Already running?** Close the app and open it again. In a terminal, stop it with Ctrl+C and run `npm start`.
+- **The TV tells you about updates while it's on.** Elijah asked for this. It looks every 3 minutes, shows a message and a button under the guide, and D gets the update and restarts, with the window still open. Changes to only notes, tests or tools don't count. The looking is `newer()` in `lib/update.js`, the rest is `restart()` in `server.js` and `restartTv()` in `public/app.js`. `TV_LOOK` is the number of seconds between looks, for trying it out.
 - **It only updates the `main` branch.** On your own branch, bring in the newest version with `git pull origin main`.
 - **It never overwrites your work.** If your changes clash with an update, it tells you and starts the version you have.
 - **It works both ways.** Once your change is on `main`, everyone else gets it the next time they start. Test before you put something there.
@@ -351,7 +352,7 @@ This replaces the synced folder idea. One free Google Drive folder feeds channel
 - **The shared folder** can be renamed in Google Drive whenever we like, once every TV has this version. The app knows it by the `.together` folder in it. An older version only finds "Oldschool TV".
 - **The project on GitHub** can be renamed too. GitHub sends our `git` copies on to the new name, and a TV that came as an .exe uses the project's number, which never changes. Two things to avoid: don't make a new project with the old name, and don't delete this one.
 - **A .exe that was already sent** still says the old name on the file itself. The TV it installs gets the new one.
-- **The TV has to start once** to get an update. One that stays on for days keeps the old version until then.
+- **The TV has to start once** to get an update. One that stays on says there's an update, and keeps the old version until someone restarts it.
 - **Tested** with a pretend rename on two copies on one PC, both from the version before this one or a fresh .exe: window, icons, shared folder, and own shows still there. The project on GitHub hasn't really been renamed yet.
 
 ## One .exe for a friend

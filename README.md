@@ -82,6 +82,8 @@ This is about your PC's connection. A YouTube stream being offline is separate: 
 
 `npm start` and the shortcut get the newest version from GitHub at startup, show what changed, and restart into it. It only does this on the `main` branch, and it never overwrites your own changes: if they clash, it says so and starts the version you have. It doesn't update in offline mode. To skip it, run `node server.js` instead.
 
+While the TV is on, it looks every 3 minutes. When there's something new, it says so, and D restarts the TV into it. The window stays open.
+
 ## Shared cloud
 
 The shared cloud is a Google Drive folder named **Oldschool TV**. The app finds it by itself and turns what's in it into channels, for everyone it's shared with. Videos stream from the cloud, so they don't fill your PC. It's free, and there are no keys or passwords in this repo: Google Drive does the signing in.
@@ -229,7 +231,7 @@ Click the picture to see what's on, with its description and the icons for the g
 | C | Open the guide with the genres | Genres |
 | Esc | Hide the banner | Back to TV |
 
-Anywhere: P previous channel, M mute, + and - volume (or click the speaker in the banner, then click or drag the bar, or use the arrow keys), F full screen, V picture format, Z screen size, W watch together, J ask to join, accept or watch along, N decline, A friends, U your profile, Y rate and review, H favorite, R reactions, S old TV look, T settings, O power off.
+Anywhere: P previous channel, M mute, + and - volume (or click the speaker in the banner, then click or drag the bar, or use the arrow keys), F full screen, V picture format, Z screen size, W watch together, J ask to join, accept or watch along, N decline, A friends, U your profile, Y rate and review, H favorite, D get an update that's ready, R reactions, S old TV look, T settings, O power off.
 
 Very short programs share a cell in the guide, shown like "Superman: 2 episodes" or "Duck and Cover +1". Left and Right still step through each one, and clicking picks the one under the mouse.
 

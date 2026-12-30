@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { update } from '../lib/update.js';
+import { matters, newer, update, version } from '../lib/update.js';
 
 /** Two people's copies of one repository, both up to date. */
 function setup(t) {
@@ -52,4 +52,32 @@ test('it still starts with no GitHub, or no git copy', async (t) => {
   assert.match(await update(root), /not made with git clone/);
   git(mine, 'remote', 'set-url', 'origin', join(root, 'gone'));
   assert.match(await update(mine), /could not reach GitHub/);
+});
+
+test('a TV that is on hears about an update, without changing anything yet', async (t) => {
+  const { mine, theirs, git, commit, read } = setup(t);
+  const running = await version(theirs);
+  assert.deepEqual(await newer(theirs, running), []);
+  commit(mine, 'HANDOFF.md', 'words', 'Only notes');
+  git(mine, 'push', '-q', 'origin', 'main');
+  assert.deepEqual(await newer(theirs, running), [], 'notes are no reason to restart');
+  commit(mine, 'a.txt', 'two', 'Something new');
+  git(mine, 'push', '-q', 'origin', 'main');
+  assert.deepEqual(await newer(theirs, running), ['Something new', 'Only notes']);
+  assert.equal(read(theirs, 'a.txt'), 'one');
+  assert.equal(await version(theirs), running);
+  await update(theirs); // got by hand while the TV was on: it still has to restart
+  assert.deepEqual(await newer(theirs, running), ['Something new', 'Only notes']);
+  assert.deepEqual(await newer(theirs, await version(theirs)), []);
+  commit(theirs, 'b.txt', 'x', 'Work of my own');
+  commit(mine, 'a.txt', 'three', 'More');
+  git(mine, 'push', '-q', 'origin', 'main');
+  assert.deepEqual(await newer(theirs, await version(theirs)), [], 'it could not get that one anyway');
+  git(theirs, 'checkout', '-q', '-b', 'other');
+  assert.equal(await version(theirs), null);
+});
+
+test('what is worth a restart', () => {
+  for (const files of [['README.md'], ['test/a.test.js', 'tools/x/build.js'], ['.gitignore', '.github/x.yml'], []]) assert.equal(matters(files), false, files.join());
+  for (const file of ['server.js', 'public/app.js', 'stations/757 Ben 10.json', 'lib/tools.js']) assert.equal(matters(['README.md', file]), true, file);
 });

@@ -16,7 +16,7 @@ import { createPeople } from './lib/people.js';
 import { createSaved } from './lib/saved.js';
 import { GET_DRIVE, makeShows, openFolder, openInBrowser, readInstalled } from './lib/installed.js';
 import { folderOnce, shortcutOnce, showsOnce } from './lib/shortcut.js';
-import { update } from './lib/update.js';
+import { newer, update, version } from './lib/update.js';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const PUBLIC = join(HERE, 'public');
@@ -84,7 +84,7 @@ async function lineup() {
   const stations = offline
     ? result.stations.map(onThisPc).filter((s, i) => s.episodes.length || !result.stations[i].episodes.length)
     : await live.watchable(await links.working(result.stations)); // leaves out dead links and YouTube channels that are offline
-  return { stations, warnings: result.warnings, mode: offline ? 'offline' : 'online', chosen: settings.offline, cloud: { ...cloud.status, invited: Boolean(installed?.invite) } };
+  return { stations, warnings: result.warnings, mode: offline ? 'offline' : 'online', chosen: settings.offline, cloud: { ...cloud.status, invited: Boolean(installed?.invite) }, update: waiting[0] ?? null };
 }
 scan.lineup = lineup;
 
@@ -137,6 +137,29 @@ function leaveIfAlone(ms) {
   leaving = setTimeout(() => { if (!pages.size) process.exit(0); }, ms);
 }
 
+/** Is there something new in main while the TV is on? Open pages then offer to restart. */
+let waiting = []; // what's new, newest first
+const running = process.env.TV_STARTED && process.send ? await version(HERE) : null; // null: we can't restart ourselves
+async function lookForUpdate() {
+  if (!running || isOffline() || !pages.size) return;
+  const news = await newer(HERE, running);
+  if (!news.length || news[0] === waiting[0]) return; // no answer isn't news either
+  waiting = news;
+  tell('lineup', {});
+}
+setInterval(lookForUpdate, (Number(process.env.TV_LOOK) || 180) * 1000).unref();
+
+/** Gets the update and starts again. The window stays open, and loads the new version by itself. */
+async function restart() {
+  if (!running) return { problem: 'Close the TV and open it again to get the update.' };
+  const news = await update(HERE);
+  console.log(news);
+  if (!/^(Updated|You have)/.test(news)) return { problem: news };
+  process.send({ news });
+  setTimeout(() => process.exit(RESTART), 300);
+  return { restarting: true };
+}
+
 /** Has the internet gone, or come back? Open pages get a new lineup if so. */
 async function checkNet() {
   if (settings.offline) return;
@@ -176,6 +199,7 @@ const ORDERS = {
     if (desktop && cloud.folder) await folderOnce(HERE, cloud.folder).catch(() => {});
   },
   '/api/startup': () => { startup.start(); },
+  '/api/restart': restart,
   '/api/together': async (data) => {
     const answer = await together.exchange(data);
     return answer.status === 'on' ? { ...answer, ...await people.update(data.state) } : answer;
