@@ -85,7 +85,7 @@ test('people can be found and asked while they are away, and only told what is a
 test('without the folder, or with half a file, nothing breaks', async (t) => {
   const { clock, tv, file } = await setup(t);
   assert.deepEqual(await tv('jonny', null).update({ name: 'Jonny' }), {});
-  assert.match((await tv('jonny', null).name({ name: 'Jonny' })).problem, /shared Oldschool TV folder/);
+  assert.match((await tv('jonny', null).name({ name: 'Jonny' })).problem, /shared folder/);
   await tv('chris').update({ name: 'Chris' });
   const jonny = tv('jonny');
   await jonny.update({ name: 'Jonny' });

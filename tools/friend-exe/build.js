@@ -1,4 +1,4 @@
-// Makes dist/Oldschool TV Setup.exe, one file to send to a friend:
+// Makes "dist/<name of the app> Setup.exe", one file to send to a friend:
 //   npm run friend -- https://drive.google.com/drive/folders/...
 //
 // It has Node.js, the TV as it is in the last commit, and the link to our shared folder.
@@ -9,6 +9,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync }
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { NAME } from '../../public/brand.js';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const HERE = fileURLToPath(new URL('.', import.meta.url));
@@ -40,12 +41,13 @@ try {
 
   execFileSync(TAR, ['-a', '-cf', join(work, 'payload.zip'), '-C', payload, 'app', 'node.exe', 'Node.js LICENSE.txt']);
   writeFileSync(join(work, 'build.txt'), `${commit} ${Date.now()}`);
-  const out = join(ROOT, 'dist', 'Oldschool TV Setup.exe');
+  writeFileSync(join(work, 'Brand.cs'), `\uFEFFstatic class Brand { public const string Name = ${JSON.stringify(NAME)}; }`);
+  const out = join(ROOT, 'dist', `${NAME} Setup.exe`);
   mkdirSync(dirname(out), { recursive: true });
   rmSync(out, { force: true });
   execFileSync(CSC, ['/nologo', '/target:winexe', '/platform:x64', '/optimize+', `/out:${out}`, `/win32icon:${join(ROOT, 'public', 'icon.ico')}`,
     '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll', '/r:System.IO.Compression.dll',
-    `/resource:${join(work, 'payload.zip')},payload.zip`, `/resource:${join(work, 'build.txt')},build.txt`, join(HERE, 'Launcher.cs')], { stdio: 'inherit' });
+    `/resource:${join(work, 'payload.zip')},payload.zip`, `/resource:${join(work, 'build.txt')},build.txt`, join(HERE, 'Launcher.cs'), join(work, 'Brand.cs')], { stdio: 'inherit' });
   console.log(`Made ${out} (${Math.round(statSync(out).size / 1e6)} MB), version ${commit.slice(0, 7)}.`);
 } finally {
   rmSync(work, { recursive: true, force: true });

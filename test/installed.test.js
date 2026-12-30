@@ -25,11 +25,11 @@ async function setup(t, { answer, files }) {
   await put(join(root, 'zip'), Object.fromEntries(Object.entries(files).map(([name, text]) => [`oldschool-ui-${NEW}/${name}`, text])));
   execFileSync(TAR, ['-a', '-cf', join(root, 'new.zip'), '-C', join(root, 'zip'), `oldschool-ui-${NEW}`]);
   const asked = [];
-  const hub = createServer(async (req, res) => { asked.push(req.url); if (req.url.startsWith('/zip/')) res.end(await readFile(join(root, 'new.zip'))); else if (answer) res.end(JSON.stringify(answer)); else res.writeHead(500).end(); });
+  const hub = createServer(async (req, res) => { asked.push(req.url); if (req.url.startsWith('/zipball/')) res.end(await readFile(join(root, 'new.zip'))); else if (answer) res.end(JSON.stringify(answer)); else res.writeHead(500).end(); });
   await new Promise((done) => hub.listen(0, '127.0.0.1', done));
   t.after(async () => { hub.close(); await rm(root, { recursive: true, force: true, maxRetries: 5 }); });
   const url = `http://127.0.0.1:${hub.address().port}`;
-  return { tv, asked, go: () => updateInstalled(tv, { from: { api: url, zip: `${url}/zip` } }), read: (file) => readFile(join(tv, file), 'utf8') };
+  return { tv, asked, go: () => updateInstalled(tv, { from: url }), read: (file) => readFile(join(tv, file), 'utf8') };
 }
 const NEWER = { 'start.js': 'new', 'server.js': 'new', 'package.json': '{}', 'public/index.html': 'new', 'public/extra/more.js': 'new', 'stations/751 Here.json': '{}', 'test/a.test.js': 'x' };
 const AHEAD = { status: 'ahead', commits: [{ sha: OLD.replace('a', 'c'), commit: { message: 'First\n\nMore words' } }, { sha: NEW, commit: { message: 'Second' } }] };
@@ -37,7 +37,7 @@ const AHEAD = { status: 'ahead', commits: [{ sha: OLD.replace('a', 'c'), commit:
 test('an installed TV updates without git, and keeps what is yours', async (t) => {
   const { tv, asked, go, read } = await setup(t, { answer: AHEAD, files: NEWER });
   assert.equal(await go(), 'Updated to the newest version:\n  - Second\n  - First');
-  assert.deepEqual(asked, [`/compare/${OLD}...main`, `/zip/${NEW}`]);
+  assert.deepEqual(asked, [`/compare/${OLD}...main`, `/zipball/${NEW}`]);
   for (const file of ['start.js', 'server.js', 'public/index.html', 'public/extra/more.js']) assert.equal(await read(file), 'new', file);
   assert.deepEqual(await readdir(join(tv, 'stations')), ['751 Here.json'], 'a channel we removed is gone');
   assert.equal(existsSync(join(tv, 'public/gone.js')), false);

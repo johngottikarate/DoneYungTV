@@ -8,6 +8,7 @@ import { MAX_TEXT, createTogether } from './together.js';
 import { createFriends, howLong } from './friends.js';
 import { createPeopleScreen } from './people.js';
 import { MAX_NAME } from './names.js';
+import { NAME } from './brand.js';
 import { createPictures, isPhoto, pictureOf, readPicture } from './pictures.js';
 import { createCopies, createCounter, createProfile } from './profiles.js';
 import { createProfileScreen } from './profile-screen.js';
@@ -27,6 +28,7 @@ const ROWS = 5; //              ...and five channels
 const PALETTE = ['#ff8a1f', '#5aa9ff', '#4fc36b', '#e2483d', '#ffd23f', '#c86bff', '#35c9c0'];
 const CATEGORIES = ['all', 'movies', 'kids', 'comedy', 'music', 'news', 'variety'];
 
+document.title = NAME; // also the name of the window
 const saved = JSON.parse(localStorage.getItem('oldschool-tv') ?? '{}');
 const settings = { channel: null, volume: 0.7, format: 'fit', scanlines: false, name: '', lastName: '', picture: '', photo: '', size: 'classic', shape: 'keep', edges: saved.size === 'crt' ? 'medium' : 'none', ...saved };
 const save = () => localStorage.setItem('oldschool-tv', JSON.stringify(settings));
@@ -513,7 +515,7 @@ let sizing = null; // { pick, back } while the list of screen sizes is open, on 
 let lastStartup = null;
 /** For a TV that came as an .exe: the way into our shared folder, one step at a time. */
 const invitation = () => (cloud.drive
-  ? 'You\'re invited to our shared shows. Google Drive is on, so one thing is left.</p><p>1. Press Enter. The shared folder opens in your browser.</p><p>2. Does Google say you need access? Click Request access, and wait for the yes in your email.</p><p>3. Click the name Oldschool TV at the top, then Organize, Add shortcut, My Drive.</p><p>The shows then turn up here by themselves.'
+  ? 'You\'re invited to our shared shows. Google Drive is on, so one thing is left.</p><p>1. Press Enter. The shared folder opens in your browser.</p><p>2. Does Google say you need access? Click Request access, and wait for the yes in your email.</p><p>3. Click the folder\'s name at the top, then Organize, Add shortcut, My Drive.</p><p>The shows then turn up here by themselves.'
   : 'You\'re invited to our shared shows. They come through Google Drive, which is free.</p><p>1. Press Enter. The Google Drive page opens in your browser. Install it, and sign in with your own Google account.</p><p>2. Come back here for the last step.</p><p>You can watch TV and add your own shows in the meantime.');
 const SETTINGS = [
   ['Internet', () => (internet.chosen ? 'Offline' : 'Automatic'), async () => {
@@ -525,9 +527,9 @@ const SETTINGS = [
     ? 'Offline mode is on. The TV only plays videos on this PC and leaves the internet alone. That also means no updates.'
     : 'The TV uses the internet when there is some. Without it, offline mode turns itself on, and back off when the internet returns.')],
   ['Shared cloud', () => (internet.mode === 'offline' ? 'Offline' : cloud.found ? 'On' : 'Not set up'), async () => { await order('/api/cloud'); await loadLineup(); if (screen === 'settings') drawSettings(); }, () => (cloud.found
-    ? `${cloud.videos} video${cloud.videos === 1 ? '' : 's'}${cloud.reading ? `, reading ${cloud.reading} more` : ''}. Drop mp4s in the "Oldschool TV" folder on your desktop, inside a channel folder like "101 Cartoons". They show up on everyone\'s TV.`
+    ? `${cloud.videos} video${cloud.videos === 1 ? '' : 's'}${cloud.reading ? `, reading ${cloud.reading} more` : ''}. Drop mp4s in the "${esc(cloud.name)}" folder on your desktop, inside a channel folder like "101 Cartoons". They show up on everyone\'s TV.`
     : cloud.invited ? invitation()
-    : cloud.drive ? 'Google Drive is on, but has no "Oldschool TV" folder. If someone shared one with you, open Google Drive on the web and add a shortcut to it. If not, press Enter to make it, then share it.'
+    : cloud.drive ? 'Google Drive is on, but the shared folder isn\'t in it yet. If someone shared one with you, open Google Drive on the web and add a shortcut to it. If not, press Enter to make it, then share it.'
       : 'Share channels through a free Google Drive folder. They stream, so they don\'t fill this PC. The steps are in HANDOFF.md.')],
   ['Picture', () => FORMATS[settings.format], () => openSettings(PICTURE), () => 'Picture shape, fitting a CRT or another screen, and the old TV look.'],
   ['Watch together', () => settings.name || 'Off', () => { if (settings.name) { Object.assign(settings, { name: '', lastName: settings.name }); save(); shareState(); } else if (settings.lastName) { settings.name = settings.lastName; save(); shareState(); } else openFriends(); }, () => (settings.name
@@ -773,7 +775,7 @@ function friendsKey() {
 // ---- the Friends screen, a tab of the guide --------------------------------
 
 let friendsBack = 'guide'; // where it was opened, and where Esc goes
-const problems = { 'no-folder': 'This needs the shared Oldschool TV folder. See Settings, Shared cloud.', busy: 'The TV is also open in another window on this PC. Use that one.' };
+const problems = { 'no-folder': 'This needs the shared folder. See Settings, Shared cloud.', busy: 'The TV is also open in another window on this PC. Use that one.' };
 const friendsScreen = createPeopleScreen($('friends'), {
   paint, esc, howLong,
   face: pictureOf,
@@ -842,11 +844,11 @@ function drawTogether() {
   const row = (data, label, main) => `<button type="button" tabindex="-1" class="cell goes-on ${main ? 'on' : ''}" ${data}><span>${label}</span></button>`;
   const card = ({ id, name, picture }, about, rest) => `<div class="person"><div class="name"${friends.is(id) ? ` data-profile="${esc(id)}" title="See profile"` : ''}>${pictureOf(picture, name)}<div><b>${esc(name)}</b> ${about}</div></div>${rest}</div>`;
   const none = {
-    'no-folder': internet.mode === 'offline' ? 'This needs the internet.' : 'This needs the shared Oldschool TV folder. See Settings, Shared cloud.',
+    'no-folder': internet.mode === 'offline' ? 'This needs the internet.' : 'This needs the shared folder. See Settings, Shared cloud.',
     busy: 'The TV is also open in another window on this PC. Use that one.',
   }[together.status] ?? (friends.ids().length ? 'None of your friends are watching right now.' : 'You have no friends here yet. Press A for the Friends tab.');
   paint(whoEl, !settings.name
-    ? `${title()}<p>Pick a username</p><p class="small" role="status">${esc(nameProblem)}</p><p class="small">Only one person can have it. Everyone with the shared Oldschool TV folder can find you by it and add you. Once you are friends, they see what you watch, and your two PCs connect directly. For that they learn each other's internet address, with help from a Google server.</p>`
+    ? `${title()}<p>Pick a username</p><p class="small" role="status">${esc(nameProblem)}</p><p class="small">Only one person can have it. Everyone with the shared folder can find you by it and add you. Once you are friends, they see what you watch, and your two PCs connect directly. For that they learn each other's internet address, with help from a Google server.</p>`
     : [title(),
       ...people.map((p) => card(p, isWith(p) ? 'is watching with you' : p.watching ? 'is watching' : 'is on', [
         p.watching ? `<div class="cell goes-on"><span>${esc(place(p.watching))}</span></div>` : '',

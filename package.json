@@ -9,6 +9,7 @@
     "start": "node start.js",
     "app": "node start.js --background",
     "shortcut": "node start.js --shortcut",
+    "rename": "node tools/rename.js",
     "friend": "node tools/friend-exe/build.js",
     "test": "node --test"
   }

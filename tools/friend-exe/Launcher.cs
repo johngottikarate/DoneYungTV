@@ -1,4 +1,5 @@
-// "Oldschool TV Setup.exe": unpacks the TV the first time, and starts it. Made by build.js.
+// The .exe for a friend: unpacks the TV the first time, and starts it. Made by build.js, which
+// also adds Brand.Name, the name of the app.
 // Everything goes in one folder of this user, so it needs no administrator.
 using System;
 using System.Diagnostics;
@@ -9,8 +10,8 @@ using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Oldschool TV")]
-[assembly: AssemblyProduct("Oldschool TV")]
+[assembly: AssemblyTitle(Brand.Name)]
+[assembly: AssemblyProduct(Brand.Name)]
 [assembly: AssemblyVersion("1.0.0.0")]
 
 static class Launcher {
@@ -21,7 +22,7 @@ static class Launcher {
   static int Main(string[] args) {
     Application.EnableVisualStyles();
     string home = Environment.GetEnvironmentVariable("TV_INSTALL_DIR"); // only for trying it out
-    if (string.IsNullOrEmpty(home)) home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Oldschool UI");
+    if (string.IsNullOrEmpty(home)) home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "My TV App"); // not the app's name: that can change
     try {
       string mine = Text(Resource("build.txt"));
       string note = Path.Combine(home, "build.txt");
@@ -36,7 +37,7 @@ static class Launcher {
       Process.Start(start);
       return 0;
     } catch (Exception err) {
-      MessageBox.Show("The TV could not be set up.\n\n" + err.Message + "\n\nIs it on already? Close it, wait half a minute, and try again.", "Oldschool TV", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+      MessageBox.Show("The TV could not be set up.\n\n" + err.Message + "\n\nIs it on already? Close it, wait half a minute, and try again.", Brand.Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
       return 1;
     }
   }
@@ -45,7 +46,7 @@ static class Launcher {
     Exception failed = null;
     var bar = new ProgressBar { Left = 24, Top = 64, Width = 352, Height = 16 };
     var form = new Form {
-      Text = "Oldschool TV", ClientSize = new Size(400, 104), FormBorderStyle = FormBorderStyle.FixedDialog, ControlBox = false,
+      Text = Brand.Name, ClientSize = new Size(400, 104), FormBorderStyle = FormBorderStyle.FixedDialog, ControlBox = false,
       StartPosition = FormStartPosition.CenterScreen, BackColor = Color.FromArgb(2, 30, 60), ForeColor = Color.White, Font = new Font("Segoe UI", 11), Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath),
     };
     form.Controls.Add(new Label { Text = "Setting up your TV. This takes a moment.", Left = 20, Top = 24, AutoSize = true });
