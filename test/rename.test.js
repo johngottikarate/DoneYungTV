@@ -66,6 +66,29 @@ test('a link on the desktop is made once, and renamed when the name changes', as
   assert.equal(JSON.parse(await readFile(join(dir, '.cache', 'shortcut.json'), 'utf8')).cloud, 'G:/x');
 });
 
+test('links made at the same moment all stay in the note', async (t) => {
+  const dir = await temp(t);
+  await Promise.all(['a', 'b', 'c'].map((key) => once(dir, key, key, { name: key, target: key }, key, async () => {})));
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(join(dir, '.cache', 'shortcut.json'), 'utf8'))).sort(), ['a', 'aName', 'b', 'bName', 'c', 'cName']);
+});
+
+test('on a real desktop, when the note got lost: an old link that leads nowhere goes, one that works stays', { skip: process.platform !== 'win32' && 'Windows only' }, async (t) => {
+  const dir = await temp(t);
+  const desktop = join(dir, 'desktop');
+  for (const d of ['desktop', 'First', 'New']) await mkdir(join(dir, d));
+  const env = process.env.TV_SHORTCUT_DIR;
+  process.env.TV_SHORTCUT_DIR = desktop;
+  t.after(() => { if (env) process.env.TV_SHORTCUT_DIR = env; else delete process.env.TV_SHORTCUT_DIR; });
+  const go = async (name) => { await once(dir, 'a', join(dir, name), { name, target: join(dir, name) }, 'First'); return (await readdir(desktop)).sort(); };
+  await go('First');
+  const forget = () => rm(join(dir, '.cache'), { recursive: true });
+  await forget();
+  assert.deepEqual(await go('New'), ['First.lnk', 'New.lnk']);
+  await rm(join(dir, 'First'), { recursive: true });
+  await forget();
+  assert.deepEqual(await go('New'), ['New.lnk']);
+});
+
 test('on a real desktop: renamed, not brought back, and never someone else\'s', { skip: process.platform !== 'win32' && 'Windows only' }, async (t) => {
   const dir = await temp(t);
   const desktop = join(dir, 'desktop');
