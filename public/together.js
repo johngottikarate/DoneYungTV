@@ -19,10 +19,15 @@ const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 /** Only what we expect, in the sizes we expect. This comes from another PC. */
 function cleanState(s, me) {
   const w = s?.watching;
+  const forMe = (o) => (o && typeof o === 'object' && Object.hasOwn(o, me) && Number.isFinite(o[me]?.at) ? o[me] : null);
+  const [ask, answer] = [forMe(s?.asks), forMe(s?.answers)];
   return {
     name: text(s?.name, 20) || 'Someone',
     picture: readPicture(s?.picture),
     added: s?.friends && Object.hasOwn(s.friends, me) && Number.isFinite(s.friends[me]) && s.friends[me] > 0 ? s.friends[me] : null, // when they added us as a friend
+    chat: text(s?.chat, 60) || null, // these three are for chat.js
+    ask: ask && ['invite', 'join'].includes(ask.what) ? { what: ask.what, at: ask.at } : null,
+    answer: answer && { at: answer.at, yes: answer.yes === true },
     following: text(s?.following, 40) || null,
     watching: w && Number.isFinite(w.channel) && Number.isFinite(w.start)
       ? { channel: w.channel, start: w.start, live: Boolean(w.live), episode: text(w.episode, 80), station: text(w.station, 60), show: text(w.show, 100), title: text(w.title, 100) }
@@ -32,6 +37,7 @@ function cleanState(s, me) {
 
 /**
  * `state()` gives { name, following, watching } for this TV, or null while it isn't taking part.
+ * `chat()` gives { id, ids }: the chat we are in and who else is, for the messages (chat.js).
  * `friends` is the friends list (friends.js). Everyone with the shared folder shows up in `everyone()`,
  * but only friends connect, get messages, and are in `others()`.
  * `people()` also has those whose TV is off, from their profile (lib/people.js).
@@ -40,7 +46,7 @@ function cleanState(s, me) {
  * `rename(why)` when our username can't be ours: 'taken', or 'rule' if it isn't a proper one.
  * `named(name)` is called when it was changed in another window on this PC.
  */
-export function createTogether({ state, friends, changed, message, rename = () => {}, named = () => {}, profile = () => null, heardProfile = () => {} }) {
+export function createTogether({ state, friends, chat, changed, message, rename = () => {}, named = () => {}, profile = () => null, heardProfile = () => {} }) {
   const page = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`; // this visit to the page
   let me = null; //          this PC's id
   let status = 'off'; //     off, busy (another window has it), no-folder, or on
@@ -61,7 +67,7 @@ export function createTogether({ state, friends, changed, message, rename = () =
     const newest = !last || (!direct && file?.at > last.at) ? file : direct || Date.now() - last.here < LINGER ? last.state : null;
     if (!newest) return null;
     const p = { id, direct, at: (newest === file ? file : last).at, ...cleanState(newest, me) };
-    return friends.is(id) ? p : { ...p, picture: isPhoto(p.picture) ? '' : p.picture, following: null, watching: null };
+    return friends.is(id) ? p : { ...p, picture: isPhoto(p.picture) ? '' : p.picture, chat: null, ask: null, answer: null, following: null, watching: null };
   }).filter(Boolean);
   const others = () => everyone().filter((p) => friends.is(p.id));
   let profiles = []; // of everyone else with a username, whether their TV is on or not
@@ -91,6 +97,7 @@ export function createTogether({ state, friends, changed, message, rename = () =
     const id = text(note?.id, 60);
     if (!friends.is(from) || (Array.isArray(note?.to) && !note.to.includes(me))) return;
     if (!id || got.has(id) || !text(note.text, MAX_TEXT).trim()) return;
+    if (note.chat && note.chat !== chat().id) return; // from a chat we left, or aren't in yet
     got.add(id);
     message({ from, name: others().find((p) => p.id === from)?.name ?? 'Someone', text: text(note.text, MAX_TEXT), at: Number.isFinite(note.at) ? note.at : 0 });
   }
@@ -241,10 +248,9 @@ export function createTogether({ state, friends, changed, message, rename = () =
       poll();
     },
     say(words) {
-      const note = { id: `${page}-${Math.random().toString(36).slice(2)}`, at: Date.now(), text: words.slice(0, MAX_TEXT), to: friends.ids() };
-      const everyone = others();
-      const missed = everyone.filter((p) => !(p.direct && send(links.get(p.id), { note })));
-      if (missed.length || !everyone.length) { waiting.push(note); if (waiting.length > 30) waiting.shift(); poll(); }
+      const note = { id: `${page}-${Math.random().toString(36).slice(2)}`, at: Date.now(), text: words.slice(0, MAX_TEXT), chat: chat().id, to: chat().ids };
+      const missed = others().filter((p) => note.to.includes(p.id)).filter((p) => !(p.direct && send(links.get(p.id), { note })));
+      if (missed.length) { waiting.push(note); if (waiting.length > 30) waiting.shift(); poll(); }
     },
   };
 }

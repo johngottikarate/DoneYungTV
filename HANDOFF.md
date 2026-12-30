@@ -81,12 +81,18 @@ Put old commercials and bumpers between shows, so programs start on the hour and
 
 ### 2. Watching together (built by Chris, works between our two homes)
 
-Built December 29, 2026. Press W, type your name, and it's on. See what the other person is watching, press Join to watch the same thing at the same moment, and type to each other while it plays. Text only, Chris decided against voice for now.
+Built December 29, 2026. Press W, type your name, and it's on. See what the other person is watching, invite them or ask to join, type to each other, and watch the same thing at the same moment if you both like. Text only, Chris decided against voice for now.
 
 - **How it connects:** each TV keeps one small file in `Oldschool TV/.together`. Google Drive passes those on, and they hold what the two browsers need to connect directly (WebRTC). After that, messages and channel changes go straight from PC to PC. If a home network blocks that, messages still go through the shared folder, slower.
-- **Joining** means you follow the other person until you change the channel yourself.
+- **Nobody gets in without a yes** (Chris asked for this). **Invite** asks someone into your chat, **Ask to join** asks to come into theirs. They get **Accept** (J) and **Decline** (N). A question nobody answers goes away after 5 minutes, and you can take it back.
+- **Being in the same chat doesn't change your channel.** Watching along is a choice: **Watch with** (J) follows the other person until you change the channel yourself or press **Stop watching** (J). Either way you stay in the chat until you choose **Leave the chat**.
+- **Messages, GIFs and reactions only go to the people in your chat,** not to every friend like before.
+- **How it works:** `public/chat.js`. Like friend requests it sends no messages for this: each TV says which chat it's in, who it asked and what it answered. If you both ask at the same moment, that counts as a yes.
+- **Three or more in a chat** works, but you only see and hear the ones who are your friends. Closing or reloading the TV takes you out of the chat.
+- **Both TVs need this version.** An older one doesn't show invites, and its Join still follows without asking.
+- **Tested** with two copies on one PC: ask, invite, accept, decline, taking it back in the unit tests only, chatting on different channels, watching along and stopping, leaving, the TV going off, and the Friends tab at 640x480. Not tried between our two homes, or with three TVs outside the unit tests.
 - **Off until you type your name,** on each PC separately. Nothing is shared before that. Turn it off again in Settings.
-- **The panel is for watching and talking only:** who is on, Join or Leave, and the chat. Chris wants the friends list kept apart, so adding, answering and removing friends is only in the Friends tab (A). Please don't put it back in the panel.
+- **The panel is for watching and talking only:** who is on, inviting, joining, watching along, and the chat. Chris wants the friends list kept apart, so adding, answering and removing friends is only in the Friends tab (A). Please don't put it back in the panel.
 - **The panel is small and closes** with W, Esc or its X. While it's closed, messages pop up at the bottom.
 - **What was tested:** two copies of the app on one PC, with a pretend Google Drive that took 15 seconds per file. They saw each other, connected in 51 seconds, and stayed in step on live channels and on Watch From Start. Nothing covered YouTube's player. Reactions and sounds were tried the same way, also muted, with Chat sounds off, and at 640x480.
 - **Tried between our two homes** on December 29, 2026, over the real Google Drive: we saw each other, joining worked, messages went both ways, and the PCs connected directly. Elijah's messages were slow at first and quick after that.
@@ -408,6 +414,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `lib/cloud.js` | Finds the shared Google Drive folder and reads it in the background |
 | `lib/together.js`, `public/together.js` | Watching together: finding each other through the shared folder, then the direct connection |
 | `public/reactions.js`, `public/reactions.css`, `public/sounds.js` | Quick reactions and chat sounds |
+| `public/chat.js` | Who is in the chat with you: invites, asking to join, accept and decline |
 | `public/friends.js` | The friends list: who added who, and since when |
 | `public/people.js` | The Friends tab: friends, requests, search and username |
 | `public/names.js` | What a username can be, when two are the same, and searching |

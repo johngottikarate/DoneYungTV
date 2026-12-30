@@ -4,6 +4,7 @@ import { icons } from './icons.js';
 import { demoStations } from './demo.js';
 import { createYouTube } from './youtube.js';
 import { SIZES, aboutSize, sizeOf } from './sizes.js';
+import { createChat } from './chat.js';
 import { MAX_TEXT, createTogether } from './together.js';
 import { createFriends, howLong } from './friends.js';
 import { createPeopleScreen } from './people.js';
@@ -614,7 +615,7 @@ function changeSetting(i) { choice = i; page[i][2](); if (screen === 'settings')
 // ---- watching together ------------------------------------------------------
 
 const [togetherEl, whoEl, logEl, sayEl, wordsEl] = ['together', 'who', 'log', 'say', 'words'].map($);
-let following = null; // id of the person we joined; we go where they go until we change the channel
+let following = null; // id of the person we watch with; we go where they go until we change the channel
 let matching = false; // true while we tune to what they watch, which isn't us changing the channel
 let start = 0; //        when what we watch began, as last told to the others
 const log = [];
@@ -632,8 +633,11 @@ addEventListener('storage', (e) => { if (e.key === FRIENDS) { friends.reload(); 
 let nameProblem = ''; // why the username you typed next to the picture didn't work
 let ending = null; // id of the friend you're about to remove: it asks once more
 
+const chat = createChat({ me: () => together.me });
+const members = () => together.others().filter(chat.isIn);
 const together = createTogether({
   friends,
+  chat: () => ({ id: chat.id, ids: members().map((p) => p.id) }),
   state() {
     if (!settings.name || !current || !playing || internet.mode === 'offline' || screen === 'off') return null;
     const e = playing.episode;
@@ -642,7 +646,7 @@ const together = createTogether({
     const alone = !friends.ids().length;
     const mine = { name: settings.name, picture: alone && isPhoto(settings.picture) ? '' : readPicture(settings.picture), friends: friends.told() };
     if (alone) return mine; // nobody to show it to, so it doesn't leave this PC
-    return { ...mine, following, watching: { channel: current.number, station: current.name, episode: e.id, show: e.show, title: e.title ?? '', live: playing.live, start } };
+    return { ...mine, ...chat.told(), following, watching: { channel: current.number, station: current.name, episode: e.id, show: e.show, title: e.title ?? '', live: playing.live, start } };
   },
   profile: () => (friends.ids().length ? profile.told() : null),
   heardProfile(id, theirs) { if (copies.hear(id, theirs)) profileScreen.refresh(); },
@@ -666,24 +670,26 @@ const together = createTogether({
     drawTogether();
   },
 });
-const reactions = createReactions(tv, { send: (words) => together.say(words), ready: () => together.others().length > 0 });
+const reactions = createReactions(tv, { send: (words) => together.say(words), ready: () => members().length > 0 });
 const shareState = () => together.tell();
-const isWith = (p) => following === p.id || (p.following && p.following === together.me);
+const isWith = (p) => chat.isIn(p) && (following === p.id || (p.following && p.following === together.me));
+const ASKS = { invite: 'invites you to chat', join: 'wants to join you' };
+const asksUs = (p) => Object.hasOwn(ASKS, chat.status(p));
 const place = (w) => (w ? `${w.channel} ${w.station}` : 'nothing');
 
 /** One line for the banner and the guide: who is on, and where. */
 function whoLine() {
-  const [p] = together.others();
+  const p = together.others().find(asksUs) ?? members()[0] ?? together.others()[0];
   const asks = !p && settings.name && together.people().find((x) => friends.status(x.id) === 'asks');
   if (asks) return `<button type="button" tabindex="-1" class="who-line" data-open="friends">${esc(asks.name)} wants to be friends</button>`;
   if (!p) return '';
-  return `<button type="button" tabindex="-1" class="who-line" data-open="together">${esc(p.name)} ${isWith(p) ? 'is watching with you' : p.watching ? `is watching ${esc(place(p.watching))}` : 'is on'}</button>`;
+  return `<button type="button" tabindex="-1" class="who-line" data-open="together">${esc(p.name)} ${ASKS[chat.status(p)] ?? (isWith(p) ? 'is watching with you' : chat.isIn(p) ? 'is in your chat' : p.watching ? `is watching ${esc(place(p.watching))}` : 'is on')}</button>`;
 }
 function stopFollowing() {
   if (!following || matching) return;
   const p = together.others().find((x) => x.id === following);
   following = null;
-  if (p) toast(`You left ${p.name}`);
+  if (p) toast(`You stopped watching with ${p.name}. You're still in the chat`);
   drawTogether();
   setTimeout(shareState);
 }
@@ -714,32 +720,95 @@ function match(p) {
   } finally { matching = false; }
   return true;
 }
-function joinOrLeave(id) {
-  const p = together.others().find((x) => (id ? x.id === id : true));
-  if (!p) return openTogether();
-  if (following === p.id) { stopFollowing(); return; }
-  if (isWith(p)) { toast(`${p.name} is already watching with you`); return openTogether(); }
+/** Watch what someone in the chat watches, or stop doing that. */
+function watchWith(p) {
+  if (following === p.id) return stopFollowing();
+  if (isWith(p)) return toast(`${p.name} is already watching with you`);
   if (!match(p)) return;
   following = p.id;
   shareState();
-  openTogether();
+}
+/** yes, no, invite, ask, take-back or watch for one person, or leave for the chat. */
+function chatAction(what, id) {
+  const p = together.others().find((x) => x.id === id);
+  if (what === 'leave') { leaveChat(); return drawTogether(); }
+  if (!p) return;
+  if (what === 'watch') { watchWith(p); return openTogether(); }
+  if (what === 'yes') { const invited = chat.status(p) === 'invite'; chat.accept(p); toast(`You said yes to ${p.name}`, 3000); if (invited) { following = null; note(`You're in a chat with ${p.name}`); } }
+  if (what === 'no') { chat.decline(p); toast(`You said no to ${p.name}`, 3000); }
+  if (what === 'invite') { chat.invite(p); toast(`You invited ${p.name}`, 3000); }
+  if (what === 'ask') { chat.askToJoin(p); toast(`You asked to join ${p.name}`, 3000); }
+  if (what === 'take-back') chat.takeBack(id);
+  othersChanged();
+  shareState();
+  if (what === 'yes') openTogether();
+}
+function leaveChat() {
+  if (!chat.id) return;
+  chat.leave();
+  following = null;
+  note('You left the chat');
+  othersChanged();
+  shareState();
+}
+/** What the J key and the orange button do: the most useful thing for whoever it's about. */
+function mainAction() {
+  const people = together.others();
+  const p = people.find(asksUs);
+  if (p) return ['yes', p.id];
+  const watch = people.find((x) => following === x.id) ?? members().find((x) => x.watching && !isWith(x));
+  if (watch) return ['watch', watch.id];
+  const free = !members().length && people.find((x) => chat.status(x) === 'none');
+  return free ? ['ask', free.id] : null;
+}
+function joinKey() {
+  const main = mainAction();
+  if (!main) return openTogether();
+  chatAction(...main);
+  if (main[0] === 'ask') openTogether();
+}
+function declineKey() {
+  const p = together.others().find(asksUs);
+  if (p) chatAction('no', p.id);
+}
+/** A line in the chat that nobody typed. */
+const note = (text) => log.push({ info: true, text });
+/** Tells what happened with the chat and the questions about it. */
+function chatNews() {
+  const told = JSON.stringify(chat.told());
+  for (const { what, id, name } of chat.hear(together.others())) {
+    const [line, time = 5000] = {
+      invite: [`${name} invites you to chat. J to accept, N to decline`, 15000],
+      join: [`${name} wants to join you. J to accept, N to decline`, 15000],
+      yes: [`${name} said yes. Press W to talk`],
+      no: [`${name} said no`],
+      late: [`${name} didn't answer`],
+      came: [`${name} is in the chat with you. Press W to talk`],
+      left: [`${name} left the chat`],
+      off: [`${name} turned off the TV`],
+    }[what];
+    toast(line, time);
+    if (what === 'yes') { following = null; note(`You're in a chat with ${name}`); }
+    if (what === 'came') note(`${name} is in the chat`);
+    if (what === 'left' || what === 'off') note(line);
+    if (what !== 'left' && what !== 'off' && what !== 'late') playSound('message', { volume: settings.volume, muted: video.muted });
+  }
+  if (JSON.stringify(chat.told()) !== told) setTimeout(shareState);
 }
 const sameThing = (a, b) => a && b && a.channel === b.channel && a.live === b.live && (a.live || (a.episode === b.episode && Math.abs(a.start - b.start) < 3));
 function othersChanged() {
   const news = friends.hear(together.people());
+  if (together.status === 'off') { chat.leave(); following = null; } // our own TV went off
   copies.only(friends.ids());
   const people = together.others();
   for (const p of people) {
     const before = seen.get(p.id);
     if (!before) toast(news.some((n) => n.id === p.id) ? `You and ${p.name} are friends now. Press W` : `${p.name} is ${p.watching ? `watching ${place(p.watching)}` : 'on'}. Press W`, 5000);
-    else if (p.following === together.me && before.following !== together.me) toast(`${p.name} joined you. Press W to talk`, 5000);
+    else if (p.following === together.me && before.following !== together.me) toast(`${p.name} is watching with you now`, 5000);
     if (following === p.id && before && !sameThing(before.watching, p.watching) && !match(p)) { following = null; setTimeout(shareState); }
   }
-  if (following && !people.some((p) => p.id === following)) {
-    const { name = 'The other person' } = seen.get(following) ?? {};
-    toast(friends.is(following) ? `${name} turned off the TV` : `You and ${name} aren't friends any more`, 4000);
-    following = null;
-  }
+  chatNews();
+  if (following && !members().some((p) => p.id === following)) { following = null; setTimeout(shareState); } // they left, so we stay on this channel
   for (const { what, id, name } of news) {
     if (what === 'asks') toast(`${name} wants to be friends. Press A`, 6000);
     else if (!people.some((p) => p.id === id)) toast(`You and ${name} are friends now`, 5000);
@@ -791,9 +860,10 @@ const friendsScreen = createPeopleScreen($('friends'), {
   where: (p) => place(p.watching),
   with: isWith,
   following: (id) => following === id,
+  chat: chat.status,
   ending: () => ending,
   act(what, id) {
-    if (what === 'join') return joinOrLeave(id);
+    if (what.startsWith('chat-')) return chatAction(what.slice(5), id);
     if (what === 'profile') return openProfile(id);
     if (what === 'message') { openTogether(); return wordsEl.focus(); }
     friendAction(what, id);
@@ -825,7 +895,7 @@ function openTogether() {
   togetherEl.hidden = false;
   tv.classList.add('chatting');
   drawTogether();
-  if (!settings.name || together.others().some(isWith)) wordsEl.focus();
+  if (!settings.name || members().length) wordsEl.focus();
 }
 function closeTogether() {
   pics.close();
@@ -835,7 +905,7 @@ function closeTogether() {
   wordsEl.blur();
 }
 const title = () => `<h2>${settings.name ? `<button type="button" tabindex="-1" class="me" data-picture="yes" title="Change your picture" aria-label="Change your picture">${pictureOf(settings.picture, settings.name)}</button>` : ''}<span>Watch Together</span><button type="button" tabindex="-1" data-close="yes" title="Close (W)" aria-label="Close">&times;</button></h2>`;
-/** The panel next to the picture: who is on, Join or Leave, and the chat. Friends are added and removed in the Friends tab only. */
+/** The panel next to the picture: who is on, inviting and joining, and the chat. Friends are added and removed in the Friends tab only. */
 function drawTogether() {
   if (togetherEl.hidden) return;
   const people = together.others();
@@ -844,6 +914,14 @@ function drawTogether() {
   // The rows are the guide's own cells: orange for the main choice, blue for the rest.
   const row = (data, label, main) => `<button type="button" tabindex="-1" class="cell goes-on ${main ? 'on' : ''}" ${data}><span>${label}</span></button>`;
   const card = ({ id, name, picture }, about, rest) => `<div class="person"><div class="name"${friends.is(id) ? ` data-profile="${esc(id)}" title="See profile"` : ''}>${pictureOf(picture, name)}<div><b>${esc(name)}</b> ${about}</div></div>${rest}</div>`;
+  const main = mainAction();
+  /** One button. The one the J key does is orange. */
+  const act = (what, label, id = '') => { const j = main?.[0] === what && main[1] === id; return row(`data-chat="${what}" data-who="${esc(id)}"`, `${label}${j ? ' (J)' : ''}`, j); };
+  const buttons = (p) => ({
+    in: p.watching && (following === p.id || !isWith(p)) ? act('watch', following === p.id ? 'Stop watching' : `Watch with ${esc(p.name)}`, p.id) : '',
+    asked: `<div class="small">Waiting for an answer</div>${act('take-back', 'Take back', p.id)}`,
+    none: act('ask', 'Ask to join', p.id) + act('invite', 'Invite', p.id),
+  }[chat.status(p)] ?? act('yes', 'Accept', p.id) + act('no', 'Decline (N)', p.id));
   const none = {
     'no-folder': internet.mode === 'offline' ? 'This needs the internet.' : 'This needs the shared folder. See Settings, Shared cloud.',
     busy: 'The TV is also open in another window on this PC. Use that one.',
@@ -851,21 +929,22 @@ function drawTogether() {
   paint(whoEl, !settings.name
     ? `${title()}<p>Pick a username</p><p class="small" role="status">${esc(nameProblem)}</p><p class="small">Only one person can have it. Everyone with the shared folder can find you by it and add you. Once you are friends, they see what you watch, and your two PCs connect directly. For that they learn each other's internet address, with help from a Google server.</p>`
     : [title(),
-      ...people.map((p) => card(p, isWith(p) ? 'is watching with you' : p.watching ? 'is watching' : 'is on', [
+      ...people.map((p) => card(p, ASKS[chat.status(p)] ?? (isWith(p) ? 'is watching with you' : chat.isIn(p) ? 'is in your chat' : p.watching ? 'is watching' : 'is on'), [
         p.watching ? `<div class="cell goes-on"><span>${esc(place(p.watching))}</span></div>` : '',
         p.watching ? `<div class="small">${esc([p.watching.show, p.watching.title].filter(Boolean).join(': '))}</div>` : '',
         `<div class="small">${p.direct ? 'Connected' : 'Connecting. Until then, messages take longer.'}</div>`,
-        !p.watching || (isWith(p) && following !== p.id) ? '' : row(`data-join="${esc(p.id)}"`, `${following === p.id ? 'Leave' : 'Join'} (J)`, true),
+        buttons(p),
       ].join(''))),
+      members().length ? `<div class="leave">${act('leave', 'Leave the chat')}</div>` : '',
       people.length ? '' : `<p class="small">${none}</p>`,
     ].join(''));
   const had = logEl.painted;
-  paint(logEl, log.slice(-60).map((n) => `<p class="${n.mine ? 'mine' : ''}">${pictureOf(n.mine ? settings.picture : (everyone.find((p) => p.id === n.from) ?? mine.find((f) => f.id === n.from))?.picture, n.name)}<b>${esc(n.name)}</b> ${gifPicture(n.text) ?? esc(n.text)}</p>`).join(''));
+  paint(logEl, log.slice(-60).map((n) => n.info ? `<p class="info">${esc(n.text)}</p>` : `<p class="${n.mine ? 'mine' : ''}">${pictureOf(n.mine ? settings.picture : (everyone.find((p) => p.id === n.from) ?? mine.find((f) => f.id === n.from))?.picture, n.name)}<b>${esc(n.name)}</b> ${gifPicture(n.text) ?? esc(n.text)}</p>`).join(''));
   if (had !== logEl.painted) logEl.scrollTop = logEl.scrollHeight;
   wordsEl.placeholder = settings.name ? 'Message' : 'Username';
   wordsEl.maxLength = settings.name ? MAX_TEXT : MAX_NAME;
   $('gif').hidden = !settings.name;
-  sayEl.hidden = Boolean(settings.name) && !friends.ids().length; // nobody to write to yet
+  sayEl.hidden = Boolean(settings.name) && !members().length; // nobody to write to yet
 }
 function sayWords(words) {
   log.push({ mine: true, name: settings.name, text: words });
@@ -1007,7 +1086,7 @@ function press(key) {
   if (screen === 'startup') return leaveStartup();
   if (video.paused && playing?.episode.src && video.readyState > 1 && !video.ended) video.play().catch(() => {});
   fitYouTube();
-  if (key === 'react' && !together.others().length) return toast(settings.name ? (friends.ids().length ? 'None of your friends are watching right now' : 'Press A first to add a friend') : 'Press W first to watch together');
+  if (key === 'react' && !members().length) return toast(settings.name ? (friends.ids().length ? 'You are not in a chat yet. Press W to invite a friend' : 'Press A first to add a friend') : 'Press W first to watch together');
   if (reactions.press(key)) return;
   if (screen === 'profile' && profileScreen.press(key)) return;
 
@@ -1045,7 +1124,8 @@ function press(key) {
       toast(profile.favorite(e.show) ? `${e.show} is a favorite now` : `${e.show} is off your favorites`, 3000);
       return together.tellProfile();
     }
-    case 'join': return joinOrLeave();
+    case 'join': return joinKey();
+    case 'decline': return declineKey();
     case 'friends': return friendsKey();
     case 'size': return screen === 'settings' && sizing ? closeSizes() : openSizes();
     case 'scanlines': settings.scanlines = !settings.scanlines; applySettings(); return save();
@@ -1068,7 +1148,7 @@ function press(key) {
     const step = { up: 1, 'page-up': 1, down: -1, 'page-down': -1 }[key];
     if (step) return channelStep(step);
     if (key === 'exit') { if (banner.hidden) closeTogether(); banner.hidden = true; }
-    if (key === 'select' && banner.hidden && !togetherEl.hidden) return settings.name && together.others().length && !together.others().some(isWith) ? joinOrLeave() : wordsEl.focus();
+    if (key === 'select' && banner.hidden && !togetherEl.hidden) return settings.name && !members().length ? joinKey() : wordsEl.focus();
     if (key === 'info') return banner.hidden || !banner.full ? showBanner(true) : (banner.hidden = true);
     if (key === 'select') return banner.hidden ? showBanner(false) : ACTIONS[bannerIcon][2]();
     if (key === 'left' || key === 'right') {
@@ -1100,7 +1180,7 @@ function press(key) {
 const KEYS = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'select', ' ': 'select',
   Escape: 'exit', Backspace: 'exit', PageUp: 'page-up', PageDown: 'page-down',
-  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', v: 'format', s: 'scanlines', z: 'size', w: 'together', j: 'join', a: 'friends', r: 'react', u: 'profile', y: 'rate', h: 'favorite', t: 'settings', o: 'power',
+  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', v: 'format', s: 'scanlines', z: 'size', w: 'together', j: 'join', n: 'decline', a: 'friends', r: 'react', u: 'profile', y: 'rate', h: 'favorite', t: 'settings', o: 'power',
   '+': 'louder', '=': 'louder', '-': 'quieter', _: 'quieter',
 };
 addEventListener('keydown', (e) => {
@@ -1125,7 +1205,7 @@ tv.addEventListener('click', (e) => {
   if (hit('item')) return menuSelect(Number(hit('item')));
   if (e.target.closest('.icons [data-size]')) return openSizes();
   if (hit('pick-size')) return sizeSelect(Number(hit('pick-size')));
-  if (hit('join')) return joinOrLeave(hit('join'));
+  if (hit('chat')) return chatAction(hit('chat'), hit('who'));
   if (hit('picture')) return pics.toggle();
   if (hit('profile')) return openProfile(hit('profile'));
   if (hit('open') === 'favorites') return openProfile('me', 'favorites');
@@ -1181,6 +1261,7 @@ function tick() {
   if (!banner.hidden) drawBanner();
   countWatching();
   if (screen === 'profile') profileScreen.refresh();
+  if (chat.overdue()) othersChanged();
   drawTogether(); // how long you've been friends
   friendsScreen.draw();
   if (screen === 'guide') {

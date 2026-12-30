@@ -1,6 +1,6 @@
 // The Friends screen: a tab of the guide, like the friends menu of a game console.
 //
-//   Friends       who is on, what they watch, Join, Message and Remove
+//   Friends       who is on, what they watch, Invite, Ask to join, Accept, Decline, Message and Remove
 //   Requests      who asked you, and who you asked
 //   Find people   search for a username and add them
 //   Username      pick one, or change it
@@ -20,7 +20,8 @@ const FIELD = { find: ['Search for a username', 'Search'], name: ['Your username
  *   mine()        the friends list: { id, name, picture, friend, since }
  *   status(id)    friend, asked, asks or none
  *   where(p), howLong(since), with(p), following(id), ending()
- *   act(what, id) add, no, take-back, end, keep, join, message or profile
+ *   chat(p)       in, invite, join, asked or none (chat.js)
+ *   act(what, id) add, no, take-back, end, keep, message, profile, or chat- and what chatAction in app.js does
  *   name(text, take)  asks if a username is free, or takes it: { name } or { problem }
  *   picture(), back()
  */
@@ -38,7 +39,13 @@ export function createPeopleScreen(el, tv) {
   let timer;
 
   const button = (what, label) => ({ what, label });
-  const doing = (p) => (p.watching ? `${tv.with(p) ? 'Watching with you' : tv.where(p)}${p.watching.show ? `: ${p.watching.show}` : ''}` : p.on ? 'Online' : 'TV is off');
+  const asking = { invite: 'Invites you to chat', join: 'Wants to join you', asked: 'Has not answered yet' };
+  const doing = (p) => (p.on && asking[tv.chat(p)]) || (p.watching ? `${tv.with(p) ? 'Watching with you' : tv.where(p)}${p.watching.show ? `: ${p.watching.show}` : ''}` : p.on ? 'Online' : 'TV is off');
+  const together = (p) => ({
+    in: [...(p.watching && (tv.following(p.id) || !tv.with(p)) ? [button('chat-watch', tv.following(p.id) ? 'Stop' : 'Watch')] : []), button('message', 'Message')],
+    asked: [button('chat-take-back', 'Take back')],
+    none: [button('chat-invite', 'Invite'), button('chat-ask', 'Ask to join')],
+  }[tv.chat(p)] ?? [button('chat-yes', 'Accept'), button('chat-no', 'Decline')]);
   const remove = (id) => (tv.ending() === id ? [button('end', 'Remove?'), button('keep', 'Keep')] : [button('end', 'Remove')]);
 
   /** The rows of this tab: { p, text, buttons } for a person, or { head } for a title. */
@@ -49,8 +56,7 @@ export function createPeopleScreen(el, tv) {
     if (tab === 'friends') {
       const all = tv.mine().filter((f) => f.friend).map((f) => ({ ...live(f), since: f.since })).sort((a, b) => b.on - a.on || byName(a, b));
       return all.map((p) => ({ p, text: doing(p), buttons: [
-        ...(p.watching && (tv.following(p.id) || !tv.with(p)) ? [button('join', tv.following(p.id) ? 'Leave' : 'Join')] : []),
-        ...(p.on ? [button('message', 'Message')] : []),
+        ...(p.on ? together(p) : []),
         ...remove(p.id),
         ...(tv.ending() === p.id ? [] : [button('profile', 'Profile')]),
       ] }));
@@ -86,7 +92,7 @@ export function createPeopleScreen(el, tv) {
       return [`${row.p.name}. ${row.text}`, ...facts].join('. ').replace(/\.\./g, '.') + '.';
     }
     if (tab === 'find') return !typed.find.trim() ? 'Search for someone by username, then add them. It works when their TV is off too: they get your request when they\'re back.' : all.length ? `${all.length} found.` : `Nobody called "${typed.find.trim()}". Someone new can take a minute to show up.`;
-    if (all.length) return tab === 'friends' ? `${all.filter((r) => r.p.on).length} of ${all.length} online.` : 'Say yes, and you can see what the other is watching, join and write to each other.';
+    if (all.length) return tab === 'friends' ? `${all.filter((r) => r.p.on).length} of ${all.length} online.` : 'Say yes, and you can see what the other is watching, and invite each other to chat and watch together.';
     return tab === 'friends' ? 'No friends yet. Look for someone under Find people.' : 'No requests right now.';
   }
 
