@@ -16,7 +16,7 @@ From Elijah: **the textures are shared, so it all stays one UI. When one gets up
 - **A new screen uses what's there:** the shared colors, like `var(--panel)` and `var(--edge)`, the `cell` class for rows and buttons, and the blue swirl. For the swirl, add the screen to the `#guide, #details, #settings, #startup` rules.
 - **Need a new color?** Add it to the shared ones at the top and use it from there.
 - **`npm test` checks this.** It fails if a new screen brings its own colors (`test/look.test.js`).
-- **Still to tidy up:** a few older parts of `public/style.css` repeat the same color instead of sharing it, like the see-through panel color `#021e3ce0` and the orange highlight. Until they're shared, change every copy together. Chris is working in that file now, so that's best done there or after his work is in `main`.
+- **Tidied up by Chris:** the see-through panel color is now `var(--panel-clear)`, and the orange highlight is `var(--highlight)` with `var(--select-edge)` around it. Every screen shares them, and Watch Together uses them too.
 
 ## New since you stopped
 
