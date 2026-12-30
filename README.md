@@ -107,18 +107,19 @@ The next time the TV starts, it puts an **Oldschool TV** folder on your desktop 
 
 ## Watch together
 
-See what the other person is watching, join them, and write to each other while it plays. Both of you need the [shared cloud](#shared-cloud).
+Add friends, see what they are watching, join them, and write to each other while it plays. Both of you need the [shared cloud](#shared-cloud).
 
 1. Press W, or pick the icon with the two people in the banner. Type your name. Do this once on each PC.
-2. When you're both on, the panel shows what the other one is watching. It can take a minute or more, because Google Drive has to pass the first files on.
-3. Press J to join. You then see the same moment, and go where they go, until you change the channel yourself or press J again.
-4. Press W to write. Enter sends, and Esc closes the panel. Messages pop up while it's closed.
-5. Press R for a quick reaction, like a laugh or a wow. Left and Right pick one, and R or Enter sends it.
-6. Click GIF in the chat to search for a GIF, and click one to send it. **Modern** ones come from [Tenor](https://tenor.com), and **Old school** ones from [GifCities](https://gifcities.org). Neither needs an account. Nobody checks them for us, so an odd one can show up.
+2. Add each other as friends, once. When you're both on, the other person shows up under **People you can add**. Press A or click **Add friend**, and they get a request to answer. This can take a minute or more, because Google Drive has to pass the first files on.
+3. From then on the panel shows what your friend is watching, and how long you've been friends.
+4. Press J to join. You then see the same moment, and go where they go, until you change the channel yourself or press J again.
+5. Press W to write. Enter sends, and Esc closes the panel. Messages pop up while it's closed.
+6. Press R for a quick reaction, like a laugh or a wow. Left and Right pick one, and R or Enter sends it.
+7. Click GIF in the chat to search for a GIF, and click one to send it. **Modern** ones come from [Tenor](https://tenor.com), and **Old school** ones from [GifCities](https://gifcities.org). Neither needs an account. Nobody checks them for us, so an odd one can show up.
 
 A short sound plays when a message or reaction comes in. Turn it off in Settings, under Chat sounds.
 
-**What is shared:** your name, what you're watching, your messages, and your PC's internet address, so the two PCs can connect directly. Anyone with the shared folder can see your name and what you watch. A public Google server is asked for that address. It's off until you type your name, and you can turn it off in Settings. If your networks don't allow a direct connection, messages go through the shared folder and take longer. Your GIF searches go to Tenor or GifCities, and both TVs load the GIFs you send from there.
+**What is shared:** your name, what you're watching, your messages, and your PC's internet address, so the two PCs can connect directly. Anyone with the shared folder can see your name. The app shows the rest only to friends. Once you have a friend, what you watch, and messages that can't go directly, are in a file in that folder, so someone with the folder could still open it. A public Google server is asked for that address. It's off until you type your name, and you can turn it off in Settings. If your networks don't allow a direct connection, messages go through the shared folder and take longer. Your GIF searches go to Tenor or GifCities, and both TVs load the GIFs you send from there.
 
 ## Add a station
 Make a folder in `media/` named with a channel number and a station name, and put mp4s in it:
@@ -206,7 +207,7 @@ Click the picture to open the guide. Click any program to watch it: one that is 
 | C | | Next category |
 | Esc | Hide the banner | Back to TV |
 
-Anywhere: P previous channel, M mute, + and - volume, F full screen, V picture format, Z screen size, W watch together, J join, R reactions, S old TV look, T settings, O power off.
+Anywhere: P previous channel, M mute, + and - volume, F full screen, V picture format, Z screen size, W watch together, J join, A add friend, R reactions, S old TV look, T settings, O power off.
 
 Very short programs share a cell in the guide, shown like "Superman: 2 episodes" or "Duck and Cover +1". Left and Right still step through each one, and clicking picks the one under the mouse.
 

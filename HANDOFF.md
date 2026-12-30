@@ -16,6 +16,7 @@ From Elijah: **the textures are shared, so it all stays one UI. When one gets up
 
 - **Change a color or texture where it's shared,** at the top of `public/style.css`, never for one screen only.
 - **A new screen uses what's there:** the shared colors, like `var(--panel)` and `var(--edge)`, the `cell` class for rows and buttons, and the blue swirl. For the swirl, add the screen to the `#guide, #details, #settings, #startup` rules.
+- **The swirl and the black name blocks are shared too:** `var(--swirl)` and `var(--name-block)`. Watch Together uses both, with the guide's own `cell` rows.
 - **Need a new color?** Add it to the shared ones at the top and use it from there.
 - **`npm test` checks this.** It fails if a new screen brings its own colors (`test/look.test.js`).
 - **Tidied up by Chris:** the see-through panel color is now `var(--panel-clear)`, and the orange highlight is `var(--highlight)` with `var(--select-edge)` around it. Every screen shares them, and Watch Together uses them too.
@@ -100,7 +101,18 @@ Built December 29, 2026. Press W, type your name, and it's on. See what the othe
 | Quick reactions, like a laugh or a wow, on one key | `public/reactions.js`, `public/reactions.css` | Elijah, done and connected |
 | Trying it between two homes | It connects. What is left to try is on the [card](https://github.com/johngottikarate/oldschool-ui/issues/2) | Both |
 | GIF search | `lib/gifs.js`, `public/gifs.js` | Elijah, done |
+| Friends list | `public/friends.js` | Chris, done |
 | "Elijah is typing" | `public/together.js` | Free, on [the to-do list](https://github.com/johngottikarate/oldschool-ui/issues/14) |
+
+**Friends.** Everyone starts with an empty list, also the two of us, so we have to add each other once. Press W, then A to add whoever is there. They get a request and say yes or no. Until both said yes, the other TV only shows a name: no channel, no Join, no messages and no direct connection.
+
+- **How:** each TV puts who it added, and when, in its file in `.together`. If both added each other, they're friends. The list itself is saved on each PC, in the browser's storage.
+- **How long you've been friends** counts from the second yes, so both TVs show the same. Removing someone and adding them again starts over.
+- **Removing** ends it on both TVs. If the other TV is off, it finds out when it's back on.
+- **Only people with the shared folder can be found,** and only while their TV is on.
+- **Not secret from the folder:** once you have a friend, what you watch is in your file in the shared folder. The app hides it from others, but someone with the folder could open the file.
+- **Both TVs need this version.** An older one doesn't know about friends and can't answer a request.
+- **Tested** with two copies on one PC: adding, yes, no, taking back, removing, restarting, and at 640x480. Not tried between our two homes.
 
 **The sound and reactions.** R opens the row, Left and Right pick, and R or Enter sends. A reaction travels as a normal message like `:laugh:`, and shows on the screen instead of in the chat. One that takes over 2 minutes to arrive is skipped. If a message comes in at the same moment, it goes above the bar. Nobody has listened to how the sounds come across yet.
 
@@ -314,6 +326,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `lib/cloud.js` | Finds the shared Google Drive folder and reads it in the background |
 | `lib/together.js`, `public/together.js` | Watching together: finding each other through the shared folder, then the direct connection |
 | `public/reactions.js`, `public/reactions.css`, `public/sounds.js` | Quick reactions and chat sounds |
+| `public/friends.js` | The friends list: who added who, and since when |
 | `lib/gifs.js`, `public/gifs.js` | GIF search in the chat |
 | `lib/net.js` | Is this PC online? |
 | `lib/links.js` | Checks that web links to mp4s still work |

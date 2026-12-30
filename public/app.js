@@ -636,7 +636,7 @@ function whoLine() {
   const asks = !p && together.everyone().find((x) => friends.status(x.id) === 'asks');
   if (asks) return `<button type="button" tabindex="-1" class="who-line" data-open="together">${esc(asks.name)} wants to be friends</button>`;
   if (!p) return '';
-  return `<button type="button" tabindex="-1" class="who-line" data-open="together">${esc(p.name)} ${isWith(p) ? 'is watching with you' : `is watching ${esc(place(p.watching))}`}</button>`;
+  return `<button type="button" tabindex="-1" class="who-line" data-open="together">${esc(p.name)} ${isWith(p) ? 'is watching with you' : p.watching ? `is watching ${esc(place(p.watching))}` : 'is on'}</button>`;
 }
 function stopFollowing() {
   if (!following || matching) return;
@@ -689,7 +689,7 @@ function othersChanged() {
   const people = together.others();
   for (const p of people) {
     const before = seen.get(p.id);
-    if (!before) toast(news.some((n) => n.id === p.id) ? `You and ${p.name} are friends now. Press W` : `${p.name} is watching ${place(p.watching)}. Press W`, 5000);
+    if (!before) toast(news.some((n) => n.id === p.id) ? `You and ${p.name} are friends now. Press W` : `${p.name} is ${p.watching ? `watching ${place(p.watching)}` : 'on'}. Press W`, 5000);
     else if (p.following === together.me && before.following !== together.me) toast(`${p.name} joined you. Press W to talk`, 5000);
     if (following === p.id && before && !sameThing(before.watching, p.watching) && !match(p)) { following = null; setTimeout(shareState); }
   }
@@ -754,7 +754,7 @@ function drawTogether() {
   const action = (what, id, label, main) => row(`data-friend="${what}" data-id="${esc(id)}"`, label, main);
   const card = (name, about, rest) => `<div class="person"><div class="name"><b>${esc(name)}</b> ${about}</div>${rest}</div>`;
   const pair = (...rows) => `<div class="pair">${rows.join('')}</div>`;
-  const end = (id) => (ending === id ? pair(action('end', id, 'Remove?', true), action('keep', id, 'Keep')) : action('end', id, 'Remove'));
+  const end = (id) => (ending === id ? pair(action('end', id, 'Remove?', true), action('keep', id, 'Keep')) : action('end', id, 'Remove friend'));
   const since = (id) => {
     const f = mine.find((x) => x.id === id);
     return f?.since ? `<div class="small" title="Since ${esc(new Date(f.since).toLocaleString())}">Friends for ${howLong(f.since)}</div>` : '';
@@ -766,13 +766,13 @@ function drawTogether() {
   paint(whoEl, !settings.name
     ? `${TITLE}<p>What is your name?</p><p class="small">Everyone with the shared Oldschool TV folder can see your name and add you. Once you are friends, they see what you watch, and your two PCs connect directly. For that they learn each other's internet address, with help from a Google server.</p>`
     : [TITLE,
-      ...asks.map((p, i) => card(p.name, 'wants to be friends', pair(action('add', p.id, `Accept${i ? '' : ' (A)'}`, true), action('no', p.id, 'No')))),
-      ...people.map((p) => card(p.name, isWith(p) ? 'is watching with you' : 'is watching', [
-        `<div class="cell goes-on"><span>${esc(place(p.watching))}</span></div>`,
+      ...asks.map((p, i) => card(p.name, 'wants to be friends', pair(action('add', p.id, `Yes${i ? '' : ' (A)'}`, true), action('no', p.id, 'No')))),
+      ...people.map((p) => card(p.name, isWith(p) ? 'is watching with you' : p.watching ? 'is watching' : 'is on', [
+        p.watching ? `<div class="cell goes-on"><span>${esc(place(p.watching))}</span></div>` : '',
         p.watching ? `<div class="small">${esc([p.watching.show, p.watching.title].filter(Boolean).join(': '))}</div>` : '',
         since(p.id),
         `<div class="small">${p.direct ? 'Connected' : 'Connecting. Until then, messages take longer.'}</div>`,
-        isWith(p) && following !== p.id ? '' : row(`data-join="${esc(p.id)}"`, `${following === p.id ? 'Leave' : 'Join'} (J)`, true),
+        !p.watching || (isWith(p) && following !== p.id) ? '' : row(`data-join="${esc(p.id)}"`, `${following === p.id ? 'Leave' : 'Join'} (J)`, true),
         end(p.id),
       ].join(''))),
       people.length || asks.length ? '' : `<p class="small">${none}</p>`,
