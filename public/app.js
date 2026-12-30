@@ -9,6 +9,7 @@ import { createFriends, howLong } from './friends.js';
 import { createPeopleScreen } from './people.js';
 import { MAX_NAME } from './names.js';
 import { NAME } from './brand.js';
+import { genreName, genreOf, genresOf } from './genres.js';
 import { createPictures, isPhoto, pictureOf, readPicture } from './pictures.js';
 import { createCopies, createCounter, createProfile } from './profiles.js';
 import { createProfileScreen } from './profile-screen.js';
@@ -26,7 +27,6 @@ const HALF_HOUR = 1800;
 const WINDOW = 3 * HALF_HOUR; // the guide shows 90 minutes at a time...
 const ROWS = 5; //              ...and five channels
 const PALETTE = ['#ff8a1f', '#5aa9ff', '#4fc36b', '#e2483d', '#ffd23f', '#c86bff', '#35c9c0'];
-const CATEGORIES = ['all', 'movies', 'kids', 'music', 'news', 'variety'];
 
 document.title = NAME; // also the name of the window
 const saved = JSON.parse(localStorage.getItem('oldschool-tv') ?? '{}');
@@ -41,7 +41,7 @@ let current = null; //  the station we are tuned to
 let previous = null; // number of the channel before it, for PREV
 let playing = null; //  { episode, start, end, live } being shown
 let screen = 'startup';
-const guide = { from: 0, station: null, airing: null, top: 0, category: 'all' };
+const guide = { from: 0, station: null, airing: null, top: 0, category: 'all', menu: null }; // menu: the row picked in the list of genres, or null when it's closed
 let details = null; //  { station, airing, item, times, pick }; pick is the row in All Episodes
 let bannerIcon = 0;
 
@@ -310,7 +310,7 @@ function showBanner(full) {
 
 // ---- guide -----------------------------------------------------------------
 
-const listed = () => (guide.category === 'all' ? stations : stations.filter((s) => s.category === guide.category));
+const listed = () => (guide.category === 'all' ? stations : stations.filter((s) => genreOf(s) === guide.category));
 const earliest = () => Math.floor(now() / HALF_HOUR) * HALF_HOUR;
 
 function focusGuide(station, time) {
@@ -328,9 +328,17 @@ function openGuide() {
   show('guide');
   drawGuide();
 }
-function setCategory(category) {
-  if (category !== 'all' && !stations.some((s) => s.category === category)) return toast('No stations in this category');
-  guide.category = category;
+/** The list of genres: opens it, on any screen, or closes it. */
+function toggleGenres() {
+  const open = screen === 'guide' && guide.menu !== null;
+  if (screen !== 'guide') openGuide();
+  guide.menu = open ? null : Math.max(0, genresOf(stations).findIndex((g) => g.id === guide.category));
+  drawGuide();
+}
+function setGenre(genre) {
+  guide.menu = null;
+  if (!genre) return drawGuide();
+  guide.category = genre.id;
   guide.top = 0;
   focusGuide(listed().includes(guide.station) ? guide.station : listed()[0], Math.max(now(), guide.from));
   drawGuide();
@@ -380,7 +388,8 @@ function iconRow(open) {
   const asks = settings.name ? together.people().filter((p) => friends.status(p.id) === 'asks').length : 0;
   const size = `<button type="button" tabindex="-1" data-size title="Screen size: ${sizeOf(settings.size).name}" aria-label="Screen size">${icons.size}</button>`;
   const star = `<button type="button" tabindex="-1" data-open="favorites" title="Favorites, ratings and reviews (U)" aria-label="Favorites, ratings and reviews" class="${open === 'favorites' ? 'on' : ''}">${icons.rate}</button>`;
-  return `${CATEGORIES.map((c) => `${c === 'kids' ? size : c === 'music' ? star : ''}<button type="button" tabindex="-1" data-category="${c}" title="${c}" aria-label="${c}" class="${c === open ? 'on' : ''} ${c === 'all' || stations.some((s) => s.category === c) ? '' : 'none'}">${icons[c]}</button>`).join('')}
+  const genre = `<button type="button" tabindex="-1" data-open="genres" title="Genres (C)" class="genre ${open === 'guide' ? 'on' : ''}">${icons[guide.category] ?? icons.variety}<span>${esc(genreName(guide.category))}</span></button>`;
+  return `${genre}${size}${star}
     <button type="button" tabindex="-1" data-open="friends" title="Friends (A)" aria-label="Friends" class="${open === 'friends' ? 'on' : ''}">${icons.together}${asks ? `<b class="count">${asks}</b>` : ''}</button><button type="button" tabindex="-1" data-open="settings" title="Settings" aria-label="Settings">${icons.settings}</button>`;
 }
 function drawGuide() {
@@ -415,7 +424,7 @@ function drawGuide() {
   const marker = 13.2 + 0.464 * at(now());
   paint(guideEl, `
     <div class="status">${station ? logo(station) : ''}
-      <span class="list">${guide.category === 'all' ? 'All Channels' : guide.category[0].toUpperCase() + guide.category.slice(1)}</span>
+      <span class="list">${esc(genreName(guide.category))}</span>
       <span class="date">${weekday(now())}</span><span class="clock">${clock(now())}</span>
       <span class="station">${station ? `${esc(station.name)} ${station.number}` : ''}</span><span class="slot">${airing ? `${clock(airing.start)} to ${clock(airing.end)}` : ''}</span></div>
     <div class="about"><p>${e ? `${esc(e.show)}. [${esc(e.rating ?? 'No Rating')}] ${esc(about(e).slice(e.show.length + 2))}` : 'Nothing is scheduled on this station.'}</p></div>
@@ -423,7 +432,9 @@ function drawGuide() {
     <div class="rows">${rows.join('')}</div>
     <div class="mode">${internet.mode === 'offline' ? 'Offline mode: only videos on this PC' : whoLine()}</div>
     ${marker > 59.6 || now() < from ? '' : `<i class="now top" style="left:${marker.toFixed(1)}rem"></i><i class="now bottom" style="left:${marker.toFixed(1)}rem"></i>`}
-    <div class="icons">${iconRow(guide.category)}</div>`);
+    <div class="icons">${iconRow('guide')}</div>
+    ${guide.menu === null ? '' : `<div class="genres" role="menu" aria-label="Genres">${genresOf(stations).map((g, i) => `<button type="button" tabindex="-1" role="menuitem" class="cell ${i === guide.menu ? 'on' : ''}" data-genre="${i}">${icons[g.id] ?? icons.variety}<span>${esc(g.name)}</span><em>${g.count}</em></button>`).join('')}</div>`}`);
+  guideEl.querySelector('.genres .on')?.scrollIntoView({ block: 'nearest' });
 }
 
 // ---- program details -------------------------------------------------------
@@ -1011,6 +1022,16 @@ function press(key) {
   if (reactions.press(key)) return;
   if (screen === 'profile' && profileScreen.press(key)) return;
 
+  if (key === 'category') return toggleGenres();
+  if (screen === 'guide' && guide.menu !== null) {
+    const all = genresOf(stations);
+    const step = { up: -1, down: 1 }[key];
+    if (step) { guide.menu = (guide.menu + step + all.length) % all.length; return drawGuide(); }
+    if (key === 'select') return setGenre(all[guide.menu]);
+    if (key) setGenre(null); // anything else closes it
+    if (['exit', 'left', 'right', 'page-up', 'page-down'].includes(key)) return;
+  }
+
   if (key === 'episodes') return openEpisodes(screen === 'guide' ? guide.station : screen === 'details' ? details.station : current);
   if (/^\d$/.test(key) && screen === 'friends') return;
   if (/^\d$/.test(key)) return screen === 'details' ? menuSelect(Number(key)) : digit(key);
@@ -1081,10 +1102,6 @@ function press(key) {
     if (key === 'select') return guideSelect();
     if (key === 'info' && guide.airing) return openDetails(guide.station, guide.airing);
     if (key === 'exit') return show('tv');
-    if (key === 'category') {
-      const open = CATEGORIES.filter((c) => c === 'all' || stations.some((s) => s.category === c));
-      return setCategory(open[(open.indexOf(guide.category) + 1) % open.length]);
-    }
   } else if (screen === 'details' && details.pick != null) {
     const step = { up: -1, down: 1, 'page-up': -LIST_ROWS, 'page-down': LIST_ROWS }[key];
     if (step) return pickMove(step);
@@ -1119,6 +1136,11 @@ tv.addEventListener('click', (e) => {
   if (e.target.closest('#profile') && !e.target.closest('.icons')) return; // it takes its own clicks
   const hit = (name) => e.target.closest(`[data-${name}]`)?.getAttribute(`data-${name}`);
   const station = (n) => stations.find((s) => s.number === Number(n));
+  if (hit('open') === 'genres') return toggleGenres();
+  if (screen === 'guide' && guide.menu !== null) { // a click next to the list only closes it
+    setGenre(genresOf(stations)[hit('genre') ?? -1]);
+    if (!e.target.closest('.icons')) return;
+  }
   if (hit('action')) { bannerIcon = Number(hit('action')); return ACTIONS[bannerIcon][2](); }
   if (hit('pick')) return watch(details.station, details.station.episodes[hit('pick')]);
   if (hit('setting')) return changeSetting(Number(hit('setting')));
@@ -1133,13 +1155,17 @@ tv.addEventListener('click', (e) => {
   if (hit('open')) return hit('open') === 'together' ? openTogether() : openSettings();
   if (hit('close')) return closeTogether();
   if (e.target.closest('#together')) return;
-  if (hit('category')) { if (screen !== 'guide') openGuide(); return setCategory(hit('category')); }
   if (e.target.closest('#friends')) return friendsScreen.click(e.target);
   if (hit('tune')) { show('tv'); return tune(station(hit('tune'))); }
   if (hit('channel')) { pointAt(e.target.closest('[data-channel]'), e.clientX); return guideSelect(); }
   if (e.target.closest('#picture')) return screen === 'tv' ? press('info') : show('tv');
 });
 guideEl.addEventListener('mousemove', (e) => {
+  if (guide.menu !== null) {
+    const row = e.target.closest('[data-genre]')?.dataset.genre;
+    if (row && Number(row) !== guide.menu) { guide.menu = Number(row); drawGuide(); }
+    return;
+  }
   const cell = e.target.closest('[data-channel]');
   if (!cell) return;
   pointAt(cell, e.clientX);
@@ -1154,7 +1180,7 @@ guideEl.addEventListener('contextmenu', (e) => {
 });
 tv.addEventListener('wheel', (e) => {
   if (!e.deltaY) return;
-  if (screen === 'guide') guideMove(0, Math.sign(e.deltaY));
+  if (screen === 'guide' && guide.menu === null) guideMove(0, Math.sign(e.deltaY));
   if (screen === 'details' && details.pick != null) pickMove(Math.sign(e.deltaY));
   if (screen === 'settings' && sizing) sizeMove(Math.sign(e.deltaY));
 }, { passive: true });
@@ -1227,7 +1253,8 @@ async function loadLineup() {
     if (picked) details.pick = Math.max(0, details.station.episodes.findIndex((x) => x.id === picked));
     if (details.station.episodes.length) drawDetails(); else show('tv');
   }
-  if (!stations.some((s) => s.category === guide.category)) guide.category = 'all';
+  if (!stations.some((s) => genreOf(s) === guide.category)) guide.category = 'all';
+  if (guide.menu !== null) guide.menu = Math.min(guide.menu, genresOf(stations).length - 1);
   if (screen === 'settings') drawSettings();
   if (screen === 'guide') { focusGuide(stations.find((s) => s.number === guide.station?.number) ?? current, guideTime()); drawGuide(); }
 }

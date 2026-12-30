@@ -174,7 +174,7 @@ New files show up within 30 seconds, without a restart. Show, season, episode an
 }
 ```
 
-- `category`: `movies`, `sports`, `kids`, `comedy`, `music`, `news` or `variety`. These are the icons along the bottom of the guide, except `sports` and `comedy`: their spots are now the [screen size](#screen-size) button and the star for favorites and reviews, so a sports station is only under All Channels.
+- `category`: `movies`, `sports`, `kids`, `comedy`, `music`, `news` or `variety`. This is the genre in the guide's menu, on C. You can also make up your own, like `nature`: it's in the menu as soon as a channel has it.
 - `order`: `shuffle` or `sequential`.
 
 ### Stations that stream from the web
@@ -224,7 +224,7 @@ Click the picture to see what's on, with its description and the icons for the g
 | G | Open the guide | Close the guide |
 | I | Show or hide the description | Program details |
 | E | All episodes on this station | All episodes on that station |
-| C | | Next category |
+| C | Open the guide with the genres | Genres |
 | Esc | Hide the banner | Back to TV |
 
 Anywhere: P previous channel, M mute, + and - volume, F full screen, V picture format, Z screen size, W watch together, J join, A friends, U your profile, Y rate and review, H favorite, R reactions, S old TV look, T settings, O power off.
