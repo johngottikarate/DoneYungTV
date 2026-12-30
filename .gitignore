@@ -9,3 +9,8 @@ Thumbs.db
 
 # Synopses fetched from TVmaze
 .cache/
+
+# The .exe for a friend has the link to our shared folder in it. This repo is public.
+dist/
+*.exe
+installed.json

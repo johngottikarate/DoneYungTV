@@ -507,6 +507,10 @@ const FORMATS = { fit: 'Original', fill: 'Zoom', stretch: 'Stretch' };
 let choice = 0;
 let sizing = null; // { pick, back } while the list of screen sizes is open, on the Settings screen
 let lastStartup = null;
+/** For a TV that came as an .exe: the way into our shared folder, one step at a time. */
+const invitation = () => (cloud.drive
+  ? 'You\'re invited to our shared shows. Google Drive is on, so one thing is left.</p><p>1. Press Enter. The shared folder opens in your browser.</p><p>2. Does Google say you need access? Click Request access, and wait for the yes in your email.</p><p>3. Click the name Oldschool TV at the top, then Organize, Add shortcut, My Drive.</p><p>The shows then turn up here by themselves.'
+  : 'You\'re invited to our shared shows. They come through Google Drive, which is free.</p><p>1. Press Enter. The Google Drive page opens in your browser. Install it, and sign in with your own Google account.</p><p>2. Come back here for the last step.</p><p>You can watch TV and add your own shows in the meantime.');
 const SETTINGS = [
   ['Internet', () => (internet.chosen ? 'Offline' : 'Automatic'), async () => {
     internet = { ...internet, chosen: !internet.chosen };
@@ -518,6 +522,7 @@ const SETTINGS = [
     : 'The TV uses the internet when there is some. Without it, offline mode turns itself on, and back off when the internet returns.')],
   ['Shared cloud', () => (internet.mode === 'offline' ? 'Offline' : cloud.found ? 'On' : 'Not set up'), async () => { await order('/api/cloud'); await loadLineup(); if (screen === 'settings') drawSettings(); }, () => (cloud.found
     ? `${cloud.videos} video${cloud.videos === 1 ? '' : 's'}${cloud.reading ? `, reading ${cloud.reading} more` : ''}. Drop mp4s in the "Oldschool TV" folder on your desktop, inside a channel folder like "101 Cartoons". They show up on everyone\'s TV.`
+    : cloud.invited ? invitation()
     : cloud.drive ? 'Google Drive is on, but has no "Oldschool TV" folder. If someone shared one with you, open Google Drive on the web and add a shortcut to it. If not, press Enter to make it, then share it.'
       : 'Share channels through a free Google Drive folder. They stream, so they don\'t fill this PC. The steps are in HANDOFF.md.')],
   ['Picture', () => FORMATS[settings.format], () => openSettings(PICTURE), () => 'Picture shape, fitting a CRT or another screen, and the old TV look.'],
@@ -1187,6 +1192,13 @@ async function leaveStartup() {
   await loadLineup();
   if (current) show('tv'); // "Check again" in Settings: the TV was on all along
   else { screen = 'off'; power(); }
+  if (cloud.invited && !cloud.found && !settings.invited) { // the first time only
+    settings.invited = true;
+    save();
+    openSettings();
+    choice = SETTINGS.findIndex(([label]) => label === 'Shared cloud');
+    drawSettings();
+  }
   leaving = false;
 }
 connect({

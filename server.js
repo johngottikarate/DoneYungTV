@@ -13,12 +13,14 @@ import { createNet } from './lib/net.js';
 import { createStartup } from './lib/startup.js';
 import { createTogether } from './lib/together.js';
 import { createPeople } from './lib/people.js';
-import { folderOnce, shortcutOnce } from './lib/shortcut.js';
+import { GET_DRIVE, makeShows, openInBrowser, readInstalled } from './lib/installed.js';
+import { folderOnce, shortcutOnce, showsOnce } from './lib/shortcut.js';
 import { update } from './lib/update.js';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const PUBLIC = join(HERE, 'public');
-const MEDIA = process.env.MEDIA_DIR || join(HERE, 'media');
+const installed = readInstalled(HERE); // set if this TV came as an .exe
+const MEDIA = process.env.MEDIA_DIR || installed?.shows || join(HERE, 'media');
 const STATIONS = join(HERE, 'stations');
 const CACHE = join(HERE, '.cache');
 let port = Number(process.env.PORT || 4206);
@@ -64,7 +66,7 @@ let lastWarnings = '';
 
 async function scan() {
   if (net.online === null && !settings.offline) await net.check();
-  const result = await scanMedia(MEDIA, STATIONS, isOffline() ? [] : await cloud.scan());
+  const result = await scanMedia(MEDIA, STATIONS, isOffline() ? [] : await cloud.scan(), { anyName: Boolean(installed) });
   files = result.files;
   const text = result.warnings.join('\n');
   if (text && text !== lastWarnings) console.warn(text);
@@ -80,7 +82,7 @@ async function lineup() {
   const stations = offline
     ? result.stations.map(onThisPc).filter((s, i) => s.episodes.length || !result.stations[i].episodes.length)
     : await live.watchable(await links.working(result.stations)); // leaves out dead links and YouTube channels that are offline
-  return { stations, warnings: result.warnings, mode: offline ? 'offline' : 'online', chosen: settings.offline, cloud: cloud.status };
+  return { stations, warnings: result.warnings, mode: offline ? 'offline' : 'online', chosen: settings.offline, cloud: { ...cloud.status, invited: Boolean(installed?.invite) } };
 }
 scan.lineup = lineup;
 
@@ -90,6 +92,18 @@ const pages = new Set();
 const tell = (event, data) => { for (const page of pages) page.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`); };
 
 const desktop = started && process.platform === 'win32' && process.env.TV_SHORTCUT !== 'off';
+
+if (installed) await makeShows(MEDIA).then(() => desktop && showsOnce(HERE, MEDIA)).catch((err) => console.error(err.message));
+
+/** Someone with an invite is still getting into the shared folder: notice by ourselves when they are. */
+async function waitForFolder() {
+  if (!installed?.invite || cloud.folder || isOffline()) return;
+  await cloud.scan();
+  if (!cloud.folder) return;
+  if (desktop) await folderOnce(HERE, cloud.folder).catch(() => {});
+  tell('lineup', {});
+}
+setInterval(waitForFolder, 10000).unref();
 
 const startup = createStartup({
   settings, net, live, links, scan, cloud,
@@ -148,7 +162,11 @@ const ORDERS = {
   // Looks for the shared folder now, and makes it if there is a Google Drive without one.
   '/api/cloud': async () => {
     if (isOffline()) return;
-    await makeFolder();
+    // With an invite there is a folder already, so never make a second one: show the way in.
+    if (installed?.invite) {
+      await cloud.scan();
+      if (!cloud.folder) openInBrowser(cloud.status.drive ? installed.invite : GET_DRIVE);
+    } else await makeFolder();
     await cloud.scan();
     if (desktop && cloud.folder) await folderOnce(HERE, cloud.folder).catch(() => {});
   },
