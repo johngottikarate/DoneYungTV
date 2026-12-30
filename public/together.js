@@ -1,0 +1,195 @@
+// Watching together: who else is on, what they watch, and a chat.
+//
+// The TVs find each other through small files in our shared folder (lib/together.js), which can take
+// a minute. Those files carry a WebRTC offer and answer, and with that the two browsers connect
+// directly. From then on everything goes straight from one PC to the other. If a home network
+// doesn't allow that, messages keep going through the shared folder: slower, but they arrive.
+
+const HELPERS = [{ urls: 'stun:stun.l.google.com:19302' }]; // only tells a PC its own internet address
+const POLL = 3000;
+const GIVE_UP = 4 * 60e3; // the shared folder is slow, so give an offer time to be answered
+const KEEP = 10 * 60e3; //   how long a message waits in the shared folder
+export const MAX_TEXT = 300;
+
+const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
+/** Only what we expect, in the sizes we expect. This comes from another PC. */
+function cleanState(s) {
+  const w = s?.watching;
+  return {
+    name: text(s?.name, 20) || 'Someone',
+    following: text(s?.following, 40) || null,
+    watching: w && Number.isFinite(w.channel) && Number.isFinite(w.start)
+      ? { channel: w.channel, start: w.start, live: Boolean(w.live), episode: text(w.episode, 80), station: text(w.station, 60), show: text(w.show, 100), title: text(w.title, 100) }
+      : null,
+  };
+}
+
+/**
+ * `state()` gives { name, following, watching } for this TV, or null while it isn't taking part.
+ * `changed()` is called when something about the others changed, `message(note)` for each message.
+ */
+export function createTogether({ state, changed, message }) {
+  const page = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`; // this visit to the page
+  let me = null; //          this PC's id
+  let status = 'off'; //     off, busy (another window has it), no-folder, or on
+  let polling = false;
+  let told = '';
+  const files = new Map(); // id -> what the shared folder says about them
+  const links = new Map(); // id -> our direct connection, or the attempt at one
+  const answered = new Map(); // id -> the newest offer we answered
+  const waiting = []; //     messages for whoever is not connected directly
+  const got = new Set(); //  ids of messages we have shown
+
+  const others = () => [...new Set([...files.keys(), ...[...links].filter(([, l]) => l.open).map(([id]) => id)])].map((id) => {
+    const link = links.get(id);
+    return { id, direct: Boolean(link?.open), ...cleanState((link?.open && link.state) || files.get(id)) };
+  });
+  function check() {
+    const text = JSON.stringify([status, others()]);
+    if (text !== told) { told = text; changed(); }
+  }
+
+  // ---- the direct connection ----
+
+  const send = (link, data) => { try { link.dc.send(JSON.stringify(data)); return true; } catch { return false; } };
+  function receive(from, note) {
+    const id = text(note?.id, 60);
+    if (!id || got.has(id) || !text(note.text, MAX_TEXT).trim()) return;
+    got.add(id);
+    message({ from, name: others().find((p) => p.id === from)?.name ?? 'Someone', text: text(note.text, MAX_TEXT) });
+  }
+  function drop(link) {
+    if (links.get(link.id) === link) links.delete(link.id);
+    link.open = false;
+    link.pc.close();
+    check();
+  }
+  function newLink(peer, n) {
+    const old = links.get(peer.id);
+    if (old) drop(old);
+    const pc = new RTCPeerConnection({ iceServers: HELPERS });
+    const link = { id: peer.id, page: peer.page, n, pc, dc: null, open: false, local: null, remote: null, since: Date.now(), state: null };
+    links.set(peer.id, link);
+    pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' && link.open) drop(link); };
+    return link;
+  }
+  function wire(link, dc) {
+    link.dc = dc;
+    dc.onopen = () => {
+      link.open = true;
+      link.local = null;
+      send(link, { state: state() });
+      for (const note of waiting) send(link, { note });
+      check();
+    };
+    dc.onclose = () => drop(link);
+    dc.onmessage = (e) => {
+      if (typeof e.data !== 'string' || e.data.length > 5000) return;
+      let data;
+      try { data = JSON.parse(e.data); } catch { return; }
+      if (data?.state) { link.state = data.state; check(); }
+      if (data?.note) receive(link.id, data.note);
+    };
+  }
+  /** Our side of the connection as one piece of text, with every address we can be reached at. */
+  async function describe(link, description) {
+    const { pc } = link;
+    await pc.setLocalDescription(description);
+    await new Promise((done) => {
+      const see = () => { if (pc.iceGatheringState === 'complete') done(); };
+      pc.addEventListener('icegatheringstatechange', see);
+      setTimeout(done, 5000);
+      see();
+    });
+    link.local = { type: pc.localDescription.type, sdp: pc.localDescription.sdp, n: link.n };
+    poll();
+  }
+  async function accept(link, { type, sdp }) {
+    link.remote = sdp;
+    await link.pc.setRemoteDescription({ type, sdp });
+  }
+  /**
+   * One side knows the other's addresses long before it's the other way around, and browsers stop
+   * knocking after some seconds. A home router only lets the other in while we knock, so keep at it.
+   */
+  function knock(link) {
+    for (const line of link.remote.split(/\r?\n/)) {
+      if (line.startsWith('a=candidate:')) link.pc.addIceCandidate({ candidate: line.slice(2), sdpMLineIndex: 0 }).catch(() => {});
+    }
+  }
+  async function connect(peer) {
+    let link = links.get(peer.id);
+    if (link?.open || !peer.page || typeof RTCPeerConnection === 'undefined') return;
+    if (link && link.page !== peer.page) { drop(link); link = null; } // they opened the TV again
+    const theirs = peer.links?.[page];
+    if (me < peer.id) { // one of the two makes the offer: the one whose id comes first
+      if (!link || Date.now() - link.since > GIVE_UP) {
+        link = newLink(peer, Date.now());
+        wire(link, link.pc.createDataChannel('tv'));
+        await describe(link, await link.pc.createOffer());
+      } else if (theirs?.type === 'answer' && theirs.n === link.n && !link.remote) await accept(link, theirs);
+      else if (link.remote) knock(link);
+    } else if (theirs?.type === 'offer' && theirs.n > (answered.get(peer.id) ?? 0)) {
+      answered.set(peer.id, theirs.n);
+      link = newLink(peer, theirs.n);
+      link.pc.ondatachannel = (e) => wire(link, e.channel);
+      await accept(link, theirs);
+      await describe(link, await link.pc.createAnswer());
+    } else if (link?.remote) knock(link);
+  }
+
+  // ---- the shared folder ----
+
+  const post = (body) => fetch('/api/together', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
+  function stop() {
+    if (status === 'off') return;
+    status = 'off';
+    navigator.sendBeacon('/api/together', new Blob([JSON.stringify({ page, state: null })], { type: 'application/json' }));
+    for (const link of [...links.values()]) drop(link);
+    files.clear();
+    waiting.length = 0;
+    check();
+  }
+  async function poll() {
+    if (polling) return;
+    const mine = state();
+    if (!mine) return stop();
+    polling = true;
+    try {
+      while (waiting.length && Date.now() - waiting[0].at > KEEP) waiting.shift();
+      const offers = Object.fromEntries([...links.values()].filter((l) => l.local).map((l) => [l.page, l.local]));
+      const answer = await post({ page, state: { ...mine, page, links: offers, notes: waiting } });
+      if (!state()) return;
+      status = answer.status;
+      me = answer.id ?? me;
+      files.clear();
+      for (const peer of answer.peers ?? []) {
+        files.set(peer.id, peer);
+        connect(peer).catch(() => { const link = links.get(peer.id); if (link && !link.open) drop(link); });
+      }
+      check();
+      for (const peer of files.values()) if (Array.isArray(peer.notes)) for (const note of peer.notes.slice(-30)) receive(peer.id, note);
+    } catch { /* our own server is restarting: try again in a moment */ } finally { polling = false; }
+  }
+
+  setInterval(poll, POLL);
+  addEventListener('pagehide', stop);
+
+  return {
+    get me() { return me; },
+    get status() { return status; },
+    others,
+    /** Call when this TV's state changed. */
+    tell() {
+      const mine = state();
+      if (mine) for (const link of links.values()) if (link.open) send(link, { state: mine });
+      poll();
+    },
+    say(words) {
+      const note = { id: `${page}-${Math.random().toString(36).slice(2)}`, at: Date.now(), text: words.slice(0, MAX_TEXT) };
+      const everyone = others();
+      const missed = everyone.filter((p) => !(p.direct && send(links.get(p.id), { note })));
+      if (missed.length || !everyone.length) { waiting.push(note); if (waiting.length > 30) waiting.shift(); poll(); }
+    },
+  };
+}
