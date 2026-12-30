@@ -80,11 +80,25 @@ Started December 29, 2026, on the branch `watch-together`. See what the other pe
 | The direct connection | `public/together.js` | Chris, written, being tested |
 | Who's watching, Join, and the chat panel | `public/app.js`, `public/index.html`, `public/style.css` | Chris, in progress |
 | Trying it between two homes | Needs both of us with the TV on | Both |
-| A sound when a message comes in, with an off switch | A new `public/sounds.js`, using Web Audio | Free, Elijah? |
-| Quick reactions, like a laugh or a wow, on one key | A new `public/reactions.js`. Nothing may cover a YouTube player | Free, Elijah? |
+| A sound when a message comes in, with an off switch | `public/sounds.js` | Elijah, built on `sounds-and-reactions`, ready to connect |
+| Quick reactions, like a laugh or a wow, on one key | `public/reactions.js`, `public/reactions.css` | Elijah, built on `sounds-and-reactions`, ready to connect |
 | "Elijah is typing" | `public/together.js` | Free, but wait until this is in `main` |
 
 Elijah: the free parts are yours if you want them. Start the new files on a branch of your own, and leave the files marked Chris alone until this is in `main`, so we don't build it twice again. If you'd rather do one of Chris's parts, say so first.
+
+**Chris: connecting the sound and reactions.** They're on the branch `sounds-and-reactions`, which starts from your `watch-together` and touches none of your files. Merge it into yours when it suits you, then:
+
+1. In `public/index.html`, add `<link rel="stylesheet" href="reactions.css">` after `style.css`.
+2. In `public/app.js`, import `createReactions` from `./reactions.js`, and `SOUND_SETTING` and `playSound` from `./sounds.js`.
+3. Make them once, after `together`: `const reactions = createReactions(tv, { send: (words) => together.say(words), ready: () => together.others().length > 0 });`
+4. In your `message(note)`: `const reaction = reactions.incoming(note);`, then `playSound(reaction ? 'reaction' : 'message', { volume: settings.volume, muted: video.muted });`. If `reaction` is true it's already on screen, so skip the chat line.
+5. In `press(key)`, right after `fitYouTube()`: `if (reactions.press(key)) return;`
+6. Add `r: 'react'` to `KEYS`, `SOUND_SETTING` to `SETTINGS`, and R to the keys in the README. Keys typed in the chat box shouldn't reach `press()`, or an "r" opens the reactions.
+
+R opens the row, Left and Right pick, R or Enter sends. A reaction is sent as a normal message like `:laugh:`, so `public/together.js` needs no change. On YouTube channels the picture moves up, so nothing covers the player. Tried in a copy connected this way, with pretend messages: at 1280x720 and 640x480, in CRT mode, on channels 752 and 754. Not tried yet: between two real PCs, or how the sounds come across to the ear.
+
+**The look:** Elijah expects the chat to have the same textures as the guide. For a full-screen panel, add it to the `#guide, #details, #settings, #startup` rules in `public/style.css` and it gets the same blue swirl.
+
 ### 3. Reminders
 
 Pick a later program in the guide and get "Your show is starting" when it's time, with a button to switch. The old box did this.
