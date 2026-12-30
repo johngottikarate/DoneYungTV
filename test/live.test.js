@@ -49,3 +49,39 @@ test('hides offline channels, and brings them back', async () => {
   time += 60 * 60e3; // old news: waits for a fresh check
   assert.deepEqual(await numbers(), [1, 4]);
 });
+
+test('a channel stays through one bad check, and hides after two in a row', async () => {
+  let answer = page('OK', true);
+  let time = 0;
+  const logged = [];
+  const fetch = async () => { if (!answer) throw new Error('timed out'); return { ok: true, text: async () => answer }; };
+  const check = createLiveCheck({ fetch, log: (line) => logged.push(line), now: () => time });
+  const all = [station(2, { youtube: 'aaa' })];
+  /** What the guide shows once a check that is due by now has finished. */
+  const shown = async (seconds) => {
+    time += seconds * 1000;
+    await check.watchable(all);
+    await new Promise((done) => setTimeout(done, 5));
+    return (await check.watchable(all)).length === 1;
+  };
+  assert.equal(await shown(0), true);
+
+  for (const bad of [null, page('LIVE_STREAM_OFFLINE', true)]) { // no answer, or "offline"
+    answer = bad;
+    assert.equal(await shown(150), true, 'one bad check');
+    answer = page('OK', true);
+    assert.equal(await shown(30), true, 'it was a hiccup');
+    answer = bad;
+    assert.equal(await shown(150), true, 'the count started over');
+    assert.equal(await shown(10), true, 'not asked again yet');
+    assert.equal(await shown(20), false, 'the second one in a row, 30 seconds later');
+    answer = page('OK', true);
+    assert.equal(await shown(150), true, 'back again');
+  }
+  assert.deepEqual(logged.map((l) => /online/.test(l)), [true, false, true, false, true]);
+});
+
+test('a stream that is off when the TV starts is hidden right away', async () => {
+  const check = createLiveCheck({ fetch: async () => ({ ok: true, text: async () => page('LIVE_STREAM_OFFLINE', true) }), log() {}, now: () => 0 });
+  assert.deepEqual(await check.watchable([station(2, { youtube: 'aaa' })]), []);
+});
