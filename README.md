@@ -45,12 +45,24 @@ Each line on the startup screen is a real check. Press any key to skip ahead; th
 | YouTube live streams | Finds out which streams are online, and hides the ones that aren't |
 | Program guide | Builds the schedule |
 
+### Settings, and fitting your screen
+
+Open Settings with the last icon in the guide, or press T. Under **Picture**:
+
+- **Picture:** how a show fits when its shape is different from the screen's.
+- **Screen size:** what screen you're on. See below.
+- **Shape:** Keep, or Stretch if everything looks squeezed on a CRT.
+- **CRT edges:** leaves room around the menus, for an old TV that cuts off the edges.
+- **Old TV look:** scan lines.
+
+These are saved on each PC, so they don't change anyone else's TV.
+
 ### Screen size
 
-Press Z, or the button with the two arrows at the bottom of the guide, to fit the TV to your screen. It's also in Settings. Your choice is saved on that PC.
+Press Z, or the button with the two arrows at the bottom of the guide, to go straight to the list.
 
 - **Automatic** uses the whole screen, whatever its shape.
-- **CRT** does the same, but keeps the menus away from the edges, which a tube often cuts off.
+- **CRT** does the same, and turns on CRT edges.
 - **Classic 4:3** is the original look, and what you get until you pick something else.
 - **25 resolutions**, from 640 x 480 to 4K and ultrawide. Each is drawn at exactly that size in the middle of the window, or shrunk to fit if the window is smaller.
 
@@ -77,7 +89,7 @@ The shared cloud is a Google Drive folder named **Oldschool TV**. The app finds 
 
 **One of you**
 
-3. Open the TV, press T for Settings, pick **Shared cloud** and press Enter. That makes the folder.
+3. Open the TV, open Settings (press T, or use the last icon in the guide), pick **Shared cloud** and press Enter. That makes the folder.
 4. On [drive.google.com](https://drive.google.com), right-click the **Oldschool TV** folder, choose Share, and add the other person's Google address as **Editor**. Leave general access on **Restricted**.
 
 **The other one**

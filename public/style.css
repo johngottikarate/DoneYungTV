@@ -16,16 +16,16 @@
 }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
-html { font-size: calc(min(var(--w, 100vw) / 64, var(--h, 100vh) / 48) * var(--scale, 1)); background: #000; }
+html { font-size: calc(min(var(--w, 100vw) / 64, var(--h, 100vh) / 48) * var(--room, 1)); background: #000; overflow: hidden; }
 /*
- * Screen sizes. The menus are always laid out in the 64x48rem box, centered in the window.
- * --w and --h are the size of the screen we draw, set in app.js: the window, or a picked resolution.
- * --x and --y are how far that screen goes on beyond the box, to the sides and up and down.
- * The picture and the backgrounds stretch out over it, except in classic, where they're 0.
+ * Screen sizes, set in screen.js. The menus are always laid out in the 64x48rem box, centered.
+ * --w and --h are the size of the screen we draw: the window, or a picked resolution.
+ * --room leaves space around the box, for the edges a CRT hides.
+ * --x and --y are how far the screen goes on beyond the box, to the sides and up and down.
+ * The picture and the backgrounds stretch out over it, except in Classic 4:3, where they're 0.
  */
 #tv { --x: 0rem; --y: 0rem; }
-[data-size="auto"] #tv, [data-size="crt"] #tv, [data-size="fixed"] #tv { --x: calc((var(--w) - 64rem) / 2); --y: calc((var(--h) - 48rem) / 2); overflow: visible; }
-[data-size="crt"] { --scale: .9; } /* a tube TV hides up to about 5% at each edge */
+#tv.to-edges { --x: calc((var(--w) - 64rem) / 2); --y: calc((var(--h) - 48rem) / 2); overflow: visible; }
 body {
   height: 100vh; overflow: hidden; display: grid; place-items: center;
   background: #000; color: var(--text);
@@ -149,6 +149,7 @@ body.idle { cursor: none; }
 #settings .panel { position: absolute; left: 23.6rem; top: 8.6rem; width: 36rem; height: 34rem; background: #021e3ce0; border: .15rem solid var(--edge); }
 #settings .panel header { display: flex; justify-content: space-between; padding: .4rem 1rem; background: var(--black); color: var(--status); }
 #settings .panel p { margin: 1rem; line-height: 1.4; }
+#settings .cell span { line-height: 1.45; }
 #settings .streams { margin: 2rem 1rem; }
 .streams b { display: block; font-weight: 500; color: var(--dim); margin-bottom: .5rem; }
 .streams div { display: flex; align-items: center; gap: .8rem; padding: .3rem 0; }

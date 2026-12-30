@@ -19,8 +19,11 @@ Your `youtube-channels` branch is in `main`, under your name. These were built o
 - **Your "Still to check" about YouTube's rules is fixed.** [YouTube](https://developers.google.com/youtube/terms/required-minimum-functionality) doesn't allow anything over its player and wants at least 200x200 pixels. The picture now moves out from under our banner and pop-ups, scan lines are off on those channels, and the small picture stays at 200 pixels or more. In a window too small for that, the stream pauses.
 - **A shared cloud.** One free Google Drive folder feeds channels to both our TVs, and shows up as an **Oldschool TV** folder on the desktop to drop mp4s in. It needs a [one-time setup](README.md#shared-cloud) from each of us.
 
-- **TVmaze is gone.** johngottikarate didn't want it, so the lookup and the descriptions on 750 to 752 are out. The channels themselves are the same.
+- **TVmaze is gone.** Elijah didn't want it, so the lookup and the descriptions on 750 to 752 are out. The channels themselves are the same.
 - **Channel 754, Happy Tree Friends, is in the shared cloud.** It plays on Chris's PC too.
+
+- **Settings is in the channel guide.** It's the last icon in the row under the channels. T still works from anywhere, and closing Settings takes you back to where you opened it.
+- **Screen fit has a home for your CRT work.** It's in Settings, under **Picture**. See [fitting a CRT](#fitting-a-crt-and-other-screens).
 
 **From Chris, after that merge:**
 
@@ -28,10 +31,26 @@ Your `youtube-channels` branch is in `main`, under your name. These were built o
 - **Spider-Man is channel 101 now, and 753 is gone.** Chris removed 753 on December 29, 2026, because the shared cloud folder `101 Spiderman` has the same three episodes and plays on both TVs. It needs the internet, so it doesn't play in offline mode.
 - **The shared cloud works on Chris's PC.** The **Oldschool TV** folder is on the desktop, and channels 101 and 754 both played from it in the app on December 29, 2026.
 
-- **The TV fits other screens now.** Chris wanted it on a CRT monitor and on many other resolutions. The ball (Sports) at the bottom of the guide is now a [screen size](README.md#screen-size) button, also on Z and in Settings. It lists Automatic, CRT, Classic 4:3 and 25 resolutions. Classic 4:3 is still what you start with, so nothing changes until you pick another.
-  - The list is in `public/sizes.js`: add a line to add a resolution. `applySize()` in `public/app.js` hands the size to the CSS, where `--x` and `--y` stretch the picture and backgrounds beyond the 4:3 menus.
-  - All 28 were checked in windows of 640x480, 760x570, 1080x1920, 1920x1080 and 3440x1440. That was in a browser made to act like those sizes, not on a real CRT.
-  - On a small screen like Chris's 760x570 CRT, YouTube channels still pause while a menu is open, because of YouTube's 200x200 rule.
+## Fitting a CRT and other screens
+
+Chris and Elijah each built a version of this at the same time, on December 29, 2026. This is the two combined. Everything is in **Settings > Picture**, and Chris's button for the screen size list is where the ball (Sports) was in the guide. Z opens it too.
+
+| Setting | What it does | From |
+| --- | --- | --- |
+| Picture | How a show fits when its shape is different: Original, Zoom or Stretch | Already there |
+| Screen size | Automatic, CRT, Classic 4:3, or one of 25 resolutions from 640x480 to 4K and ultrawide | Chris |
+| Shape | **Keep**, or **Stretch** for a CRT on a converter that squeezes a widescreen signal. It was called Screen, with Keep 4:3 and Fill the screen | Elijah |
+| CRT edges | Leaves 3, 5 or 8 percent free on every side, because CRTs hide the outer edge of the picture. Works with every size | Elijah |
+| Old TV look | Scan lines | Already there |
+
+- **Nothing changes until you pick something.** You start with Classic 4:3, Keep and no edges, which is how it always looked.
+- **Picking CRT turns on Medium edges** if they were off, and picking another size turns them off again.
+- **In Classic 4:3 the edges are black.** In every other size the picture runs to the edge and only the menus move in.
+- **To add a resolution,** add a line in `public/sizes.js`. `public/screen.js` does the fitting. For a new kind of setting, add a row to `PICTURE` in `public/app.js`.
+- **How sizes work:** the menus are laid out 64 by 48 `rem`, which is 640x480. If you size things in `rem`, they fit any resolution. `--x` and `--y` in `public/style.css` are how far the picture goes on beyond the menus.
+- **Each PC keeps its own choice,** so Chris's CRT settings don't change Elijah's TV.
+- **On a small screen, such as 640x480 or Chris's 760x570 CRT, YouTube channels pause while the guide or Settings is open.** YouTube wants at least 200x200 pixels, and the small picture doesn't have room for that. They play again when you go back to the TV.
+- **Not tried on a real CRT.** Every size, shape and edge setting was checked together in windows of 640x480, 760x570, 1080x1920, 1920x1080 and 3440x1440, in a browser made to act like those sizes. Whether the text is readable on a real one, and which edge size is right, is for Chris to see.
 
 ## Feature tasks for Chris
 
@@ -82,7 +101,7 @@ A recorder-style list: save any episode, and pick up where you left off.
 
 Static between channels, a click when the box responds, and the picture shrinking to a dot at power off.
 
-- **How:** draw the static on a canvas and make the sounds with the Web Audio API, so there are no files to license. Add an on/off row to `SETTINGS`.
+- **How:** draw the static on a canvas and make the sounds with the Web Audio API, so there are no files to license. Add an on/off row to `PICTURE`, next to Old TV look.
 - **Start in:** `tune()` and `power()` in `public/app.js`.
 - **Watch out for:** no static on top of YouTube channels.
 
@@ -131,7 +150,7 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 
 ### Which channels do we want?
 
-**Only shows that Chris and johngottikarate want to watch go in the app.** Anyone, including an AI assistant, can suggest something, but it isn't added unless we approve it. Put ideas here first.
+**Only shows that Chris and Elijah want to watch go in the app.** Anyone, including an AI assistant, can suggest something, but it isn't added unless we approve it. Put ideas here first.
 
 | Number | Name | What's on it | Where the videos come from | Approved? |
 | --- | --- | --- | --- | --- |
@@ -139,10 +158,10 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 | 750 | Phineas and Ferb | Season 1, around the clock | YouTube live stream | Yes, by Chris |
 | 751 | Super Hero Squad | The Super Hero Squad Show | YouTube live stream | Yes, by Chris |
 | 752 | Gravity Falls | Season 1, around the clock | YouTube live stream | Yes, by Chris |
-| 754 | Happy Tree Friends | TV series, episode 1 | An mp4 in the shared cloud | Yes, by johngottikarate |
+| 754 | Happy Tree Friends | TV series, episode 1 | An mp4 in the shared cloud | Yes, by Elijah |
 | | | | | |
 
-**Removed on December 29, 2026:** the whole keep or drop list, at Chris's request, and johngottikarate agrees: no open source or public domain filler. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back without approval.
+**Removed on December 29, 2026:** the whole keep or drop list, at Chris's request, and Elijah agrees: no open source or public domain filler. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back without approval.
 
 ### What can we use?
 
@@ -199,7 +218,7 @@ This replaces the synced folder idea. One free Google Drive folder feeds channel
 
 **Chris, to get the folder:**
 
-1. Ask johngottikarate for the link to **Oldschool TV**, and send over the Google address it should be shared with. The link isn't here because this repo is public, so please don't add it.
+1. Ask Elijah for the link to **Oldschool TV**, and send over the Google address it should be shared with. The link isn't here because this repo is public, so please don't add it.
 2. Install Google Drive for desktop and sign in: `winget install -e --id Google.GoogleDrive`. Your AI can run the install, but the sign-in is yours.
 3. Open the link and add a shortcut to the folder in **My Drive**. The TV can't use the link itself, it needs this shortcut. If your AI has a browser where you're signed in, it can do this step.
 4. Restart the TV. **Shared cloud videos** on the startup screen should count at least one video, and channel 754 should play.
@@ -245,6 +264,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | --- | --- |
 | `server.js` | Serves the page, the lineup (`/api/lineup`) and the videos (`/file/<id>`) |
 | `start.js` | What `npm start` and the shortcut run: starts the server, opens the window, and restarts after an update |
+| `public/screen.js` | Fits the TV to the screen: 4:3 or filled, and room for a CRT's hidden edges |
 | `lib/startup.js`, `public/startup.js` | The startup checks, and the screen that shows them |
 | `lib/cloud.js` | Finds the shared Google Drive folder and reads it in the background |
 | `lib/net.js` | Is this PC online? |
@@ -299,5 +319,5 @@ Everything here was tried in one browser on Windows, using short generated clips
 - Firefox, Safari, phones and smart TVs.
 - A whole episode from the shared cloud. On Chris's PC, 754 was only watched for a few seconds.
 - Pulling the plug for real. Offline mode was tested by blocking the server's connections, not by turning off Wi-Fi.
-- The screen sizes on a real CRT, and whether the CRT size leaves enough room at the edges. If not, change `--scale` in `public/style.css`.
+- The screen sizes on a real CRT: is the text readable, and which CRT edges setting is right?
 - The desktop app on a Mac.

@@ -8,7 +8,7 @@ const fixed = (...sizes) => sizes.map((size) => {
 
 export const SIZES = [
   { id: 'auto', name: 'Automatic', about: 'Fits any screen. The picture uses all of it, whatever its shape, and the menus are as large as fits.' },
-  { id: 'crt', name: 'CRT', about: 'For a tube TV or monitor of any resolution. Like Automatic, but the menus stay away from the edges, which a tube often cuts off.' },
+  { id: 'crt', name: 'CRT', about: 'For a tube TV or monitor of any resolution. Like Automatic, but the menus stay away from the edges, which a tube often cuts off. Set how far under Picture, CRT edges.' },
   { id: 'classic', name: 'Classic 4:3', about: 'Everything stays in a 4:3 box that is as large as fits, like the old TV. A wide screen gets black bars at the sides.' },
   ...fixed(
     ['640x480', '4:3', 'VGA'], ['720x480', '3:2', 'NTSC DVD'], ['720x576', '5:4', 'PAL DVD'], ['760x570', '4:3'], ['800x600', '4:3', 'SVGA'],
@@ -32,9 +32,22 @@ export function drawnSize(size, width, height, ratio = 1) {
   return { width: size.width * scale, height: size.height * scale };
 }
 
-export function aboutSize(size, width, height, ratio = 1) {
+/**
+ * The screen to draw, and how to `stretch` it ("x, y") if it has to cover the window whatever
+ * the window's shape. Stretching starts from a 4:3 screen, or from the picked resolution.
+ */
+export function frameFor(size, stretched, width, height, ratio = 1) {
+  const drawn = drawnSize(size, width, height, ratio);
+  if (!stretched) return { ...(drawn ?? { width, height }), stretch: '' };
+  const unit = Math.min(width / 4, height / 3);
+  const frame = drawn ?? { width: unit * 4, height: unit * 3 };
+  return { ...frame, stretch: `${width / frame.width}, ${height / frame.height}` };
+}
+
+export function aboutSize(size, width, height, ratio = 1, stretched = false) {
   if (size.about) return size.about;
   const kind = [size.shape, size.note].filter(Boolean).join(', ');
   const shrunk = drawnSize(size, width, height, ratio).width * ratio < size.width - 1;
+  if (stretched) return `${kind}. Stretched over the whole window, because Shape is set to Stretch.`;
   return `${kind}. ${shrunk ? 'This window is smaller than that, so it is shrunk to fit and keeps its shape.' : 'Drawn at exactly this size, in the middle of the window.'}`;
 }
