@@ -23,6 +23,12 @@ export const icons = {
   scanlines: svg('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M6 8h12M6 12h12M6 16h12"/>'),
   together: svg('<circle cx="8.5" cy="8" r="3.5"/><path d="M2 20c0-4 3-6.5 6.5-6.5S15 16 15 20"/><circle cx="17" cy="9" r="2.7"/><path d="M17.5 14.2c2.6.3 4.5 2.3 4.5 5.3"/>'),
   rate: svg('<path d="M12 3l2.8 5.8 6.4.9-4.6 4.4 1.1 6.3-5.7-3-5.7 3 1.1-6.3L2.8 9.7l6.4-.9z"/>'),
+  // the list of who's online
+  invite: svg('<path d="M12 5v14M5 12h14"/>'),
+  yes: svg('<path d="M4.5 12.5l5 5 10-11"/>'),
+  no: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  watch: svg(`<path d="M7 4.5v15l12-7.5z" ${solid}/>`),
+  stop: svg(`<rect x="6" y="6" width="12" height="12" ${solid}/>`),
   settings: svg('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h7M15 18h5"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="13" cy="18" r="2"/>'),
   fullscreen: svg('<path d="M3 9V4h6M15 4h6v5M21 15v5h-6M9 20H3v-5"/>'),
 };
