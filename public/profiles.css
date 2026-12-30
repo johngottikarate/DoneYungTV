@@ -51,6 +51,9 @@
 #profile .rate.on, #profile textarea.on { border-color: var(--select-edge); }
 #profile .editor .cell { height: 2.7rem; }
 
+/* Room for the star in the channel banner. */
+#banner .icons { gap: .4rem; } #banner .icons button { width: 3.3rem; height: 3.3rem; padding: .45rem; }
+
 /* Room for a seventh row, Rate and Review. */
 #details li { height: 2.52rem; } #details li .cell { height: 2.42rem; } #details li i { line-height: 2.4rem; }
 #together .name[data-profile] { cursor: pointer; } #together .name[data-profile]:hover b { color: var(--status); }

@@ -127,7 +127,7 @@ For a **profile picture**, press W and click the square with your letter. Pick a
 
 Press U for your profile. It lists what you've been watching and your reviews, and your friends can see it, also while your TV is off. To see a friend's, press A and choose **Profile** next to their name.
 
-To rate a show or movie, open its details (I in the guide) and choose **Rate and Review**, or pick it from a watched list. Give it up to 5 stars, halves too, and write something if you like.
+To rate a show or movie, press Y while it's on, or click the star in the channel banner. In the guide, Y rates the program you're on. You can also pick something from a watched list, or choose **Rate and Review** in a program's details. Give it up to 5 stars, halves too, and write something if you like.
 
 Under **Edit** you can write a line about yourself and pick a banner, any picture from your PC.
 
@@ -225,7 +225,7 @@ Click the picture to see what's on, with its description and the icons for the g
 | C | | Next category |
 | Esc | Hide the banner | Back to TV |
 
-Anywhere: P previous channel, M mute, + and - volume, F full screen, V picture format, Z screen size, W watch together, J join, A friends, U your profile, R reactions, S old TV look, T settings, O power off.
+Anywhere: P previous channel, M mute, + and - volume, F full screen, V picture format, Z screen size, W watch together, J join, A friends, U your profile, Y rate and review, R reactions, S old TV look, T settings, O power off.
 
 Very short programs share a cell in the guide, shown like "Superman: 2 episodes" or "Duck and Cover +1". Left and Right still step through each one, and clicking picks the one under the mouse.
 

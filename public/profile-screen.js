@@ -12,9 +12,10 @@ export const starsOf = (n) => `<span class="stars" role="img" aria-label="${n / 
 
 /**
  * `mine` is your own profile (createProfile), `copyOf(id)` a friend's, `me()` your { name, picture }.
+ * `showing()` is the name of the show that's on, or null.
  * `friends()` gives [{ id, name, picture, since, watching }], `changed()` is called when yours changed.
  */
-export function createProfileScreen(el, { mine, copyOf, me, friends, changed, pickPicture, close, toast }) {
+export function createProfileScreen(el, { mine, copyOf, me, friends, showing, changed, pickPicture, close, toast }) {
   let who = 'me';
   let tab = 'watched';
   let row = -1; //    the row on the right; -1 is the list of people on the left
@@ -47,9 +48,10 @@ export function createProfileScreen(el, { mine, copyOf, me, friends, changed, pi
     if (tab === 'watched') return p.watched.map((w) => {
       const r = reviewOf(p, w.show);
       const facts = [[w.part, w.title].filter(Boolean).join(' '), w.station, ago(w.at), w.times > 1 && `${w.times} times`].filter(Boolean).join(' - ');
-      return [`<span>${esc(w.show)}</span>${r ? starsOf(r.stars) : ''}<small>${esc(facts)}</small>`, () => review(w.show)];
+      return [`<span>${esc(w.show)}</span>${r ? starsOf(r.stars) : who === 'me' ? '<em>Rate it</em>' : ''}<small>${esc(facts)}</small>`, () => review(w.show)];
     });
-    if (tab === 'reviews') return p.reviews.map((r) => [`<span>${esc(r.show)}</span>${starsOf(r.stars)}<small>${ago(r.at)}</small>${r.text ? `<q>${esc(r.text)}</q>` : ''}`, () => review(r.show)]);
+    const show = who === 'me' && showing();
+    if (tab === 'reviews') return [...(show ? [[`<span>${reviewOf(p, show) ? 'Change your review of' : 'Rate and review'} what's on</span><small>${esc(show)}</small>`, () => review(show)]] : []), ...p.reviews.map((r) => [`<span>${esc(r.show)}</span>${starsOf(r.stars)}<small>${ago(r.at)}</small>${r.text ? `<q>${esc(r.text)}</q>` : ''}`, () => review(r.show)])];
     return [
       [`<span>About me</span><small>${esc(p.about || 'Nothing yet')}</small>`, () => { edit = { what: 'about', text: p.about, field: 0 }; }],
       ['<span>Profile picture</span><small>Xbox 360, PS3, or your own photo</small>', pickPicture],
@@ -63,9 +65,9 @@ export function createProfileScreen(el, { mine, copyOf, me, friends, changed, pi
   function empty() {
     const p = profile();
     if (!p) return `Nothing from ${esc(person().name)} yet. It comes in once both TVs are on and have this version.`;
-    if (tab === 'reviews') return who === 'me' ? 'No reviews yet. Pick something you watched, or choose Rate and Review in a program\'s details.' : 'No reviews yet.';
+    if (tab === 'reviews') return who === 'me' ? 'No reviews yet. Pick something you watched, or press Y while something is on.' : 'No reviews yet.';
     if (p.hidden && who !== 'me') return `${esc(person().name)} keeps this list to themselves.`;
-    return who === 'me' ? 'Nothing yet. Something goes on the list after 5 minutes of watching it.' : 'Nothing yet.';
+    return who === 'me' ? 'Nothing yet. Something goes on the list after 5 minutes of watching it. Press Y to rate what is on now.' : 'Nothing yet.';
   }
 
   // ---- rating, and writing about yourself ----
@@ -86,7 +88,8 @@ export function createProfileScreen(el, { mine, copyOf, me, friends, changed, pi
         if (!edit.stars) { edit.field = 0; draw(); return toast('Pick the stars first'); }
         mine.rate(show, edit.stars, edit.text);
         changed();
-        [who, tab, row] = ['me', 'reviews', 0];
+        [who, tab] = ['me', 'reviews'];
+        row = rows().length - mine.get().reviews.length; // the newest review is on top, right below the row to rate what's on
         finish();
       }],
       reviewOf(p, show) && ['Delete my review', () => { mine.unrate(show); changed(); finish(); }],

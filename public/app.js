@@ -276,6 +276,7 @@ const ACTIONS = [
   ['info', 'Program details', () => playing && openDetails(current, playing)],
   ['episodes', 'All episodes', () => openEpisodes(current)],
   ['previous', 'Previous channel', () => press('previous')],
+  ['rate', 'Rate and review (Y)', () => press('rate')],
   ['restart', 'Watch from the beginning', () => watch(current, playing?.episode)],
   ['sound', 'Mute', () => press('mute')],
   ['format', 'Picture format', () => press('format')],
@@ -902,6 +903,7 @@ const profileScreen = createProfileScreen($('profile'), {
   mine: profile,
   copyOf: copies.get,
   me: () => ({ name: settings.name || settings.lastName || 'You', picture: settings.picture }),
+  showing: () => playing?.episode.show ?? null,
   friends: () => friends.list().filter((f) => f.friend).map((f) => ({ ...f, watching: together.others().find((p) => p.id === f.id)?.watching })),
   changed: () => together.tellProfile(),
   pickPicture() { openTogether(); if (settings.name) pics.open(); },
@@ -1032,6 +1034,10 @@ function press(key) {
     }
     case 'together': return togetherEl.hidden || screen !== 'tv' ? openTogether() : closeTogether();
     case 'profile': return screen === 'profile' ? closeProfile() : openProfile();
+    case 'rate': { // whatever you're looking at, or else what's on
+      const e = (screen === 'guide' ? guide.airing : screen === 'details' ? details.airing : playing)?.episode;
+      return e ? rateShow(e.show) : toast('Nothing is on to rate');
+    }
     case 'join': return joinOrLeave();
     case 'friends': return friendsKey();
     case 'size': return screen === 'settings' && sizing ? closeSizes() : openSizes();
@@ -1087,7 +1093,7 @@ function press(key) {
 const KEYS = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'select', ' ': 'select',
   Escape: 'exit', Backspace: 'exit', PageUp: 'page-up', PageDown: 'page-down',
-  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', v: 'format', s: 'scanlines', z: 'size', w: 'together', j: 'join', a: 'friends', r: 'react', u: 'profile', t: 'settings', o: 'power',
+  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', v: 'format', s: 'scanlines', z: 'size', w: 'together', j: 'join', a: 'friends', r: 'react', u: 'profile', y: 'rate', t: 'settings', o: 'power',
   '+': 'louder', '=': 'louder', '-': 'quieter', _: 'quieter',
 };
 addEventListener('keydown', (e) => {
