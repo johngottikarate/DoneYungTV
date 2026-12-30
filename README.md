@@ -14,7 +14,7 @@ cd oldschool-ui
 npm start
 ```
 
-Open <http://localhost:4206>. It runs its startup checks and opens the guide, with your last channel in the small picture. Pick a show and press Enter to watch it. On Windows, this also puts an **Oldschool UI** shortcut on your desktop, so next time you can just double-click that. Nine stations (channels 750 to 752 and 755 to 760) are YouTube live streams, so there's something on right away. You need an internet connection for those.
+Open <http://localhost:4206>. It runs its startup checks and opens the guide, with your last channel in the small picture. Pick a show and press Enter to watch it. On Windows, this also puts an **Oldschool UI** shortcut on your desktop, so next time you can just double-click that. Nine stations (channels 102 to 110) are YouTube live streams, so there's something on right away. You need an internet connection for those.
 
 ### For a friend: one file
 

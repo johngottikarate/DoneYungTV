@@ -33,7 +33,7 @@ Your `youtube-channels` branch is in `main`, under your name. These were built o
 - **Your "Still to check" about YouTube's rules is fixed.** [YouTube](https://developers.google.com/youtube/terms/required-minimum-functionality) doesn't allow anything over its player and wants at least 200x200 pixels. The picture now moves out from under our banner and pop-ups, scan lines are off on those channels, and the small picture stays at 200 pixels or more. In a window too small for that, the stream pauses.
 - **A shared cloud.** One free Google Drive folder feeds channels to both our TVs, and shows up as an **Oldschool TV** folder on the desktop to drop mp4s in. It needs a [one-time setup](README.md#shared-cloud) from each of us.
 
-- **TVmaze is gone.** Elijah didn't want it, so the lookup and the descriptions on 750 to 752 are out. The channels themselves are the same.
+- **TVmaze is gone.** Elijah didn't want it, so the lookup and the descriptions on the first three YouTube channels are out. The channels themselves are the same.
 - **Channel 754, Happy Tree Friends, is in the shared cloud.** It plays on Chris's PC too.
 
 - **Settings is in the channel guide.** It's the last icon in the row under the channels. T still works from anywhere, and closing Settings takes you back to where you opened it.
@@ -41,6 +41,7 @@ Your `youtube-channels` branch is in `main`, under your name. These were built o
 
 **From Chris, after that merge:**
 
+- **The channels start at 101 now** (Chris asked for it). The YouTube channels moved from the 700s: 750 to 752 are now 102 to 104, and 755 to 760 are now 105 to 110. New channels go on the next free number. A folder of your own with one of these numbers shares that channel, so give it another number.
 - **Channels 710 to 740 are gone.** We only want shows we picked. See [which channels we want](#which-channels-do-we-want).
 - **Spider-Man is channel 101 now, and 753 is gone.** Chris removed 753 on December 29, 2026, because the shared cloud folder `101 Spiderman` has the same three episodes and plays on both TVs. It needs the internet, so it doesn't play in offline mode.
 - **The shared cloud works on Chris's PC.** The **Oldschool TV** folder is on the desktop, and channels 101 and 754 both played from it in the app on December 29, 2026.
@@ -263,16 +264,16 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 | Number | Name | What's on it | Where the videos come from | Approved? |
 | --- | --- | --- | --- | --- |
 | 101 | Spiderman | The Spectacular Spider-Man, season 1, episodes 1, 2 and 4 | mp4s in the shared cloud | Yes, by Chris |
-| 750 | Phineas and Ferb | Season 1, around the clock | YouTube live stream | Yes, by Chris |
-| 751 | Super Hero Squad | The Super Hero Squad Show | YouTube live stream | Yes, by Chris |
-| 752 | Gravity Falls | Season 1, around the clock | YouTube live stream | Yes, by Chris |
+| 102 | Phineas and Ferb | Season 1, around the clock | YouTube live stream | Yes, by Chris |
+| 103 | Super Hero Squad | The Super Hero Squad Show | YouTube live stream | Yes, by Chris |
+| 104 | Gravity Falls | Season 1, around the clock | YouTube live stream | Yes, by Chris |
 | 754 | Happy Tree Friends | TV series, episode 1 | An mp4 in the shared cloud | Yes, by Elijah |
-| 755 | Love Nature | Wildlife and nature documentaries | YouTube live stream | Yes, by both |
-| 756 | True Crime Now | A Killer's Mistake | YouTube live stream | Yes, by both |
-| 757 | Ben 10 | Classic Ben 10 | YouTube live stream | Yes, by both |
-| 758 | Adventure Time | Adventure Time | YouTube live stream | Yes, by both |
-| 759 | Magic School Bus | The Magic School Bus | YouTube live stream | Yes, by both |
-| 760 | Cartoon Cartoons | Classic cartoons, one after another | YouTube live stream | Yes, by both |
+| 105 | Love Nature | Wildlife and nature documentaries | YouTube live stream | Yes, by both |
+| 106 | True Crime Now | A Killer's Mistake | YouTube live stream | Yes, by both |
+| 107 | Ben 10 | Classic Ben 10 | YouTube live stream | Yes, by both |
+| 108 | Adventure Time | Adventure Time | YouTube live stream | Yes, by both |
+| 109 | Magic School Bus | The Magic School Bus | YouTube live stream | Yes, by both |
+| 110 | Cartoon Cartoons | Classic cartoons, one after another | YouTube live stream | Yes, by both |
 | | | | | |
 
 **Removed on December 29, 2026:** the whole keep or drop list, at Chris's request, and Elijah agrees: no open source or public domain filler. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back without approval.
@@ -296,7 +297,7 @@ What works now, all described in the [README](README.md#add-a-station):
 
 - **A folder of mp4s** in `media/`, named like `101 Cartoons`.
 - **A file in `stations/`** that lists web links, named like `202 Movie Vault.json`. The README has an example to copy.
-- **A YouTube live stream**, also a file in `stations/`. See [the YouTube channels](#the-youtube-live-streams-750-to-752-and-755-to-760).
+- **A YouTube live stream**, also a file in `stations/`. See [the YouTube channels](#the-youtube-live-streams-102-to-110).
 
 Either way, the guide, schedule and episode list pick it up on their own.
 
@@ -372,24 +373,24 @@ This replaces the synced folder idea. One free Google Drive folder feeds channel
 
 ## Channels in the app now
 
-### The YouTube live streams: 750 to 752 and 755 to 760
+### The YouTube live streams: 102 to 110
 
-These aren't free to copy. They play in YouTube's own player, from channels that allow embedding. All nine were playing in the app on December 29, 2026. 752 dropped out twice that day for a few minutes. The second time the app had hidden it after a single bad check, which it no longer does.
+These aren't free to copy. They play in YouTube's own player, from channels that allow embedding. All nine were playing in the app on December 29, 2026. 104 dropped out twice that day for a few minutes. The second time the app had hidden it after a single bad check, which it no longer does.
 
 | Channel | Show | Streamed by |
 | --- | --- | --- |
-| 750 | [Phineas and Ferb](https://www.youtube.com/watch?v=_HviSyC7zSU) | Disney Channel Animation |
-| 751 | [The Super Hero Squad Show](https://www.youtube.com/watch?v=YwcYohyLl54) | Marvel HQ |
-| 752 | [Gravity Falls](https://www.youtube.com/watch?v=eE1L08hNdW8) | Disney Channel Animation |
-| 755 | [Love Nature](https://www.youtube.com/watch?v=Zns4k_dICzs) | Love Nature |
-| 756 | [A Killer's Mistake](https://www.youtube.com/watch?v=RZrP-rgAP5c) | True Crime Now |
-| 757 | [Ben 10](https://www.youtube.com/watch?v=tld4ETqO-u0) | Ben 10 |
-| 758 | [Adventure Time](https://www.youtube.com/watch?v=uZkaJ3e9nfY) | Adventure Time |
-| 759 | [The Magic School Bus](https://www.youtube.com/watch?v=eIIPSKzpQPc) | The Magic School Bus |
-| 760 | [Classic Cartoons](https://www.youtube.com/watch?v=fccqawtx-ig) | Cartoon Cartoons |
+| 102 | [Phineas and Ferb](https://www.youtube.com/watch?v=_HviSyC7zSU) | Disney Channel Animation |
+| 103 | [The Super Hero Squad Show](https://www.youtube.com/watch?v=YwcYohyLl54) | Marvel HQ |
+| 104 | [Gravity Falls](https://www.youtube.com/watch?v=eE1L08hNdW8) | Disney Channel Animation |
+| 105 | [Love Nature](https://www.youtube.com/watch?v=Zns4k_dICzs) | Love Nature |
+| 106 | [A Killer's Mistake](https://www.youtube.com/watch?v=RZrP-rgAP5c) | True Crime Now |
+| 107 | [Ben 10](https://www.youtube.com/watch?v=tld4ETqO-u0) | Ben 10 |
+| 108 | [Adventure Time](https://www.youtube.com/watch?v=uZkaJ3e9nfY) | Adventure Time |
+| 109 | [The Magic School Bus](https://www.youtube.com/watch?v=eIIPSKzpQPc) | The Magic School Bus |
+| 110 | [Classic Cartoons](https://www.youtube.com/watch?v=fccqawtx-ig) | Cartoon Cartoons |
 
-- The Magic School Bus link Chris gave first (`vM_wJmr6Xy8`) ended in October 2024. 759 is the stream the same channel has on now.
-- Once while testing, 750 was hidden at startup while YouTube had it live, and it was back after a restart. The cause isn't known.
+- The Magic School Bus link Chris gave first (`vM_wJmr6Xy8`) ended in October 2024. 109 is the stream the same channel has on now.
+- Once while testing, 102 was hidden at startup while YouTube had it live, and it was back after a restart. The cause isn't known.
 
 - There's no episode schedule to read, so the guide shows the series name in two-hour blocks.
 - **The list of streams in Settings** has two columns, so it stays inside its box. With a lot more streams it scrolls.
