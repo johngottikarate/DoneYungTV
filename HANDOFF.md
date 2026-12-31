@@ -351,6 +351,26 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 | 116 | ABC News | ABC News Live | YouTube live stream | Yes, by both |
 | 117 | Superman | Superman: The Animated Series | YouTube live stream | Yes, by both |
 | 118 | CNN Headlines | News around the clock | YouTube live stream | Yes, by both |
+| 119 | Regular Show | Season 6 | YouTube live stream | Yes, by Chris |
+| 120 | Ed Edd n Eddy | Season 1 episodes | YouTube live stream | Yes, by Chris |
+| 121 | Gumball | The Amazing World of Gumball, nonstop | YouTube live stream | Yes, by Chris |
+| 122 | Scooby-Doo | Mystery Incorporated, best of season 1 | YouTube live stream | Yes, by Chris |
+| 123 | Transformers | Transformers: Prime, the complete series | YouTube live stream | Yes, by Chris |
+| 124 | Hulk | Hulk and the Agents of S.M.A.S.H., season 1 | YouTube live stream | Yes, by Chris |
+| 125 | Yu-Gi-Oh | Yu-Gi-Oh! Duel Monsters | YouTube live stream | Yes, by Chris |
+| 126 | Top Gear | Best moments with Clarkson, Hammond and May | YouTube live stream | Yes, by Chris |
+| 127 | Johnny Test | Johnny Test, nonstop | YouTube live stream | Yes, by Chris |
+| 128 | Lilo & Stitch | Lilo & Stitch: The Series | YouTube live stream | Yes, by Chris |
+| 129 | The Owl House | Season 1 | YouTube live stream | Yes, by Chris |
+| 130 | GI Joe | G.I. Joe Renegades, the full season | YouTube live stream | Yes, by Chris |
+| 131 | Total Drama Action | Total Drama, season 2 | YouTube live stream | Yes, by Chris |
+| 132 | Total Drama World Tour | The full season | YouTube live stream | Yes, by Chris |
+| 133 | Power Rangers | Mighty Morphin Power Rangers | YouTube live stream | Yes, by Chris |
+| 134 | Wizards | Wizards of Waverly Place, season 1 | YouTube live stream | Yes, by Chris |
+| 135 | BBC Earth | Nature and wildlife | YouTube live stream | Yes, by Chris |
+| 136 | Wild 'N Out | Wild 'N Out, not for kids | YouTube live stream | Yes, by Chris |
+| 137 | Fugget About It | An adult cartoon, not for kids | YouTube live stream | Yes, by Chris |
+| 138 | Anger Management | The sitcom with Charlie Sheen, not for kids | YouTube live stream | Yes, by Chris |
 | | | | | |
 
 **Removed on December 29, 2026:** the whole keep or drop list, at Chris's request, and Elijah agrees: no open source or public domain filler. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back unless one of us asks for it.
@@ -374,7 +394,7 @@ What works now, all described in the [README](README.md#add-a-station):
 
 - **A folder of mp4s** in `media/`, named like `201 Cartoons`.
 - **A file in `stations/`** that lists web links, named like `202 Movie Vault.json`. The README has an example to copy.
-- **A YouTube live stream**, also a file in `stations/`. See [the YouTube channels](#the-youtube-live-streams-102-to-110-and-113-to-118).
+- **A YouTube live stream**, also a file in `stations/`. See [the YouTube channels](#the-youtube-live-streams-102-to-110-and-113-to-138).
 
 Either way, the guide, schedule and episode list pick it up on their own.
 
@@ -450,9 +470,9 @@ One free Google Drive folder feeds channels to all our TVs, and it streams, so i
 
 ## Channels in the app now
 
-### The YouTube live streams: 102 to 110, and 113 to 118
+### The YouTube live streams: 102 to 110, and 113 to 138
 
-These aren't free to copy. They play in YouTube's own player, from channels that allow embedding. 102 to 110 were all playing in the app on December 29, 2026, and 113 to 118 on December 30. Chris gave the links for 114 to 118, and Elijah said yes in person. 104 dropped out twice that day for a few minutes. The second time the app had hidden it after a single bad check, which it no longer does.
+These aren't free to copy. They play in YouTube's own player, from channels that allow embedding. 102 to 110 were all playing in the app on December 29, 2026, and 113 to 118 on December 30. Chris gave the links for 114 to 118, and Elijah said yes in person. 119 to 138 came the same evening: Chris picked them from a list of official streams. Mr Bean and Kitchen Nightmares are live too, but their owners don't allow playing them in other apps. 104 dropped out twice that day for a few minutes. The second time the app had hidden it after a single bad check, which it no longer does.
 
 | Channel | Show | Streamed by |
 | --- | --- | --- |
@@ -471,14 +491,34 @@ These aren't free to copy. They play in YouTube's own player, from channels that
 | 116 | [ABC News Live](https://www.youtube.com/watch?v=KQhNZQ_Uag8) | ABC News |
 | 117 | [Superman: The Animated Series](https://www.youtube.com/watch?v=VzdIBLlnH_M) | DC Kids |
 | 118 | [CNN Headlines](https://www.youtube.com/watch?v=GotlA1KKWoo) | CNN |
+| 119 | [Regular Show](https://www.youtube.com/watch?v=4WSVB8B9VCw) | Regular Show |
+| 120 | [Ed, Edd n Eddy](https://www.youtube.com/watch?v=QVk52ZF1nsE) | Ed Edd n Eddy |
+| 121 | [The Amazing World of Gumball](https://www.youtube.com/watch?v=nIyaCRNwxhU) | The Amazing World of Gumball |
+| 122 | [Scooby-Doo! Mystery Incorporated](https://www.youtube.com/watch?v=90kaC8Kbw0k) | Boomerang UK |
+| 123 | [Transformers: Prime](https://www.youtube.com/watch?v=zIG2T8XpEbo) | Transformers HQ |
+| 124 | [Hulk and the Agents of S.M.A.S.H.](https://www.youtube.com/watch?v=YbQwgoMoztA) | Marvel HQ |
+| 125 | [Yu-Gi-Oh! Duel Monsters](https://www.youtube.com/watch?v=x9to9F3L5xE) | Official Yu-Gi-Oh! |
+| 126 | [Classic Top Gear](https://www.youtube.com/watch?v=Xw2Xu5wKQVw) | Top Gear Classic |
+| 127 | [Johnny Test](https://www.youtube.com/watch?v=pcsrNdXw__g) | Johnny Test - WildBrain |
+| 128 | [Lilo & Stitch: The Series](https://www.youtube.com/watch?v=F4Tnje7wi-o) | Disney Kids |
+| 129 | [The Owl House](https://www.youtube.com/watch?v=c-advGaixJ4) | Disney Channel Animation |
+| 130 | [G.I. Joe Renegades](https://www.youtube.com/watch?v=DdqzK9fYoQo) | G.I. JOE - Official Channel |
+| 131 | [Total Drama Action](https://www.youtube.com/watch?v=1lamfAMKVRQ) | Total Drama Official |
+| 132 | [Total Drama World Tour](https://www.youtube.com/watch?v=UBaxq2b6F6M) | Total Drama Official |
+| 133 | [Mighty Morphin Power Rangers](https://www.youtube.com/watch?v=Fl-WGssGnak) | Hasbro |
+| 134 | [Wizards of Waverly Place](https://www.youtube.com/watch?v=s1Ylmj87gXY) | Disney Channel |
+| 135 | [BBC Earth](https://www.youtube.com/watch?v=Ws_JnyBcccQ) | BBC Earth |
+| 136 | [Wild 'N Out](https://www.youtube.com/watch?v=J42QsvdXnJo) | Wild 'N Out |
+| 137 | [Fugget About It](https://www.youtube.com/watch?v=zp0peOL9J54) | Fugget About It - 9 Story |
+| 138 | [Anger Management](https://www.youtube.com/watch?v=x_BGZtWCGMg) | Anger Management Official |
 
 - The Magic School Bus link Chris gave first (`vM_wJmr6Xy8`) ended in October 2024. 109 is the stream the same channel has on now.
 - Once while testing, 102 was hidden at startup while YouTube had it live, and it was back after a restart. The cause isn't known.
 
 - There's no episode schedule to read, so the guide shows the series name in two-hour blocks.
-- **The list of streams in Settings** has two columns, so it stays inside its box. With a lot more streams it scrolls. On the startup screen the rows shrink to fit, and from 18 streams on it has two columns there too.
+- **The list of streams in Settings** has two columns, so it stays inside its box. With a lot more streams it scrolls. On the startup screen the rows shrink to fit. From 18 streams on it has two columns there too and a wider box, and from 37 on three columns, which fit up to about 54 streams.
 - **Only add streams that are online.** Tune to the channel and watch the picture move first. YouTube can label a stream live while it's offline.
-- **Offline channels hide themselves.** The app checks every stream when it starts and about every 2 minutes while it's open. A channel disappears after two bad checks in a row, and returns when its stream is back. After the first bad one it checks again about 20 to 30 seconds later, so one slow answer from YouTube no longer hides a channel. A stream that is already off when the TV starts is hidden right away. If you're watching one that goes offline, the TV moves to the first channel.
+- **Offline channels hide themselves.** The app checks every stream when it starts. While it's open it checks a stream that's on about every 6 minutes, and one that's off about every 2. It asks YouTube for at most 6 pages at a time. If YouTube refuses because it got too many questions (error 429), every channel stays as it is and the app leaves YouTube alone for 15 minutes. Without that, a refusal would hide every YouTube channel at once. A channel disappears after two bad checks in a row, and returns when its stream is back. After the first bad one it checks again about 20 to 30 seconds later, so one slow answer from YouTube no longer hides a channel. A stream that is already off when the TV starts is hidden right away. If you're watching one that goes offline, the TV moves to the first channel.
 - If a stream ends for good, its channel stays hidden until someone puts the new video id in its file in `stations/`. The terminal says which channels are offline.
 - The check reads YouTube's normal watch page, so a change on YouTube's side could break it. If it can't understand the page, it leaves the channel as it was.
 - YouTube's ads and branding can appear. Leave them alone.
