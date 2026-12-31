@@ -175,7 +175,7 @@ media/
     The Last Rental.mp4
 ```
 
-Numbers 101 to 143 are taken by the channels we have now. With one of those, your videos join that channel.
+Numbers 101 to 144 are taken by the channels we have now. With one of those, your videos join that channel.
 
 New files show up within 30 seconds, without a restart. Show, season, episode and title come from the file name. Subfolders such as `Space Dogs/Season 1/S01E01.mp4` work too.
 
@@ -237,7 +237,7 @@ A Twitch channel works the same way, with its name from the link: `{ "show": "Th
 }
 ```
 
-`"order": "sequential"` plays them in the order of the file. Leave it out to shuffle. For a whole playlist, this writes the file for you:
+`"order": "sequential"` plays them in the order of the file. Leave it out to shuffle. After the last video it starts again at the first. For a whole playlist, this writes the file for you:
 
 ```
 npm run playlist -- "<playlist link>" 144 "Channel Name"

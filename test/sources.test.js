@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { createLinkCheck, webShows } from '../lib/links.js';
 import { createLiveCheck, readTwitch } from '../lib/live.js';
 import { scanMedia } from '../lib/scan.js';
+import { airings } from '../public/schedule.js';
 import { playlistId, readPlaylist, readVideos, seconds, toStation } from '../tools/playlist.js';
 
 const TWITCH = '<title>x - Twitch</title>';
@@ -72,9 +73,23 @@ test('reads a playlist, in both ways YouTube writes one, and past the first 100'
   const old = (n) => ({ playlistVideoRenderer: { videoId: `video-${String(n).padStart(5, '0')}`, title: { runs: [{ text: `Part ${n}` }] }, lengthSeconds: '60' } });
   const fresh = { lockupViewModel: { contentId: 'abcdefghijk', metadata: { lockupMetadataViewModel: { title: { content: 'New way' } } }, contentImage: { a: [{ text: '22:05' }] } } };
   assert.deepEqual(readVideos([old(1), fresh, { playlistVideoRenderer: { videoId: 'privateeeee', title: { simpleText: '[Private video]' } } }]).map((v) => [v.title, v.duration]), [['Part 1', 60], ['New way', 1325]]);
-  const more = { x: { continuationCommand: { token: 'next' } } };
+  const more = { x: { continuationCommand: { innertubeCommand: { continuationCommand: { token: 'next' } } } } };
   const html = `"INNERTUBE_CLIENT_VERSION":"2.0"<script>var ytInitialData = ${JSON.stringify({ list: [...Array.from({ length: 100 }, (_, i) => old(i)), more] })};</script>`;
   const fetch = async (url, init) => (init.method ? { ok: true, json: async () => [old(99), old(100), old(101)] } : { ok: true, text: async () => html });
   assert.equal((await readPlaylist('PLabc', fetch)).length, 102);
   await assert.rejects(readPlaylist('PLabc', async () => ({ ok: false, status: 429 })), /slow down/);
+});
+
+test('a playlist starts again at the first video when it ends', async () => {
+  const videos = Array.from({ length: 5 }, (_, i) => ({ id: `video-0000${i}`, title: `Part ${i + 1}`, duration: 600 + i }));
+  const { episodes, order } = toStation('List', videos);
+  const list = { number: 301, order, episodes: episodes.map((e) => ({ ...e, id: e.youtubeVideo })) };
+  const shown = airings(list, 1.8e9, 1.8e9 + 4 * 3600);
+  assert.ok(shown.length > 15);
+  shown.forEach((a, i) => {
+    if (!i) return;
+    assert.equal(a.start, shown[i - 1].end); // no gap
+    const before = videos.findIndex((v) => v.id === shown[i - 1].episode.id);
+    assert.equal(a.episode.id, videos[(before + 1) % 5].id);
+  });
 });

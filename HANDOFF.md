@@ -376,6 +376,7 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 | 141 | LOL Network | Comedy and stand-up, not for kids | YouTube live stream | Yes, by Chris |
 | 142 | Chip 'n Dale | Rescue Rangers, full episodes | YouTube live stream | Yes, by Chris |
 | 143 | Coast Guard Alaska | Real rescues, full episodes | YouTube live stream | Yes, by Chris |
+| 144 | Pokémon | Seasons 1 and 2, all 112 episodes in order | YouTube videos | Yes, by Chris |
 | | | | | |
 
 **Removed on December 29, 2026:** the whole keep or drop list, at Chris's request, and Elijah agrees: no open source or public domain filler. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back unless one of us asks for it.
@@ -537,9 +538,9 @@ These aren't free to copy. They play in YouTube's own player, from channels that
 
 ### Twitch, YouTube videos and playlists
 
-Chris asked for more than YouTube live streams and mp4s (December 30, 2026). No channel uses these yet: they're here for when one of us picks something. How to write the file is in the [README](README.md#add-a-station).
+Chris asked for more than YouTube live streams and mp4s (December 30, 2026). The first one is 144 Pokémon: all 112 full episodes of seasons 1 and 2, from the [official Pokémon TV channel](https://www.youtube.com/playlist?list=PLRcHmntfmJ8B5eUO9b-J_fSWF5tPjnSWB). No channel uses Twitch yet. How to write the file is in the [README](README.md#add-a-station).
 
-- **Ordinary YouTube videos** (`youtubeVideo` and `duration`) play on the guide's clock, like our own mp4s: you drop into the middle, and Watch From Start works. An ad makes yours run a little late, and the next program still starts on time.
+- **Ordinary YouTube videos** (`youtubeVideo` and `duration`) play on the guide's clock, like our own mp4s: you drop into the middle, and Watch From Start works. After the last video it starts again at the first (Chris asked for that, and there is a test for it). An ad makes yours run a little late, and the next program still starts on time.
 - **A whole playlist** becomes a channel with `npm run playlist -- "<link>" <number> "<name>"` (`tools/playlist.js`). It only saves the names, ids and lengths. New videos in the playlist aren't picked up by themselves.
 - **Gone or blocked videos** are left out. `lib/links.js` asks YouTube's oEmbed address once a day per video.
 - **Twitch** (`twitch`) plays in Twitch's own player (`public/twitch.js`). It hides itself while it's offline, like the YouTube streams. Twitch wants at least 400x300 pixels and nothing on top, so it pauses in the guide and the other menus. With the long description open on a 640x480 screen it's a bit smaller than that.

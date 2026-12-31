@@ -38,7 +38,7 @@ export function startupScreen({ steps, done, mode }) {
   return `
     <header><b>${title}</b><span>${done ? '' : esc(busy?.label ?? '')}</span></header>
     <ol>${steps.map((s) => `<li class="${s.state}"><i></i><span>${esc(s.label)}</span><em>${esc(s.text || WORDS[s.state])}</em></li>`).join('')}</ol>
-    <div class="streams"><b>YouTube streams</b>${streams.length
+    <div class="streams"><b>Live streams</b>${streams.length
       ? streams.map((s) => `<div class="${s.state}"><i></i><span>${esc(s.name)}</span><em>${STREAM[s.state]}</em></div>`).join('')
       : `<p>${mode === 'offline' ? 'Not checked in offline mode.' : 'Waiting for the internet check.'}</p>`}</div>
     <div class="meter"><i style="width:${steps.length ? (finished / steps.length) * 100 : 0}%"></i></div>

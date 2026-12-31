@@ -849,7 +849,7 @@ function drawSettings() {
     <h1>${page === PICTURE ? 'Picture' : page === LOOK ? 'Look' : 'Settings'}</h1>
     <ol>${page.map(([label, value], i) => `<li><button type="button" tabindex="-1" data-setting="${i}" class="cell ${i === choice ? 'on' : ''}"><span>${typeof label === 'function' ? label() : label}</span><em>${value()}</em></button></li>`).join('')}</ol>
     <div class="panel"><header><span>${page === PICTURE ? `This window: ${windowSize().slice(0, 2).map((n) => Math.round(n * devicePixelRatio)).join(' x ')}` : page === LOOK ? `${LOOKS[lookNow()]}${partOf(choice) ? `: ${PART_NAMES[partOf(choice)]}` : ''}` : status}</span></header>${partOf(choice) ? colorsPanel(partOf(choice)) : `<p>${page[choice][3]()}</p>`}
-      ${page === SETTINGS && streams.length && internet.mode === 'online' ? `<div class="streams"><b>YouTube streams at the last check</b>${streams.map((s) => `<div class="${s.state}"><i></i><span>${esc(s.name)}</span><em>${s.state === 'on' ? 'Online' : 'Offline'}</em></div>`).join('')}</div>` : ''}</div>`);
+      ${page === SETTINGS && streams.length && internet.mode === 'online' ? `<div class="streams"><b>Live streams at the last check</b>${streams.map((s) => `<div class="${s.state}"><i></i><span>${esc(s.name)}</span><em>${s.state === 'on' ? 'Online' : 'Offline'}</em></div>`).join('')}</div>` : ''}</div>`);
 }
 function changeSetting(i) { choice = i; coloring = null; page[i][2](); if (screen === 'settings') drawSettings(); }
 

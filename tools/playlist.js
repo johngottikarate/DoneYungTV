@@ -17,7 +17,14 @@ function* named(data, names) {
     if (names.includes(key)) yield [key, value]; else yield* named(value, names);
   }
 }
-const first = (data, name) => named(data, [name]).next().value?.[1];
+/** Where the next part of a long playlist is. YouTube sometimes wraps one continuationCommand in another. */
+function nextPart(data) {
+  for (const [, c] of named(data, ['continuationCommand'])) {
+    const token = c?.token ?? nextPart(c);
+    if (token) return token;
+  }
+  return null;
+}
 
 /** The videos in YouTube's page data. YouTube has an older and a newer way to write them down. */
 export function readVideos(data) {
@@ -44,14 +51,14 @@ export async function readPlaylist(id, fetch = globalThis.fetch) {
   const videos = readVideos(data);
   const version = html.match(/"INNERTUBE_CLIENT_VERSION":"([^"]+)"/)?.[1];
   // A page has 100 videos at most. The rest comes in parts, the way it does when you scroll down.
-  for (let more = first(data, 'continuationCommand')?.token, part = 0; more && version && videos.length >= 100 && part < 50; part++) {
+  for (let more = nextPart(data), part = 0; more && version && videos.length >= 100 && part < 50; part++) {
     data = await (await ask('https://www.youtube.com/youtubei/v1/browse', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ context: { client: { clientName: 'WEB', clientVersion: version, hl: 'en' } }, continuation: more }),
     })).json();
     const next = readVideos(data);
     videos.push(...next);
-    more = next.length ? first(data, 'continuationCommand')?.token : null;
+    more = next.length ? nextPart(data) : null;
   }
   return [...new Map(videos.map((v) => [v.id, v])).values()];
 }
