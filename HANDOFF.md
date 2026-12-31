@@ -109,7 +109,7 @@ Chris and Elijah each built a version of this at the same time, on December 29, 
 
 Nobody is assigned anything. Take whichever you like, change it, or build something else. Each one has a card on the [to-do list](https://github.com/johngottikarate/DoneYungTV/issues): put your name on it when you start, so we don't both build it. The cards say who has what, and this part has the details. They're roughly in order of how much you'd notice them.
 
-None of these adds a show. A task that needs a new channel says so, and that still needs a yes from both of us.
+None of these adds a show. A task that needs a new channel says so, and that needs one of us to ask for it.
 
 ### 1. Commercial breaks
 
@@ -329,7 +329,7 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 
 ### Which channels do we want?
 
-**Only shows that Chris and Elijah want to watch go in the app.** Anyone, including an AI assistant, can suggest something, but it isn't added unless we approve it. Put ideas here first.
+**Chris and Elijah can each add any show or channel they want,** without asking the other. We both decided this on December 30, 2026. Anyone else, including an AI assistant, can suggest something, but it's only added after a yes from one of us. For a YouTube stream, still check first that it's really playing.
 
 | Number | Name | What's on it | Where the videos come from | Approved? |
 | --- | --- | --- | --- | --- |
@@ -353,7 +353,7 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 | 118 | CNN Headlines | News around the clock | YouTube live stream | Yes, by both |
 | | | | | |
 
-**Removed on December 29, 2026:** the whole keep or drop list, at Chris's request, and Elijah agrees: no open source or public domain filler. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back without approval.
+**Removed on December 29, 2026:** the whole keep or drop list, at Chris's request, and Elijah agrees: no open source or public domain filler. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back unless one of us asks for it.
 
 ### What can we use?
 
