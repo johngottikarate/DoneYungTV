@@ -5,6 +5,8 @@
   "episodes": [
     {
       "show": "Ben 10",
+      "description": "The series follows ten-year-old Ben Tennyson, who discovers a watch-like alien device known as the Omnitrix.",
+      "source": "https://en.wikipedia.org/wiki/Ben_10_(2005_TV_series)",
       "youtube": "tld4ETqO-u0"
     }
   ]

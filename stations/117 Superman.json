@@ -5,6 +5,8 @@
   "episodes": [
     {
       "show": "Superman: The Animated Series",
+      "description": "Superman: The Animated Series is an American animated superhero television series, based on the DC Comics character Superman.",
+      "source": "https://en.wikipedia.org/wiki/Superman:_The_Animated_Series",
       "youtube": "VzdIBLlnH_M"
     }
   ]

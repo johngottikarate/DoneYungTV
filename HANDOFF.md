@@ -76,7 +76,7 @@ Elijah asked for a choice of looks, and Chris for Chrome (polished grey metal) a
 - **PC offline and stream offline are two different things.** The TV asks whether this PC is online first, so channels come back as soon as the internet does.
 - **YouTube's rules.** [YouTube](https://developers.google.com/youtube/terms/required-minimum-functionality) doesn't allow anything over its player and wants at least 200x200 pixels. The picture moves out from under our banner and pop-ups, scan lines are off on those channels, and the small picture stays at 200 pixels or more. In a window too small for that, the stream pauses.
 - **A shared cloud.** One free Google Drive folder feeds channels to all our TVs, and shows up as an **Oldschool TV** folder on the desktop to drop mp4s in. It needs a [one-time setup](README.md#shared-cloud) from each person.
-- **TVmaze is gone.** Elijah didn't want it, so the lookup and the descriptions on the first three YouTube channels are out. The channels themselves are the same.
+- **TVmaze is gone.** Elijah didn't want it, so the lookup and its descriptions are out. The descriptions we have now come from Wikipedia, and nothing is looked up while the TV runs.
 - **Settings is in the channel guide.** It's the last icon in the row under the channels. T still works from anywhere, and closing Settings takes you back to where you opened it.
 - **The screen sizes and CRT settings** are in Settings, under **Picture**. See [fitting a CRT](#fitting-a-crt-and-other-screens).
 - **The channels start at 101** (Chris asked for it). The YouTube channels moved from the 700s: 750 to 752 are now 102 to 104, and 755 to 760 are now 105 to 110. Happy Tree Friends moved from 754 to 111, by renaming its folder in the shared Drive. New channels go on the next free number. A folder of your own with one of these numbers shares that channel, so give it another number.
@@ -537,7 +537,7 @@ These aren't free to copy. They play in YouTube's own player, from channels that
 
 These came up while building the proof of concept. They can change.
 
-- **Real descriptions only.** Nothing written by AI. The app doesn't look them up, so they stay blank unless one of us [adds one](README.md#episode-descriptions).
+- **Real descriptions only.** Nothing written by AI. The app doesn't look them up, so they stay blank unless one of us [adds one](README.md#episode-descriptions). Chris missed them, so on December 30, 2026 almost every channel got one from Wikipedia: whole sentences copied from the show's page, saved in `stations/`, with the page as `source`. Wikipedia's license (CC BY-SA) asks for that credit, so keep the `source`. It shows in the program details. 106, 112, 113, 118 and 141 have none, because no Wikipedia page fits. 101 and 111 have theirs in a `station.json` in the shared cloud folder. A live channel has one text for the whole show, because YouTube doesn't say which episode is on. Give a new channel one too.
 - **Nothing is locked to its time slot.** Stations run on the PC's clock, but any episode can be played from the start at any time.
 - **No "click to start" screen.** Whatever is on starts playing when the page opens. Browsers can block sound until the first key or click, so it starts silent where that happens.
 - **No on-screen remote.** We tried one and it looked bad. Control is by clicking programs and using the arrow keys.

@@ -5,6 +5,8 @@
   "episodes": [
     {
       "show": "ABC News Live",
+      "description": "ABC News Live is a U.S.-based streaming video news channel for breaking news, live events, newscasts, and longer-form reports and documentaries operated by ABC News since 2018.",
+      "source": "https://en.wikipedia.org/wiki/ABC_News_Live",
       "youtube": "KQhNZQ_Uag8"
     }
   ]

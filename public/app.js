@@ -609,7 +609,7 @@ function drawDetails() {
     : `<dl><dt>Rating:</dt><dd>${esc(e.rating ?? 'No Rating')}</dd><dt>Start:</dt><dd>${clock(airing.start)}</dd><dt>Length:</dt><dd>${e.youtube || e.live ? 'Live stream' : length(e.duration)}</dd></dl><p class="clip long">${esc(about(e))}</p>${credit(e)}`;
   drawPanel(body, day(airing.start));
 }
-const credit = (e) => (e.source ? `<a class="credit" href="${esc(e.source)}" target="_blank" rel="noopener" tabindex="-1">Description from ${esc(new URL(e.source).hostname)}</a>` : '');
+const credit = (e) => (e.source ? `<a class="credit" href="${esc(e.source)}" target="_blank" rel="noopener" tabindex="-1">Description from ${esc(new URL(e.source).hostname)}${/\bwikipedia\.org$/.test(new URL(e.source).hostname) ? ' (CC BY-SA)' : ''}</a>` : '');
 function drawPanel(body, corner) {
   const { station, airing, item } = details;
   const e = airing.episode;

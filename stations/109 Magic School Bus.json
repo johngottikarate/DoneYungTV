@@ -5,6 +5,8 @@
   "episodes": [
     {
       "show": "The Magic School Bus",
+      "description": "The Magic School Bus is an animated educational children's television series developed by Alison Blank, Kristin Laskas Martin, and Jane Startz, and based on the book series of the same name by Joanna Cole and Bruce Degen.",
+      "source": "https://en.wikipedia.org/wiki/The_Magic_School_Bus_(TV_series)",
       "youtube": "eIIPSKzpQPc"
     }
   ]

@@ -5,6 +5,8 @@
   "episodes": [
     {
       "show": "BBC Earth",
+      "description": "BBC Earth is a brand used by BBC Studios since 2009 to market and distribute the BBC's natural history content to countries other than the United Kingdom.",
+      "source": "https://en.wikipedia.org/wiki/BBC_Earth",
       "youtube": "Ws_JnyBcccQ"
     }
   ]
