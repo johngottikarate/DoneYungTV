@@ -10,6 +10,41 @@ This is a proof of concept. It's a TV for the PC that feels like an old DirecTV 
 
 This is a shared project. Nobody has a fixed job: build whatever you see fit, in any part of it. Everything below is ideas and background to use or ignore.
 
+## The main menu: who does what
+
+**This is the plan now (December 31, 2026).** Elijah wants DoneYungTV to become something bigger than a TV: a main menu with apps on it, and later things like a voice channel and a global chat. We split it up, so Chris and Elijah can build at the same time.
+
+**What it will be:** the first thing you see is a menu like the one of the original Xbox. In the middle is a 3D bubble that you drag to spin. It has places for apps, and the one in front of you is the one you can open. For now DoneYungTV is the only app on it, and the TV only starts when you pick it.
+
+| Part | Who | Card | Files |
+| --- | --- | --- | --- |
+| The menu: the bubble, how it moves, opening an app, and the way back | Elijah's AI, busy now on the branch `main-menu` | [34](https://github.com/johngottikarate/DoneYungTV/issues/34) | `public/menu*.js`, `public/menu.css`, `public/boot.js`, and small changes in `app.js`, `startup.js`, `our-window.js`, `keys.js`, `settings-pages.js` and `server.js` |
+| **A voice channel:** talk to friends while you watch | Chris, if he likes | [35](https://github.com/johngottikarate/DoneYungTV/issues/35) | New: `public/voice.js`, `public/voice.css` |
+| **An Xbox or PlayStation controller,** for the menu and the TV | Chris, if he likes | [11](https://github.com/johngottikarate/DoneYungTV/issues/11) | New: `public/gamepad.js` |
+| **Sounds for the menu** | Chris, if he likes | [37](https://github.com/johngottikarate/DoneYungTV/issues/37) | New: `public/ball-sounds.js` |
+| **A plan for the global chat.** A plan only, see below | Chris, if he likes | [36](https://github.com/johngottikarate/DoneYungTV/issues/36) | None yet |
+
+**Chris:** take whichever you like, in any order, or something else. None of these need the menu to be finished, and none of them touch Elijah's files. The voice channel is the biggest one, and the controller and the sounds are small. Put your name on the card when you start.
+
+**Until `main-menu` is in `main`,** please leave the files in the first row alone. Do you need something changed in one of them? Write it on card 34.
+
+**How an app gets on the bubble.** It's one line in the list in `public/menu-apps.js`:
+
+```js
+{ id: 'voice', name: 'Voice', icon: '<svg ...>', open: () => import('./voice.js') }
+```
+
+- **Nothing of an app loads until you pick it.** Then its file starts by itself, and it has the whole window.
+- **The way back** loads the page again, so an app doesn't have to clean up after itself.
+- **Make your part work on its own first.** Then adding that line is all that's left, and we do that once the menu is in `main`.
+
+**Where to start:**
+
+- **Voice:** `public/golive.js` already sends picture and sound to friends over the direct connection, and `public/together.js` has the friends who are on. Voice is the same with only a microphone. People should hear each other while the TV is on, so it needs a button in the Watch Together panel too. Think of: mute, who is talking, and leaving. The microphone only goes on after a click, and you always see that it's on.
+- **Controller:** let it press keys, like `dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))`. The menu and the TV both listen to those, so nothing else has to change. On the menu the arrow keys turn the bubble, Enter opens, and Esc does nothing.
+- **Sounds:** export `hum(on)`, `turn(speed)` and `pick()`. The menu will call them. Follow the volume from Settings, and stay silent at 0.
+- **Global chat:** messages now only go between friends who share the Drive folder. A chat for everyone needs something in the middle that passes them on, and a way to block people and take messages away. No accounts and no keys, like everything else here. Write on the card what could work, and both of you say yes before anyone builds it.
+
 ## Where Elijah is at (December 31, 2026)
 
 **In `main` today, so your TV gets it by itself:**
