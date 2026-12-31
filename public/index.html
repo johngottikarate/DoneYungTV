@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="reactions.css">
 <link rel="stylesheet" href="profiles.css">
 <link rel="stylesheet" href="looks.css">
+<link rel="stylesheet" href="menu.css">
 </head>
 <body>
 <main id="tv" data-screen="startup">
@@ -63,6 +64,11 @@
   <div id="scanlines" hidden></div>
   <button id="power" type="button"><b>Press any key to turn on the TV</b><span>or click the screen</span></button>
 </main>
+
+<section id="menu" aria-label="Main menu">
+  <canvas></canvas>
+  <footer><button type="button"></button><p></p><small>Drag to spin</small></footer>
+</section>
 
 <script type="module" src="boot.js"></script>
 </body>

@@ -2,6 +2,7 @@
 // The checks themselves are in lib/startup.js. This file only shows them.
 
 import { esc } from './html.js';
+import { comeBack } from './menu-way.js';
 import { post } from './post.js';
 
 const WORDS = { wait: '', busy: 'Checking', ok: 'OK', warn: 'Check', skip: 'Skipped' };
@@ -16,7 +17,7 @@ export function connect(on) {
   let build = null;
   events.addEventListener('hello', (e) => {
     const hello = JSON.parse(e.data);
-    if (build && build !== hello.build) return location.reload(); // the server was updated
+    if (build && build !== hello.build) return comeBack(); // the server was updated
     build = hello.build;
     on.version?.(hello);
     on.startup(hello.startup);

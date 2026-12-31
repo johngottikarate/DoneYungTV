@@ -4,6 +4,16 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ## Next
 
+### The main menu (December 31, 2026)
+
+DoneYungTV has a main menu now, like the one of the original Xbox. It's the first thing you see.
+
+- There's a 3D bubble in the middle. Drag it to spin it, or give it a good swing. The arrow keys and the mouse wheel turn it too.
+- Click DoneYungTV, or press Enter, to start the TV. It only starts when you pick it.
+- Press Q to go back to the menu. There's also a button for it in the guide, on the right, and a line in Settings.
+- The other places on the bubble are empty. They're for what comes next.
+- While you're in the menu, the TV is off, so your friends don't see you as online.
+
 ### Delete a message (December 31, 2026)
 
 Said something wrong in the chat? You can take it back.

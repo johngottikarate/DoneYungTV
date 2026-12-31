@@ -25,7 +25,10 @@ function monitor() {
   return { left, top, width, height, has };
 }
 
-export function createOurWindow() {
+let ours = null;
+/** There's one window, so the main menu and the TV share this. */
+export const createOurWindow = () => (ours ??= create());
+function create() {
   let wasFull = Boolean(lastWindow().full) && !isFull() && !inTab;
 
   function keep() {

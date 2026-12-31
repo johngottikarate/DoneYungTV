@@ -155,10 +155,10 @@ const startup = createStartup({
   },
 }, (state) => tell('startup', state));
 
-function openPage(res) {
+function openPage(res, inMenu) {
   res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });
   pages.add(res);
-  if (!startup.state.steps.length) startup.start(); // the first page to open is what turns the TV on
+  if (!inMenu && !startup.state.steps.length) startup.start(); // the first page with the TV open is what turns it on
   const hello = { build: BUILD, version: VERSION, commit: running?.slice(0, 7) ?? '', startup: startup.state };
   res.write(`retry: 700\n${message('hello', hello)}`);
   res.on('close', () => {
@@ -308,10 +308,11 @@ async function sendFile(req, res, path) {
 
 const server = createServer(async (req, res) => {
   try {
-    const path = decodeURIComponent(new URL(req.url, 'http://tv').pathname);
+    const { pathname, searchParams } = new URL(req.url, 'http://tv');
+    const path = decodeURIComponent(pathname);
     if (req.method === 'POST' && Object.hasOwn(ORDERS, path)) return await order(req, res, path);
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405).end();
-    if (path === '/api/events') return openPage(res);
+    if (path === '/api/events') return openPage(res, searchParams.has('menu'));
     if (path === '/api/ping') return res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"app":"oldschool-ui"}');
     if (path === '/api/mail') {
       const body = JSON.stringify(await readLetters(HERE));

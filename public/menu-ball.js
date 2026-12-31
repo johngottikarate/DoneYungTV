@@ -8,6 +8,7 @@ const FASTEST = 18; //  radians a second
 const FRICTION = 0.7; // how quickly it slows down by itself
 const PULL = 30; //     how hard the nearest slide pulls to the front
 const SETTLE = [1.4, 4]; // slower than the first the slide has it, faster than the second it spins freely
+const AHEAD = 0.28; //  seconds. It goes to the slide that's in front by then, so a short swing gets you to the next one
 const STEP = 1 / 240;
 
 const WOBBLE = 13; //   radians a second: a bit over two wobbles
@@ -81,8 +82,9 @@ export function createBall(slides) {
   let rest = 0; //         time that isn't a whole step yet
 
   function nearest() {
+    const soon = held ? q : turnBy(turn(spin.map((s) => s * AHEAD)), q);
     let best = 0;
-    slides.forEach(({ out }, i) => { if (turned(q, out)[2] > turned(q, slides[best].out)[2]) best = i; });
+    slides.forEach(({ out }, i) => { if (turned(soon, out)[2] > turned(soon, slides[best].out)[2]) best = i; });
     return best;
   }
   /** Turns it towards a slide, harder as it goes slower. */

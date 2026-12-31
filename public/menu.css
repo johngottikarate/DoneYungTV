@@ -1,0 +1,64 @@
+/* The main menu: the ball fills the window (menu.js), with the name of the app in front of you under it. */
+
+/* Green on nearly black, like the old Xbox. It comes before any look, so these are the same in all of them. */
+:root {
+  --menu-deep: #071503;
+  --menu-mid: #3f9a12;
+  --menu-light: #a8f03c;
+  --menu-text: #eefbdc;
+}
+
+#menu {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  overflow: hidden;
+  background: var(--menu-deep);
+  color: var(--menu-text);
+  user-select: none;
+}
+
+#menu canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+#menu canvas.on-app { cursor: pointer; }
+#menu canvas:active { cursor: grabbing; }
+
+#menu footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2.2rem;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity .25s;
+}
+
+#menu button {
+  pointer-events: auto;
+  font-size: 2.1rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-shadow: 0 0 1.2rem var(--menu-mid);
+}
+
+#menu button:disabled { opacity: .5; cursor: default; }
+#menu p { color: var(--menu-light); }
+
+#menu small {
+  position: absolute;
+  right: 2.4rem;
+  bottom: 0;
+  font-size: 1.05rem;
+  opacity: .55;
+}
+
+#menu.opening footer { opacity: 0; }
+#menu.flat canvas { display: none; }
+#menu.flat footer { bottom: 40%; }

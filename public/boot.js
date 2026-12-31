@@ -26,4 +26,14 @@ try {
   addEventListener('pagehide', () => keep((data) => navigator.sendBeacon('/api/saved', inJson(data))));
 } catch { /* no storage, or no answer: the TV works, it just may not remember */ }
 
-await import('./app.js');
+// The main menu comes first. Only after an update you're back in the app you were in.
+const [{ APPS }, { comingBack }] = await Promise.all([import('./menu-apps.js'), import('./menu-way.js')]);
+const app = APPS.find(({ id }) => id === comingBack());
+const menu = document.getElementById('menu');
+if (app) {
+  menu.remove();
+  await app.open();
+} else {
+  const { openMenu } = await import('./menu.js');
+  await openMenu(menu);
+}

@@ -6,6 +6,12 @@ A TV for your PC that looks and behaves like a mid-2000s satellite box. It has l
 
 It's a proof of concept that two friends build together, so it changes often.
 
+## The main menu
+
+![The main menu](docs/menu.png)
+
+The first thing you see is a bubble with apps on it. DoneYungTV is the only one for now. The TV starts when you pick it, and Q brings you back to the menu.
+
 ## Run it
 
 You need [Node.js](https://nodejs.org) 20 or newer. There is nothing to install.
@@ -16,7 +22,7 @@ cd DoneYungTV
 npm start
 ```
 
-Open <http://localhost:4206>. It runs its startup checks and opens the guide, with your last channel in the small picture. Pick a show and press Enter to watch it. On Windows, this also puts a **DoneYungTV** shortcut on your desktop, so next time you can just double-click that. Ten stations (channels 102 to 110, and 113) are YouTube live streams, so there's something on right away. You need an internet connection for those.
+Open <http://localhost:4206>. You see the main menu: drag the bubble to spin it, and click DoneYungTV or press Enter to start the TV. It runs its startup checks and opens the guide, with your last channel in the small picture. Pick a show and press Enter to watch it. On Windows, this also puts a **DoneYungTV** shortcut on your desktop, so next time you can just double-click that. Ten stations (channels 102 to 110, and 113) are YouTube live streams, so there's something on right away. You need an internet connection for those.
 
 ### For a friend: one file
 
@@ -276,7 +282,7 @@ Click the picture to see what's on, with its description and the icons for the g
 | X | Open your mail | Open your mail |
 | Esc | Hide the banner | Back to TV |
 
-Anywhere: P previous channel, M mute, + and - volume (or click the speaker in the banner, then click or drag the bar, or use the arrow keys), F full screen, V picture format, Z screen size, W watch together, K stay in sync, L go live, J invite, accept or watch along, N decline, A friends, U your profile, Y rate and review, H favorite, D get an update that's ready, R reactions, S old TV look, T settings, O power off.
+Anywhere: P previous channel, M mute, + and - volume (or click the speaker in the banner, then click or drag the bar, or use the arrow keys), F full screen, V picture format, Z screen size, W watch together, K stay in sync, L go live, J invite, accept or watch along, N decline, A friends, U your profile, Y rate and review, H favorite, D get an update that's ready, R reactions, S old TV look, T settings, Q main menu, O power off.
 
 **On Demand** (B, or the button next to the genres) has every movie and show that isn't live. Pick one and it starts from the beginning, whatever time it is. Up and Down move, Right goes to the titles, Left goes back to the genres.
 

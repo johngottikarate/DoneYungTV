@@ -14,19 +14,26 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 
 **This is the plan now (December 31, 2026).** Elijah wants DoneYungTV to become something bigger than a TV: a main menu with apps on it, and later things like a voice channel and a global chat. We split it up, so Chris and Elijah can build at the same time.
 
-**What it will be:** the first thing you see is a menu like the one of the original Xbox. In the middle is a 3D bubble that you drag to spin. It has places for apps, and the one in front of you is the one you can open. For now DoneYungTV is the only app on it, and the TV only starts when you pick it.
+**What it is:** the first thing you see is a menu like the one of the original Xbox. In the middle is a 3D bubble that you drag to spin. It has places for apps, and the one in front of you is the one you can open. For now DoneYungTV is the only app on it, and the TV only starts when you pick it.
 
 | Part | Who | Card | Files |
 | --- | --- | --- | --- |
-| The menu: the bubble, how it moves, opening an app, and the way back | Elijah's AI, busy now on the branch `main-menu` | [34](https://github.com/johngottikarate/DoneYungTV/issues/34) | `public/menu*.js`, `public/menu.css`, `public/boot.js`, and small changes in `app.js`, `startup.js`, `our-window.js`, `keys.js`, `settings-pages.js` and `server.js` |
+| The menu: the bubble, how it moves, opening an app, and the way back | Elijah's AI, **done** | [34](https://github.com/johngottikarate/DoneYungTV/issues/34) | `public/menu*.js`, `public/menu.css`, `public/boot.js`, and small changes in `app.js`, `startup.js`, `our-window.js`, `keys.js`, `settings-pages.js` and `server.js` |
 | **A voice channel:** talk to friends while you watch | Chris, if he likes | [35](https://github.com/johngottikarate/DoneYungTV/issues/35) | New: `public/voice.js`, `public/voice.css` |
 | **An Xbox or PlayStation controller,** for the menu and the TV | Chris, if he likes | [11](https://github.com/johngottikarate/DoneYungTV/issues/11) | New: `public/gamepad.js` |
 | **Sounds for the menu** | Chris, if he likes | [37](https://github.com/johngottikarate/DoneYungTV/issues/37) | New: `public/ball-sounds.js` |
 | **A plan for the global chat.** A plan only, see below | Chris, if he likes | [36](https://github.com/johngottikarate/DoneYungTV/issues/36) | None yet |
 
-**Chris:** take whichever you like, in any order, or something else. None of these need the menu to be finished, and none of them touch Elijah's files. The voice channel is the biggest one, and the controller and the sounds are small. Put your name on the card when you start.
+**Chris:** take whichever you like, in any order, or something else. The menu is finished, and each of these goes in files of its own. The voice channel is the biggest one, and the controller and the sounds are small. Put your name on the card when you start.
 
-**Until `main-menu` is in `main`,** please leave the files in the first row alone. Do you need something changed in one of them? Write it on card 34.
+**How the menu works:**
+
+- **`public/boot.js` opens the menu** (`public/menu.js`), and nothing of the TV is loaded until you pick it. The startup checks wait for that too: the menu opens `/api/events?menu`, which keeps the server on without starting them.
+- **How it moves is in `public/menu-ball.js`,** with no page and no drawing in it, so tests can try it (`test/menu.test.js`). It has six slides. You drag it, it spins on with friction, and then it's pulled to the slide it's heading for. Spinning flattens it, and a click pushes it in and makes it wobble. The numbers at the top are the ones to play with.
+- **What it looks like is in `public/menu-shader.js`,** a small program for the graphics card (WebGL). `public/menu-draw.js` runs it, and draws fewer dots if the PC can't keep up. No 3D on a PC? Then the name of the app is a button, and that's all.
+- **Its colors** are the `--menu-` ones at the top of `public/menu.css`. It's green in every look for now. Another color for it in one look goes in `public/looks.css`.
+- **An update while you watch** puts you back in the TV and not in the menu (`comeBack` in `public/menu-way.js`).
+- **NevolutionX was only an example** of the old Xbox menu. None of its code or pictures are in here.
 
 **How an app gets on the bubble.** It's one line in the list in `public/menu-apps.js`:
 
@@ -36,7 +43,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 
 - **Nothing of an app loads until you pick it.** Then its file starts by itself, and it has the whole window.
 - **The way back** loads the page again, so an app doesn't have to clean up after itself.
-- **Make your part work on its own first.** Then adding that line is all that's left, and we do that once the menu is in `main`.
+- **Make your part work on its own first.** Then adding that line is all that's left.
 
 **Where to start:**
 
@@ -49,6 +56,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 
 **In `main` today, so your TV gets it by itself:**
 
+- **The main menu:** a 3D bubble you spin, with DoneYungTV on it. See [the main menu](#the-main-menu-who-does-what).
 - The new name, DoneYungTV, and our own logo at the top right of every menu.
 - **The TV finds out by itself what still plays.** Movies and videos that stop playing are hidden, and come back when they play again. See [What still plays](#what-still-plays).
 - **On Demand:** press B, or the button next to the genres. Pick a movie or show, and it starts from the beginning. See [On Demand](#on-demand).
@@ -141,7 +149,7 @@ Elijah asked for this. Pick the Frutiger Aero look in Settings, **Look**, and a 
 - **It's a desktop app.** The first time you run `npm start` and open the page, it puts a **DoneYungTV** shortcut on your desktop. After that, double-click it: the TV opens in its own window, with no terminal. This is Windows only so far.
 - **The window opens the way you left it:** size, place, maximized or full screen (Elijah asked for it). The page keeps that itself (`public/our-window.js`, `windowArgs` in `lib/window.js`), because Chrome doesn't when the folder path is long. It also comes back on a second screen, and moves to one you can see if that screen is gone. After an update with D, the first key or click brings full screen back, because Chrome doesn't let a page do that by itself.
 - **A volume selector** (Chris asked for it). The speaker in the channel banner opens the volume bar. Click or drag it, scroll on it, or use the arrow keys. Enter or Esc closes it, and it closes by itself after 6 seconds. The small speaker in the bar mutes. The +, - and M keys work like before. At 0 YouTube's player gets muted too, because by itself it goes on at 5%. On YouTube channels the picture moves up for it, so it never covers the player.
-- **A startup screen that does real work.** It checks this PC's internet, updates, your videos, any web links, every YouTube stream and the guide, and shows each result as it comes in. After it, the guide opens first (Chris asked for that), with the last channel in the small picture. Turning the TV off and on with O still goes straight to the channel.
+- **A startup screen that does real work.** It checks this PC's internet, updates, your videos, any web links, every YouTube stream and the guide, and shows each result as it comes in. It starts when you pick DoneYungTV in the main menu. After it, the guide opens first (Chris asked for that), with the last channel in the small picture. Turning the TV off and on with O still goes straight to the channel.
 - **Offline mode.** With no internet, the TV plays only the videos on this PC, and it switches back by itself. You can also turn it on in Settings (press T).
 - **PC offline and stream offline are two different things.** The TV asks whether this PC is online first, so channels come back as soon as the internet does.
 - **YouTube's rules.** [YouTube](https://developers.google.com/youtube/terms/required-minimum-functionality) doesn't allow anything over its player and wants at least 200x200 pixels. The picture moves out from under our banner and pop-ups, scan lines are off on those channels, and the small picture stays at 200 pixels or more. In a window too small for that, the stream pauses.
@@ -718,7 +726,7 @@ These came up while building the proof of concept. They can change.
 
 - **Real descriptions only.** Nothing written by AI. The app doesn't look them up, so they stay blank unless one of us [adds one](README.md#episode-descriptions). Chris missed them, so on December 30, 2026 almost every channel got one from Wikipedia: whole sentences copied from the show's page, saved in `stations/`, with the page as `source`. Wikipedia's license (CC BY-SA) asks for that credit, so keep the `source`. It shows in the program details. 106, 112, 113, 118 and 141 have none, because no Wikipedia page fits. 101 and 111 have theirs in a `station.json` in the shared cloud folder. A live channel has one text for the whole show, because YouTube doesn't say which episode is on. Give a new channel one too.
 - **Nothing is locked to its time slot.** Stations run on the PC's clock, but any episode can be played from the start at any time.
-- **No "click to start" screen.** Whatever is on starts playing when the page opens. Browsers can block sound until the first key or click, so it starts silent where that happens.
+- **The main menu comes first, and the TV starts when you pick it.** Elijah asked for that on December 31, 2026. Before that it started by itself. Once you picked it there's no other "click to start": whatever is on starts playing. Browsers can block sound until the first key or click, so it starts silent where that happens.
 - **No on-screen remote.** We tried one and it looked bad. Control is by clicking programs and using the arrow keys.
 - **Clicking the picture shows what's on,** with the description and the icons, and a second click hides it. It used to open the guide, which is now the first icon. YouTube's player takes the click for itself and pauses, so the app starts it again (`clicked` in `public/youtube.js`).
 
@@ -793,6 +801,7 @@ Elijah asked for a cleanup. **The TV works and looks the same as before.** What 
 | `public/our-state.js`, `public/friend-state.js`, `public/friend-news.js`, `public/friend-words.js` | What our TV tells friends, checking what theirs tells, and how we say it |
 | `public/friends-tab.js`, `public/username.js`, `public/profile-tab.js`, `public/profile-editor.js` | Connects the Friends screen and the profile, your username, and writing a review |
 | `public/volume.js`, `public/first-sound.js`, `public/toast.js`, `public/updates.js` | The volume bar, sound after the first click, messages at the bottom, and the one about an update |
+| `public/menu*.js`, `public/menu.css` | The main menu with the bubble. See [the main menu](#the-main-menu-who-does-what) |
 | `public/our-window.js`, `public/starting-up.js` | The size and place of our window, and going from the startup screen to the guide |
 | `public/page.js`, `public/html.js`, `public/time.js`, `public/episodes.js`, `public/fit-text.js`, `public/post.js` | Small helpers that many files use |
 | `public/blocks.js` | Lets very short shows share a guide cell so their names can be read |

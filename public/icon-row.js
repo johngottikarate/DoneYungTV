@@ -38,6 +38,7 @@ export function createIconRow({ genre, asks, mail, isLive }) {
         `${icons.together}${badge(asks())}`,
       ),
       button(`data-open="settings" ${named('Settings')}`, icons.settings),
+      button(`data-open="menu" ${named('Main menu', 'Back to the main menu (Q)')}`, icons.menu),
     ].join('');
   };
 }

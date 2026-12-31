@@ -19,6 +19,7 @@ import { internet, readLineup, stations } from './lineup.js';
 import { logo as ourLogo } from './logo.js';
 import { isAero } from './look.js';
 import { createMail } from './mail.js';
+import { toMenu } from './menu-way.js';
 import { createMouse } from './mouse.js';
 import { setNotice } from './notice.js';
 import { createNumberEntry } from './number-entry.js';
@@ -322,7 +323,7 @@ function inFrontOfYou() {
 }
 
 const buttons = {
-  // screens
+  menu: toMenu,
   guide: () => (screen === 'guide' ? show('tv') : guide.open()),
   category: guide.toggleGenres,
   episodes() {
@@ -415,6 +416,7 @@ createMouse(tv, {
     ['[data-open=mail]', () => { if (screen !== 'mail') mail.toggle(); }],
     ['[data-open=together]', panel.open],
     ['[data-open=settings]', () => settingsScreen.open()],
+    ['[data-open=menu]', toMenu],
     ['[data-close]', panel.close],
     ['#together', (_, { target }) => panel.click(target)],
     ['#friends', (_, { target }) => friendsTab.click(target)],
@@ -468,9 +470,7 @@ async function loadLineup() {
   if (playing) playing.episode = freshEpisode(current, playing.episode);
   if (gone) playLive();
   else if (playing?.live !== false && !stillOn() && nowPlaying(current, now())?.episode.id !== playing?.episode.id) playLive();
-  if (screen === 'details') {
-    details.newLineup();
-  }
+  if (screen === 'details') details.newLineup();
   guide.checkGenre();
   settingsScreen.refresh();
   if (screen === 'guide') guide.goTo(stations.find((s) => s.number === guide.station?.number) ?? current);

@@ -8,6 +8,7 @@ import { NAME } from './brand.js';
 import { esc } from './html.js';
 import { chooseOffline, cloud, internet } from './lineup.js';
 import { LOOKS, WALLPAPERS, colorName, isAero, lookNow, normalColors, surprise, wallpaperNow } from './look.js';
+import { toMenu } from './menu-way.js';
 import { show } from './open-screen.js';
 import { EDGES, SHAPES, windowSize } from './screen.js';
 import { save, settings } from './settings.js';
@@ -180,6 +181,12 @@ export function createPages(screen, { press, apply, loadLineup, shareState, open
         about: () => 'A short sound when a message or a reaction comes in while you watch together.',
       },
       checkRow,
+      {
+        label: 'Main menu',
+        value: () => '',
+        press: toMenu,
+        about: () => 'Turns the TV off and goes back to the bubble. Q does the same from anywhere.',
+      },
       { get label() { return screen.cameFrom() === 'guide' ? 'Back to Guide' : 'Back to TV'; }, press: screen.leave },
     ],
     /** Under the text: which streams were on when the TV started. */
