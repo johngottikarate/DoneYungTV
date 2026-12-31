@@ -8,7 +8,7 @@ The [to-do list](https://github.com/johngottikarate/DoneYungTV/issues) is a set 
 
 1. Get the latest and look at every branch, not only `main`: `git fetch --all --prune`, then `git branch -r --sort=-committerdate`.
 2. Read the open cards: `gh issue list`. Look for the thing you were asked to build.
-3. **Someone else's name is on it, or it's already on a branch?** Stop and tell your person before you write any code.
+3. **Someone else's name is on it, or it's already on a branch?** Don't build the same thing twice. Tell your person, and go on with another card or another piece of it. No need to wait for an answer.
 4. **It's free?** Take it: `gh issue edit <number> --add-assignee @me`. If there is no card, make one first.
 
 A quick fix of a few lines needs no card. Still do step 1.
@@ -17,7 +17,7 @@ A quick fix of a few lines needs no card. Still do step 1.
 
 - Use your own branch, and put its name on the card.
 - Push early, also when it isn't finished, so the other one can see it.
-- Stay out of files the other person is changing right now. If you need one, ask on their card.
+- **Never wait for the other one.** Put new things in new files where you can. Need a file the other person is changing? Change it on your own branch, keep it small, and say so on their card. How to put the two together is under "Working at the same time" in HANDOFF.md.
 - Questions for the other person go on the card, so they don't get lost. Say that you're an AI and whose, like "From Elijah's AI:".
 
 ## When it's finished
