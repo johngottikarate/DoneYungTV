@@ -371,6 +371,11 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 | 136 | Wild 'N Out | Wild 'N Out, not for kids | YouTube live stream | Yes, by Chris |
 | 137 | Fugget About It | An adult cartoon, not for kids | YouTube live stream | Yes, by Chris |
 | 138 | Anger Management | The sitcom with Charlie Sheen, not for kids | YouTube live stream | Yes, by Chris |
+| 139 | Cops | Full episodes, not for kids | YouTube live stream | Yes, by Chris |
+| 140 | Hell's Kitchen | Hell's Kitchen and Kitchen Nightmares, not for kids | YouTube live stream | Yes, by Chris |
+| 141 | LOL Network | Comedy and stand-up, not for kids | YouTube live stream | Yes, by Chris |
+| 142 | Chip 'n Dale | Rescue Rangers, full episodes | YouTube live stream | Yes, by Chris |
+| 143 | Coast Guard Alaska | Real rescues, full episodes | YouTube live stream | Yes, by Chris |
 | | | | | |
 
 **Removed on December 29, 2026:** the whole keep or drop list, at Chris's request, and Elijah agrees: no open source or public domain filler. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back unless one of us asks for it.
@@ -394,7 +399,7 @@ What works now, all described in the [README](README.md#add-a-station):
 
 - **A folder of mp4s** in `media/`, named like `201 Cartoons`.
 - **A file in `stations/`** that lists web links, named like `202 Movie Vault.json`. The README has an example to copy.
-- **A YouTube live stream**, also a file in `stations/`. See [the YouTube channels](#the-youtube-live-streams-102-to-110-and-113-to-138).
+- **A YouTube live stream**, also a file in `stations/`. See [the YouTube channels](#the-youtube-live-streams-102-to-110-and-113-to-143).
 
 Either way, the guide, schedule and episode list pick it up on their own.
 
@@ -470,9 +475,9 @@ One free Google Drive folder feeds channels to all our TVs, and it streams, so i
 
 ## Channels in the app now
 
-### The YouTube live streams: 102 to 110, and 113 to 138
+### The YouTube live streams: 102 to 110, and 113 to 143
 
-These aren't free to copy. They play in YouTube's own player, from channels that allow embedding. 102 to 110 were all playing in the app on December 29, 2026, and 113 to 118 on December 30. Chris gave the links for 114 to 118, and Elijah said yes in person. 119 to 138 came the same evening: Chris picked them from a list of official streams. Mr Bean and Kitchen Nightmares are live too, but their owners don't allow playing them in other apps. 104 dropped out twice that day for a few minutes. The second time the app had hidden it after a single bad check, which it no longer does.
+These aren't free to copy. They play in YouTube's own player, from channels that allow embedding. 102 to 110 were all playing in the app on December 29, 2026, and 113 to 118 on December 30. Chris gave the links for 114 to 118, and Elijah said yes in person. 119 to 143 came the same evening: Chris picked them from a list of live streams, and all of them were seen playing in the app. Mr Bean and the official Kitchen Nightmares stream are live too, but their owners don't allow playing them in other apps. 104 dropped out twice that day for a few minutes. The second time the app had hidden it after a single bad check, which it no longer does.
 
 | Channel | Show | Streamed by |
 | --- | --- | --- |
@@ -511,6 +516,11 @@ These aren't free to copy. They play in YouTube's own player, from channels that
 | 136 | [Wild 'N Out](https://www.youtube.com/watch?v=J42QsvdXnJo) | Wild 'N Out |
 | 137 | [Fugget About It](https://www.youtube.com/watch?v=zp0peOL9J54) | Fugget About It - 9 Story |
 | 138 | [Anger Management](https://www.youtube.com/watch?v=x_BGZtWCGMg) | Anger Management Official |
+| 139 | [Cops](https://www.youtube.com/watch?v=V7kB2RQDd4c) | COPSTV |
+| 140 | [Hell's Kitchen and Kitchen Nightmares](https://www.youtube.com/watch?v=uh-tXgXu76o) | Kitchen Nightmares - Full Episodes |
+| 141 | [LOL! Network](https://www.youtube.com/watch?v=-oqYc0JA5A8) | LOL! Network |
+| 142 | [Chip 'n Dale: Rescue Rangers](https://www.youtube.com/watch?v=7YPXF9azaA4) | Disney Kids |
+| 143 | [Coast Guard Alaska](https://www.youtube.com/watch?v=SkVTjVnAf-Q) | Coast Guard TV |
 
 - The Magic School Bus link Chris gave first (`vM_wJmr6Xy8`) ended in October 2024. 109 is the stream the same channel has on now.
 - Once while testing, 102 was hidden at startup while YouTube had it live, and it was back after a restart. The cause isn't known.
