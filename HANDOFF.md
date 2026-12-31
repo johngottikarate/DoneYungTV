@@ -464,6 +464,7 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 | 157 | Anime Movies | 4 movies | YouTube videos | Yes, by Chris |
 | 158 | Documentary Movies | 9 movies | YouTube videos | Yes, by Chris |
 | 159 | Christmas Movies | 18 movies | YouTube videos | Yes, by Chris |
+| 160 | UFC | 140 full fights from Chris's playlist, 37 with Russian and 22 with Spanish commentary | YouTube videos | Yes, by Chris |
 | | | | | |
 
 **Removed on December 29, 2026:** the whole keep or drop list, at Chris's request, and Elijah agrees: no open source or public domain filler. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back unless one of us asks for it.

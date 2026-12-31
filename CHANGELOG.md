@@ -12,6 +12,13 @@ You don't have to tell anyone anymore that a movie stopped working.
 - If a movie won't play while you watch, the TV hides it and starts something else.
 - What works again comes back by itself.
 
+### UFC on channel 160 (December 31, 2026)
+
+A new channel with 140 full fights, one after another.
+
+- Go to channel 160, or press B and pick a fight yourself.
+- Some fights have Russian or Spanish commentary. Their titles say so.
+
 ### Three small fixes (December 31, 2026)
 
 - T closes Settings where you opened it, so you're back in the guide if you came from there.
