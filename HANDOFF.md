@@ -24,7 +24,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 | **Sounds for the menu** | Chris, if he likes | [37](https://github.com/johngottikarate/DoneYungTV/issues/37) | New: `public/ball-sounds.js` |
 | **A plan for the global chat.** A plan only, see below | Chris, if he likes | [36](https://github.com/johngottikarate/DoneYungTV/issues/36) | None yet |
 
-**Chris:** take whichever you like, in any order, or something else. The menu is in `main`, and it's yours too: change anything in it you like, how it looks, how it moves or what's on it. The parts in this table go in files of their own, so we don't get in each other's way. The voice channel is the biggest one, and the controller and the sounds are small. Put your name on the card when you start.
+**Chris:** take whichever you like, in any order, or something else. **Elijah's AI is changing the menu itself right now** ([card 38](https://github.com/johngottikarate/DoneYungTV/issues/38), branch `menu-customize`): your own colors, more kinds of ball and backgrounds, and themes. Please leave `public/menu*.js` and `public/menu.css` alone until that's in `main`. After that they're yours too. The parts in this table go in files of their own, so we don't get in each other's way. The voice channel is the biggest one, and the controller and the sounds are small. Put your name on the card when you start.
 
 **How the menu works:**
 
