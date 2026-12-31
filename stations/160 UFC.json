@@ -1,0 +1,848 @@
+{
+  "callsign": "UFC",
+  "category": "sports",
+  "color": "#d20a0a",
+  "order": "sequential",
+  "episodes": [
+    {
+      "show": "UFC",
+      "title": "Topuria vs Holloway (UFC 317, in Spanish)",
+      "youtubeVideo": "JcALYkho0lA",
+      "duration": 998
+    },
+    {
+      "show": "UFC",
+      "title": "Khabib Nurmagomedov vs Conor McGregor | FULL FIGHT",
+      "youtubeVideo": "JuBBIJ7adjM",
+      "duration": 1173
+    },
+    {
+      "show": "UFC",
+      "title": "Khabib Nurmagomedov vs Justin Gaethje | FULL FIGHT",
+      "youtubeVideo": "MQcXEWPesAw",
+      "duration": 715
+    },
+    {
+      "show": "UFC",
+      "title": "Jon Jones vs Chael Sonnen | FULL FIGHT | UFC 159",
+      "youtubeVideo": "BV3FcAecXL0",
+      "duration": 363
+    },
+    {
+      "show": "UFC",
+      "title": "Justin Gaethje vs Michael Chandler (in Russian)",
+      "youtubeVideo": "yo4TbB57xWk",
+      "duration": 1141
+    },
+    {
+      "show": "UFC",
+      "title": "Justin Gaethje vs Tony Ferguson (in Russian)",
+      "youtubeVideo": "dGWDT3iyrdw",
+      "duration": 1721
+    },
+    {
+      "show": "UFC",
+      "title": "Khamzat Chimaev vs Gilbert Burns (in Russian)",
+      "youtubeVideo": "td6hAl_G7tQ",
+      "duration": 1161
+    },
+    {
+      "show": "UFC",
+      "title": "Dustin Poirier vs Conor McGregor (in Russian)",
+      "youtubeVideo": "P53wdUa7Krw",
+      "duration": 1003
+    },
+    {
+      "show": "UFC",
+      "title": "Jon Jones VS Thiago Santos",
+      "youtubeVideo": "0eMtvsxjdDo",
+      "duration": 2308
+    },
+    {
+      "show": "UFC",
+      "title": "Alexander Volkanovski vs Brian Ortega (in Russian)",
+      "youtubeVideo": "N1YtqEcWuaY",
+      "duration": 1750
+    },
+    {
+      "show": "UFC",
+      "title": "Leon Edwards vs Nate Diaz (in Russian)",
+      "youtubeVideo": "9fxRpRSGqE0",
+      "duration": 1867
+    },
+    {
+      "show": "UFC",
+      "title": "Khamzat Chimaev vs Kamaru Usman | FULL FIGHT | UFC 294",
+      "youtubeVideo": "-Ai-Qdew9wQ",
+      "duration": 1049
+    },
+    {
+      "show": "UFC",
+      "title": "Francis Ngannou vs Stipe Miocic 2 (in Russian)",
+      "youtubeVideo": "4Go5p7NWaiE",
+      "duration": 637
+    },
+    {
+      "show": "UFC",
+      "title": "Dustin Poirier vs Justin Gaethje 1 | FULL FIGHT",
+      "youtubeVideo": "GoUjizSdLEw",
+      "duration": 1244
+    },
+    {
+      "show": "UFC",
+      "title": "UFC APEX Banger: TJ Dillashaw vs Cory Sandhagen | FREE FIGHT",
+      "youtubeVideo": "HuYDJieZSQk",
+      "duration": 1805
+    },
+    {
+      "show": "UFC",
+      "title": "Dustin Poirier vs Michael Chandler (in Russian)",
+      "youtubeVideo": "zhC7KhFk49M",
+      "duration": 952
+    },
+    {
+      "show": "UFC",
+      "title": "Jon Jones vs Daniel Cormier 2 | FULL FIGHT",
+      "youtubeVideo": "lasmzMh2XjY",
+      "duration": 976
+    },
+    {
+      "show": "UFC",
+      "title": "Paddy Pimblett vs Michael Chandler | FULL FIGHT | UFC 324",
+      "youtubeVideo": "PCJBnCVlLQ0",
+      "duration": 996
+    },
+    {
+      "show": "UFC",
+      "title": "Conor McGregor vs Nate Diaz 2 | FULL FIGHT",
+      "youtubeVideo": "xdjvl9DuTn0",
+      "duration": 1698
+    },
+    {
+      "show": "UFC",
+      "title": "Free Fight: Rampage Jackson vs Wanderlei Silva | UFC 92, 2008 | On This Day",
+      "youtubeVideo": "9V03KpJBEaw",
+      "duration": 355
+    },
+    {
+      "show": "UFC",
+      "title": "Alex Pereira vs Sean Strickland (in Russian)",
+      "youtubeVideo": "SqQ8VRUKx2g",
+      "duration": 289
+    },
+    {
+      "show": "UFC",
+      "title": "Charles Oliveira vs Justin Gaethje (in Russian)",
+      "youtubeVideo": "5sX_HzPNPoM",
+      "duration": 428
+    },
+    {
+      "show": "UFC",
+      "title": "Sean O'Malley vs Petr Yan (in Russian)",
+      "youtubeVideo": "BVztNzi5zNw",
+      "duration": 1127
+    },
+    {
+      "show": "UFC",
+      "title": "UFC Classic: Yoel Romero vs Paulo Costa | FULL FIGHT",
+      "youtubeVideo": "mQCvriuwRDo",
+      "duration": 935
+    },
+    {
+      "show": "UFC",
+      "title": "Israel Adesanya vs Alex Pereira 2 (in Russian)",
+      "youtubeVideo": "IVXgOlEOF-Q",
+      "duration": 798
+    },
+    {
+      "show": "UFC",
+      "title": "Israel Adesanya vs Paulo Costa (in Russian)",
+      "youtubeVideo": "XerNHSjKwB4",
+      "duration": 759
+    },
+    {
+      "show": "UFC",
+      "title": "Georges St-Pierre vs Michael Bisping Full Fight - EA Alter Egos: NYC Champs",
+      "youtubeVideo": "JOREpJ7ANPA",
+      "duration": 1078
+    },
+    {
+      "show": "UFC",
+      "title": "Kamaru Usman vs Colby Covington 2 (in Russian)",
+      "youtubeVideo": "UGq6vcFiKnw",
+      "duration": 1906
+    },
+    {
+      "show": "UFC",
+      "title": "Alex Pereira vs Khalil Rountree Jr | FULL FIGHT",
+      "youtubeVideo": "jFtIa_AEFiA",
+      "duration": 1427
+    },
+    {
+      "show": "UFC",
+      "title": "Jon Jones Vs Dominick Reyes : Ufc 247 Full Free Fight",
+      "youtubeVideo": "KXU75KQ9IbM",
+      "duration": 2288
+    },
+    {
+      "show": "UFC",
+      "title": "Dustin Poirier vs Max Hollaway 2 | FULL FIGHT",
+      "youtubeVideo": "tIGWnOty18c",
+      "duration": 1810
+    },
+    {
+      "show": "UFC",
+      "title": "Islam Makhachev vs Arman Tsarukyan | FULL FIGHT",
+      "youtubeVideo": "MA5jyiEBxww",
+      "duration": 965
+    },
+    {
+      "show": "UFC",
+      "title": "Khabib Nurmagomedov vs Al Iaquinta | FULL FIGHT",
+      "youtubeVideo": "RQNlS5QYQv4",
+      "duration": 1784
+    },
+    {
+      "show": "UFC",
+      "title": "Robert Whittaker vs. Yoel Romero 2 Full Fight - EA Alter Egos Champion Series",
+      "youtubeVideo": "7CAkyfHMhhA",
+      "duration": 1669
+    },
+    {
+      "show": "UFC",
+      "title": "Magomed Ankalaev vs Johnny Walker | FULL FIGHT",
+      "youtubeVideo": "j9wnN3YGThw",
+      "duration": 519
+    },
+    {
+      "show": "UFC",
+      "title": "Justin Gaethje vs Rafael Fiziev (in Russian)",
+      "youtubeVideo": "AzxrGlhJ4hQ",
+      "duration": 1122
+    },
+    {
+      "show": "UFC",
+      "title": "Leon Edwards vs Kamaru Usman 2 (in Russian)",
+      "youtubeVideo": "HYi47Hx07OM",
+      "duration": 1735
+    },
+    {
+      "show": "UFC",
+      "title": "Chuck Liddell vs Wanderlei Silva | FULL FIGHT | UFC Classics",
+      "youtubeVideo": "yz6E5UFWs4k",
+      "duration": 944
+    },
+    {
+      "show": "UFC",
+      "title": "Islam Makhachev vs Jack Della Maddalena | FULL FIGHT",
+      "youtubeVideo": "BX_ZZV6Mq9w",
+      "duration": 2189
+    },
+    {
+      "show": "UFC",
+      "title": "Max Holloway vs Brian Ortega Full Fight - EA Alter Egos Champion Series",
+      "youtubeVideo": "AgoyvEWTRfA",
+      "duration": 1323
+    },
+    {
+      "show": "UFC",
+      "title": "Dricus Du Plessis vs Khamzat Chimaev | FULL FIGHT",
+      "youtubeVideo": "_q_1h8n0a3Q",
+      "duration": 2212
+    },
+    {
+      "show": "UFC",
+      "title": "Israel Adesanya vs Kelvin Gastelum | FULL FIGHT | 2025 Hall of Fame Inductee",
+      "youtubeVideo": "J19ORjYOehE",
+      "duration": 1610
+    },
+    {
+      "show": "UFC",
+      "title": "Alex Pereira vs Israel Adesanya 1 -   FREE FIGHT   UFC 287",
+      "youtubeVideo": "yKdi_7cscd0",
+      "duration": 1692
+    },
+    {
+      "show": "UFC",
+      "title": "Oliveira vs Poirier (UFC 317, in Spanish)",
+      "youtubeVideo": "clG3LV28bC0",
+      "duration": 777
+    },
+    {
+      "show": "UFC",
+      "title": "Fabricio Werdum vs Cain Velasquez | FULL FIGHT",
+      "youtubeVideo": "EA_u7Uge45Q",
+      "duration": 901
+    },
+    {
+      "show": "UFC",
+      "title": "Tsarukyan vs Oliveira (UFC Qatar, in Spanish)",
+      "youtubeVideo": "Eah5sQUvs68",
+      "duration": 1148
+    },
+    {
+      "show": "UFC",
+      "title": "Michael Bisping vs Anderson Silva | FULL FIGHT",
+      "youtubeVideo": "x77G5Xl4Ssk",
+      "duration": 1722
+    },
+    {
+      "show": "UFC",
+      "title": "Islam Makhachev vs Dan Hooker (in Russian)",
+      "youtubeVideo": "zCWduOVTmk8",
+      "duration": 242
+    },
+    {
+      "show": "UFC",
+      "title": "Daniel Cormier vs Alexander Gustafsson | FULL FIGHT",
+      "youtubeVideo": "NqDQQR24YTI",
+      "duration": 1709
+    },
+    {
+      "show": "UFC",
+      "title": "Alexander Volkanovski vs Max Holloway 2 (in Russian)",
+      "youtubeVideo": "RIKnMhKnHdM",
+      "duration": 1759
+    },
+    {
+      "show": "UFC",
+      "title": "Dustin Poirier vs The Korean Zombie | Full fight",
+      "youtubeVideo": "og7zx5rMRE4",
+      "duration": 1160
+    },
+    {
+      "show": "UFC",
+      "title": "Nate Diaz vs Donald Cerrone | FULL FIGHT",
+      "youtubeVideo": "m071o327Xdw",
+      "duration": 1057
+    },
+    {
+      "show": "UFC",
+      "title": "Tony Ferguson vs Edson Barboza | FULL FIGHT | UFC Classics",
+      "youtubeVideo": "hkcgrSJ8zSE",
+      "duration": 528
+    },
+    {
+      "show": "UFC",
+      "title": "Eddie Alvarez vs Justin Gaethje | FULL FIGHT | UFC Classics",
+      "youtubeVideo": "z4e8VupwS2w",
+      "duration": 986
+    },
+    {
+      "show": "UFC",
+      "title": "Merab Dvalishvili vs Petr Yan 1 | FULL FIGHT | UFC 323",
+      "youtubeVideo": "y6RxnkLDxqI",
+      "duration": 1620
+    },
+    {
+      "show": "UFC",
+      "title": "Merab Dvalishvili vs Henry Cejudo | FULL FIGHT",
+      "youtubeVideo": "EV3CyO-2xGU",
+      "duration": 933
+    },
+    {
+      "show": "UFC",
+      "title": "Israel Adesanya vs Robert Whittaker 2 (in Russian)",
+      "youtubeVideo": "XZI599gXtno",
+      "duration": 1834
+    },
+    {
+      "show": "UFC",
+      "title": "Benson Henderson vs Nate Diaz | FULL FIGHT | UFC Classics",
+      "youtubeVideo": "P65mAfnAFhk",
+      "duration": 1633
+    },
+    {
+      "show": "UFC",
+      "title": "Garry vs MVP (UFC Kansas, in Spanish)",
+      "youtubeVideo": "9sJ8HAv1XUM",
+      "duration": 955
+    },
+    {
+      "show": "UFC",
+      "title": "Charles Oliveira vs Beneil Dariush (in Russian)",
+      "youtubeVideo": "qDSdudtsz1A",
+      "duration": 465
+    },
+    {
+      "show": "UFC",
+      "title": "Tom Aspinall vs Alexander Volkov (in Russian)",
+      "youtubeVideo": "aCS_rPXRFGY",
+      "duration": 415
+    },
+    {
+      "show": "UFC",
+      "title": "Robert Whittaker vs Yoel Romero | FULL FIGHT",
+      "youtubeVideo": "rnSZxZUr58A",
+      "duration": 1706
+    },
+    {
+      "show": "UFC",
+      "title": "TJ Dillashaw vs Cody Garbrandt | FULL FIGHT",
+      "youtubeVideo": "tAkK3iQ7ELU",
+      "duration": 627
+    },
+    {
+      "show": "UFC",
+      "title": "Sean O'Malley vs Marlon Vera 2 | FULL FIGHT | UFC 324",
+      "youtubeVideo": "OY_ISlQoCvI",
+      "duration": 1742
+    },
+    {
+      "show": "UFC",
+      "title": "Josh Emmett vs Ilia Topuria Full Fight Full HD",
+      "youtubeVideo": "MswUiwOftB4",
+      "duration": 2187
+    },
+    {
+      "show": "UFC",
+      "title": "Kamaru Usman vs Sean Strickland | FULL FIGHT",
+      "youtubeVideo": "gyGX9DS13Hw",
+      "duration": 991
+    },
+    {
+      "show": "UFC",
+      "title": "Justin Gaethje vs Rafael Fiziev 2 | FULL FIGHT | UFC 324",
+      "youtubeVideo": "2LSLy-Pkh7Y",
+      "duration": 1045
+    },
+    {
+      "show": "UFC",
+      "title": "Sean Strickland vs Israel Adesanya (in Russian)",
+      "youtubeVideo": "o_7h3nXHAm8",
+      "duration": 1865
+    },
+    {
+      "show": "UFC",
+      "title": "Tony Ferguson vs Anthony Pettis | FULL FIGHT",
+      "youtubeVideo": "F_BCMq8sfgo",
+      "duration": 694
+    },
+    {
+      "show": "UFC",
+      "title": "Dustin Poirier vs Jim Miller | FULL FIGHT",
+      "youtubeVideo": "5-I-pKBUSB4",
+      "duration": 1052
+    },
+    {
+      "show": "UFC",
+      "title": "Sean Strickland vs Israel Adesanya | FULL FIGHT | UFC Houston",
+      "youtubeVideo": "yOuTpiocY3w",
+      "duration": 1683
+    },
+    {
+      "show": "UFC",
+      "title": "Sean O'Malley vs Aljamain Sterling (in Russian)",
+      "youtubeVideo": "1oHw6Ghm96A",
+      "duration": 666
+    },
+    {
+      "show": "UFC",
+      "title": "Movsar Evloev vs Arnold Allen | FULL FIGHT",
+      "youtubeVideo": "A5IpkoL0JCQ",
+      "duration": 937
+    },
+    {
+      "show": "UFC",
+      "title": "Brandon Royval vs Tatsuro Taira | FULL FIGHT | UFC Vegas 112",
+      "youtubeVideo": "hWagdO7F8r4",
+      "duration": 1630
+    },
+    {
+      "show": "UFC",
+      "title": "Arman Tsarukyan vs Beneil Dariush | FULL FIGHT",
+      "youtubeVideo": "9QZcovsNFbk",
+      "duration": 385
+    },
+    {
+      "show": "UFC",
+      "title": "Dan Henderson vs Shogun Rua | Full Fight | UFC Classics",
+      "youtubeVideo": "rLuppO32rUI",
+      "duration": 2135
+    },
+    {
+      "show": "UFC",
+      "title": "Diego Lopes vs Jean Silva | FULL FIGHT | UFC 325",
+      "youtubeVideo": "0FlMvfWELZ8",
+      "duration": 790
+    },
+    {
+      "show": "UFC",
+      "title": "Yan vs Figueiredo (UFC Abu Dhabi, in Spanish)",
+      "youtubeVideo": "2kvHCM-DY74",
+      "duration": 1577
+    },
+    {
+      "show": "UFC",
+      "title": "Yair Rodriguez vs The Korean Zombie (in Russian)",
+      "youtubeVideo": "hgVyx-o9RiI",
+      "duration": 1937
+    },
+    {
+      "show": "UFC",
+      "title": "Henderson vs Bisping 1 ufc100",
+      "youtubeVideo": "4J3ZabcZa6Y",
+      "duration": 1134
+    },
+    {
+      "show": "UFC",
+      "title": "Zabit Magomedsharipov vs Mike Santiago | FULL FIGHT",
+      "youtubeVideo": "9utSVmKY854",
+      "duration": 658
+    },
+    {
+      "show": "UFC",
+      "title": "Sharabutdin Magomedov VS Michael Page | UFC Saudi Arabia | FULL FIGHT",
+      "youtubeVideo": "CCG5LFfxVlc",
+      "duration": 1676
+    },
+    {
+      "show": "UFC",
+      "title": "Mateusz Gamrot vs Arman Tsarukyan | FULL FIGHT",
+      "youtubeVideo": "m378HC3Htlw",
+      "duration": 1620
+    },
+    {
+      "show": "UFC",
+      "title": "Alexander Gustafsson vs Glover Teixeira | FULL FIGHT",
+      "youtubeVideo": "bSf3ov_gxA0",
+      "duration": 1444
+    },
+    {
+      "show": "UFC",
+      "title": "Machado Garry vs Prates (UFC Qatar, in Spanish)",
+      "youtubeVideo": "QW8hfJlji7U",
+      "duration": 1636
+    },
+    {
+      "show": "UFC",
+      "title": "TJ Dillashaw vs Cody Garbrandt 2 | FULL FIGHT",
+      "youtubeVideo": "MH36nQVV5cE",
+      "duration": 378
+    },
+    {
+      "show": "UFC",
+      "title": "Daniel Cormier vs Anthony Johnson | FULL FIGHT",
+      "youtubeVideo": "BOMeqTj9FGo",
+      "duration": 919
+    },
+    {
+      "show": "UFC",
+      "title": "Junior Dos Santos vs Tai Tuivasa | FULL FIGHT",
+      "youtubeVideo": "YehHNTdlDvU",
+      "duration": 589
+    },
+    {
+      "show": "UFC",
+      "title": "Alexander Volkov vs Sergei Pavlovich | FULL FIGHT",
+      "youtubeVideo": "w5m9AQXnIuw",
+      "duration": 922
+    },
+    {
+      "show": "UFC",
+      "title": "Paulo Costa vs Luke Rockhold (in Russian)",
+      "youtubeVideo": "OaynjeyqRzE",
+      "duration": 1224
+    },
+    {
+      "show": "UFC",
+      "title": "Conor Mcgregor vs Diego Brandao | Free fight",
+      "youtubeVideo": "FMwvuE1O5So",
+      "duration": 345
+    },
+    {
+      "show": "UFC",
+      "title": "Sergei Pavlovich vs Tai Tuivasa (in Russian)",
+      "youtubeVideo": "0gjQXW0yYTs",
+      "duration": 169
+    },
+    {
+      "show": "UFC",
+      "title": "Khabib Nurmagomedov vs Darrell Horcher | FULL FIGHT",
+      "youtubeVideo": "PP1KS3YUO1g",
+      "duration": 609
+    },
+    {
+      "show": "UFC",
+      "title": "Robbie Lawler vs Rory MacDonald 2 | FULL FIGHT",
+      "youtubeVideo": "we13DncJvpo",
+      "duration": 1462
+    },
+    {
+      "show": "UFC",
+      "title": "Derrick Lewis vs Curtis Blaydes (in Russian)",
+      "youtubeVideo": "cqIykGOPwLM",
+      "duration": 551
+    },
+    {
+      "show": "UFC",
+      "title": "Poirier vs BSD (UFC 318, in Spanish)",
+      "youtubeVideo": "QerSpl9y6uE",
+      "duration": 592
+    },
+    {
+      "show": "UFC",
+      "title": "Paddy Pimblett vs Michael Chandler | FULL FIGHT",
+      "youtubeVideo": "ADaQy-owkoE",
+      "duration": 1309
+    },
+    {
+      "show": "UFC",
+      "title": "Makhachev vs Moicano (UFC 322, in Spanish)",
+      "youtubeVideo": "vF9i3Q4jPus",
+      "duration": 446
+    },
+    {
+      "show": "UFC",
+      "title": "Charles Oliveira vs Mateusz Gamrot | FULL FIGHT | UFC 326",
+      "youtubeVideo": "L4tww4sNdm0",
+      "duration": 660
+    },
+    {
+      "show": "UFC",
+      "title": "Kai Kara-France vs Cody Garbrandt (in Russian)",
+      "youtubeVideo": "canfhBH_t2A",
+      "duration": 334
+    },
+    {
+      "show": "UFC",
+      "title": "Dricus Du Plessis vs Robert Whittaker (in Russian)",
+      "youtubeVideo": "0ZWqh8kTUwo",
+      "duration": 663
+    },
+    {
+      "show": "UFC",
+      "title": "Henry Cejudo vs Marlon Moraes (in Russian)",
+      "youtubeVideo": "Cpujg52kBU0",
+      "duration": 1209
+    },
+    {
+      "show": "UFC",
+      "title": "Sergei Pavlovich vs Curtis Blaydes (in Russian)",
+      "youtubeVideo": "zuvq-DUORFI",
+      "duration": 337
+    },
+    {
+      "show": "UFC",
+      "title": "Dustin Poirier vs Anthony Pettis | FULL FIGHT",
+      "youtubeVideo": "1rMHRHtx7e4",
+      "duration": 839
+    },
+    {
+      "show": "UFC",
+      "title": "Georges ST Pierre vs BJ Penn 2  - FULL FIGHT",
+      "youtubeVideo": "QUwncyDBJOY",
+      "duration": 1789
+    },
+    {
+      "show": "UFC",
+      "title": "Nassourdine Imavov vs Israel Adesanya (UFC Paris, in Spanish)",
+      "youtubeVideo": "A6f-435hi20",
+      "duration": 511
+    },
+    {
+      "show": "UFC",
+      "title": "Donald Cerrone vs Eddie Alvarez | FULL FIGHT",
+      "youtubeVideo": "txX3u_85Gzk",
+      "duration": 1048
+    },
+    {
+      "show": "UFC",
+      "title": "Kevin Lee vs Edson Barboza | FULL FIGHT",
+      "youtubeVideo": "GaafTMOp7bs",
+      "duration": 1558
+    },
+    {
+      "show": "UFC",
+      "title": "Nate Diaz vs Takanori Gomi | FULL FIGHT",
+      "youtubeVideo": "8hrS7f8A3T0",
+      "duration": 322
+    },
+    {
+      "show": "UFC",
+      "title": "Tony Ferguson vs Lando Vannata | FULL FIGHT",
+      "youtubeVideo": "_Twa6pLg-ho",
+      "duration": 537
+    },
+    {
+      "show": "UFC",
+      "title": "Aljamain Sterling vs TJ Dillashaw (in Russian)",
+      "youtubeVideo": "n82e_lo9RRM",
+      "duration": 785
+    },
+    {
+      "show": "UFC",
+      "title": "Lopes vs Ortega (Noche UFC, in Spanish)",
+      "youtubeVideo": "541ZCPdSdIU",
+      "duration": 1056
+    },
+    {
+      "show": "UFC",
+      "title": "Travis Browne vs Alistar Overeem | FULL FIGHT",
+      "youtubeVideo": "grXx8CqbvMI",
+      "duration": 349
+    },
+    {
+      "show": "UFC",
+      "title": "Donald Cerrone vs Alexander Hernandez | FULL FIGHT",
+      "youtubeVideo": "roJ0GOycst0",
+      "duration": 584
+    },
+    {
+      "show": "UFC",
+      "title": "Silva vs Mitchell (Noche UFC, in Spanish)",
+      "youtubeVideo": "3GC_g0E143s",
+      "duration": 622
+    },
+    {
+      "show": "UFC",
+      "title": "Murphy vs Emmett (UFC 319, in Spanish)",
+      "youtubeVideo": "RURlgnqs4As",
+      "duration": 1641
+    },
+    {
+      "show": "UFC",
+      "title": "Max Holloway vs TKZ (UFC 318, in Spanish)",
+      "youtubeVideo": "rcVGv7nOVJA",
+      "duration": 789
+    },
+    {
+      "show": "UFC",
+      "title": "UFC 65 Georges St-Pierre vs  Matt Hughes 2 HD",
+      "youtubeVideo": "8INuClZROI8",
+      "duration": 887
+    },
+    {
+      "show": "UFC",
+      "title": "Frankie Edgar vs Charles Oliveira | FULL FIGHT",
+      "youtubeVideo": "tGcm6PoLohg",
+      "duration": 1041
+    },
+    {
+      "show": "UFC",
+      "title": "Yair Rodriguez vs Josh Emmett (in Russian)",
+      "youtubeVideo": "26waTMKV1PA",
+      "duration": 770
+    },
+    {
+      "show": "UFC",
+      "title": "Brian Ortega vs Cub Swanson (in Russian)",
+      "youtubeVideo": "Uo1mcul8Yqc",
+      "duration": 651
+    },
+    {
+      "show": "UFC",
+      "title": "Oliveira vs Nurmagomedov (UFC Vegas 113, in Spanish)",
+      "youtubeVideo": "u0oMtFo1sVk",
+      "duration": 1027
+    },
+    {
+      "show": "UFC",
+      "title": "Luke Rockhold vs Chris Weidman | FULL FIGHT",
+      "youtubeVideo": "D0Tt5xuiDMo",
+      "duration": 1249
+    },
+    {
+      "show": "UFC",
+      "title": "Max Holloway vs Brian Ortega (in Russian)",
+      "youtubeVideo": "iZ8sNhI69ow",
+      "duration": 1396
+    },
+    {
+      "show": "UFC",
+      "title": "Jiri Prochazka vs Glover Teixeira (in Russian)",
+      "youtubeVideo": "fINYXxD3L_4",
+      "duration": 1810
+    },
+    {
+      "show": "UFC",
+      "title": "Aspinall vs Blaydes 2 (in Spanish)",
+      "youtubeVideo": "wBDfCQ3ime8",
+      "duration": 401
+    },
+    {
+      "show": "UFC",
+      "title": "Mauricio Ruffy vs King Green (UFC Paris, in Spanish)",
+      "youtubeVideo": "uqH7Z9Me_-c",
+      "duration": 416
+    },
+    {
+      "show": "UFC",
+      "title": "Edwards vs Covington (UFC 322, in Spanish)",
+      "youtubeVideo": "PITOhb1HKQo",
+      "duration": 1698
+    },
+    {
+      "show": "UFC",
+      "title": "Ciryl Gane vs Tai Tuivasa (in Russian)",
+      "youtubeVideo": "qWP-Nb-gSXQ",
+      "duration": 1137
+    },
+    {
+      "show": "UFC",
+      "title": "Yadong vs Simon (UFC 324, in Spanish)",
+      "youtubeVideo": "nhHQzj0RlWs",
+      "duration": 1494
+    },
+    {
+      "show": "UFC",
+      "title": "Chimaev vs Whittaker (UFC 319, in Spanish)",
+      "youtubeVideo": "YNgr3mPfv7Q",
+      "duration": 500
+    },
+    {
+      "show": "UFC",
+      "title": "Plessis vs Adesanya (UFC 319, in Spanish)",
+      "youtubeVideo": "ApiGQkDHXPs",
+      "duration": 1380
+    },
+    {
+      "show": "UFC",
+      "title": "Bautista vs Mix (UFC Vegas 113, in Spanish)",
+      "youtubeVideo": "diIqR5OGgtg",
+      "duration": 1000
+    },
+    {
+      "show": "UFC",
+      "title": "Muhammad vs Brady (UFC Qatar, in Spanish)",
+      "youtubeVideo": "FPkAi3CKryg",
+      "duration": 753
+    },
+    {
+      "show": "UFC",
+      "title": "Umar Nurmagomedov vs Mario Bautista | FULL FIGHT",
+      "youtubeVideo": "x1FyGIPtFIY",
+      "duration": 1267
+    },
+    {
+      "show": "UFC",
+      "title": "Max Holloway vs Calvin Kattar | FULL FIGHT",
+      "youtubeVideo": "uJBmkeUVM6s",
+      "duration": 1684
+    },
+    {
+      "show": "UFC",
+      "title": "Movsar Evloev vs Aljamain Sterling | FULL FIGHT",
+      "youtubeVideo": "HHfwEbFM5m4",
+      "duration": 1288
+    },
+    {
+      "show": "UFC",
+      "title": "Justin Gaethje vs Rafael Fiziev | FULL FIGHT",
+      "youtubeVideo": "OQ9t1cGePas",
+      "duration": 1377
+    },
+    {
+      "show": "UFC",
+      "title": "Max Holloway vs Dustin Poirier 3 | FULL FIGHT | UFC 326",
+      "youtubeVideo": "-AgELEx_fRU",
+      "duration": 1728
+    },
+    {
+      "show": "UFC",
+      "title": "Steve Garcia vs David Onama | FULL FIGHT | UFC Freedom 250",
+      "youtubeVideo": "PcrgLm758JU",
+      "duration": 500
+    }
+  ]
+}
