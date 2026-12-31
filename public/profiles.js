@@ -20,9 +20,24 @@ const time = (v) => (Number.isFinite(v) && v > 0 ? v : 0);
 const list = (v) => (Array.isArray(v) ? v : []);
 const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-const cleanWatched = (w) => ({ show: text(w?.show, 100), title: text(w?.title, 100), part: text(w?.part, 20), station: text(w?.station, 60), at: time(w?.at), times: Number.isInteger(w?.times) && w.times > 0 ? Math.min(w.times, 9999) : 1 });
+const count = (v, max, otherwise) => (Number.isInteger(v) && v > 0 ? Math.min(v, max) : otherwise);
+
+const cleanWatched = (w) => ({
+  show: text(w?.show, 100),
+  title: text(w?.title, 100),
+  part: text(w?.part, 20),
+  station: text(w?.station, 60),
+  at: time(w?.at),
+  times: count(w?.times, 9999, 1),
+});
 /** `stars` counts halves, so 7 is three and a half. */
-const cleanReview = (r) => ({ show: text(r?.show, 100), stars: Number.isInteger(r?.stars) && r.stars > 0 ? Math.min(r.stars, 10) : 0, text: text(r?.text, MAX_REVIEW), at: time(r?.at) });
+const cleanReview = (r) => ({
+  show: text(r?.show, 100),
+  stars: count(r?.stars, 10, 0),
+  text: text(r?.text, MAX_REVIEW),
+  at: time(r?.at),
+});
+const cleanFavorite = (f) => ({ show: text(f?.show, 100), at: time(f?.at) });
 
 /** Only what we expect, in the sizes we expect. Use it on anything from another PC. */
 export function cleanProfile(p) {
@@ -31,7 +46,7 @@ export function cleanProfile(p) {
     about: text(p?.about, MAX_ABOUT),
     banner: isPhoto(p?.banner, BANNER.max) ? p.banner : '', // the picture behind your name
     hidden: p?.hidden === true, // they don't share what they watched
-    favorites: list(p?.favorites).slice(0, FAVORITES).map((f) => ({ show: text(f?.show, 100), at: time(f?.at) })).filter((f) => f.show),
+    favorites: list(p?.favorites).slice(0, FAVORITES).map(cleanFavorite).filter((f) => f.show),
     watched: list(p?.watched).slice(0, WATCHED).map(cleanWatched).filter((w) => w.show),
     reviews: list(p?.reviews).slice(0, REVIEWS).map(cleanReview).filter((r) => r.show && r.stars),
   };
@@ -40,6 +55,8 @@ export function cleanProfile(p) {
 export const reviewOf = (profile, show) => profile.reviews.find((r) => same(r.show, show)) ?? null;
 
 export const isFavorite = (profile, show) => profile.favorites.some((f) => same(f.show, show));
+
+export const hasWatched = (profile, show) => profile.watched.some((w) => same(w.show, show));
 
 /** Your own profile. `load()` gives back what `save(data)` was last given, or null. */
 export function createProfile({ load, save, now = Date.now }) {
@@ -62,7 +79,8 @@ export function createProfile({ load, save, now = Date.now }) {
     watch(item) {
       const before = data.watched.find((w) => w.id === item.id);
       const times = before ? before.times + (now() - before.at > SAME ? 1 : 0) : 1;
-      data.watched = [{ ...cleanWatched({ ...item, at: now(), times }), id: item.id }, ...data.watched.filter((w) => w !== before)].slice(0, WATCHED);
+      const latest = { ...cleanWatched({ ...item, at: now(), times }), id: item.id };
+      data.watched = [latest, ...data.watched.filter((w) => w !== before)].slice(0, WATCHED);
       keep();
     },
     unwatch(show) { data.watched = data.watched.filter((w) => !same(w.show, show)); keep(); },

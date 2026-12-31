@@ -4,137 +4,16 @@
 //
 // The bubbles go behind nothing but around the picture: nothing may cover YouTube's player.
 
-export const HOW_MANY = 14;
-const CLICK = 0.25; //   seconds. Let go sooner than this without moving, and it was a click
-const MOVED = 0.8; //    rem. Further than this and you're dragging it
-const FASTEST = 60; //   rem a second, for a good throw
-const CRUISE = 2.2; //   how fast they float by themselves
-const APART = 1.6; //    two that touch always leave each other at least this fast, so they never stick
-const BACK = [0.8, 2.5]; // seconds until a new one comes for the one you popped
+import { FASTEST, clamp, createWorld } from './bubble-world.js';
 
-const clamp = (n, low, high) => Math.max(low, Math.min(n, high));
-
-/** Where the background has its bubbles (--bubbles in looks.css), so those are the ones that come loose. */
-const START = (w, h) => [[6, 32, 2.6], [w - 2.2, 16, 3.15], [w - 6.9, h - 2.8, 1.8], [w * 0.3, 1.6, 1.2], [w * 0.35, 2.7, 0.75]];
-
-/** The bubbles without the drawing. `area` is { w, h, wall }, and `wall` the picture they go around: { x, y, w, h } or null. */
-export function createWorld({ area, random = Math.random }) {
-  const between = (low, high) => low + random() * (high - low);
-  let bubbles = [];
-  let coming = []; // seconds until each new one
-  let time = 0;
-
-  const add = (x, y, r) => { const turn = random() * 7; bubbles.push({ x, y, r, vx: Math.cos(turn) * CRUISE, vy: Math.sin(turn) * CRUISE, turn, born: time }); };
-  const size = () => (random() < 0.25 ? between(3, 4.4) : between(1.1, 2.8));
-
-  function collide(b) {
-    const { w, h, wall } = area();
-    if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * 0.8; }
-    if (b.x > w - b.r) { b.x = w - b.r; b.vx = -Math.abs(b.vx) * 0.8; }
-    if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy) * 0.8; }
-    if (b.y > h - b.r && !b.rising) { b.y = h - b.r; b.vy = -Math.abs(b.vy) * 0.8; }
-    if (b.y <= h - b.r) b.rising = false;
-    if (!wall) return;
-    // Out through the nearest side that has room for it.
-    const { x, y } = wall;
-    if (b.x + b.r <= x || b.x - b.r >= x + wall.w || b.y + b.r <= y || b.y - b.r >= y + wall.h) return;
-    const [, side] = [
-      [b.x + b.r - x, 'left', x >= b.r * 2], [x + wall.w - b.x + b.r, 'right', w - x - wall.w >= b.r * 2],
-      [b.y + b.r - y, 'top', y >= b.r * 2], [y + wall.h - b.y + b.r, 'bottom', h - y - wall.h >= b.r * 2],
-    ].filter(([, , room]) => room).sort((a, c) => a[0] - c[0])[0] ?? [0, 'right'];
-    if (side === 'left') { b.x = x - b.r; b.vx = -Math.abs(b.vx) * 0.8; }
-    if (side === 'right') { b.x = x + wall.w + b.r; b.vx = Math.abs(b.vx) * 0.8; }
-    if (side === 'top') { b.y = y - b.r; b.vy = -Math.abs(b.vy) * 0.8; }
-    if (side === 'bottom') { b.y = y + wall.h + b.r; b.vy = Math.abs(b.vy) * 0.8; }
-  }
-
-  /** Two bubbles push each other away, the small one the most. The one in your hand has the speed of your hand, so a shove counts as much as a throw. */
-  function bump(a, b) {
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const far = Math.hypot(dx, dy) || 0.01;
-    const into = a.r + b.r - far;
-    if (into <= 0) return;
-    const [nx, ny] = [dx / far, dy / far];
-    const [ma, mb] = [a.held ? 1e6 : a.r ** 2, b.held ? 1e6 : b.r ** 2];
-    const share = mb / (ma + mb);
-    if (!a.held) { a.x -= nx * into * share; a.y -= ny * into * share; }
-    if (!b.held) { b.x += nx * into * (1 - share); b.y += ny * into * (1 - share); }
-    const closing = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
-    const push = Math.max(1.7 * closing, closing + APART);
-    if (push <= 0) return; // already on their way
-    if (!a.held) { a.vx -= push * share * nx; a.vy -= push * share * ny; }
-    if (!b.held) { b.vx += push * (1 - share) * nx; b.vy += push * (1 - share) * ny; }
-  }
-
-  return {
-    get all() { return bubbles; },
-    start() {
-      const { w, h } = area();
-      bubbles = [];
-      coming = [];
-      for (const [x, y, r] of START(w, h)) add(x, y, r);
-      while (bubbles.length < HOW_MANY) { const r = size(); add(between(r, w - r), between(h * 0.3, h - r), r); }
-      bubbles.forEach(collide);
-    },
-    step(seconds) {
-      const whole = Math.min(seconds, 0.05); // after a pause they go on where they were
-      if (!whole) return;
-      // A fast hand goes further in one picture than a bubble is wide. In small steps it hits what's on the way.
-      const held = bubbles.find((b) => b.held);
-      const far = held ? Math.hypot(held.goal.x - held.x, held.goal.y - held.y) : 0;
-      const steps = clamp(Math.ceil(far / 0.5), 1, 60);
-      for (let i = steps; i > 0; i--) {
-        if (held) {
-          const from = [held.x, held.y];
-          held.x += (held.goal.x - held.x) / i;
-          held.y += (held.goal.y - held.y) / i;
-          collide(held);
-          const speed = [(held.x - from[0]) * steps / whole, (held.y - from[1]) * steps / whole];
-          const k = Math.min(1, FASTEST / (Math.hypot(...speed) || 1));
-          [held.vx, held.vy] = [speed[0] * k, speed[1] * k];
-        }
-        this.tick(whole / steps);
-      }
-    },
-    tick(dt) {
-      time += dt;
-      for (const b of bubbles) {
-        if (b.held) continue;
-        // Each drifts its own slow way, and a thrown one slows down to that.
-        b.turn += dt * (0.5 + 1 / b.r);
-        const ease = 1 - Math.exp(-dt * 0.9);
-        b.vx += (Math.cos(b.turn * 0.6) * CRUISE - b.vx) * ease;
-        b.vy += (Math.sin(b.turn) * CRUISE - (b.rising ? 4 : 0.25) - b.vy) * ease;
-        b.x += b.vx * dt;
-        b.y += b.vy * dt;
-      }
-      for (let i = 0; i < bubbles.length; i++) for (let j = i + 1; j < bubbles.length; j++) bump(bubbles[i], bubbles[j]);
-      bubbles.forEach(collide);
-      coming = coming.map((left) => left - dt);
-      for (const left of coming) if (left <= 0) { const { w, h } = area(); const r = size(); add(between(r, w - r), h + r, r); Object.assign(bubbles.at(-1), { rising: true, vy: -8 }); }
-      coming = coming.filter((left) => left > 0);
-    },
-    /** The bubble at this spot, the one on top first. */
-    at: (x, y) => bubbles.findLast((b) => Math.hypot(b.x - x, b.y - y) <= b.r * 1.05) ?? null,
-    hold(b) { b.held = true; b.vx = b.vy = 0; b.goal = { x: b.x, y: b.y }; },
-    move(b, x, y) { b.goal = { x, y }; },
-    release(b, vx = 0, vy = 0) {
-      const speed = Math.hypot(vx, vy);
-      const k = speed > FASTEST ? FASTEST / speed : 1;
-      Object.assign(b, { held: false, vx: vx * k, vy: vy * k });
-    },
-    pop(b) {
-      if (!bubbles.includes(b)) return false;
-      bubbles = bubbles.filter((other) => other !== b);
-      coming.push(between(...BACK));
-      return true;
-    },
-  };
-}
+const CLICK = 0.25; // seconds. Let go sooner than this without moving, and it was a click
+const MOVED = 0.8; //  rem. Further than this and you're dragging it
 
 const BLUE = '0 70 130';
-/** One bubble, drawn once and then copied: like the ones in the background, with a second spot of light below. With `edge` it has a thin blue line around it, so you also see it on white. */
+/**
+ * One bubble, drawn once and then copied: like the ones in the background, with a second spot of light below.
+ * With `edge` it has a thin blue line around it, so you also see it on white.
+ */
 function drawBubble(size, edge) {
   const c = document.createElement('canvas');
   c.width = c.height = size;
@@ -159,7 +38,10 @@ function drawDrop(size, edge) {
   c.width = c.height = size;
   const g = c.getContext('2d');
   const fill = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  for (const [at, alpha, color = '255 255 255'] of edge ? [[0, 1], [0.35, 0.95], [0.55, 0.6, BLUE], [1, 0, BLUE]] : [[0, 1], [0.35, 0.95], [0.55, 0.35], [1, 0]]) fill.addColorStop(at, `rgb(${color} / ${alpha})`);
+  const stops = edge
+    ? [[0, 1], [0.35, 0.95], [0.55, 0.6, BLUE], [1, 0, BLUE]]
+    : [[0, 1], [0.35, 0.95], [0.55, 0.35], [1, 0]];
+  for (const [at, alpha, color = '255 255 255'] of stops) fill.addColorStop(at, `rgb(${color} / ${alpha})`);
   g.fillStyle = fill;
   g.fillRect(0, 0, size, size);
   return c;
@@ -175,13 +57,26 @@ export function createBurst({ x, y, r }, poke, random = Math.random) {
     const from = { x: x + Math.cos(way) * out, y: y + Math.sin(way) * out };
     const pull = Math.atan2(from.y - poke.y, from.x - poke.x); // the tear pulls them along, away from your finger
     const speed = between(3, 13) * (0.6 + r / 6);
-    drops.push({ ...from, vx: Math.cos(way) * speed + Math.cos(pull) * speed * 0.5, vy: Math.sin(way) * speed + Math.sin(pull) * speed * 0.5, wait: Math.hypot(from.x - poke.x, from.y - poke.y) / TEAR, life: between(0.25, 0.6), size: between(0.05, 0.11) + (random() < 0.2 ? 0.08 : 0), ...more });
+    drops.push({
+      ...from,
+      vx: Math.cos(way) * speed + Math.cos(pull) * speed * 0.5,
+      vy: Math.sin(way) * speed + Math.sin(pull) * speed * 0.5,
+      wait: Math.hypot(from.x - poke.x, from.y - poke.y) / TEAR,
+      life: between(0.25, 0.6),
+      size: between(0.05, 0.11) + (random() < 0.2 ? 0.08 : 0),
+      ...more,
+    });
   };
   const many = Math.round(22 + r * 14);
   for (let i = 0; i < many; i++) add(((i + random()) / many) * Math.PI * 2, r * between(0.86, 1));
   for (let i = 0; i < many / 3; i++) add(random() * 7, r * Math.sqrt(random()) * 0.8);
   // A few turn into tiny bubbles that float up.
-  for (let i = 0; i < 2 + r; i++) { const way = random() * 7; add(way, r * between(0.3, 0.9), { vx: Math.cos(way) * 2.5, vy: between(-4, -1.5), life: between(0.6, 1.1), size: between(0.18, 0.4), floats: true }); }
+  for (let i = 0; i < 2 + r; i++) {
+    const way = random() * 7;
+    const out = r * between(0.3, 0.9);
+    const [vx, vy] = [Math.cos(way) * 2.5, between(-4, -1.5)];
+    add(way, out, { vx, vy, life: between(0.6, 1.1), size: between(0.18, 0.4), floats: true });
+  }
   return { x, y, r, poke, drops, age: 0, tear: (2 * r) / TEAR };
 }
 
@@ -204,7 +99,10 @@ export function createBubbles(canvas, { area, popped = () => {} }) {
   let edged = false; // drawn with an edge?
   const world = createWorld({ area: () => here });
 
-  const place = (e) => { const box = canvas.getBoundingClientRect(); return { x: (e.clientX - box.left) / here.rem, y: (e.clientY - box.top) / here.rem }; };
+  function place(e) {
+    const box = canvas.getBoundingClientRect();
+    return { x: (e.clientX - box.left) / here.rem, y: (e.clientY - box.top) / here.rem };
+  }
   /** Clicks only land on us where a bubble is. Everywhere else they go to the menu behind it. */
   function feel() {
     const over = Boolean(held || (here && mouse && world.at(mouse.x, mouse.y)));
@@ -264,15 +162,27 @@ export function createBubbles(canvas, { area, popped = () => {} }) {
     frame = 0;
     if (!on) return;
     measure();
-    if (!here) { if (held) letGo(); feel(); return; } // look() starts it again
+    if (!here) { // look() starts it again
+      if (held) letGo();
+      feel();
+      return;
+    }
     const seconds = last ? (at - last) / 1000 : 0;
     last = at;
     world.step(seconds);
     feel();
     const scale = here.rem * Math.min(devicePixelRatio, 2);
     const [w, h] = [Math.round(here.w * scale), Math.round(here.h * scale)];
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; picture = null; }
-    if (!picture || edged !== Boolean(here.edge)) { edged = Boolean(here.edge); picture = drawBubble(Math.ceil(9 * scale), edged); drop = drawDrop(Math.ceil(scale), edged); }
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+      picture = null;
+    }
+    if (!picture || edged !== Boolean(here.edge)) {
+      edged = Boolean(here.edge);
+      picture = drawBubble(Math.ceil(9 * scale), edged);
+      drop = drawDrop(Math.ceil(scale), edged);
+    }
     g.setTransform(scale, 0, 0, scale, 0, 0);
     g.clearRect(0, 0, here.w, here.h);
     for (const b of world.all) {
@@ -334,7 +244,13 @@ export function createBubbles(canvas, { area, popped = () => {} }) {
     held = { b, ...mouse, dx: b.x - mouse.x, dy: b.y - mouse.y, since: performance.now(), far: 0, path: [] };
     feel();
   });
-  for (const end of ['pointerup', 'pointercancel']) addEventListener(end, (e) => { if (held) { letGo(end === 'pointerup' ? e : undefined); feel(); } });
+  for (const end of ['pointerup', 'pointercancel']) {
+    addEventListener(end, (e) => {
+      if (!held) return;
+      letGo(end === 'pointerup' ? e : undefined);
+      feel();
+    });
+  }
 
   return {
     get on() { return on; },

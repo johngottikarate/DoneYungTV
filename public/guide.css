@@ -1,0 +1,105 @@
+/* The channel guide. */
+
+#guide .status { left: 19.9rem; top: 4rem; width: 39.7rem; height: 4.8rem; }
+
+#guide .status .logo {
+  position: absolute;
+  left: .4rem;
+  top: .3rem;
+  width: 7.4rem;
+  height: 4.2rem;
+}
+
+#guide .status span { position: absolute; top: .3rem; }
+#guide .status .list { left: 8.4rem; }
+#guide .status .date { left: 20rem; }
+#guide .status .clock { right: .5rem; }
+#guide .status .station, #guide .status .slot { left: 8.4rem; top: 2.4rem; color: var(--dim); }
+#guide .status .slot { left: auto; right: .5rem; color: var(--text); }
+
+#guide .about {
+  position: absolute;
+  left: 19.9rem;
+  top: 9.1rem;
+  width: 39.7rem;
+  height: 9.1rem;
+  padding: .3rem .5rem;
+  background: var(--panel-clear);
+  font-size: 1.32rem;
+}
+
+#guide .about p, #banner .more p, #details p.clip {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}
+
+#guide .times {
+  position: absolute;
+  left: 4.4rem;
+  top: 18.5rem;
+  width: 55.2rem;
+  height: 2.1rem;
+  line-height: 2.1rem;
+}
+
+#guide .times span { position: absolute; padding-left: .5rem; }
+#guide .times span + span { border-left: .2rem solid var(--line); }
+#guide .times .day { left: 1.6rem; }
+#guide .rows { position: absolute; left: 4.4rem; top: 20.8rem; width: 55.2rem; }
+#guide .now { position: absolute; width: 0; border: .5rem solid transparent; margin-left: -.5rem; }
+#guide .now.top { top: 20.1rem; border-top-color: var(--text); }
+#guide .now.bottom { top: 39.1rem; border-bottom-color: var(--text); }
+#guide .empty { position: absolute; left: 9.6rem; top: 7rem; }
+
+#guide .icons {
+  position: absolute;
+  left: 7rem;
+  right: 6.6rem;
+  top: 40.2rem;
+  justify-content: space-between;
+}
+
+/* The list of genres, above its button. It stays below the small picture: nothing may cover a YouTube player. */
+#guide .genres {
+  position: absolute;
+  z-index: 3;
+  left: 7rem;
+  bottom: 8.2rem;
+  width: 21rem;
+  max-height: calc(35.4rem - max(11.5rem, 200px));
+  padding: .4rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge) var(--black);
+  background: var(--panel);
+  border: .15rem solid var(--edge);
+}
+
+#guide .genres .cell {
+  position: relative;
+  width: 100%;
+  height: 2.7rem;
+  margin-bottom: .1rem;
+  padding: 0 .9rem;
+  gap: .9rem;
+}
+
+#guide .genres svg { flex: none; width: 1.8rem; height: 1.8rem; }
+#guide .genres .cell span { margin: 0; }
+#guide .genres em { margin-left: auto; }
+
+/* The line at the bottom, for what you can do now. */
+#guide .mode {
+  position: absolute;
+  left: 4.4rem;
+  right: 4.4rem;
+  top: 45.2rem;
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  color: var(--status);
+}
+
+#guide .mode [data-restart] { flex: none; color: var(--black); background: var(--status); }

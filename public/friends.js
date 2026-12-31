@@ -56,7 +56,13 @@ export function createFriends({ load, save, now = Date.now }) {
     status: (id) => (added[id] ? (added[id].theirs ? 'friend' : 'asked') : asking.has(id) ? 'asks' : 'none'),
     ids: () => Object.keys(added).filter((id) => added[id].theirs),
     /** Everyone I added. `since` is when the second of you said yes, so it's the same on both TVs. */
-    list: () => Object.entries(added).map(([id, f]) => ({ id, name: f.name, picture: f.picture ?? '', friend: Boolean(f.theirs), since: f.theirs ? Math.max(f.at, f.theirs) : null })),
+    list: () => Object.entries(added).map(([id, { name, picture, at, theirs }]) => ({
+      id,
+      name,
+      picture: picture ?? '',
+      friend: Boolean(theirs),
+      since: theirs ? Math.max(at, theirs) : null,
+    })),
     /** What the others may know: who I added, and when. */
     told: () => Object.fromEntries(Object.entries(added).map(([id, f]) => [id, f.at])),
     /** Asks someone, or says yes to someone who asked. */

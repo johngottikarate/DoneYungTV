@@ -1,7 +1,9 @@
 // The connection to the server, and the screen it fills in while the TV starts.
 // The checks themselves are in lib/startup.js. This file only shows them.
 
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+import { esc } from './html.js';
+import { post } from './post.js';
+
 const WORDS = { wait: '', busy: 'Checking', ok: 'OK', warn: 'Check', skip: 'Skipped' };
 const STREAM = { busy: 'Checking', on: 'Online', off: 'Offline' };
 
@@ -29,19 +31,22 @@ export function connect(on) {
   });
 }
 
-export const order = (path, data = {}) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).catch(() => {});
+/** Tells the server to do something. It doesn't matter here if that fails. */
+export const order = (path, data) => post(path, data).catch(() => {});
 
 export function startupScreen({ steps, done, mode }, version = '') {
   const finished = steps.filter((s) => ['ok', 'warn', 'skip'].includes(s.state)).length;
   const streams = steps.find((s) => s.id === 'streams')?.items ?? [];
   const busy = steps.find((s) => s.state === 'busy');
   const title = done ? (mode === 'offline' ? 'Offline mode' : 'Ready') : 'Searching for satellite signal...';
+  const checks = steps.map(({ state, label, text }) =>
+    `<li class="${state}"><i></i><span>${esc(label)}</span><em>${esc(text || WORDS[state])}</em></li>`);
+  const live = streams.map(({ state, name }) => `<div class="${state}"><i></i><span>${esc(name)}</span><em>${STREAM[state]}</em></div>`);
+  const none = `<p>${mode === 'offline' ? 'Not checked in offline mode.' : 'Waiting for the internet check.'}</p>`;
   return `
     <header><b>${title}</b><span>${done ? '' : esc(busy?.label ?? '')}</span></header>
-    <ol>${steps.map((s) => `<li class="${s.state}"><i></i><span>${esc(s.label)}</span><em>${esc(s.text || WORDS[s.state])}</em></li>`).join('')}</ol>
-    <div class="streams"><b>Live streams</b>${streams.length
-      ? streams.map((s) => `<div class="${s.state}"><i></i><span>${esc(s.name)}</span><em>${STREAM[s.state]}</em></div>`).join('')
-      : `<p>${mode === 'offline' ? 'Not checked in offline mode.' : 'Waiting for the internet check.'}</p>`}</div>
+    <ol>${checks.join('')}</ol>
+    <div class="streams"><b>Live streams</b>${live.join('') || none}</div>
     <div class="meter"><i style="width:${steps.length ? (finished / steps.length) * 100 : 0}%"></i></div>
     <footer>${done ? '' : 'Press any key to skip to the guide'}</footer>
     <small>${version ? `v${esc(version)}` : ''}</small>`;

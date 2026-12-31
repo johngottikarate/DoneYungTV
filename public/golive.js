@@ -22,12 +22,23 @@ const MAX_ICE = 60; //              addresses we take from one friend, for one a
 
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 /** Browsers send speech in mono unless you ask for more, and this is for movies and games. */
-export const inStereo = (sdp) => sdp.replace(/useinbandfec=1(?!;stereo)/g, 'useinbandfec=1;stereo=1;sprop-stereo=1;maxaveragebitrate=128000');
+export const inStereo = (sdp) => sdp.replace(
+  /useinbandfec=1(?!;stereo)/g,
+  'useinbandfec=1;stereo=1;sprop-stereo=1;maxaveragebitrate=128000',
+);
 
 const pick = () => navigator.mediaDevices.getDisplayMedia({
   video: { width: { max: 1280 }, height: { max: 720 }, frameRate: { max: 30 } },
-  audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, restrictOwnAudio: true }, // the TV's own sound stays out of it
-  systemAudio: 'include', windowAudio: 'window', selfBrowserSurface: 'exclude', surfaceSwitching: 'include',
+  audio: {
+    echoCancellation: false,
+    noiseSuppression: false,
+    autoGainControl: false,
+    restrictOwnAudio: true, // the TV's own sound stays out of it
+  },
+  systemAudio: 'include',
+  windowAudio: 'window',
+  selfBrowserSurface: 'exclude',
+  surfaceSwitching: 'include',
 });
 
 /**
@@ -49,12 +60,22 @@ function addresses(pc, tell) {
     const ice = { candidate: c.candidate, sdpMid: c.sdpMid, sdpMLineIndex: c.sdpMLineIndex };
     if (early) early.push(ice); else tell(ice);
   };
-  return () => { const all = early; early = null; for (const ice of all) tell(ice); };
+  return () => {
+    const all = early;
+    early = null;
+    for (const ice of all) tell(ice);
+  };
 }
 /** An address a friend's TV sent. One we can't use does no harm, because there are others. */
 function takeAddress(to, ice) {
-  if (typeof ice?.candidate !== 'string' || ice.candidate.length > 500 || (to.ices = (to.ices ?? 0) + 1) > MAX_ICE) return;
-  to.pc?.addIceCandidate({ candidate: ice.candidate, sdpMid: typeof ice.sdpMid === 'string' ? ice.sdpMid : null, sdpMLineIndex: Number.isInteger(ice.sdpMLineIndex) ? ice.sdpMLineIndex : null }).catch(() => {});
+  if (typeof ice?.candidate !== 'string' || ice.candidate.length > 500) return;
+  to.ices = (to.ices ?? 0) + 1;
+  if (to.ices > MAX_ICE) return;
+  to.pc?.addIceCandidate({
+    candidate: ice.candidate,
+    sdpMid: typeof ice.sdpMid === 'string' ? ice.sdpMid : null,
+    sdpMLineIndex: Number.isInteger(ice.sdpMLineIndex) ? ice.sdpMLineIndex : null,
+  }).catch(() => {});
 }
 /** For an older version: all addresses in one message, so nothing has to follow. */
 async function describe(pc, description) {
@@ -84,6 +105,17 @@ export function createGoLive({ send, stream, failed, changed, capture = pick, Pe
     viewer.pc.close();
     changed();
   }
+  /** Puts our picture and sound on a connection. */
+  async function addMedia(pc) {
+    for (const track of mine.media.getTracks()) {
+      const sender = pc.addTrack(track, mine.media);
+      if (track.kind !== 'video') continue;
+      const settings = sender.getParameters();
+      for (const encoding of settings.encodings ?? []) encoding.maxBitrate = BITRATE;
+      await sender.setParameters(settings).catch(() => {});
+    }
+  }
+  /** Sends our stream to a friend who asked for it. */
   async function serve(id, n, quick) {
     dropViewer(id);
     const pc = new Peer({ iceServers: HELPERS });
@@ -95,72 +127,75 @@ export function createGoLive({ send, stream, failed, changed, capture = pick, Pe
     };
     changed();
     try {
-      for (const track of mine.media.getTracks()) {
-        const sender = pc.addTrack(track, mine.media);
-        if (track.kind !== 'video') continue;
-        const settings = sender.getParameters();
-        for (const e of settings.encodings ?? []) e.maxBitrate = BITRATE;
-        await sender.setParameters(settings).catch(() => {});
-      }
-      const follow = quick && addresses(pc, (ice) => { if (viewers.get(id) === viewer) send(id, { what: 'ice', n, ice }); });
+      await addMedia(pc);
+      const here = () => viewers.get(id) === viewer;
+      const follow = quick && addresses(pc, (ice) => { if (here()) send(id, { what: 'ice', n, ice }); });
       const offer = await pc.createOffer();
       if (quick) await pc.setLocalDescription(offer);
       const sdp = quick ? offer.sdp : await describe(pc, offer);
-      if (viewers.get(id) !== viewer) return;
+      if (!here()) return;
       if (!send(id, { what: 'offer', n, sdp, quick })) return dropViewer(id, viewer);
       if (quick) follow();
     } catch { dropViewer(id, viewer); }
     wait(() => { if (pc.connectionState !== 'connected') dropViewer(id, viewer); }, PATIENCE * 2);
   }
 
+  // In these, `them` is who we were watching when it started. That can be someone else by the time an answer comes.
+
+  /** Asks for the stream, and again if nothing comes. */
   function ask() {
-    const w = watching;
-    w.pc?.close();
-    Object.assign(w, { pc: null, on: false, n: newId(), ices: 0 });
-    w.tries++;
-    const { n } = w;
-    send(w.id, { what: 'want', live: w.live, n, quick: true });
-    wait(() => { if (watching === w && w.n === n && !w.on) again(w, n); }, PATIENCE);
+    const them = watching;
+    them.pc?.close();
+    Object.assign(them, { pc: null, on: false, n: newId(), ices: 0 });
+    them.tries++;
+    const { n } = them;
+    send(them.id, { what: 'want', live: them.live, n, quick: true });
+    wait(() => { if (watching === them && them.n === n && !them.on) again(them, n); }, PATIENCE);
   }
-  function again(w, n) {
-    if (watching !== w || w.n !== n) return;
-    if (w.tries < TRIES) ask(); else giveUp('lost');
+  function again(them, n) {
+    if (watching !== them || them.n !== n) return;
+    if (them.tries < TRIES) ask(); else giveUp('lost');
   }
   function giveUp(why) {
     const { id } = watching;
     leave();
     failed(id, why);
   }
-  async function receive(w, sdp, quick) {
-    const { n } = w;
+  /** Answers their offer, and hands over the picture once it's there. */
+  async function receive(them, sdp, quick) {
+    const { n } = them;
     const pc = new Peer({ iceServers: HELPERS });
-    w.pc?.close();
-    w.pc = pc;
-    pc.ontrack = (e) => { if (watching === w && w.pc === pc) stream(w.id, e.streams[0]); };
+    them.pc?.close();
+    them.pc = pc;
+    const here = () => watching === them && them.pc === pc;
+    const stillGone = () => them.pc === pc && pc.connectionState === 'disconnected';
+    pc.ontrack = (e) => { if (here()) stream(them.id, e.streams[0]); };
     pc.onconnectionstatechange = () => {
-      if (watching !== w || w.pc !== pc) return;
-      if (pc.connectionState === 'connected') { w.on = true; w.tries = 0; }
-      if (pc.connectionState === 'failed') again(w, n);
-      if (pc.connectionState === 'disconnected') wait(() => { if (w.pc === pc && pc.connectionState === 'disconnected') again(w, n); }, HICCUP);
+      if (!here()) return;
+      if (pc.connectionState === 'connected') {
+        them.on = true;
+        them.tries = 0;
+      }
+      if (pc.connectionState === 'failed') again(them, n);
+      if (pc.connectionState === 'disconnected') wait(() => { if (stillGone()) again(them, n); }, HICCUP);
     };
     try {
-      const here = () => watching === w && w.pc === pc;
-      const follow = quick && addresses(pc, (ice) => { if (here()) send(w.id, { what: 'ice', n, ice }); });
+      const follow = quick && addresses(pc, (ice) => { if (here()) send(them.id, { what: 'ice', n, ice }); });
       await pc.setRemoteDescription({ type: 'offer', sdp });
       const answer = { type: 'answer', sdp: inStereo((await pc.createAnswer()).sdp) };
       if (quick) await pc.setLocalDescription(answer);
       const local = quick ? answer.sdp : await describe(pc, answer);
       if (!here()) return;
-      send(w.id, { what: 'answer', n, sdp: local });
+      send(them.id, { what: 'answer', n, sdp: local });
       if (quick) follow();
-    } catch { again(w, n); }
+    } catch { again(them, n); }
   }
   function leave() {
     if (!watching) return;
-    const w = watching;
+    const { id, n, pc } = watching;
     watching = null;
-    w.pc?.close();
-    send(w.id, { what: 'bye', n: w.n });
+    pc?.close();
+    send(id, { what: 'bye', n });
   }
 
   return {
@@ -174,10 +209,14 @@ export function createGoLive({ send, stream, failed, changed, capture = pick, Pe
       if (mine) return true;
       let media;
       try { media = await capture(); } catch { return false; }
-      if (mine) { for (const t of media.getTracks()) t.stop(); return true; }
+      if (mine) { // it went live in the meantime
+        for (const track of media.getTracks()) track.stop();
+        return true;
+      }
       mine = { id: newId(), media };
       for (const track of media.getTracks()) track.contentHint = track.kind === 'video' ? 'motion' : 'music';
-      media.getVideoTracks()[0]?.addEventListener('ended', () => { if (mine?.media === media) this.stop(); }); // the shared window was closed
+      const closed = () => { if (mine?.media === media) this.stop(); }; // the shared window, that is
+      media.getVideoTracks()[0]?.addEventListener('ended', closed);
       changed();
       return true;
     },
@@ -185,7 +224,11 @@ export function createGoLive({ send, stream, failed, changed, capture = pick, Pe
       if (!mine) return;
       const { media } = mine;
       mine = null;
-      for (const [id, viewer] of [...viewers]) { viewers.delete(id); send(id, { what: 'gone', n: viewer.n }); viewer.pc.close(); }
+      for (const [id, viewer] of [...viewers]) {
+        viewers.delete(id);
+        send(id, { what: 'gone', n: viewer.n });
+        viewer.pc.close();
+      }
       for (const track of media.getTracks()) track.stop();
       changed();
     },
@@ -210,9 +253,13 @@ export function createGoLive({ send, stream, failed, changed, capture = pick, Pe
         return void serve(id, n, data.quick === true);
       }
       const viewer = viewers.get(id);
-      if (what === 'answer' && text && viewer?.n === n) viewer.pc.setRemoteDescription({ type: 'answer', sdp }).catch(() => dropViewer(id, viewer));
-      if (what === 'ice' && viewer?.n === n) takeAddress(viewer, data.ice);
-      if (what === 'bye' && viewer?.n === n) dropViewer(id, viewer);
+      if (viewer?.n === n) {
+        if (what === 'answer' && text) {
+          viewer.pc.setRemoteDescription({ type: 'answer', sdp }).catch(() => dropViewer(id, viewer));
+        }
+        if (what === 'ice') takeAddress(viewer, data.ice);
+        if (what === 'bye') dropViewer(id, viewer);
+      }
       if (watching?.id !== id || watching.n !== n) return;
       if (what === 'offer' && text) receive(watching, sdp, data.quick === true);
       if (what === 'ice') takeAddress(watching, data.ice);
@@ -227,15 +274,32 @@ export const FIRST = 901;
 const BLOCK = 2 * 3600; // a stream has no length, so the guide shows it in blocks
 /** Makes the same station again for the same friend, so it keeps its number while the TV is on. */
 export function createLiveStations() {
-  const numbers = new Map();
-  const made = new Map();
+  const numbers = new Map(); // friend's id -> channel number
+  const made = new Map(); //    friend's id -> their station
+  function numberFor(id, taken) {
+    if (!numbers.has(id)) {
+      let number = FIRST;
+      while (taken(number) || [...numbers.values()].includes(number)) number++;
+      numbers.set(id, number);
+    }
+    return numbers.get(id);
+  }
   return (people, taken = () => false) => people.map(({ id, name, live, mine }) => {
-    if (!numbers.has(id)) { let n = FIRST; while (taken(n) || [...numbers.values()].includes(n)) n++; numbers.set(id, n); }
+    const number = numberFor(id, taken);
     const old = made.get(id);
     if (old?.stream === live && old.who === name) return old;
+    const show = mine ? "You're live" : `${name} is live`;
     const station = {
-      number: numbers.get(id), name: mine ? 'Your stream' : `${name} Live`, callsign: 'LIVE', category: 'live', color: null, order: 'sequential', logo: null, stream: live, who: name,
-      episodes: [{ id: `live-${id}`, live: id, stream: live, show: mine ? "You're live" : `${name} is live`, title: '', duration: BLOCK }],
+      number,
+      name: mine ? 'Your stream' : `${name} Live`,
+      callsign: 'LIVE',
+      category: 'live',
+      color: null,
+      order: 'sequential',
+      logo: null,
+      stream: live,
+      who: name,
+      episodes: [{ id: `live-${id}`, live: id, stream: live, show, title: '', duration: BLOCK }],
     };
     made.set(id, station);
     return station;

@@ -43,7 +43,15 @@ export function createTwitch(box, on) {
       spot.id = 'twitch-player';
       box.replaceChildren(spot);
       box.hidden = false;
-      const mine = new Twitch.Player(spot.id, { channel: name, parent: [location.hostname], width: '100%', height: '100%', autoplay: true, muted: sound.muted, controls: false });
+      const mine = new Twitch.Player(spot.id, {
+        channel: name,
+        parent: [location.hostname],
+        width: '100%',
+        height: '100%',
+        autoplay: true,
+        muted: sound.muted,
+        controls: false,
+      });
       player = mine;
       const when = (event, fn) => mine.addEventListener(event, () => { if (player === mine) fn(); }); // ignore a player we already left
       when(Twitch.Player.READY, () => { ready = true; applySound(); on.ready(); });
@@ -61,7 +69,10 @@ export function createTwitch(box, on) {
     resume() { if (ready && player.isPaused()) player.play(); },
     pause() { if (ready) player.pause(); },
     clicked() { if (ready) player.play(); },
-    setSound(volume, muted) { sound = { volume, muted }; applySound(); },
+    setSound(volume, muted) {
+      sound = { volume, muted };
+      applySound();
+    },
     // Twitch can't say where in a live stream it is, so sync.js leaves these alone.
     spot: () => null,
     slow() {},

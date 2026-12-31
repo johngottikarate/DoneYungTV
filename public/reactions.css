@@ -1,14 +1,44 @@
 /* The bar for quick reactions, at the bottom of the TV. */
-#reactions { position: absolute; z-index: 6; left: 50%; bottom: 4rem; transform: translateX(-50%); display: flex; align-items: center; gap: .6rem; height: 3.8rem; padding: 0 1rem; white-space: nowrap; background: var(--panel-clear); border: .15rem solid var(--edge); }
+#reactions {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: 4rem;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  height: 3.8rem;
+  padding: 0 1rem;
+  white-space: nowrap;
+  background: var(--panel-clear);
+  border: .15rem solid var(--edge);
+}
+
 #reactions svg { display: block; width: 100%; height: 100%; }
 #reactions button { width: 3rem; height: 3rem; padding: .3rem; border: .15rem solid transparent; }
 #reactions button.on { color: var(--on); border-color: var(--text); background: var(--highlight); }
 #reactions.pick b { min-width: 6rem; font-weight: 500; color: var(--status); }
 #reactions.shown i { width: 2.8rem; height: 2.8rem; animation: react .5s ease-out; }
-#reactions.shown span { max-width: 16rem; overflow: hidden; text-overflow: ellipsis; color: var(--status); }
+
+#reactions.shown span {
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--status);
+}
+
 #reactions.shown b { font-weight: 500; }
-@keyframes react { 0% { transform: scale(.2) rotate(-25deg); } 60% { transform: scale(1.25) rotate(8deg); } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { #reactions i { animation: none !important; } }
+
+@keyframes react {
+  0% { transform: scale(.2) rotate(-25deg); }
+  60% { transform: scale(1.25) rotate(8deg); }
+  100% { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #reactions i { animation: none !important; }
+}
 
 /* On the menus: a smaller one, in the free strip below them. */
 #tv:not([data-screen="tv"]) #reactions { bottom: .5rem; height: 2.7rem; }
@@ -20,6 +50,15 @@
 .streaming[data-screen="tv"]:has(#reactions:not([hidden])) #picture { bottom: 5.4rem; }
 
 /* A message or the volume at the same moment goes above the bar. */
-#tv:has(#reactions:not([hidden])) #toast, #tv:has(#reactions:not([hidden])) #volume { bottom: 8.6rem; }
-#tv.streaming:has(#reactions:not([hidden])) #toast, #tv.streaming:has(#reactions:not([hidden])) #volume { bottom: 5.2rem; }
-#tv.streaming[data-screen="tv"]:has(#reactions:not([hidden])):has(#toast:not([hidden]), #volume:not([hidden])) #picture { bottom: 9.8rem; }
+#tv:has(#reactions:not([hidden])) #toast, #tv:has(#reactions:not([hidden])) #volume {
+  bottom: 8.6rem;
+}
+
+#tv.streaming:has(#reactions:not([hidden])) #toast,
+#tv.streaming:has(#reactions:not([hidden])) #volume {
+  bottom: 5.2rem;
+}
+
+#tv.streaming[data-screen="tv"]:has(#reactions:not([hidden])):has(#toast:not([hidden]), #volume:not([hidden])) #picture {
+  bottom: 9.8rem;
+}

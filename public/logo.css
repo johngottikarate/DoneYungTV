@@ -1,0 +1,98 @@
+/* Our logo (logo.js), and what a click on it does: bubbles (bubbles.js) or the idle screen (saver.js). */
+
+/* Bubble mode (bubbles.js), in every menu, behind the chat and the messages. It never covers the picture. */
+#bubbles {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--x) * -1);
+  top: calc(var(--y) * -1);
+  width: calc(100% + var(--x) * 2);
+  height: calc(100% + var(--y) * 2);
+  pointer-events: none;
+  touch-action: none;
+}
+
+#popped {
+  position: absolute;
+  z-index: 2;
+  left: 4.4rem;
+  top: 1.1rem;
+  font-size: 1.5rem;
+  color: var(--status);
+  pointer-events: none;
+}
+
+[data-screen="tv"] #popped, [data-screen="off"] #popped, [data-screen="startup"] #popped {
+  display: none;
+}
+
+/*
+ * In the strip above every menu, and never over a show: nothing may cover YouTube's player. It's a button too,
+ * for the idle screen, or for bubbles in Frutiger Aero.
+ */
+#logo {
+  position: absolute;
+  z-index: 2;
+  right: 4.4rem;
+  top: .5rem;
+  height: 3.1rem;
+  cursor: pointer;
+  transform-origin: 100% 50%;
+  transition: filter .15s, transform .15s;
+}
+
+#logo:hover {
+  filter: brightness(1.15) drop-shadow(0 0 .3rem var(--text)) drop-shadow(0 0 .8rem var(--status));
+  transform: scale(1.05);
+}
+
+#logo:active { transform: scale(.98); }
+[data-screen="tv"] #logo, [data-screen="off"] #logo { display: none; }
+#logo svg { display: block; height: 100%; overflow: visible; }
+
+#logo text {
+  font: italic 900 38px "Arial Black", Impact, sans-serif;
+  stroke: var(--black);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+#logo .name { fill: url(#logo-name); }
+#logo .tv { fill: url(#logo-tv); }
+#logo .swoosh { fill: url(#logo-swoosh); }
+#logo .star { fill: var(--text); }
+#logo .light { stop-color: var(--text); }
+#logo .blue { stop-color: var(--edge); }
+#logo .yellow { stop-color: var(--status); }
+#logo .pale { stop-color: var(--select-edge); }
+#logo .orange { stop-color: var(--select); }
+#logo .dark { stop-color: var(--select-dark); }
+
+/*
+ * The idle screen (saver.js): our logo on a tube that's on but shows black. The show is paused and hidden,
+ * because nothing may cover YouTube's player.
+ */
+#saver {
+  position: absolute;
+  z-index: 7;
+  inset: calc(var(--y) * -1) calc(var(--x) * -1);
+  overflow: hidden;
+  cursor: none;
+  background: color-mix(in srgb, var(--black) 45%, black);
+}
+
+#saver canvas { position: absolute; left: 0; top: 0; will-change: transform; }
+
+#saver::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 .11rem, var(--black) .15rem .2rem),
+    radial-gradient(75% 75% at 50% 50%, transparent 70%, var(--black) 110%);
+  opacity: .4;
+}
+
+.saving #picture { visibility: hidden; }
+.saving #toast { z-index: 8; }

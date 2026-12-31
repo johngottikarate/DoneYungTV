@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { createBurst, createWorld, HOW_MANY } from '../public/bubbles.js';
+import { createWorld, HOW_MANY } from '../public/bubble-world.js';
+import { createBurst } from '../public/bubbles.js';
 
 /** The same "random" numbers every time. */
 const dice = (seed = 7) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -99,7 +100,7 @@ test('a pop tears away from where you poked, into drops', () => {
 test('wallpapers: every picture is in the list, in the look and in the credits', () => {
   const read = (file) => readFileSync(new URL(`../public/${file}`, import.meta.url), 'utf8');
   const files = readdirSync(new URL('../public/wallpapers/', import.meta.url)).filter((f) => f.endsWith('.jpg'));
-  const listed = [...read('app.js').match(/const WALLPAPERS = \{(.+?)\}/)[1].matchAll(/(\w+): '/g)].map((m) => `${m[1]}.jpg`);
+  const listed = [...read('look.js').match(/const WALLPAPERS = \{(.+?)\}/s)[1].matchAll(/(\w+): '/g)].map((m) => `${m[1]}.jpg`);
   assert.deepEqual(files.sort(), listed.sort());
   for (const f of files) {
     assert.ok(read('looks.css').includes(`[data-wallpaper="${f.slice(0, -4)}"] { --swirl: url(wallpapers/${f})`), f);

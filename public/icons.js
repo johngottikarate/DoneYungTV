@@ -1,5 +1,6 @@
 // Small silver pictograms in the spirit of the old guide's icon row. 24x24.
-const svg = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
+const LINES = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';
+const svg = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true" ${LINES}>${body}</svg>`;
 const solid = 'fill="currentColor" stroke="none"';
 
 export const icons = {

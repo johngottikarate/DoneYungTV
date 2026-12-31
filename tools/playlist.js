@@ -26,13 +26,22 @@ function nextPart(data) {
   return null;
 }
 
-/** The videos in YouTube's page data. YouTube has an older and a newer way to write them down. */
+/** YouTube has an older and a newer way to write a video down. In the newer one, the length is a text on the picture. */
+const readOlder = (video) => ({
+  id: video.videoId,
+  title: video.title?.runs?.map((run) => run.text).join('') ?? video.title?.simpleText,
+  duration: Number(video.lengthSeconds),
+});
+const readNewer = (video) => ({
+  id: video.contentId,
+  title: video.metadata?.lockupMetadataViewModel?.title?.content,
+  duration: Math.max(0, ...[...named(video.contentImage, ['text'])].map(([, text]) => seconds(text))),
+});
+/** The videos in YouTube's page data. */
 export function readVideos(data) {
   const videos = [];
-  for (const [kind, v] of named(data, ['playlistVideoRenderer', 'lockupViewModel'])) {
-    const video = kind === 'playlistVideoRenderer'
-      ? { id: v.videoId, title: v.title?.runs?.map((r) => r.text).join('') ?? v.title?.simpleText, duration: Number(v.lengthSeconds) }
-      : { id: v.contentId, title: v.metadata?.lockupMetadataViewModel?.title?.content, duration: Math.max(0, ...[...named(v.contentImage, ['text'])].map(([, text]) => seconds(text))) };
+  for (const [kind, found] of named(data, ['playlistVideoRenderer', 'lockupViewModel'])) {
+    const video = kind === 'playlistVideoRenderer' ? readOlder(found) : readNewer(found);
     if (/^[\w-]{11}$/.test(video.id) && video.title && video.duration > 0) videos.push(video); // no length: private, deleted or live
   }
   return videos;

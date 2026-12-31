@@ -4,7 +4,11 @@
 // A reaction travels as a normal chat message like ":laugh:", so it needs nothing special to
 // get across, directly or through the shared folder.
 
-const face = (inside) => `<svg viewBox="0 0 24 24" fill="none" stroke="#3a2500" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd23f" stroke="#a86a00" stroke-width="1"/>${inside}</svg>`;
+import { button } from './html.js';
+
+const LINES = 'fill="none" stroke="#3a2500" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
+const HEAD = '<circle cx="12" cy="12" r="10" fill="#ffd23f" stroke="#a86a00" stroke-width="1"/>';
+const face = (inside) => `<svg viewBox="0 0 24 24" ${LINES} aria-hidden="true">${HEAD}${inside}</svg>`;
 export const REACTIONS = [
   { id: 'laugh', label: 'Ha ha', icon: face('<path d="M6.3 9.6l2-1.6 2 1.6M13.7 9.6l2-1.6 2 1.6"/><path d="M6.5 13h11c-.4 3.2-2.7 5-5.5 5s-5.1-1.8-5.5-5z" fill="#7a1f12"/>') },
   { id: 'wow', label: 'Wow', icon: face('<path d="M8.2 8.4v1.4M15.8 8.4v1.4"/><ellipse cx="12" cy="15.4" rx="2.4" ry="3" fill="#7a1f12"/>') },
@@ -42,11 +46,16 @@ export function createReactions(tv, { send, ready = () => true }) {
     bar.hidden = true;
     bar.replaceChildren();
     clearTimeout(timer);
-    if (missed) { const [name, reaction] = missed; missed = null; show(name, reaction); }
+    if (!missed) return;
+    const [name, reaction] = missed;
+    missed = null;
+    show(name, reaction);
   }
   function draw() {
     bar.className = 'pick';
-    bar.innerHTML = REACTIONS.map((r, i) => `<button type="button" tabindex="-1" data-react="${i}" title="${r.label}" class="${i === pick ? 'on' : ''}">${r.icon}</button>`).join('') + `<b>${REACTIONS[pick].label}</b>`;
+    const choices = REACTIONS.map(({ label, icon }, i) =>
+      button(`data-react="${i}" title="${label}" class="${i === pick ? 'on' : ''}"`, icon));
+    bar.innerHTML = `${choices.join('')}<b>${REACTIONS[pick].label}</b>`;
     bar.hidden = false;
     hideIn(OPEN_FOR);
   }
@@ -70,8 +79,8 @@ export function createReactions(tv, { send, ready = () => true }) {
   // Kept away from the TV's own click handling, which would open the guide.
   bar.addEventListener('click', (e) => {
     e.stopPropagation();
-    const button = e.target.closest('[data-react]');
-    if (button) choose(Number(button.dataset.react));
+    const picked = e.target.closest('[data-react]')?.dataset.react;
+    if (picked) choose(Number(picked));
   });
 
   return {
@@ -82,12 +91,23 @@ export function createReactions(tv, { send, ready = () => true }) {
       if (key === 'react') {
         if (held) return true;
         if (open) choose(pick);
-        else if (tv.dataset.screen === 'tv' && ready()) { open = true; draw(); }
+        else if (tv.dataset.screen === 'tv' && ready()) {
+          open = true;
+          draw();
+        }
         return true;
       }
       if (!open) return false;
-      if (key === 'left' || key === 'right') { pick = (pick + (key === 'right' ? 1 : -1) + REACTIONS.length) % REACTIONS.length; draw(); return true; }
-      if (key === 'select') { choose(pick); return true; }
+      const side = { left: -1, right: 1 }[key];
+      if (side) {
+        pick = (pick + side + REACTIONS.length) % REACTIONS.length;
+        draw();
+        return true;
+      }
+      if (key === 'select') {
+        choose(pick);
+        return true;
+      }
       close(); // any other key does what it always does
       return key === 'exit';
     },

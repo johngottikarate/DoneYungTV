@@ -1,0 +1,167 @@
+/* The picture: the player, the test card, the message when a channel is off, and the tube around it. */
+
+#picture {
+  position: absolute;
+  inset: calc(var(--y) * -1) calc(var(--x) * -1);
+  background: #000;
+  overflow: hidden;
+}
+
+#video { width: 100%; height: 100%; display: block; object-fit: contain; }
+#video[data-format="fill"] { object-fit: cover; }
+#video[data-format="stretch"] { object-fit: fill; }
+#picture.tuning #video { visibility: hidden; }
+#youtube { position: absolute; inset: 0; }
+#youtube > div { width: 100%; height: 100%; } /* Twitch puts its player inside ours */
+#youtube iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* A click on the small picture goes back to TV. */
+[data-screen="guide"] #youtube,
+[data-screen="details"] #youtube,
+[data-screen="settings"] #youtube,
+[data-screen="friends"] #youtube,
+[data-screen="ondemand"] #youtube {
+  pointer-events: none;
+}
+
+#pig-channel { display: none; }
+
+[data-screen="guide"] #picture,
+[data-screen="details"] #picture,
+[data-screen="settings"] #picture,
+[data-screen="friends"] #picture,
+[data-screen="ondemand"] #picture {
+  z-index: 2;
+  left: 4.4rem;
+  top: 4rem;
+  right: auto;
+  bottom: auto;
+  width: 15.3rem;
+  height: 11.5rem;
+}
+
+[data-screen="guide"] #pig-channel, [data-screen="details"] #pig-channel {
+  display: block;
+  position: absolute;
+  right: .5rem;
+  bottom: .1rem;
+  text-shadow: .1rem .1rem 0 #000;
+}
+
+#testcard {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      #b4b4b4 0 14.29%, #b4b410 0 28.57%, #10b4b4 0 42.86%, #10b410 0 57.14%,
+      #b410b4 0 71.43%, #b41010 0 85.71%, #1010b4 0
+    ) 0 0 / 100% 72% no-repeat,
+    linear-gradient(90deg, #10214c 0 18%, #fff 0 36%, #32106a 0 54%, #101010 0) 0 100% / 100% 28% no-repeat;
+}
+
+#testcard div {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  transform: translate(-50%, -50%);
+  width: 42rem;
+  padding: 1.2rem 1.6rem;
+  background: var(--black);
+  text-align: center;
+}
+
+#testcard b { display: block; font-size: 2.4rem; }
+#testcard small { display: block; font-size: 1.3rem; color: var(--dim); margin-top: .4rem; }
+
+[data-screen="guide"] #testcard div,
+[data-screen="details"] #testcard div,
+[data-screen="settings"] #testcard div,
+[data-screen="friends"] #testcard div,
+[data-screen="ondemand"] #testcard div {
+  display: none;
+}
+
+#notice {
+  position: absolute;
+  left: 50%;
+  top: 72%;
+  transform: translate(-50%, -50%);
+  width: 40rem;
+  padding: 1.6rem 2rem;
+  background: var(--panel);
+  border: .15rem solid var(--edge);
+  text-align: center;
+}
+
+#notice b { display: block; font-size: 1.7rem; margin-bottom: .5rem; }
+
+[data-screen="guide"] #notice,
+[data-screen="details"] #notice,
+[data-screen="settings"] #notice,
+[data-screen="friends"] #notice,
+[data-screen="ondemand"] #notice {
+  top: 50%;
+  width: 100%;
+  height: 100%;
+  padding: 2rem .5rem;
+  border: 0;
+  font-size: 0;
+}
+
+[data-screen="guide"] #notice b,
+[data-screen="details"] #notice b,
+[data-screen="settings"] #notice b,
+[data-screen="friends"] #notice b,
+[data-screen="ondemand"] #notice b {
+  font-size: 1.1rem;
+}
+
+/* YouTube and Twitch channels: nothing may cover the player, and it stays at least 200x200. */
+.streaming #scanlines, .streaming #pig-channel { display: none !important; }
+.streaming[data-screen="tv"]:has(#banner:not([hidden])) #picture { top: 16.6rem; }
+.streaming[data-screen="tv"]:has(#banner:not([hidden]) .more) #picture { top: 24rem; }
+.streaming[data-screen="tv"]:has(#entry:not([hidden])):has(#banner[hidden]) #picture { top: 8rem; }
+
+.streaming[data-screen="tv"]:has(#toast:not([hidden])) #picture,
+.streaming[data-screen="tv"]:has(#volume:not([hidden])) #picture {
+  bottom: 5.4rem;
+}
+
+.streaming #toast, .streaming #volume { bottom: 1rem; }
+.streaming #banner .more p { -webkit-line-clamp: 3; }
+
+.streaming:not([data-screen="tv"]) #picture {
+  width: max(15.3rem, 200px);
+  height: max(11.5rem, 200px);
+}
+
+.streaming #details ol { top: calc(5rem + max(11.5rem, 200px)); }
+
+/* All eight rows fit, also at 640x480. */
+.streaming #settings ol { top: min(calc(5rem + max(11.5rem, 200px)), 24.4rem); }
+
+.streaming #details .logo { top: 37.6rem; }
+.streaming.too-small:not([data-screen="tv"]) #picture { visibility: hidden; }
+
+#scanlines {
+  position: absolute;
+  z-index: 8;
+  inset: calc(var(--y) * -1) calc(var(--x) * -1);
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, #0000 0 .13rem, #00000052 .13rem .2rem),
+    radial-gradient(120% 120% at 50% 50%, #0000 62%, #0008);
+}
+
+#power {
+  display: none;
+  position: absolute;
+  z-index: 9;
+  inset: calc(var(--y) * -1) calc(var(--x) * -1);
+  background: #000;
+}
+
+[data-screen="off"] #power { display: grid; place-content: center; gap: .6rem; }
+#power b { font-size: 2.2rem; font-weight: 500; }
+#power span { color: var(--dim); }

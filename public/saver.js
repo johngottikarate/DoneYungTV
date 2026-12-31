@@ -14,7 +14,10 @@ export function bounce(at, speed, time, room) {
   return [to, speed];
 }
 
-/** The part of a picture you can see on black, as [left, top, width, height]. The logo has a dark outline, and that may not count: it would bounce before it's there. */
+/**
+ * The part of a picture you can see on black, as [left, top, width, height].
+ * The logo has a dark outline, and that may not count: it would bounce before it's there.
+ */
 export function seen({ data, width, height }) {
   let left = width, top = height, right = -1, bottom = -1;
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
@@ -26,12 +29,18 @@ export function seen({ data, width, height }) {
   return right < 0 ? [0, 0, width, height] : [left, top, right - left + 1, bottom - top + 1];
 }
 
-const STYLES = ['fill', 'stroke', 'stroke-width', 'stroke-linejoin', 'paint-order', 'font-family', 'font-size', 'font-weight', 'font-style', 'stop-color', 'stop-opacity'];
+const STYLES = [
+  'fill', 'stroke', 'stroke-width', 'stroke-linejoin', 'paint-order',
+  'font-family', 'font-size', 'font-weight', 'font-style', 'stop-color', 'stop-opacity',
+];
 /** The logo as a picture, with the colors it has on the page right now. */
 async function pictureOf(svg, width) {
   const copy = svg.cloneNode(true);
   const from = svg.querySelectorAll('*');
-  copy.querySelectorAll('*').forEach((el, i) => { const css = getComputedStyle(from[i]); for (const name of STYLES) el.style.setProperty(name, css.getPropertyValue(name)); });
+  copy.querySelectorAll('*').forEach((el, i) => {
+    const css = getComputedStyle(from[i]);
+    for (const name of STYLES) el.style.setProperty(name, css.getPropertyValue(name));
+  });
   const [, , w, h] = svg.getAttribute('viewBox').split(' ').map(Number);
   const room = 10; // the outline and the star stick out of its box a little
   copy.setAttribute('viewBox', `${-room} ${-room} ${w + room * 2} ${h + room * 2}`);
@@ -48,7 +57,10 @@ async function pictureOf(svg, width) {
   return canvas;
 }
 
-/** Draws it the way a tube on a video cable shows it: red and blue a hair off from green, and bright parts that spill light around them. */
+/**
+ * Draws it the way a tube on a video cable shows it: red and blue a hair off from green,
+ * and bright parts that spill light around them.
+ */
 function onTube(g, logo, x, y, black, rem) {
   const { width, height } = g.canvas;
   const layer = document.createElement('canvas');

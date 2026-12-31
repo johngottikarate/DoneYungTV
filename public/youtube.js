@@ -86,18 +86,43 @@ export function createYouTube(box, on) {
     stop,
     showing: (id) => id != null && id === current && live,
     resume() { if (ready) player.playVideo(); },
-    pause() { clickedAt = -Infinity; if (ready) player.pauseVideo(); },
+    pause() {
+      clickedAt = -Infinity;
+      if (ready) player.pauseVideo();
+    },
     /** Someone clicked the player. That pauses it, now or in a moment, and a TV channel doesn't pause. */
-    clicked() { clickedAt = performance.now(); if (ready) player.playVideo(); },
-    setSound(volume, muted) { sound = { volume, muted }; applySound(); },
+    clicked() {
+      clickedAt = performance.now();
+      if (ready) player.playVideo();
+    },
+    setSound(volume, muted) {
+      sound = { volume, muted };
+      applySound();
+    },
+
     // For watching at the same moment (sync.js).
     /** How far in the stream we are, in seconds, or null if there is no answer. */
-    spot() { const at = ready ? player.getCurrentTime() : null; return Number.isFinite(at) ? { at, left: player.getDuration() - at, playing: player.getPlayerState() === window.YT.PlayerState.PLAYING } : null; },
-    slow(speed, seconds) { steady(); if (ready) { player.setPlaybackRate(speed); slower = setTimeout(steady, seconds * 1000); } },
+    spot() {
+      const at = ready ? player.getCurrentTime() : null;
+      if (!Number.isFinite(at)) return null;
+      const playing = player.getPlayerState() === window.YT.PlayerState.PLAYING;
+      return { at, left: player.getDuration() - at, playing };
+    },
+    slow(speed, seconds) {
+      steady();
+      if (!ready) return;
+      player.setPlaybackRate(speed);
+      slower = setTimeout(steady, seconds * 1000);
+    },
     steady,
     /** Moves an ordinary video. */
     jump(by) { if (ready && !live) player.seekTo(Math.max(0, player.getCurrentTime() + by), true); },
     /** Starts the stream again, which puts it back at live. */
-    again() { const id = current; if (id) { stop(); play(id); } },
+    again() {
+      const id = current;
+      if (!id) return;
+      stop();
+      play(id);
+    },
   };
 }

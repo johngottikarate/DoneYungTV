@@ -1,0 +1,206 @@
+/* Watching together: a column on the right, and the picture moves over for it. */
+
+#tv {
+  --pad-x: min(var(--x), 4rem);
+  --pad-y: min(var(--y), 4rem);
+  --chat: calc(15.5rem + var(--pad-x));
+}
+
+#together {
+  position: absolute;
+  z-index: 3;
+  right: calc(var(--x) * -1);
+  top: calc(var(--y) * -1);
+  bottom: calc(var(--y) * -1);
+  width: var(--chat);
+  padding: calc(var(--pad-y) + .8rem) calc(var(--pad-x) + .8rem) calc(var(--pad-y) + .8rem) .8rem;
+  display: flex;
+  flex-direction: column;
+  gap: .7rem;
+  font-size: 1.15rem;
+  background: var(--swirl);
+  border-left: .15rem solid var(--edge);
+  user-select: text;
+}
+
+#tv:not([data-screen="tv"]) #together { display: none; }
+.chatting[data-screen="tv"] #picture { right: calc(var(--chat) - var(--x)); }
+
+#together h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .2rem .3rem .2rem .7rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--status);
+  background: var(--black);
+  margin-bottom: .6rem;
+  gap: .5rem;
+}
+
+#together h2 button {
+  margin: 0;
+  padding: 0 .55rem;
+  background: none;
+  border-color: var(--edge);
+  color: var(--text);
+  flex: none;
+}
+
+#together .small { font-size: 1rem; color: var(--dim); margin-top: .3rem; }
+
+/* The same pieces as the guide: a black name block, and rows with pointed ends. */
+#together .cell {
+  position: relative;
+  width: 100%;
+  height: auto;
+  min-height: 2.4rem;
+  margin: .13rem 0 0;
+  padding: .25rem .7rem;
+  font-size: 1.15rem;
+  border: 0;
+  background: var(--edge);
+}
+
+#together .cell.goes-on { padding-right: 1.1rem; }
+
+#together .cell.on, #together button.cell:hover {
+  background: var(--select-edge);
+  color: var(--on);
+  text-shadow: var(--on-shade);
+}
+
+#together button.cell:hover::before { background: var(--highlight); }
+#together .cell span { -webkit-line-clamp: 2; margin: 0; }
+
+#together button {
+  margin-top: .4rem;
+  padding: .2rem .7rem;
+  color: var(--on);
+  text-shadow: var(--on-shade);
+  background: var(--highlight);
+  border: .15rem solid var(--select-edge);
+}
+
+/* Who's online: one short line for each, so the chat keeps the room. */
+#together .friend { display: flex; gap: .15rem; height: 2.7rem; margin-top: .15rem; }
+
+#together .friend-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0;
+  padding: 0 .3rem 0 .2rem;
+  text-align: left;
+  color: var(--text);
+  text-shadow: inherit;
+  background: var(--panel-clear);
+  border: 0;
+}
+
+#together .friend-name:hover { color: var(--on); background: var(--highlight); }
+#together .friend-name:hover small { color: inherit; }
+#together .friend .face { width: 2.2rem; height: 2.2rem; font-size: 1.2rem; }
+#together .friend-name span { min-width: 0; line-height: 1.15; }
+
+#together .friend-name :is(b, small) {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#together .friend-name b { font-weight: 500; font-size: 1.1rem; }
+#together .friend-name small { font-size: .9rem; color: var(--dim); }
+
+#together .tile {
+  flex: none;
+  width: 2.7rem;
+  margin: 0;
+  padding: .5rem;
+  color: var(--text);
+  background: var(--panel-clear);
+  border: .15rem solid var(--edge);
+}
+
+#together .tile.on, #together .tile:hover {
+  color: var(--on);
+  background: var(--highlight);
+  border-color: var(--select-edge);
+}
+
+#together .friend-name small.live { color: var(--status); }
+
+#together .friend-more {
+  padding: .3rem .4rem .4rem;
+  background: var(--panel-clear);
+  font-size: 1rem;
+}
+
+#who {
+  max-height: 55%;
+  flex-shrink: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge) var(--black);
+}
+
+#together h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: .5rem 0 .15rem;
+  padding: .1rem .3rem .1rem .7rem;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--status);
+  background: var(--black);
+}
+
+#together h3 button {
+  margin: 0;
+  padding: 0 .5rem;
+  font-size: .95rem;
+  color: var(--text);
+  background: none;
+  border: .13rem solid var(--edge);
+}
+
+#together h3 button:hover { color: var(--on); background: var(--highlight); }
+#log .info { color: var(--dim); font-size: 1rem; }
+#together [hidden] { display: none; }
+
+#log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: .5rem .7rem;
+  background: var(--panel-clear);
+  overflow-wrap: anywhere;
+}
+
+#log:empty { visibility: hidden; }
+#log p { margin-bottom: .5rem; }
+#log b { color: var(--status); font-weight: 500; }
+#log .mine b { color: var(--dim); }
+#say { display: flex; flex-wrap: wrap; gap: .4rem; }
+#say input { flex-basis: 100%; }
+#say button { flex: 1; margin: 0; }
+#together h2 span:not(.face) { flex: 1; }
+#together h2:has(.me) { padding: .3rem; gap: .4rem; font-size: 1.05rem; white-space: nowrap; }
+#together h2 > span { min-width: 0; overflow: hidden; }
+#together h2 .me { padding: 0; border: 0; }
+#together h2 .face { width: 2.2rem; height: 2.2rem; display: grid; }
+#together h2 .me:hover .face { border-color: var(--select-edge); }
+
+#log .face {
+  width: 1.7rem;
+  height: 1.7rem;
+  margin-right: .3rem;
+  font-size: 1rem;
+  vertical-align: middle;
+  border-width: .1rem;
+}

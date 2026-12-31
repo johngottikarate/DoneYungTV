@@ -51,6 +51,3 @@ function ring(name, volume) {
     tone.stop(start + length);
   });
 }
-
-/** A row for Settings, in the same shape as the others there. */
-export const SOUND_SETTING = ['Chat sounds', () => (on ? 'On' : 'Off'), () => { setSounds(!on); playSound('message'); }, () => 'A short sound when a message or a reaction comes in while you watch together.'];

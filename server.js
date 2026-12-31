@@ -60,8 +60,18 @@ const live = createLiveCheck({ connected: net.probe });
 const links = createLinkCheck({ cacheFile: join(CACHE, 'links.json') });
 const cloud = createCloud({ cacheFile: join(CACHE, 'cloud.json'), ids: installed?.invite ? [basename(installed.invite)] : [], changed: () => tell('lineup', {}) });
 const together = createTogether({ idFile: join(CACHE, 'together.json'), folder: () => (isOffline() ? null : cloud.folder) });
-const meet = createMeet({ keyFile: join(CACHE, 'meet.pem'), myId: together.id, heard: (from, data) => tell('meet', { from, data }), ready: () => tell('meet', {}) });
-const people = createPeople({ myId: together.id, key: () => meet.key, others: together.peers, folder: () => (isOffline() ? null : cloud.folder) });
+const meet = createMeet({
+  keyFile: join(CACHE, 'meet.pem'),
+  myId: together.id,
+  heard: (from, data) => tell('meet', { from, data }),
+  ready: () => tell('meet', {}),
+});
+const people = createPeople({
+  myId: together.id,
+  key: () => meet.key,
+  others: together.peers,
+  folder: () => (isOffline() ? null : cloud.folder),
+});
 const saved = createSaved(join(CACHE, 'saved.json'));
 process.on('exit', () => together.leave());
 const isOffline = () => settings.offline || net.online === false;
@@ -94,7 +104,8 @@ scan.lineup = lineup;
 // ---- talking to open pages -------------------------------------------------
 
 const pages = new Set();
-const tell = (event, data) => { for (const page of pages) page.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`); };
+const message = (event, data) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+function tell(event, data) { for (const page of pages) page.write(message(event, data)); }
 
 const desktop = started && process.platform === 'win32' && process.env.TV_SHORTCUT !== 'off';
 
@@ -130,8 +141,12 @@ function openPage(res) {
   res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });
   pages.add(res);
   if (!startup.state.steps.length) startup.start(); // the first page to open is what turns the TV on
-  res.write(`retry: 700\nevent: hello\ndata: ${JSON.stringify({ build: BUILD, version: VERSION, commit: running?.slice(0, 7) ?? '', startup: startup.state })}\n\n`);
-  res.on('close', () => { pages.delete(res); leaveIfAlone(15000); });
+  const hello = { build: BUILD, version: VERSION, commit: running?.slice(0, 7) ?? '', startup: startup.state };
+  res.write(`retry: 700\n${message('hello', hello)}`);
+  res.on('close', () => {
+    pages.delete(res);
+    leaveIfAlone(15000);
+  });
 }
 let leaving;
 function leaveIfAlone(ms) {
@@ -180,7 +195,10 @@ async function change({ offline }) {
   settings.offline = offline;
   mkdirSync(CACHE, { recursive: true });
   writeFileSync(SETTINGS, JSON.stringify(settings));
-  if (!offline) { await net.check(); live.forget(); }
+  if (!offline) {
+    await net.check();
+    live.forget();
+  }
   tell('lineup', {});
 }
 
@@ -215,14 +233,20 @@ const ORDERS = {
   '/api/saved': ({ keep }) => (keep ? saved.keep(keep) : { saved: saved.read() }),
   '/api/gifs': (data) => findGifs(data.words, data.from),
 };
+/** Only our own page may give orders, not some other site you have open. */
+function isOurPage({ headers }) {
+  return ['same-origin', undefined].includes(headers['sec-fetch-site']) && /^application\/json/.test(headers['content-type'] ?? '');
+}
 async function order(req, res, path) {
-  // Only our own page may do this, not some other site you have open.
-  if (!['same-origin', undefined].includes(req.headers['sec-fetch-site']) || !/^application\/json/.test(req.headers['content-type'] ?? '')) return res.writeHead(403).end();
+  if (!isOurPage(req)) return res.writeHead(403).end();
   let body = '';
   // The first carries messages, connection details and your profile. The second is all a browser can save.
   const most = { '/api/together': 90000, '/api/meet': 30000, '/api/saved': 6e6 }[path] ?? 1000;
   req.setEncoding('utf8'); // keeps a letter whole when it arrives in two pieces
-  for await (const part of req) { body += part; if (body.length > most) return res.writeHead(413).end(); }
+  for await (const part of req) {
+    body += part;
+    if (body.length > most) return res.writeHead(413).end();
+  }
   let data;
   try { data = JSON.parse(body || '{}') ?? {}; } catch { return res.writeHead(400).end(); }
   const answer = await ORDERS[path](data);
