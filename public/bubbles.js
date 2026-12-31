@@ -9,6 +9,7 @@ const CLICK = 0.25; //   seconds. Let go sooner than this without moving, and it
 const MOVED = 0.8; //    rem. Further than this and you're dragging it
 const FASTEST = 60; //   rem a second, for a good throw
 const CRUISE = 2.2; //   how fast they float by themselves
+const APART = 1.6; //    two that touch always leave each other at least this fast, so they never stick
 const BACK = [0.8, 2.5]; // seconds until a new one comes for the one you popped
 
 const clamp = (n, low, high) => Math.max(low, Math.min(n, high));
@@ -47,7 +48,7 @@ export function createWorld({ area, random = Math.random }) {
     if (side === 'bottom') { b.y = y + wall.h + b.r; b.vy = Math.abs(b.vy) * 0.8; }
   }
 
-  /** Two bubbles push each other away, the small one the most. */
+  /** Two bubbles push each other away, the small one the most. The one in your hand has the speed of your hand, so a shove counts as much as a throw. */
   function bump(a, b) {
     const dx = b.x - a.x;
     const dy = b.y - a.y;
@@ -60,8 +61,8 @@ export function createWorld({ area, random = Math.random }) {
     if (!a.held) { a.x -= nx * into * share; a.y -= ny * into * share; }
     if (!b.held) { b.x += nx * into * (1 - share); b.y += ny * into * (1 - share); }
     const closing = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
-    if (closing <= 0) return;
-    const push = 1.7 * closing;
+    const push = Math.max(1.7 * closing, closing + APART);
+    if (push <= 0) return; // already on their way
     if (!a.held) { a.vx -= push * share * nx; a.vy -= push * share * ny; }
     if (!b.held) { b.vx += push * (1 - share) * nx; b.vy += push * (1 - share) * ny; }
   }
@@ -77,7 +78,26 @@ export function createWorld({ area, random = Math.random }) {
       bubbles.forEach(collide);
     },
     step(seconds) {
-      const dt = Math.min(seconds, 0.05); // after a pause they go on where they were
+      const whole = Math.min(seconds, 0.05); // after a pause they go on where they were
+      if (!whole) return;
+      // A fast hand goes further in one picture than a bubble is wide. In small steps it hits what's on the way.
+      const held = bubbles.find((b) => b.held);
+      const far = held ? Math.hypot(held.goal.x - held.x, held.goal.y - held.y) : 0;
+      const steps = clamp(Math.ceil(far / 0.5), 1, 60);
+      for (let i = steps; i > 0; i--) {
+        if (held) {
+          const from = [held.x, held.y];
+          held.x += (held.goal.x - held.x) / i;
+          held.y += (held.goal.y - held.y) / i;
+          collide(held);
+          const speed = [(held.x - from[0]) * steps / whole, (held.y - from[1]) * steps / whole];
+          const k = Math.min(1, FASTEST / (Math.hypot(...speed) || 1));
+          [held.vx, held.vy] = [speed[0] * k, speed[1] * k];
+        }
+        this.tick(whole / steps);
+      }
+    },
+    tick(dt) {
       time += dt;
       for (const b of bubbles) {
         if (b.held) continue;
@@ -97,8 +117,8 @@ export function createWorld({ area, random = Math.random }) {
     },
     /** The bubble at this spot, the one on top first. */
     at: (x, y) => bubbles.findLast((b) => Math.hypot(b.x - x, b.y - y) <= b.r * 1.05) ?? null,
-    hold(b) { b.held = true; b.vx = b.vy = 0; },
-    move(b, x, y) { b.x = x; b.y = y; collide(b); },
+    hold(b) { b.held = true; b.vx = b.vy = 0; b.goal = { x: b.x, y: b.y }; },
+    move(b, x, y) { b.goal = { x, y }; },
     release(b, vx = 0, vy = 0) {
       const speed = Math.hypot(vx, vy);
       const k = speed > FASTEST ? FASTEST / speed : 1;
@@ -131,6 +151,38 @@ function drawBubble(size) {
   return c;
 }
 
+/** One drop of water: a bright middle and a soft edge. */
+function drawDrop(size) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d');
+  const fill = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  for (const [at, alpha] of [[0, 1], [0.35, 0.95], [0.55, 0.35], [1, 0]]) fill.addColorStop(at, `rgb(255 255 255 / ${alpha})`);
+  g.fillStyle = fill;
+  g.fillRect(0, 0, size, size);
+  return c;
+}
+
+const TEAR = 60; //   rem a second: how fast the skin of a bubble tears open, from where you poked it
+const FALL = 26; //   rem a second, every second: how fast the drops fall
+/** What's left of a bubble you pop: the skin tears away from your finger, and turns into drops where the tear gets to. */
+export function createBurst({ x, y, r }, poke, random = Math.random) {
+  const between = (low, high) => low + random() * (high - low);
+  const drops = [];
+  const add = (way, out, more) => {
+    const from = { x: x + Math.cos(way) * out, y: y + Math.sin(way) * out };
+    const pull = Math.atan2(from.y - poke.y, from.x - poke.x); // the tear pulls them along, away from your finger
+    const speed = between(3, 13) * (0.6 + r / 6);
+    drops.push({ ...from, vx: Math.cos(way) * speed + Math.cos(pull) * speed * 0.5, vy: Math.sin(way) * speed + Math.sin(pull) * speed * 0.5, wait: Math.hypot(from.x - poke.x, from.y - poke.y) / TEAR, life: between(0.25, 0.6), size: between(0.05, 0.11) + (random() < 0.2 ? 0.08 : 0), ...more });
+  };
+  const many = Math.round(22 + r * 14);
+  for (let i = 0; i < many; i++) add(((i + random()) / many) * Math.PI * 2, r * between(0.86, 1));
+  for (let i = 0; i < many / 3; i++) add(random() * 7, r * Math.sqrt(random()) * 0.8);
+  // A few turn into tiny bubbles that float up.
+  for (let i = 0; i < 2 + r; i++) { const way = random() * 7; add(way, r * between(0.3, 0.9), { vx: Math.cos(way) * 2.5, vy: between(-4, -1.5), life: between(0.6, 1.1), size: between(0.18, 0.4), floats: true }); }
+  return { x, y, r, poke, drops, age: 0, tear: (2 * r) / TEAR };
+}
+
 /**
  * `canvas` lies over the whole TV. `area()` gives { rem, w, h, wall }, or null where bubbles don't belong,
  * like over a show. `popped(count)` is called for every bubble you pop.
@@ -144,8 +196,9 @@ export function createBubbles(canvas, { area, popped = () => {} }) {
   let count = 0;
   let mouse = null; //  where it is, in rem
   let held = null; //   { b, dx, dy, since, far, path }
-  let splashes = []; // { x, y, r, at }
+  let bursts = [];
   let picture = null;
+  let drop = null;
   const world = createWorld({ area: () => here });
 
   const place = (e) => { const box = canvas.getBoundingClientRect(); return { x: (e.clientX - box.left) / here.rem, y: (e.clientY - box.top) / here.rem }; };
@@ -154,6 +207,48 @@ export function createBubbles(canvas, { area, popped = () => {} }) {
     const over = Boolean(held || (here && mouse && world.at(mouse.x, mouse.y)));
     canvas.style.pointerEvents = over ? 'auto' : 'none';
     canvas.style.cursor = held ? 'grabbing' : 'pointer';
+  }
+
+  function drawBurst(s, dt) {
+    s.age += dt;
+    const { poke } = s;
+    if (s.age < s.tear) {
+      // The hole gets bigger from your finger on, and the rest of the skin is still there, thinner by the moment.
+      g.save();
+      g.beginPath();
+      g.rect(s.x - s.r * 1.1, s.y - s.r * 1.1, s.r * 2.2, s.r * 2.2);
+      const hole = 0.3 + s.age * TEAR;
+      g.moveTo(poke.x + hole, poke.y);
+      g.arc(poke.x, poke.y, hole, 0, Math.PI * 2);
+      g.clip('evenodd');
+      g.globalAlpha = 1 - (s.age / s.tear) * 0.4;
+      g.drawImage(picture, s.x - s.r, s.y - s.r, s.r * 2, s.r * 2);
+      g.restore();
+    }
+    for (const d of s.drops) {
+      if (d.wait > 0) { d.wait -= dt; continue; }
+      d.left = (d.left ?? d.life) - dt;
+      if (d.left <= 0) continue;
+      const slow = Math.exp(-dt * (d.floats ? 1.5 : 3.2)); // drops this small stop fast in the air
+      d.vx *= slow;
+      d.vy = d.vy * slow + (d.floats ? -3 : FALL) * dt;
+      const before = { x: d.x, y: d.y };
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      const t = d.left / d.life;
+      g.globalAlpha = d.floats ? Math.min(1, t * 2) : Math.min(1, t * 1.6);
+      if (d.floats) { g.drawImage(picture, d.x - d.size, d.y - d.size, d.size * 2, d.size * 2); continue; }
+      // A fast drop is a little streak.
+      const size = d.size * (0.55 + 0.45 * t);
+      const long = clamp(Math.hypot(d.x - before.x, d.y - before.y) * 1.2, 0, size * 3);
+      g.save();
+      g.translate(d.x, d.y);
+      g.rotate(Math.atan2(d.vy, d.vx));
+      g.drawImage(drop, -size * 2 - long, -size * 2, size * 4 + long, size * 4);
+      g.restore();
+    }
+    g.globalAlpha = 1;
+    s.drops = s.drops.filter((d) => d.wait > 0 || (d.left ?? 1) > 0);
   }
 
   function draw(at) {
@@ -169,7 +264,7 @@ export function createBubbles(canvas, { area, popped = () => {} }) {
     const scale = here.rem * Math.min(devicePixelRatio, 2);
     const [w, h] = [Math.round(here.w * scale), Math.round(here.h * scale)];
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; picture = null; }
-    picture ??= drawBubble(Math.ceil(9 * scale));
+    if (!picture) { picture = drawBubble(Math.ceil(9 * scale)); drop = drawDrop(Math.ceil(scale)); }
     g.setTransform(scale, 0, 0, scale, 0, 0);
     g.clearRect(0, 0, here.w, here.h);
     for (const b of world.all) {
@@ -182,20 +277,8 @@ export function createBubbles(canvas, { area, popped = () => {} }) {
       g.drawImage(picture, -b.r, -b.r, b.r * 2, b.r * 2);
       g.restore();
     }
-    splashes = splashes.filter((s) => at - s.at < 380);
-    for (const s of splashes) {
-      const t = Math.max(0, at - s.at) / 380;
-      g.globalAlpha = (1 - t) ** 1.5;
-      g.strokeStyle = g.fillStyle = 'white';
-      g.lineWidth = 0.25 * (1 - t);
-      g.beginPath(); g.arc(s.x, s.y, s.r * (1 + t * 0.35), 0, 7); g.stroke();
-      for (let i = 0; i < 10; i++) {
-        const way = i * 0.628 + s.r;
-        const far = s.r * (0.9 + t * (0.7 + (i % 3) * 0.25));
-        g.beginPath(); g.arc(s.x + Math.cos(way) * far, s.y + Math.sin(way) * far + t * t * 1.5, s.r * 0.09 * (1 - t * 0.6), 0, 7); g.fill();
-      }
-      g.globalAlpha = 1;
-    }
+    bursts = bursts.filter((s) => s.drops.length);
+    for (const s of bursts) drawBurst(s, Math.min(seconds, 0.05));
     if (here.wall) g.clearRect(here.wall.x, here.wall.y, here.wall.w, here.wall.h); // no drop over the picture either
     frame = requestAnimationFrame(draw);
   }
@@ -211,7 +294,7 @@ export function createBubbles(canvas, { area, popped = () => {} }) {
     held = null;
     if (e && performance.now() - since < CLICK * 1000 && far < MOVED) {
       if (!world.pop(b)) return;
-      splashes.push({ x: b.x, y: b.y, r: b.r, at: performance.now() });
+      bursts.push(createBurst(b, mouse));
       popped(++count);
       return;
     }
@@ -256,7 +339,7 @@ export function createBubbles(canvas, { area, popped = () => {} }) {
       if (on || !here) return;
       on = true;
       count = 0;
-      splashes = [];
+      bursts = [];
       world.start();
       canvas.hidden = false;
       look();

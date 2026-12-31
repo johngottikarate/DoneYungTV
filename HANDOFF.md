@@ -72,6 +72,7 @@ Elijah asked for a choice of looks, and Chris for Chrome (polished grey metal) a
 Elijah asked for this. It's in Settings, **Look**, **Frutiger Aero**, a page of its own.
 
 - **Bubbles** is the normal background, the same as before. It's the only one with **bubble mode**: click our logo in any menu, and the bubbles come loose. Drag them, throw them, or click them to pop them. The TV counts how many. Click the logo again to stop. The logo lights up when the mouse is on it.
+- **How it feels** is at the top of `public/bubbles.js`. A bubble in your hand has the speed of your hand, so a shove knocks others away like a throw does, and two that touch never stick. A pop tears the skin open from where you click, and it turns into drops and a few tiny bubbles.
 - **Five wallpapers:** Meadow, Paper Plane, River, Sunflower and Water. They're real pictures from 2007 by the Korean studio Asadal, free to use with credit (CC BY 4.0). The credits are in `public/wallpapers/CREDITS.md`.
 - **No AI art.** Elijah's rule. Wikimedia's Frutiger Aero category has AI pictures in between, so open a picture's own page before you use it, and check the license too.
 - **Another wallpaper?** Put the jpg in `public/wallpapers/`, its name in `WALLPAPERS` in `public/app.js`, a line in `public/looks.css` and a line in the credits. `npm test` fails if one is missing.
