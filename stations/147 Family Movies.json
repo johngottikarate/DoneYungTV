@@ -1,0 +1,32 @@
+{
+  "callsign": "FAMLY",
+  "category": "movies",
+  "color": "#4fb6e8",
+  "order": "sequential",
+  "episodes": [
+    {
+      "show": "Hotel Transylvania 3",
+      "rating": "PG",
+      "description": "Produced by Sony Pictures Animation, it is the third film in the Hotel Transylvania franchise.",
+      "source": "https://en.wikipedia.org/wiki/Hotel_Transylvania_3:_Summer_Vacation",
+      "youtubeVideo": "5jfoqkr19RE",
+      "duration": 5840
+    },
+    {
+      "show": "The Karate Kid",
+      "rating": "PG",
+      "description": "The story follows Daniel LaRusso (Macchio), an Italian-American teenager from New Jersey who moves with his widowed mother to the Reseda neighborhood of Los Angeles.",
+      "source": "https://en.wikipedia.org/wiki/The_Karate_Kid",
+      "youtubeVideo": "Qi5TOxILhXM",
+      "duration": 7616
+    },
+    {
+      "show": "Cloudy with a Chance of Meatballs 2",
+      "rating": "PG",
+      "description": "Cloudy with a Chance of Meatballs 2 is a 2013 American animated science fiction comedy film directed by Cody Cameron and Kris Pearn and written by Erica Rivinoja, John Francis Daley and Jonathan Goldstein.",
+      "source": "https://en.wikipedia.org/wiki/Cloudy_with_a_Chance_of_Meatballs_2",
+      "youtubeVideo": "_dmxlefoYvk",
+      "duration": 5690
+    }
+  ]
+}

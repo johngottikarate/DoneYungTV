@@ -1,0 +1,32 @@
+{
+  "callsign": "ACTN",
+  "category": "movies",
+  "color": "#e2483d",
+  "order": "sequential",
+  "episodes": [
+    {
+      "show": "Mr. & Mrs. Smith",
+      "rating": "PG-13",
+      "description": "Mr. & Mrs. Smith is a 2005 American action comedy film directed by Doug Liman and written by Simon Kinberg.",
+      "source": "https://en.wikipedia.org/wiki/Mr._%26_Mrs._Smith_(2005_film)",
+      "youtubeVideo": "KQLlHyVC5dg",
+      "duration": 7528
+    },
+    {
+      "show": "Knowing",
+      "rating": "PG-13",
+      "description": "Knowing (stylized as KNOW1NG) is a 2009 science fiction thriller film directed and co-produced by Alex Proyas and starring Nicolas Cage.",
+      "source": "https://en.wikipedia.org/wiki/Knowing_(film)",
+      "youtubeVideo": "S2zbdPR_lB8",
+      "duration": 7288
+    },
+    {
+      "show": "The Next Three Days",
+      "rating": "PG-13",
+      "description": "A remake of the 2008 French film Pour elle (Anything for Her), the plot follows a husband who takes extreme measures to break his wife out of prison after she is wrongfully convicted of murder.",
+      "source": "https://en.wikipedia.org/wiki/The_Next_Three_Days",
+      "youtubeVideo": "AuI5pCLmsso",
+      "duration": 7988
+    }
+  ]
+}

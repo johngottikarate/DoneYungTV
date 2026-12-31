@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { airings, nowPlaying } from '../public/schedule.js';
+import { airings, nowPlaying, mayFinish } from '../public/schedule.js';
 
 const station = (over = {}) => ({
   number: 101,
@@ -35,4 +35,12 @@ test('sequential keeps file order', () => {
 
 test('a station with no episodes is off the air', () => {
   assert.equal(nowPlaying(station({ episodes: [] }), T), null);
+});
+
+test('a video that ads made late may finish, but not forever', () => {
+  assert.equal(mayFinish(300, 5), true);
+  assert.equal(mayFinish(0.2, 5), false); // done
+  assert.equal(mayFinish(undefined, 5), false); // no player
+  assert.equal(mayFinish(NaN, 5), false);
+  assert.equal(mayFinish(300, 21 * 60), false);
 });

@@ -1,0 +1,40 @@
+{
+  "callsign": "COMDY",
+  "category": "movies",
+  "color": "#ff9d2e",
+  "order": "sequential",
+  "episodes": [
+    {
+      "show": "Mean Girls",
+      "rating": "PG-13",
+      "description": "The film follows Cady Heron, a naïve teenager who transfers to an American high school after years of homeschooling in Africa, who quickly befriends two outcasts.",
+      "source": "https://en.wikipedia.org/wiki/Mean_Girls",
+      "youtubeVideo": "HPkDFc8hq5c",
+      "duration": 5812
+    },
+    {
+      "show": "Nacho Libre",
+      "rating": "PG",
+      "description": "It stars Jack Black as Ignacio, a Catholic friar and secret lucha libre fan who moonlights as a luchador to earn money for the orphanage where he works.",
+      "source": "https://en.wikipedia.org/wiki/Nacho_Libre",
+      "youtubeVideo": "gQVH4PzHlRA",
+      "duration": 5526
+    },
+    {
+      "show": "The Wedding Singer",
+      "rating": "PG-13",
+      "description": "The film stars Adam Sandler, Drew Barrymore, and Christine Taylor, and tells the story of a wedding singer in 1985 who falls in love with a waitress.",
+      "source": "https://en.wikipedia.org/wiki/The_Wedding_Singer",
+      "youtubeVideo": "7sygEoMwaXA",
+      "duration": 5801
+    },
+    {
+      "show": "Easy A",
+      "rating": "PG-13",
+      "description": "The screenplay was partially inspired by the 1850 novel The Scarlet Letter by Nathaniel Hawthorne.",
+      "source": "https://en.wikipedia.org/wiki/Easy_A",
+      "youtubeVideo": "9UdVPeY5iD8",
+      "duration": 5545
+    }
+  ]
+}

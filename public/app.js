@@ -1,4 +1,4 @@
-import { airings, nowPlaying } from './schedule.js';
+import { airings, nowPlaying, mayFinish } from './schedule.js';
 import { blockLabel, toBlocks } from './blocks.js';
 import { icons } from './icons.js';
 import { demoStations } from './demo.js';
@@ -330,8 +330,17 @@ const playerEvents = (site) => ({
     clearTimeout(picture.searching);
     web.stop();
     setNotice('This program cannot be shown. (721)', code == null ? `${site} did not answer. Check your internet connection.` : playing?.episode.youtubeVideo ? `YouTube could not play this video. It may be gone, or not allowed outside YouTube. (${code})` : `YouTube could not play this stream. It may have ended or moved. (${code})`);
+    if (code != null && playing?.episode.youtubeVideo && (playing.live || playing.tries)) picture.searching = setTimeout(skipAhead, 6000);
   },
 });
+/** A video that doesn't play, like a movie that isn't free anymore, would leave the channel empty for hours. So the next one starts early. */
+function skipAhead() {
+  const { end, after = end, tries = 0 } = playing;
+  const next = airings(current, after, after + 1)[0];
+  if (!next || next.episode.id === playing.episode.id || tries >= 4) return;
+  play({ episode: next.episode, start: now(), end: now() + next.episode.duration, after: next.end, tries: tries + 1 }, false);
+  if (screen === 'tv') showBanner(true);
+}
 const youtube = createYouTube($('youtube'), playerEvents('YouTube'));
 const twitch = createTwitch($('youtube'), playerEvents('Twitch')); // the same spot on the screen: only one is on at a time
 let web = youtube; // the one that's on
@@ -1693,7 +1702,7 @@ awake();
 
 function tick() {
   if (screen === 'off' || !current) return;
-  if (playing?.live && now() >= playing.end) playLive();
+  if (playing?.live && now() >= playing.end && !(playing.episode.youtubeVideo && mayFinish(youtube.spot()?.left, now() - playing.end))) playLive();
   // Catch up after the computer slept or the stream stalled.
   if (!video.srcObject && (playing?.live || playing?.joined) && !sync.leads && video.readyState > 2 && !video.seeking && !video.ended) {
     const expected = now() - playing.start;

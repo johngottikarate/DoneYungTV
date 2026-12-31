@@ -92,7 +92,7 @@ export function createYouTube(box, on) {
     setSound(volume, muted) { sound = { volume, muted }; applySound(); },
     // For watching at the same moment (sync.js).
     /** How far in the stream we are, in seconds, or null if there is no answer. */
-    spot() { const at = ready ? player.getCurrentTime() : null; return Number.isFinite(at) ? { at, playing: player.getPlayerState() === window.YT.PlayerState.PLAYING } : null; },
+    spot() { const at = ready ? player.getCurrentTime() : null; return Number.isFinite(at) ? { at, left: player.getDuration() - at, playing: player.getPlayerState() === window.YT.PlayerState.PLAYING } : null; },
     slow(speed, seconds) { steady(); if (ready) { player.setPlaybackRate(speed); slower = setTimeout(steady, seconds * 1000); } },
     steady,
     /** Moves an ordinary video. */

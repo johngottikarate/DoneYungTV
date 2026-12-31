@@ -55,6 +55,13 @@ export function airings(station, from, to) {
   }
 }
 
+/**
+ * Ads make a YouTube video run late, and then its time is up before the ending. So it may go on until it's
+ * done, with `left` seconds to go, but not for longer than this after the next program was due.
+ */
+const LONGEST_OVERTIME = 20 * 60;
+export const mayFinish = (left, late) => left > 1 && late < LONGEST_OVERTIME;
+
 /** What a station is showing at one moment, or null if it is off the air. */
 export function nowPlaying(station, time) {
   return airings(station, time, time + 0.001)[0] ?? null;

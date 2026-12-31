@@ -377,6 +377,10 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 | 142 | Chip 'n Dale | Rescue Rangers, full episodes | YouTube live stream | Yes, by Chris |
 | 143 | Coast Guard Alaska | Real rescues, full episodes | YouTube live stream | Yes, by Chris |
 | 144 | Pokémon | Seasons 1 and 2, all 112 episodes in order | YouTube videos | Yes, by Chris |
+| 145 | Comedy Movies | Mean Girls, Nacho Libre, The Wedding Singer, Easy A | YouTube videos | Yes, by Chris |
+| 146 | Action Movies | Mr. & Mrs. Smith, Knowing, The Next Three Days | YouTube videos | Yes, by Chris |
+| 147 | Family Movies | Hotel Transylvania 3, The Karate Kid, Cloudy with a Chance of Meatballs 2 | YouTube videos | Yes, by Chris |
+| 148 | Drama Movies | The Notebook, Mud, Fair Game | YouTube videos | Yes, by Chris |
 | | | | | |
 
 **Removed on December 29, 2026:** the whole keep or drop list, at Chris's request, and Elijah agrees: no open source or public domain filler. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back unless one of us asks for it.
@@ -540,8 +544,12 @@ These aren't free to copy. They play in YouTube's own player, from channels that
 
 Chris asked for more than YouTube live streams and mp4s (December 30, 2026). The first one is 144 Pokémon: all 112 full episodes of seasons 1 and 2, from the [official Pokémon TV channel](https://www.youtube.com/playlist?list=PLRcHmntfmJ8B5eUO9b-J_fSWF5tPjnSWB). No channel uses Twitch yet. How to write the file is in the [README](README.md#add-a-station).
 
-- **Ordinary YouTube videos** (`youtubeVideo` and `duration`) play on the guide's clock, like our own mp4s: you drop into the middle, and Watch From Start works. After the last video it starts again at the first (Chris asked for that, and there is a test for it). An ad makes yours run a little late, and the next program still starts on time.
+- **Ordinary YouTube videos** (`youtubeVideo` and `duration`) play on the guide's clock, like our own mp4s: you drop into the middle, and Watch From Start works. After the last video it starts again at the first (Chris asked for that, and there is a test for it). Ads make yours run late, so a video may go on for up to 20 minutes after its time to finish. Then you're back on the guide's clock. A video that doesn't play is skipped after 6 seconds, and the next one starts from the beginning.
 - **A whole playlist** becomes a channel with `npm run playlist -- "<link>" <number> "<name>"` (`tools/playlist.js`). It only saves the names, ids and lengths. New videos in the playlist aren't picked up by themselves.
+- **The movie channels, 145 to 148,** play YouTube's own "Free with ads" movies, and Mud, Knowing, The Next Three Days and Fair Game from Lionsgate Movies. All 13 were seen playing on December 30, 2026, from the United States.
+  - The "Free with ads" ones are copy-protected. They play in Chrome, but not in every built-in test browser of an AI, where they give error 5.
+  - Age-restricted movies only play on YouTube itself: error 150. The daily check doesn't notice that, so try a movie before adding it.
+  - YouTube changes which movies are free, and other countries may have other ones. The channel skips one that stops working, and its time in the guide stays until someone takes it out of the file.
 - **101 Spiderman** plays [a playlist Chris picked](https://www.youtube.com/playlist?list=PLsDWH6WgespCQS6SfKD2wRYX7Yq-o1AhZ). It looks like fans uploaded it, so episodes may disappear. To go back to the mp4s, delete `stations/101 Spiderman.json`.
 - **Taking the place of a shared folder:** `"replacesCloud": true` in a file in `stations/` leaves out the folder with the same number in the shared cloud. Without it, both play on that channel.
 - **Gone or blocked videos** are left out. `lib/links.js` asks YouTube's oEmbed address once a day per video.

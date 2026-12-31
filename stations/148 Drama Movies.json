@@ -1,0 +1,32 @@
+{
+  "callsign": "DRAMA",
+  "category": "movies",
+  "color": "#b48ae0",
+  "order": "sequential",
+  "episodes": [
+    {
+      "show": "The Notebook",
+      "rating": "PG-13",
+      "description": "The film stars Ryan Gosling and Rachel McAdams as a young couple who fall in love in the 1940s.",
+      "source": "https://en.wikipedia.org/wiki/The_Notebook",
+      "youtubeVideo": "q-pY1Sy4iTA",
+      "duration": 7384
+    },
+    {
+      "show": "Mud",
+      "rating": "PG-13",
+      "description": "Set along the Mississippi River in rural Arkansas, the film follows two 14-year-old boys, Ellis (Tye Sheridan) and Neckbone (Jacob Lofland), who encounter a fugitive named Mud (Matthew McConaughey) hiding on a small island.",
+      "source": "https://en.wikipedia.org/wiki/Mud_(2012_film)",
+      "youtubeVideo": "spDO2I3FDag",
+      "duration": 7841
+    },
+    {
+      "show": "Fair Game",
+      "rating": "PG-13",
+      "description": "Fair Game is a 2010 biographical political drama film directed by Doug Liman and starring Naomi Watts and Sean Penn.",
+      "source": "https://en.wikipedia.org/wiki/Fair_Game_(2010_film)",
+      "youtubeVideo": "PQCeYf0ZcrI",
+      "duration": 6462
+    }
+  ]
+}
