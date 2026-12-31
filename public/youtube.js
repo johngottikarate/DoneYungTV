@@ -23,7 +23,7 @@ export function createYouTube(box, on) {
   function applySound() {
     if (!ready) return;
     player.setVolume(Math.round(sound.volume * 100));
-    if (sound.muted) player.mute(); else player.unMute();
+    if (sound.muted || !sound.volume) player.mute(); else player.unMute(); // at 0 YouTube would go on at 5%
   }
 
   /** Back to normal speed. */

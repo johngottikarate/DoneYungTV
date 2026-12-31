@@ -416,7 +416,7 @@ createMouse(tv, {
     ['[data-open=together]', panel.open],
     ['[data-open=settings]', () => settingsScreen.open()],
     ['[data-close]', panel.close],
-    ['#together', stay],
+    ['#together', (_, { target }) => panel.click(target)],
     ['#friends', (_, { target }) => friendsTab.click(target)],
     ['#ondemand', (_, { target }) => onDemand.click(target)],
     ['#mail', (_, { target }) => mail.click(target)],

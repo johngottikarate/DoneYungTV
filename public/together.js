@@ -7,6 +7,7 @@
 // folder: slower, but they arrive.
 
 import { cleanState, text } from './friend-state.js';
+import { createMessages } from './chat-messages.js';
 import { MAX_PHOTO, isPhoto, readPicture } from './pictures.js';
 import { post } from './post.js';
 import { MAX_PROFILE } from './profiles.js';
@@ -15,8 +16,6 @@ const HELPERS = [{ urls: 'stun:stun.l.google.com:19302' }]; // only tells a PC i
 const POLL = 3000;
 const GIVE_UP = 4 * 60e3; // the shared folder is slow, so give an offer time to be answered
 const LINGER = 90e3; //      a dropped connection may be a hiccup, so don't call them gone right away
-const KEEP = 10 * 60e3; //   how long a message waits in the shared folder
-export const MAX_TEXT = 300;
 
 /**
  * `state()` gives { name, following, watching } for this TV, or null while it isn't taking part.
@@ -48,8 +47,6 @@ export function createTogether({
   const met = new Map(); //  id -> { page, at } from their newest quick message (lib/meet.js)
   const calls = new Map(); // id -> { at, gap }: when we last said hello, and how long until we may again
   let reachable = 0; //      since when quick messages can reach us
-  const waiting = []; //     messages for whoever is not connected directly
-  const got = new Set(); //  ids of messages we have shown
 
   const everyone = () => [...new Set([...files.keys(), ...heard.keys()])].map((id) => {
     const direct = Boolean(links.get(id)?.open);
@@ -92,6 +89,17 @@ export function createTogether({
     }
   }
 
+  const messages = createMessages({
+    page,
+    me: () => me,
+    chat,
+    others,
+    isFriend: friends.is,
+    send: (id, note) => send(links.get(id), { note }),
+    share: () => poll(),
+    message,
+  });
+
   // ---- the direct connection ----
 
   function send(link, data) {
@@ -103,19 +111,6 @@ export function createTogether({
   /** To every friend we're connected to directly. */
   function sendAll(data) {
     for (const link of links.values()) if (link.open) send(link, data);
-  }
-  function receive(from, note) {
-    const id = text(note?.id, 60);
-    if (!friends.is(from) || (Array.isArray(note?.to) && !note.to.includes(me))) return;
-    if (!id || got.has(id) || !text(note.text, MAX_TEXT).trim()) return;
-    if (note.chat && note.chat !== chat().id) return; // from a chat we left, or aren't in yet
-    got.add(id);
-    message({
-      from,
-      name: others().find((p) => p.id === from)?.name ?? 'Someone',
-      text: text(note.text, MAX_TEXT),
-      at: Number.isFinite(note.at) ? note.at : 0,
-    });
   }
   function drop(link) {
     if (links.get(link.id) === link) links.delete(link.id);
@@ -149,7 +144,7 @@ export function createTogether({
       link.local = null;
       send(link, { state: state(), at: Date.now() });
       send(link, { profile: profile() }); // on its own, because an older version skips big messages
-      for (const note of waiting) if (note.to.includes(link.id)) send(link, { note });
+      messages.catchUp(link.id);
       check();
     };
     dc.onclose = () => drop(link);
@@ -161,7 +156,7 @@ export function createTogether({
         heard.set(link.id, { at: data.at, here: Date.now(), state: data.state });
         check();
       }
-      if (data?.note) receive(link.id, data.note);
+      if (data?.note) messages.receive(link.id, data.note);
       if (data?.profile && friends.is(link.id)) heardProfile(link.id, data.profile);
       if (data?.live && friends.is(link.id)) heardLive(link.id, data.live);
       if (data?.beat && friends.is(link.id)) heardBeat(link.id, data.beat);
@@ -291,7 +286,7 @@ export function createTogether({
     files.clear();
     heard.clear();
     profiles = [];
-    waiting.length = 0;
+    messages.stop();
     check();
   }
   async function poll() {
@@ -300,9 +295,9 @@ export function createTogether({
     if (!mine) return stop();
     polling = true;
     try {
-      while (waiting.length && Date.now() - waiting[0].at > KEEP) waiting.shift();
+      messages.tidy();
       const offers = Object.fromEntries([...links.values()].filter((link) => link.local).map((link) => [link.page, link.local]));
-      const news = { ...mine, profile: profile(), page, links: offers, notes: waiting };
+      const news = { ...mine, profile: profile(), page, links: offers, notes: messages.waiting };
       const answer = await post('/api/together', { page, state: news }).then((res) => res.json());
       if (state()) hearFolder(answer, mine);
     } catch { /* our own server is restarting: try again in a moment */ } finally { polling = false; }
@@ -333,7 +328,7 @@ export function createTogether({
     if (!answer.meet) reachable = 0;
     for (const id of files.keys()) hello(id); // they're on, but not connected
     for (const peer of files.values()) {
-      if (Array.isArray(peer.notes)) for (const note of peer.notes.slice(-30)) receive(peer.id, note);
+      if (Array.isArray(peer.notes)) for (const note of peer.notes.slice(-30)) messages.receive(peer.id, note);
     }
   }
 
@@ -368,15 +363,7 @@ export function createTogether({
       const link = links.get(id);
       if (link?.open) send(link, { beat });
     },
-    say(words) {
-      const id = `${page}-${Math.random().toString(36).slice(2)}`;
-      const note = { id, at: Date.now(), text: words.slice(0, MAX_TEXT), chat: chat().id, to: chat().ids };
-      const readers = others().filter((p) => note.to.includes(p.id));
-      const missed = readers.filter((p) => !(p.direct && send(links.get(p.id), { note })));
-      if (!missed.length) return;
-      waiting.push(note);
-      if (waiting.length > 30) waiting.shift();
-      poll();
-    },
+    say: messages.say,
+    unsay: messages.unsay,
   };
 }

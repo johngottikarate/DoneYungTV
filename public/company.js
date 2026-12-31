@@ -15,7 +15,7 @@ import { createReactions, readReaction } from './reactions.js';
 import { copies, friends, profile, watchOtherWindow } from './saved-people.js';
 import { settings } from './settings.js';
 import { playSound } from './sounds.js';
-import { toast } from './toast.js';
+import { toast, toastSays } from './toast.js';
 import { createTogether } from './together.js';
 import { createTogetherPanel } from './together-panel.js';
 import { createUsername } from './username.js';
@@ -91,13 +91,22 @@ export function createCompany({ video, player, goLive, tv }) {
     panel.draw();
     tv.drawPeople();
   }
+  let popUp = {}; // the last message that was on the screen: { id, from, text }
   function heardMessage(note) {
+    if (note.gone) {
+      panel.add(note);
+      const isIt = popUp.id === note.id && popUp.from === note.from;
+      if (isIt && toastSays(popUp.text)) toast(`${note.name} deleted a message`, 3000);
+      return;
+    }
     if (readReaction(note.text) && Date.now() - note.at > TOO_LATE) return;
     const reaction = reactions.incoming(note);
     chime(reaction ? 'reaction' : 'message');
     if (reaction) return; // it's on the screen, so it needs no line in the chat
     if (!panel.isOpen() || screen !== 'tv') {
-      toast(readGif(note.text) ? `${note.name} sent a GIF. Press W to see it` : `${note.name}: ${note.text}`, 6000);
+      const text = readGif(note.text) ? `${note.name} sent a GIF. Press W to see it` : `${note.name}: ${note.text}`;
+      popUp = { id: note.id, from: note.from, text };
+      toast(text, 6000);
     }
     panel.add(note);
   }

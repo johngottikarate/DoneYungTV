@@ -140,6 +140,7 @@ Add friends, see what they are watching, join them, and write to each other whil
 5. Press W to write. Enter sends, and Esc closes the panel. Messages pop up while it's closed.
 6. Press R for a quick reaction, like a laugh or a wow. Left and Right pick one, and R or Enter sends it.
 7. Click GIF in the chat to search for a GIF, and click one to send it. **Modern** ones come from [Tenor](https://tenor.com), and **Old school** ones from [GifCities](https://gifcities.org). Neither needs an account. Nobody checks them for us, so an odd one can show up.
+   - Want to take a message back? Point at it and click **Delete**. It goes away for everyone, and the chat says who deleted a message.
 
 For a **profile picture**, press W and click the square with your letter. Pick an original Xbox 360 picture, a PS3 picture, or a photo from your PC.
 

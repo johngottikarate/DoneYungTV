@@ -186,6 +186,28 @@
 #log p { margin-bottom: .5rem; }
 #log b { color: var(--status); font-weight: 500; }
 #log .mine b { color: var(--dim); }
+#log .gone { color: var(--dim); font-style: italic; }
+#log .gone b { color: inherit; }
+#log .gone .face { font-style: normal; }
+
+/* Delete, on a message of yours, while you point at it. */
+#log .mine { position: relative; }
+
+#log .mine button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+  padding: 0 .5rem;
+  font-size: .95rem;
+  opacity: 0;
+  color: var(--text);
+  background: var(--black);
+  border: .13rem solid var(--edge);
+}
+
+#log .mine:hover button { opacity: 1; }
+#log .mine button:hover { color: var(--on); background: var(--highlight); border-color: var(--select-edge); }
 #say { display: flex; flex-wrap: wrap; gap: .4rem; }
 #say input { flex-basis: 100%; }
 #say button { flex: 1; margin: 0; }

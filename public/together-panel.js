@@ -1,17 +1,18 @@
 // The panel next to the picture (W): who is on, inviting and joining, and the chat. You add and remove friends
 // on the Friends screen only.
 
+import { createChatLog } from './chat-log.js';
 import { isQuestion } from './friend-words.js';
-import { createGifs, gifPicture } from './gifs.js';
+import { createGifs } from './gifs.js';
 import { button, esc } from './html.js';
 import { internet } from './lineup.js';
+import { MAX_TEXT } from './chat-messages.js';
 import { MAX_NAME } from './names.js';
 import { screen, show } from './open-screen.js';
 import { $, paint } from './page.js';
 import { createPictures, pictureOf, readPicture } from './pictures.js';
 import { friends } from './saved-people.js';
 import { save, settings } from './settings.js';
-import { MAX_TEXT } from './together.js';
 
 const PICK_A_NAME = [
   'Only one person can have it. Everyone with the shared folder can find you by it and add you.',
@@ -39,8 +40,8 @@ function syncHeading() {
  * `username(text)` takes a username: { name } or { problem }. `opened()` is called before the panel shows.
  */
 export function createTogetherPanel(el, { together, chat, members, goLive, friendRow, main, username, opened }) {
-  const [who, log, form, words, gif] = ['who', 'log', 'say', 'words', 'gif'].map($);
-  const notes = []; //        the chat: { id, from, name, text }, `mine` for yours, or `info` for a line that nobody typed
+  const [who, form, words, gif] = ['who', 'say', 'words', 'gif'].map($);
+  const log = createChatLog($('log'), { picture: pictureFor, remove: together.unsay });
   let nameProblem = ''; //    why the username you typed here didn't work
   let rowOpen = null; //      id of the friend whose row is open
 
@@ -75,23 +76,16 @@ export function createTogetherPanel(el, { together, chat, members, goLive, frien
       people.length ? '' : `<p class="small">${whyNobody()}</p>`,
     ].join('');
   }
-  function drawLog() {
-    const people = [...together.people(), ...friends.list()];
-    const line = ({ info, mine, from, name, text }) => {
-      if (info) return `<p class="info">${esc(text)}</p>`;
-      const picture = mine ? settings.picture : people.find((p) => p.id === from)?.picture;
-      return `<p class="${mine ? 'mine' : ''}">${pictureOf(picture, name)}<b>${esc(name)}</b> ${gifPicture(text) ?? esc(text)}</p>`;
-    };
-    const before = log.painted;
-    paint(log, notes.slice(-60).map(line).join(''));
-    if (before !== log.painted) log.scrollTop = log.scrollHeight;
+  function pictureFor({ mine, from }) {
+    if (mine) return settings.picture;
+    return [...together.people(), ...friends.list()].find((p) => p.id === from)?.picture;
   }
   function draw() {
     if (el.hidden) return;
     const { name } = settings;
     const pickName = `<p>Pick a username</p><p class="small" role="status">${esc(nameProblem)}</p><p class="small">${PICK_A_NAME}</p>`;
     paint(who, title() + (name ? screenHeading() + peopleOn() : pickName));
-    drawLog();
+    log.draw();
     words.placeholder = name ? 'Message' : 'Username';
     words.maxLength = name ? MAX_TEXT : MAX_NAME;
     gif.hidden = !name;
@@ -119,8 +113,7 @@ export function createTogetherPanel(el, { together, chat, members, goLive, frien
   // ---- writing ----
 
   function say(text) {
-    notes.push({ mine: true, name: settings.name, text });
-    together.say(text);
+    log.add({ id: together.say(text), mine: true, name: settings.name, text });
     draw();
   }
   async function takeName(text) {
@@ -141,7 +134,6 @@ export function createTogetherPanel(el, { together, chat, members, goLive, frien
     words.value = '';
     say(text);
   });
-  log.addEventListener('load', () => { log.scrollTop = log.scrollHeight; }, true); // a GIF makes the chat longer once it's in
 
   const gifs = createGifs($('gifs'), { send: say, closed: () => words.focus() });
   gif.addEventListener('click', () => gifs.toggle());
@@ -166,13 +158,20 @@ export function createTogetherPanel(el, { together, chat, members, goLive, frien
     isOpen: () => !el.hidden,
     /** The W key: also from another screen. */
     toggle() { if (el.hidden || screen !== 'tv') open(); else close(); },
-    /** A message from a friend. */
+    /** A message from a friend, or one they deleted. */
     add(note) {
-      notes.push(note);
+      if (note.gone) log.forget(note);
+      else log.add(note);
       draw();
     },
+    /** A click that isn't for something else in the panel. */
+    click(target) {
+      if (!log.click(target)) return;
+      draw();
+      words.focus();
+    },
     /** A line in the chat that nobody typed. */
-    note(text) { notes.push({ info: true, text }); },
+    note(text) { log.add({ info: true, text }); },
     focus: () => words.focus(),
     /** A key while you're typing here, which isn't for the TV. */
     typing(e) {

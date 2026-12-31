@@ -28,5 +28,6 @@ export function askToast({ id, name, picture }, text) {
 
 export function hideToast() { el.hidden = true; }
 export const toastShows = () => !el.hidden;
+export const toastSays = (text) => toastShows() && el.textContent === text;
 /** The id of who the last question was from, or null if there was another message after it. */
 export const askedBy = () => (el.classList.contains('ask') ? el.dataset.from : null);

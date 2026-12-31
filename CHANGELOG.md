@@ -4,6 +4,18 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ## Next
 
+### Delete a message (December 31, 2026)
+
+Said something wrong in the chat? You can take it back.
+
+- Point at a message of yours in the chat and click Delete.
+- It goes away for everyone, and the chat says who deleted a message.
+- It works for GIFs too.
+
+### The sound is really off at 0 (December 31, 2026)
+
+- With the volume all the way down, YouTube channels still played softly. Now they're silent.
+
 ### The TV finds out what still plays (December 31, 2026)
 
 You don't have to tell anyone anymore that a movie stopped working.

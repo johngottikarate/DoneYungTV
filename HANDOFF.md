@@ -105,7 +105,7 @@ Elijah asked for this. Pick the Frutiger Aero look in Settings, **Look**, and a 
 
 - **It's a desktop app.** The first time you run `npm start` and open the page, it puts a **DoneYungTV** shortcut on your desktop. After that, double-click it: the TV opens in its own window, with no terminal. This is Windows only so far.
 - **The window opens the way you left it:** size, place, maximized or full screen (Elijah asked for it). The page keeps that itself (`public/our-window.js`, `windowArgs` in `lib/window.js`), because Chrome doesn't when the folder path is long. It also comes back on a second screen, and moves to one you can see if that screen is gone. After an update with D, the first key or click brings full screen back, because Chrome doesn't let a page do that by itself.
-- **A volume selector** (Chris asked for it). The speaker in the channel banner opens the volume bar. Click or drag it, scroll on it, or use the arrow keys. Enter or Esc closes it, and it closes by itself after 6 seconds. The small speaker in the bar mutes. The +, - and M keys work like before. On YouTube channels the picture moves up for it, so it never covers the player.
+- **A volume selector** (Chris asked for it). The speaker in the channel banner opens the volume bar. Click or drag it, scroll on it, or use the arrow keys. Enter or Esc closes it, and it closes by itself after 6 seconds. The small speaker in the bar mutes. The +, - and M keys work like before. At 0 YouTube's player gets muted too, because by itself it goes on at 5%. On YouTube channels the picture moves up for it, so it never covers the player.
 - **A startup screen that does real work.** It checks this PC's internet, updates, your videos, any web links, every YouTube stream and the guide, and shows each result as it comes in. After it, the guide opens first (Chris asked for that), with the last channel in the small picture. Turning the TV off and on with O still goes straight to the channel.
 - **Offline mode.** With no internet, the TV plays only the videos on this PC, and it switches back by itself. You can also turn it on in Settings (press T).
 - **PC offline and stream offline are two different things.** The TV asks whether this PC is online first, so channels come back as soon as the internet does.
@@ -272,6 +272,14 @@ Built December 29, 2026. Press W, pick a username, and it's on. See what the oth
 - **Tested** with two copies on one PC: reviews from the details, from a friend's list and by mouse, the banner, hiding and clearing the list, a friend whose TV is off, removing a friend, and 640x480 and 1920x1080 with a YouTube channel on. The 5 minutes were shortened for that, the real ones are checked by the automatic tests. The banner was handed over by a script, so picking one in the Windows file window still needs a try. Not tried between our two homes.
 
 **The sound and reactions.** R opens the row, Left and Right pick, and R or Enter sends. A reaction travels as a normal message like `:laugh:`, and shows on the screen instead of in the chat. One that takes over 2 minutes to arrive is skipped. If a message comes in at the same moment, it goes above the bar. Nobody has listened to how the sounds come across yet.
+
+**Deleting a message.** Point at a message of yours in the chat and click **Delete**. In its place everyone sees "Chris deleted a message". Elijah asked for this.
+
+- **Only your own.** The other TVs check who it comes from, so nobody can delete what someone else said.
+- **How it works:** `public/chat-messages.js` sends the message again with the same id, and `gone` instead of the words. The words also leave the shared folder, if the message went that way. If someone only hears about it after it's deleted, they never see the words.
+- **Both TVs need this version.** An older one skips it, so the message stays there. After a restart the chat is empty anyway.
+- **Quick reactions** can't be deleted, because they're not in the chat.
+- **Tested** with two copies on one PC: text, a GIF, the pop-up when the panel is closed, a long chat, two looks, with and without a direct connection, and a friend with the version before this one. Not tried between our two homes.
 
 **GIFs.** The GIF button in the chat opens a search bar with two tabs. Click a result to send it, or press Down, pick with the arrow keys and press Enter. **Nobody has to sign in or get a key, and it should stay that way.**
 
@@ -708,6 +716,7 @@ Elijah asked for a cleanup. **The TV works and looks the same as before.** What 
 | `lib/together.js`, `public/together.js` | Watching together: finding each other through the shared folder, then the direct connection |
 | `public/reactions.js`, `public/reactions.css`, `public/sounds.js` | Quick reactions and chat sounds |
 | `public/chat.js` | Who is in the chat with you: invites, asking to join, accept and decline |
+| `public/chat-messages.js`, `public/chat-log.js` | The messages: sending, taking in and deleting them, and how the chat shows them |
 | `public/sync.js` | Watching the same moment of a live channel |
 | `public/golive.js` | Going live: sending your screen to friends, watching theirs, and their channels |
 | `public/friends.js` | The friends list: who added who, and since when |
@@ -738,7 +747,7 @@ Elijah asked for a cleanup. **The TV works and looks the same as before.** What 
 | `public/app.js` | Starts the TV and connects its parts. What each button and click does is in here too |
 | `public/keys.js`, `public/remote.js`, `public/mouse.js` | Which key is which button, and passing keys and clicks on |
 | `public/open-screen.js`, `public/on-now.js`, `public/settings.js`, `public/lineup.js`, `public/saved-people.js` | What every part may ask for: the open screen, what's on, your settings, the channels, and your friends |
-| `public/player.js`, `public/web-player.js`, `public/notice.js` | What's in the picture, and the message when there's no picture |
+| `public/player.js`, `public/web-player.js`, `public/notice.js`, `public/refused.js` | What's in the picture, and the message when there's no picture |
 | `public/tuner.js`, `public/number-entry.js`, `public/tv-screen.js` | Changing the channel, and the buttons while you just watch |
 | `public/guide.js`, `public/guide-rows.js`, `public/icon-row.js`, `public/who-line.js` | The guide, its rows, the buttons under it, and the line about friends |
 | `public/details.js`, `public/banner.js` | The program details and all episodes, and the channel banner |
