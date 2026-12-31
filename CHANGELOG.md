@@ -1,0 +1,47 @@
+# What's new
+
+Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How the numbers work is in [HANDOFF.md](HANDOFF.md#versions).
+
+## Next
+
+### Three small fixes (December 31, 2026)
+
+- T closes Settings where you opened it, so you're back in the guide if you came from there.
+- The details of a show always open now. Some shows from the shared folder could stop them.
+- Clicking something in a profile no longer closes a friend you had open in the chat.
+
+### Mail on your TV (December 31, 2026)
+
+Your TV has a mailbox now. After an update you get a letter here with what's new.
+
+- An envelope in the guide shows how many letters you haven't read. Click it, or press X from anywhere.
+- The arrow keys go through the letters. If one is long, press Right to read on.
+- Old letters stay, so you can look up what changed.
+
+## 0.1.0 (December 31, 2026)
+
+The first version with a number. Everything we have so far:
+
+**Watching**
+
+- A guide like satellite TV in the 2000s, with 57 channels of live streams, shows and movies. Use the arrow keys or the mouse.
+- On Demand (B): start any movie or show from the beginning.
+- Your own mp4s as channels, from a folder on your PC or a Google Drive folder you share with friends.
+- It works without internet too, with the videos on your PC.
+
+**Together**
+
+- Friends, profiles, favorites, ratings and reviews.
+- Watch the same thing together, with chat, GIFs and quick reactions. On a live channel you all see the same moment.
+- Go live: share your screen, and friends watch it as a channel.
+
+**How it looks**
+
+- Two looks, Original and Frutiger Aero, in your own colors. Original also comes in Chrome, and Frutiger Aero has five wallpapers.
+- Click the logo: in Original it bounces around like on an old DVD player, and in Frutiger Aero you get bubbles to pop.
+- It fits any screen, from an old tube TV to a wide monitor, and opens the way you left it.
+
+**Updates**
+
+- The TV gets new versions by itself, and tells you when there's one while it's on.
+- The version number is in Settings, at Check again, and on the startup screen.

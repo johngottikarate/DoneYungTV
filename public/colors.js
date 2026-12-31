@@ -5,23 +5,45 @@
 
 /** Which shared colors go with the background, and which with whatever is picked. */
 export const PARTS = {
-  main: ['--bg', '--swirl', '--panel', '--panel-clear', '--cell', '--edge', '--black', '--name-block', '--button', '--button-edge', '--button-text', '--line', '--lamp', '--unlit', '--band-a', '--band-b', '--band-c', '--band-d', '--text', '--dim', '--shade', '--lift'],
+  main: [
+    '--bg', '--swirl', '--panel', '--panel-clear', '--cell', '--edge', '--black', '--name-block',
+    '--button', '--button-edge', '--button-text', '--line', '--lamp', '--unlit',
+    '--band-a', '--band-b', '--band-c', '--band-d', '--text', '--dim', '--shade', '--lift',
+  ],
   accent: ['--select', '--select-dark', '--select-edge', '--highlight', '--status', '--glow'],
 };
-const SAME_LIGHT = new Set(['--text', '--dim', '--button-text', '--line', '--select-edge', '--status', '--glow', '--shade', '--lift']); // must stay readable
-const DARK = new Set(['--panel', '--panel-clear', '--cell', '--black', '--name-block', '--lamp', '--unlit', '--band-a', '--band-b', '--band-c', '--band-d']); // behind text
+/** These stay as light or dark as they are, so the text stays readable. */
+const SAME_LIGHT = new Set([
+  '--text', '--dim', '--button-text', '--line', '--select-edge', '--status', '--glow', '--shade', '--lift',
+]);
+/** These are behind text, so they stay dark. */
+const DARK = new Set([
+  '--panel', '--panel-clear', '--cell', '--black', '--name-block', '--lamp', '--unlit',
+  '--band-a', '--band-b', '--band-c', '--band-d',
+]);
 
 export const COLUMNS = 11;
-/** The first four rows are one color: deep, bright, soft and pale. The last two go from one color to another. */
+/** In rows of 11. The first four rows are one color: deep, bright, soft and pale. The last two go from one color to another. */
 export const COLORS = `
-Burgundy 6b0f24,Rust 7d2f0c,Bronze 6e4a12,Olive 4c5413,Forest 124d26,Deep Teal 0a4a4d,Midnight 102a5e,Indigo 2d1f78,Plum 4b1460,Mulberry 6b1148,Charcoal 2b2f34
-Ruby d11a3d,Tangerine f2701d,Gold e0a419,Lime a2cf1c,Emerald 12a95b,Turquoise 10b8b4,Electric Blue 1f7bff,Ultraviolet 5b3df5,Violet a033e0,Hot Pink f0349b,Smoke 7c8288
-Brick a5483f,Terracotta c06a45,Caramel b3803f,Moss 7c8c45,Sage 6b9878,Lagoon 5a9a98,Steel Blue 55789f,Dusk 6b6aa3,Mauve 8f6a9c,Rosewood a8577c,Silver b5bbc2
-Blush f2a7a7,Peach f8bf95,Champagne f0d9a0,Pistachio cfe3a0,Mint a6ecc4,Ice aeeeee,Sky a5d2f7,Periwinkle b9bdf7,Lavender dcc0f5,Bubblegum f9b3da,Pearl eef0f2
-Sunset f2552c 7a2aa8,Lava 8a1010 f58a1a,Golden Hour d98a1a c23a6a,Desert b5652f e8c987,Rainforest 0f5a33 a8c92a,Toxic 2a7a1a d8f02a,Northern Sea 0d3b5c 3fc28f,Ocean 0a3d7a 12b3a6,Ice Cave 2a6fd6 b5f2f5,Storm 3a4656 7fa3c7,Cherry Cola 7a0f1f 4a2a1a
-Aurora 1fae7a 6a35d8,Galaxy 2b1a78 c033b8,Grape Soda 5a1f9e f06ab8,Blackberry 3a1560 b01f4f,Neon b026ff 22e0c8,Miami f0349b 17b5d8,Cotton Candy f593c8 8fc7f7,Peach Sky f79a6b 7aa8f0,Rose Gold c2718a eec39a,Watermelon e0405a 3fa85a,Royal 1f2f9e d9a520
-`.trim().split(/[,\n]/).map((line) => {
-  const [, name, from, to] = line.match(/^(.+?) ([0-9a-f]{6})(?: ([0-9a-f]{6}))?$/);
+Burgundy 6b0f24, Rust 7d2f0c, Bronze 6e4a12, Olive 4c5413, Forest 124d26, Deep Teal 0a4a4d,
+Midnight 102a5e, Indigo 2d1f78, Plum 4b1460, Mulberry 6b1148, Charcoal 2b2f34
+
+Ruby d11a3d, Tangerine f2701d, Gold e0a419, Lime a2cf1c, Emerald 12a95b, Turquoise 10b8b4,
+Electric Blue 1f7bff, Ultraviolet 5b3df5, Violet a033e0, Hot Pink f0349b, Smoke 7c8288
+
+Brick a5483f, Terracotta c06a45, Caramel b3803f, Moss 7c8c45, Sage 6b9878, Lagoon 5a9a98,
+Steel Blue 55789f, Dusk 6b6aa3, Mauve 8f6a9c, Rosewood a8577c, Silver b5bbc2
+
+Blush f2a7a7, Peach f8bf95, Champagne f0d9a0, Pistachio cfe3a0, Mint a6ecc4, Ice aeeeee,
+Sky a5d2f7, Periwinkle b9bdf7, Lavender dcc0f5, Bubblegum f9b3da, Pearl eef0f2
+
+Sunset f2552c 7a2aa8, Lava 8a1010 f58a1a, Golden Hour d98a1a c23a6a, Desert b5652f e8c987, Rainforest 0f5a33 a8c92a, Toxic 2a7a1a d8f02a,
+Northern Sea 0d3b5c 3fc28f, Ocean 0a3d7a 12b3a6, Ice Cave 2a6fd6 b5f2f5, Storm 3a4656 7fa3c7, Cherry Cola 7a0f1f 4a2a1a
+
+Aurora 1fae7a 6a35d8, Galaxy 2b1a78 c033b8, Grape Soda 5a1f9e f06ab8, Blackberry 3a1560 b01f4f, Neon b026ff 22e0c8, Miami f0349b 17b5d8,
+Cotton Candy f593c8 8fc7f7, Peach Sky f79a6b 7aa8f0, Rose Gold c2718a eec39a, Watermelon e0405a 3fa85a, Royal 1f2f9e d9a520
+`.split(/[,\n]/).map((color) => color.trim()).filter(Boolean).map((color) => {
+  const [, name, from, to] = color.match(/^(.+?) ([0-9a-f]{6})(?: ([0-9a-f]{6}))?$/);
   return { id: name.toLowerCase().replaceAll(' ', '-'), name, from: `#${from}`, to: `#${to ?? from}` };
 });
 
@@ -42,7 +64,11 @@ export function toLch(hex) {
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
   const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
   const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-  return { l: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, c: Math.hypot(A, B), h: (Math.atan2(B, A) * 180 / Math.PI + 360) % 360 };
+  return {
+    l: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    c: Math.hypot(A, B),
+    h: (Math.atan2(B, A) * 180 / Math.PI + 360) % 360,
+  };
 }
 
 function rgb({ l, c, h }) {
@@ -51,7 +77,11 @@ function rgb({ l, c, h }) {
   const L = (l + 0.3963377774 * A + 0.2158037573 * B) ** 3;
   const M = (l - 0.1055613458 * A - 0.0638541728 * B) ** 3;
   const S = (l - 0.0894841775 * A - 1.291485548 * B) ** 3;
-  return [4.0767416621 * L - 3.3077115913 * M + 0.2309699292 * S, -1.2684380046 * L + 2.6097574011 * M - 0.3413193965 * S, -0.0041960863 * L - 0.7034186147 * M + 1.707614701 * S];
+  return [
+    4.0767416621 * L - 3.3077115913 * M + 0.2309699292 * S,
+    -1.2684380046 * L + 2.6097574011 * M - 0.3413193965 * S,
+    -0.0041960863 * L - 0.7034186147 * M + 1.707614701 * S,
+  ];
 }
 
 /** As strong as a screen can show at this lightness, so the hue never shifts. */
@@ -59,16 +89,26 @@ export function toHex({ l, c, h }) {
   l = clamp(l, 0, 1);
   const fits = (strength) => rgb({ l, c: strength, h }).every((v) => v > -0.0005 && v < 1.0005);
   if (!fits(c)) {
-    let low = 0;
-    for (let i = 0, high = c; i < 14; i++) { const middle = (low + high) / 2; if (fits(middle)) low = middle; else high = middle; }
+    let [low, high] = [0, c];
+    for (let i = 0; i < 14; i++) {
+      const middle = (low + high) / 2;
+      if (fits(middle)) low = middle; else high = middle;
+    }
     c = low;
   }
-  return `#${rgb({ l, c, h }).map((v) => Math.round(clamp(fromLinear(clamp(v, 0, 1)), 0, 1) * 255).toString(16).padStart(2, '0')).join('')}`;
+  const byte = (v) => Math.round(clamp(fromLinear(clamp(v, 0, 1)), 0, 1) * 255);
+  return `#${rgb({ l, c, h }).map((v) => byte(v).toString(16).padStart(2, '0')).join('')}`;
 }
 
-const light = (hex) => { const [r, g, b] = channels(hex); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+function light(hex) {
+  const [r, g, b] = channels(hex);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
 /** How well two colors stand out from each other: 1 is not at all, 21 is black on white. */
-export const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+export function contrast(a, b) {
+  const [lighter, darker] = [light(a), light(b)].sort((p, q) => q - p);
+  return (lighter + 0.05) / (darker + 0.05);
+}
 
 // ---- a color of your own: three sliders -------------------------------------
 
@@ -76,7 +116,10 @@ export const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p,
 export const ownColor = ({ hue, strong, bright }) => `own:${hue},${strong},${bright}`;
 export function slidersOf(id) {
   const own = /^own:(\d{1,3}),(\d{1,3}),(\d{1,3})$/.exec(id ?? '');
-  if (own) return { hue: Number(own[1]) % 360, strong: clamp(Number(own[2]), 0, 100), bright: clamp(Number(own[3]), 0, 100) };
+  if (own) {
+    const [hue, strong, bright] = own.slice(1).map(Number);
+    return { hue: hue % 360, strong: clamp(strong, 0, 100), bright: clamp(bright, 0, 100) };
+  }
   const { l, c, h } = toLch(colorOf(id)?.from ?? '#1f7bff');
   const five = (n) => clamp(Math.round(n / 5) * 5, 0, 100);
   return { hue: Math.round(h / 5) * 5 % 360, strong: five(c / 0.0025), bright: five((l - 0.25) / 0.007) };
@@ -106,12 +149,22 @@ const between = (a, b, t) => {
 /** One color of a look, `was`, in the color `to`. `ref` is the look's own main color of that part. */
 function shift(was, to, ref, { part, name }) {
   const grey = ref.c < 0.03; // a grey look gets tinted, least where it's nearly white or black
-  const strength = grey ? (part === 'main' ? 0.6 : 1) * clamp((1 - was.l) * 4, 0, 1) * clamp(was.l * 4, 0, 1) : Math.min(was.c / ref.c, 1.3);
-  const h = grey || was.c < 0.02 ? to.h : (to.h + (((was.h - ref.h + 540) % 360) - 180) * 0.5 + 360) % 360;
+  const tint = (part === 'main' ? 0.6 : 1) * clamp((1 - was.l) * 4, 0, 1) * clamp(was.l * 4, 0, 1);
+  const strength = grey ? tint : Math.min(was.c / ref.c, 1.3);
+  const strongest = SAME_LIGHT.has(name) && part === 'main' ? 0.05 : 0.4;
+  const turn = ((was.h - ref.h + 540) % 360) - 180;
+  const h = grey || was.c < 0.02 ? to.h : (to.h + turn * 0.5 + 360) % 360;
   let l = was.l;
   if (name === '--highlight') l = to.l + (was.l - ref.l) * 0.8; // a little less shine, so text reads on all of it
   else if (!SAME_LIGHT.has(name)) l += part === 'accent' ? to.l - ref.l : (to.l - 0.55) * (DARK.has(name) ? 0.1 : 0.34);
-  return { l: clamp(l, was.l < 0.1 ? 0 : 0.1, 0.985), c: Math.min(to.c * strength, SAME_LIGHT.has(name) && part === 'main' ? 0.05 : 0.4), h };
+  return { l: clamp(l, was.l < 0.1 ? 0 : 0.1, 0.985), c: Math.min(to.c * strength, strongest), h };
+}
+
+/** Where this color is on the way from the first picked color (0) to the second (1). `nth` of `solid` colors in the same texture. */
+function along(name, hex, nth, solid) {
+  if (alpha(hex)) return 1;
+  if (solid > 1) return nth / (solid - 1);
+  return name === '--edge' || name === '--select' ? 0.5 : 0;
 }
 
 /**
@@ -129,20 +182,27 @@ export function recolor(base, picks) {
     const middle = (a.l + b.l) / 2;
     for (const end of ends.accent) end.l = clamp(end.l, middle - 0.06, middle + 0.06);
   }
-  for (const [owner, names] of Object.entries(PARTS)) for (const name of names) {
-    if (!base[name]) continue;
+  /** One shared color, or a texture with several in it. */
+  function recolored(name, owner) {
     const solid = (base[name].match(HEX) ?? []).filter((hex) => !alpha(hex)).length;
     let nth = 0;
-    const value = base[name].replace(HEX, (hex) => {
+    return base[name].replace(HEX, (hex) => {
       const was = toLch(plain(hex));
-      const t = alpha(hex) ? 1 : solid > 1 ? nth++ / (solid - 1) : name === '--edge' || name === '--select' ? 0.5 : 0; // from the first color to the second
+      const t = along(name, hex, nth, solid);
+      if (!alpha(hex)) nth++;
       if (name !== '--highlight' && (was.l > 0.985 || was.l < 0.02)) return hex; // light on glass, and black
       // The green grass under a blue sky goes with what's picked.
-      const part = name === '--swirl' && was.c > 0.05 && ref.accent.c > 0.03 && away(was.h, ref.accent.h) < 40 ? 'accent' : owner;
+      const grass = name === '--swirl' && was.c > 0.05 && ref.accent.c > 0.03 && away(was.h, ref.accent.h) < 40;
+      const part = grass ? 'accent' : owner;
       if (!ends[part]) return hex;
       return toHex(shift(was, between(...ends[part], t), ref[part], { part, name })) + alpha(hex);
     });
-    if (value !== base[name]) out[name] = value;
+  }
+  for (const [owner, names] of Object.entries(PARTS)) {
+    for (const name of names) {
+      const value = base[name] && recolored(name, owner);
+      if (value !== base[name]) out[name] = value;
+    }
   }
   if (out['--highlight']) {
     // Dark letters on a light color, white ones on the rest.

@@ -17,6 +17,15 @@ export const nameKey = (name) => String(name ?? '').normalize('NFKC').toLowerCas
 export function findPeople(people, words) {
   const key = nameKey(words);
   if (!key) return [];
-  const rank = (p) => { const k = nameKey(p.name); return k === key ? 0 : k.startsWith(key) ? 1 : k.includes(key) ? 2 : 3; };
-  return people.map((p) => [rank(p), p]).filter(([r]) => r < 3).sort(([a, p], [b, q]) => a - b || p.name.localeCompare(q.name)).map(([, p]) => p).slice(0, 30);
+  function rank(person) {
+    const name = nameKey(person.name);
+    if (name === key) return 0;
+    if (name.startsWith(key)) return 1;
+    return name.includes(key) ? 2 : 3;
+  }
+  return people.map((person) => ({ person, place: rank(person) }))
+    .filter(({ place }) => place < 3)
+    .sort((a, b) => a.place - b.place || a.person.name.localeCompare(b.person.name))
+    .map(({ person }) => person)
+    .slice(0, 30);
 }

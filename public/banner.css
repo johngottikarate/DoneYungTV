@@ -1,0 +1,56 @@
+/* The channel banner, at the top while you watch. */
+
+#banner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  padding-top: 3.2rem;
+  isolation: isolate;
+  z-index: 4;
+}
+
+#banner::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--y) * -1) calc(var(--x) * -1) 0;
+  background: linear-gradient(
+    180deg,
+    var(--band-a) 0 calc(var(--y) + 3.2rem),
+    var(--band-b) 0 calc(var(--y) + 10.6rem),
+    var(--band-c) 0 calc(var(--y) + 16.4rem),
+    var(--band-d) 0
+  );
+}
+
+#banner .side {
+  position: absolute;
+  left: 1.4rem;
+  top: 3rem;
+  width: 12rem;
+  height: 13.4rem;
+  background: var(--black);
+  text-align: center;
+  color: #d6d6d0;
+  padding-top: .8rem;
+}
+
+#banner .side .logo { height: 5rem; padding: 0 .8rem; }
+#banner .main { margin-left: 14rem; height: 13.2rem; padding-right: 5rem; }
+#banner .line { display: flex; justify-content: space-between; color: var(--status); }
+#banner .line.sub { color: var(--text); }
+
+#banner h1 {
+  font-size: 2.1rem;
+  line-height: 2.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#banner .icons { gap: .4rem; padding: 1.1rem 0 0; }
+#banner .icons button { width: 3.3rem; height: 3.3rem; padding: .45rem; }
+#banner .more { padding: .5rem 5rem .8rem 7rem; font-size: 1.4rem; line-height: 1.4; }
+.chatting #banner::before { background-color: #000; } /* so the chat doesn't show through */

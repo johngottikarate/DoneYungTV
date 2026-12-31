@@ -1,0 +1,151 @@
+/* Settings, with the wallpapers and the colors. */
+
+#settings .panel p:empty { display: none; }
+
+#settings .wallpaper {
+  display: block;
+  width: calc(100% - 2rem);
+  height: 20rem;
+  margin: 1rem 1rem 0;
+  object-fit: cover;
+  border: .15rem solid var(--edge);
+}
+
+#settings h1 {
+  position: absolute;
+  left: 23.7rem;
+  top: 4.4rem;
+  font-size: 2rem;
+  font-weight: 500;
+}
+
+#settings ol {
+  position: absolute;
+  left: 4.4rem;
+  top: 19.2rem;
+  width: 18rem;
+  padding: 0;
+  list-style: none;
+}
+
+#settings li { height: 2.95rem; }
+
+#settings .cell {
+  position: relative;
+  width: 100%;
+  height: 2.75rem;
+  justify-content: space-between;
+  --r: .7rem;
+  padding-right: 1.2rem;
+}
+
+#settings .panel {
+  position: absolute;
+  left: 23.6rem;
+  top: 8.6rem;
+  width: 36rem;
+  height: 34rem;
+  background: var(--panel-clear);
+  border: .15rem solid var(--edge);
+  display: flex;
+  flex-direction: column;
+}
+
+#settings .panel header {
+  display: flex;
+  justify-content: space-between;
+  padding: .4rem 1rem;
+  background: var(--black);
+  color: var(--status);
+}
+
+#settings .panel p { margin: 1rem; line-height: 1.4; }
+#settings .cell span { line-height: 1.45; margin: 0; }
+
+/* Two columns, and if there are ever too many streams the list scrolls: it never leaves the box. */
+#settings .streams {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 1rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge) var(--black);
+  margin: .5rem 1rem 1rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  column-gap: 1.2rem;
+  font-size: 1.05rem;
+}
+
+#settings .streams b { grid-column: 1 / -1; }
+#settings .streams div { gap: .5rem; }
+#settings .streams span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Settings, Look: every color is a button in the grid, and the sliders make one of your own. */
+#settings .colors {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  gap: .3rem;
+  padding: 0 1rem;
+}
+
+#settings .colors button {
+  height: 2.5rem;
+  background: var(--swatch);
+  border: .15rem solid var(--edge);
+}
+
+#settings .colors:has([data-color="chrome"]) button { height: 2.15rem; } /* a row more, in the same room */
+
+#settings .colors [data-color="chrome"] {
+  grid-column: 1 / -1;
+  font-size: 1.25rem;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--black);
+  text-shadow: none;
+}
+
+#settings .colors .used { border-color: var(--text); box-shadow: 0 0 0 .1rem var(--text); }
+
+#settings .colors .on, #settings .colors button:hover {
+  border-color: var(--text);
+  box-shadow: 0 0 0 .15rem var(--black), 0 0 0 .35rem var(--text);
+  position: relative;
+  z-index: 1;
+}
+
+#settings .panel p.pick { margin: .4rem 1rem; white-space: nowrap; }
+
+#settings .slide {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  margin: .45rem 1rem 0;
+  padding: .1rem .5rem;
+  border: .15rem solid transparent;
+}
+
+#settings .slide.on { border-color: var(--text); background: var(--panel); }
+#settings .slide b { width: 8rem; font-weight: 500; }
+
+#settings .slide div {
+  flex: 1;
+  position: relative;
+  height: 1.5rem;
+  background: var(--swatch);
+  border: .15rem solid var(--edge);
+  cursor: pointer;
+}
+
+#settings .slide i {
+  position: absolute;
+  top: -.35rem;
+  bottom: -.35rem;
+  width: .8rem;
+  margin-left: -.4rem;
+  background: var(--text);
+  border: .15rem solid var(--black);
+  pointer-events: none;
+}

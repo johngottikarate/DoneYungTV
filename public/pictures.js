@@ -8,6 +8,8 @@
 // consoles did. Only a code like "x:2000b" goes to the other TV, never a web address, so nobody can
 // make it load something from elsewhere. A photo is made small here first, and travels as the picture itself.
 
+import { button, esc } from './html.js';
+
 /**
  * Sony has over 200 of these. Nobody published which were used most, so this is our pick: the first
  * six are the ones people said they saw everywhere, the rest are easy to recognize. To swap one, change its id.
@@ -39,6 +41,10 @@ const FOLDERS = { I: 'SCEI', A: 'WWS_A', E: 'WWS_E', J: 'WWS_J' };
 const PHOTO = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
 export const MAX_PHOTO = 12000; // characters. It has to fit in one message
 const SIDE = 112; //              pixels
+// Only these. The other keys go on to the rest of the TV (keys.js).
+const KEYS = {
+  ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'select', ' ': 'select', Escape: 'exit',
+};
 
 export const isPhoto = (code, max = MAX_PHOTO) => typeof code === 'string' && code.length <= max && PHOTO.test(code);
 /** The code if it's one of ours or a small photo, otherwise ''. Use it on anything from another PC. */
@@ -53,8 +59,8 @@ function address(code) {
 const image = (code) => `<img src="${address(code)}" alt="" loading="lazy" draggable="false" referrerpolicy="no-referrer">`;
 /** Someone's picture, on top of their first letter. That shows if there is no picture or it can't load. */
 export function pictureOf(code, name) {
-  const letter = ([...String(name ?? '').trim()][0] ?? '?').toUpperCase().replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-  return `<span class="face">${letter}${readPicture(code) ? image(code) : ''}</span>`;
+  const letter = ([...String(name ?? '').trim()][0] ?? '?').toUpperCase();
+  return `<span class="face">${esc(letter)}${readPicture(code) ? image(code) : ''}</span>`;
 }
 
 /** Cuts the middle out of a photo and makes it small. Drawing it again also leaves out what cameras add, like the place. */
@@ -83,10 +89,15 @@ export async function shrink(file, width = SIDE, height = SIDE, max = MAX_PHOTO)
  */
 export function createPictures(box, { now, chosen, changed }) {
   box.tabIndex = -1;
-  box.innerHTML = `<div class="tabs">${Object.entries(SECTIONS).map(([id, s]) => `<button type="button" tabindex="-1" data-section="${id}">${s.name}</button>`).join('')}</div>
-    <div class="own"><button type="button" tabindex="-1" class="cell goes-on on" data-browse="yes"><span>Choose a photo</span></button><p class="small">The middle of the photo is used, made small. Only friends see it in the app.</p></div>
+  const tabs = Object.entries(SECTIONS).map(([id, { name }]) => button(`data-section="${id}"`, name));
+  box.innerHTML = `
+    <div class="tabs">${tabs.join('')}</div>
+    <div class="own">
+      ${button('class="cell goes-on on" data-browse="yes"', '<span>Choose a photo</span>')}
+      <p class="small">The middle of the photo is used, made small. Only friends see it in the app.</p>
+    </div>
     <p class="small" role="status" hidden></p><div class="faces"></div>
-    <button type="button" tabindex="-1" class="cell goes-on" data-code=""><span>No picture</span></button>
+    ${button('class="cell goes-on" data-code=""', '<span>No picture</span>')}
     <input type="file" accept="image/*" hidden>`;
   const [own, status, faces, input] = ['.own', '[role=status]', '.faces', 'input'].map((s) => box.querySelector(s));
   let section = 'xbox';
@@ -105,8 +116,10 @@ export function createPictures(box, { now, chosen, changed }) {
     const { picture, photo } = now();
     for (const tab of box.querySelectorAll('[data-section]')) tab.classList.toggle('on', tab.dataset.section === section);
     own.hidden = section !== 'photo';
-    const codes = section === 'photo' ? [photo].filter(isPhoto) : SECTIONS[section].codes;
-    faces.innerHTML = codes.map((code, i) => `<button type="button" tabindex="-1" data-code="${code}" aria-label="${SECTIONS[section].name} picture ${i + 1}" class="${code === picture ? 'used' : ''}">${image(code)}</button>`).join('');
+    const { name, codes } = SECTIONS[section];
+    const shown = section === 'photo' ? [photo].filter(isPhoto) : codes;
+    faces.innerHTML = shown.map((code, i) =>
+      button(`data-code="${code}" aria-label="${name} picture ${i + 1}" class="${code === picture ? 'used' : ''}"`, image(code))).join('');
     faces.scrollTop = 0;
     pick = -1;
   }
@@ -124,7 +137,10 @@ export function createPictures(box, { now, chosen, changed }) {
     faces.replaceChildren();
     changed(false);
   }
-  function choose(code) { chosen(code, now().photo); close(); }
+  function choose(code) {
+    chosen(code, now().photo);
+    close();
+  }
 
   input.addEventListener('change', async () => {
     const [file] = input.files;
@@ -137,26 +153,32 @@ export function createPictures(box, { now, chosen, changed }) {
       close();
     } catch { say('That file did not work. Try a JPG or PNG.'); }
   });
-  faces.addEventListener('error', (e) => { e.target.closest('button')?.remove(); if (!faces.children.length) say('These pictures can\'t be loaded right now.'); }, true);
+  faces.addEventListener('error', (e) => {
+    e.target.closest('button')?.remove();
+    if (!faces.children.length) say('These pictures can\'t be loaded right now.');
+  }, true);
   box.addEventListener('click', (e) => {
-    const button = e.target.closest('button');
-    if (button?.dataset.section) { show(button.dataset.section); box.focus(); }
-    else if (button?.dataset.browse) input.click();
-    else if (button?.dataset.code != null) choose(button.dataset.code);
+    const { section: to, browse, code } = e.target.closest('button')?.dataset ?? {};
+    if (to) {
+      show(to);
+      box.focus();
+    } else if (browse) input.click();
+    else if (code != null) choose(code);
   });
   // The arrow keys: Down goes into the pictures, Up from the top row goes back to the tabs.
   box.addEventListener('keydown', (e) => {
-    const key = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'select', ' ': 'select', Escape: 'exit' }[e.key];
+    const key = KEYS[e.key];
     if (!key) return;
     e.preventDefault();
     e.stopPropagation();
     if (key === 'exit') return close();
-    const names = Object.keys(SECTIONS);
     const list = all();
     if (pick < 0) {
-      if (key === 'left' || key === 'right') return show(names[(names.indexOf(section) + (key === 'right' ? 1 : -1) + names.length) % names.length]);
-      if (key === 'down' && list.length) return mark(0);
-      if (key === 'select' && section === 'photo') input.click();
+      const names = Object.keys(SECTIONS);
+      const side = { left: -1, right: 1 }[key];
+      if (side) show(names[(names.indexOf(section) + side + names.length) % names.length]);
+      else if (key === 'down' && list.length) mark(0);
+      else if (key === 'select' && section === 'photo') input.click();
       return;
     }
     if (key === 'select') return choose(list[pick].dataset.code);

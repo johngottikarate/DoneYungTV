@@ -11,4 +11,6 @@ export const BEFORE = ["Oldschool UI"];
 export const FOLDER = "Oldschool TV";
 
 /** Works as a file name on Windows, and is safe to put anywhere in the app. */
-export const goodName = (name) => /^[\p{L}\p{N}](?:[\p{L}\p{N} .!+-]{0,38}[\p{L}\p{N}!+])?$/u.test(name) && !/  /.test(name) && !/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(name);
+export const goodName = (name) => /^[\p{L}\p{N}](?:[\p{L}\p{N} .!+-]{0,38}[\p{L}\p{N}!+])?$/u.test(name)
+  && !/  /.test(name)
+  && !/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(name); // Windows keeps these for itself

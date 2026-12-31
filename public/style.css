@@ -33,9 +33,16 @@
     repeating-radial-gradient(120% 90% at 110% 120%, #ffffff00 0 2.6rem, #4fa3e612 3rem 3.3rem, #ffffff00 3.8rem 5rem),
     linear-gradient(180deg, #012a63, var(--bg) 45%, #00274f);
 }
+
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
-html { font-size: calc(min(var(--w, 100vw) / 64, var(--h, 100vh) / 48) * var(--room, 1)); background: #000; overflow: hidden; }
+
+html {
+  font-size: calc(min(var(--w, 100vw) / 64, var(--h, 100vh) / 48) * var(--room, 1));
+  background: #000;
+  overflow: hidden;
+}
+
 /*
  * Screen sizes, set in screen.js. The menus are always laid out in the 64x48rem box, centered.
  * --w and --h are the size of the screen we draw: the window, or a picked resolution.
@@ -43,326 +50,42 @@ html { font-size: calc(min(var(--w, 100vw) / 64, var(--h, 100vh) / 48) * var(--r
  * --x and --y are how far the screen goes on beyond the box, to the sides and up and down.
  * The picture and the backgrounds stretch out over it, except in Classic 4:3, where they're 0.
  */
-#tv { --x: 0rem; --y: 0rem; }
-#tv.to-edges { --x: calc((var(--w) - 64rem) / 2); --y: calc((var(--h) - 48rem) / 2); overflow: visible; }
+#tv {
+  --x: 0rem;
+  --y: 0rem;
+  position: relative;
+  width: 64rem;
+  height: 48rem;
+  overflow: hidden;
+  background: #000;
+  user-select: none;
+}
+
+#tv.to-edges {
+  --x: calc((var(--w) - 64rem) / 2);
+  --y: calc((var(--h) - 48rem) / 2);
+  overflow: visible;
+}
+
 body {
-  height: 100vh; overflow: hidden; display: grid; place-items: center;
-  background: #000; color: var(--text);
+  height: 100vh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #000;
+  color: var(--text);
   font: 500 1.35rem/1.25 Frutiger, "Segoe UI", "Myriad Pro", "Lucida Grande", Tahoma, sans-serif;
 }
-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
 body.idle { cursor: none; }
-
-#tv { position: relative; width: 64rem; height: 48rem; overflow: hidden; background: #000; user-select: none; }
-
-/* ---- picture ---- */
-#picture { position: absolute; inset: calc(var(--y) * -1) calc(var(--x) * -1); background: #000; overflow: hidden; }
-#video { width: 100%; height: 100%; display: block; object-fit: contain; }
-#video[data-format="fill"] { object-fit: cover; }
-#video[data-format="stretch"] { object-fit: fill; }
-#picture.tuning #video { visibility: hidden; }
-#youtube { position: absolute; inset: 0; }
-#youtube > div { width: 100%; height: 100%; } /* Twitch puts its player inside ours */
-#youtube iframe { display: block; width: 100%; height: 100%; border: 0; }
-[data-screen="guide"] #youtube, [data-screen="details"] #youtube, [data-screen="settings"] #youtube, [data-screen="friends"] #youtube, [data-screen="ondemand"] #youtube { pointer-events: none; } /* a click on the small picture goes back to TV */
-#pig-channel { display: none; }
-[data-screen="guide"] #picture, [data-screen="details"] #picture, [data-screen="settings"] #picture, [data-screen="friends"] #picture, [data-screen="ondemand"] #picture { z-index: 2; left: 4.4rem; top: 4rem; right: auto; bottom: auto; width: 15.3rem; height: 11.5rem; }
-[data-screen="guide"] #pig-channel, [data-screen="details"] #pig-channel { display: block; position: absolute; right: .5rem; bottom: .1rem; text-shadow: .1rem .1rem 0 #000; }
-
-#testcard { position: absolute; inset: 0; background: linear-gradient(90deg, #b4b4b4 0 14.29%, #b4b410 0 28.57%, #10b4b4 0 42.86%, #10b410 0 57.14%, #b410b4 0 71.43%, #b41010 0 85.71%, #1010b4 0) 0 0 / 100% 72% no-repeat, linear-gradient(90deg, #10214c 0 18%, #fff 0 36%, #32106a 0 54%, #101010 0) 0 100% / 100% 28% no-repeat; }
-#testcard div { position: absolute; left: 50%; top: 60%; transform: translate(-50%, -50%); width: 42rem; padding: 1.2rem 1.6rem; background: var(--black); text-align: center; }
-#testcard b { display: block; font-size: 2.4rem; }
-#testcard small { display: block; font-size: 1.3rem; color: var(--dim); margin-top: .4rem; }
-[data-screen="guide"] #testcard div, [data-screen="details"] #testcard div, [data-screen="settings"] #testcard div, [data-screen="friends"] #testcard div, [data-screen="ondemand"] #testcard div { display: none; }
-
-#notice { position: absolute; left: 50%; top: 72%; transform: translate(-50%, -50%); width: 40rem; padding: 1.6rem 2rem; background: var(--panel); border: .15rem solid var(--edge); text-align: center; }
-#notice b { display: block; font-size: 1.7rem; margin-bottom: .5rem; }
-[data-screen="guide"] #notice, [data-screen="details"] #notice, [data-screen="settings"] #notice, [data-screen="friends"] #notice, [data-screen="ondemand"] #notice { top: 50%; width: 100%; height: 100%; padding: 2rem .5rem; border: 0; font-size: 0; }
-[data-screen="guide"] #notice b, [data-screen="details"] #notice b, [data-screen="settings"] #notice b, [data-screen="friends"] #notice b, [data-screen="ondemand"] #notice b { font-size: 1.1rem; }
-
-/* ---- blue swirl shared by the full-screen menus ---- */
-#guide, #details, #settings, #friends, #ondemand, #startup {
-  display: none; position: absolute; inset: 0; isolation: isolate;
-}
-#guide::before, #details::before, #settings::before, #friends::before, #ondemand::before, #startup::before {
-  content: ""; position: absolute; z-index: -1; inset: calc(var(--y) * -1) calc(var(--x) * -1);
-  background: var(--swirl);
-}
-[data-screen="guide"] #guide, [data-screen="details"] #details, [data-screen="settings"] #settings, [data-screen="friends"] #friends, [data-screen="ondemand"] #ondemand, [data-screen="startup"] #startup { display: block; }
-
-/* ---- our logo (logo.js), in the strip above every menu. Never over a show: nothing may cover YouTube's player ---- */
-#logo { position: absolute; z-index: 2; right: 4.4rem; top: .5rem; height: 3.1rem; pointer-events: none; }
-[data-screen="tv"] #logo, [data-screen="off"] #logo { display: none; }
-#logo svg { display: block; height: 100%; overflow: visible; }
-#logo text { font: italic 900 38px "Arial Black", Impact, sans-serif; stroke: var(--black); stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
-#logo .name { fill: url(#logo-name); } #logo .tv { fill: url(#logo-tv); }
-#logo .swoosh { fill: url(#logo-swoosh); } #logo .star { fill: var(--text); }
-#logo .light { stop-color: var(--text); } #logo .blue { stop-color: var(--edge); } #logo .yellow { stop-color: var(--status); }
-#logo .pale { stop-color: var(--select-edge); } #logo .orange { stop-color: var(--select); } #logo .dark { stop-color: var(--select-dark); }
-
-.status { position: absolute; background: var(--black); color: var(--status); }
-.logo { display: grid; place-items: center; overflow: hidden; }
-.logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.logo b { font: italic 900 1.75rem/1 "Arial Black", Impact, sans-serif; letter-spacing: -.06em; color: var(--c); }
-
-/* ---- guide ---- */
-#guide .status { left: 19.9rem; top: 4rem; width: 39.7rem; height: 4.8rem; }
-#guide .status .logo { position: absolute; left: .4rem; top: .3rem; width: 7.4rem; height: 4.2rem; }
-#guide .status span { position: absolute; top: .3rem; }
-#guide .status .list { left: 8.4rem; } #guide .status .date { left: 20rem; } #guide .status .clock { right: .5rem; }
-#guide .status .station, #guide .status .slot { left: 8.4rem; top: 2.4rem; color: var(--dim); }
-#guide .status .slot { left: auto; right: .5rem; color: var(--text); }
-#guide .about { position: absolute; left: 19.9rem; top: 9.1rem; width: 39.7rem; height: 9.1rem; padding: .3rem .5rem; background: var(--panel-clear); font-size: 1.32rem; }
-#guide .about p, #banner .more p, #details p.clip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
-
-#guide .times { position: absolute; left: 4.4rem; top: 18.5rem; width: 55.2rem; height: 2.1rem; line-height: 2.1rem; }
-#guide .times span { position: absolute; padding-left: .5rem; }
-#guide .times span + span { border-left: .2rem solid var(--line); }
-#guide .times .day { left: 1.6rem; }
-#guide .rows { position: absolute; left: 4.4rem; top: 20.8rem; width: 55.2rem; }
-.row-line { position: relative; height: 3.75rem; }
-.chan { position: absolute; left: 0; top: 0; width: 8.6rem; height: 3.75rem; padding-left: 1.2rem; text-align: left; background: var(--name-block); color: var(--dim); font-size: 1.25rem; line-height: 1.5rem; }
-.chan span { display: block; }
-.row-line.on .chan { color: #fff; font-weight: 700; }
-.cells { position: absolute; left: 8.8rem; top: 0; width: 46.4rem; height: 3.65rem; }
-.cell { position: absolute; top: 0; height: 3.55rem; padding: 0 .55rem; text-align: left; display: flex; align-items: center; overflow: hidden; background: var(--edge); clip-path: polygon(var(--l) 0, calc(100% - var(--r)) 0, 100% 50%, calc(100% - var(--r)) 100%, var(--l) 100%, 0 50%); --l: 0rem; --r: 0rem; }
-.cell::before { content: ""; position: absolute; z-index: -1; inset: .13rem; background: var(--cell); clip-path: inherit; }
-.cell { isolation: isolate; }
-.cell span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; line-height: 1.2; }
-.cell span:not(:only-child) { margin-bottom: .3rem; }
-.cell .part { position: absolute; bottom: .13rem; height: .28rem; border-right: .15rem solid var(--edge); }
-.cell .part:last-child { border-right: 0; }
-.cell.on .part { border-color: var(--select-edge); } .cell .part.on { background: #fff; } .cell.on .part.on { background: var(--on); }
-.cell.from-before { --l: .8rem; padding-left: 1rem; } .cell.goes-on { --r: .8rem; padding-right: 1rem; }
-.cell.on { background: var(--select-edge); color: var(--on); text-shadow: var(--on-shade); }
-.cell.on::before { background: var(--highlight); }
-#guide .now { position: absolute; width: 0; border: .5rem solid transparent; margin-left: -.5rem; }
-#guide .now.top { top: 20.1rem; border-top-color: var(--text); } #guide .now.bottom { top: 39.1rem; border-bottom-color: var(--text); }
-#guide .empty { position: absolute; left: 9.6rem; top: 7rem; }
-
-.icons { display: flex; }
-.icons button { width: 4.4rem; height: 4.4rem; padding: .7rem; color: var(--button-text); background: var(--button); border: .15rem solid var(--button-edge); }
-.icons button.on { border-color: #fff; color: #fff; box-shadow: 0 0 .5rem var(--line); }
-.icons .genre { width: 17rem; display: flex; align-items: center; gap: .8rem; font-size: 1.45rem; text-align: left; } .icons .genre svg { flex: none; width: 2.7rem; }
-.icons .genre span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.icons svg { display: block; width: 100%; height: 100%; }
-#guide .icons { position: absolute; left: 7rem; right: 6.6rem; top: 40.2rem; justify-content: space-between; }
-
-/* The list of genres, above its button. It stays below the small picture: nothing may cover a YouTube player. */
-#guide .genres { position: absolute; z-index: 3; left: 7rem; bottom: 8.2rem; width: 21rem; max-height: calc(35.4rem - max(11.5rem, 200px)); padding: .4rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--edge) var(--black); background: var(--panel); border: .15rem solid var(--edge); }
-#guide .genres .cell { position: relative; width: 100%; height: 2.7rem; margin-bottom: .1rem; padding: 0 .9rem; gap: .9rem; } #guide .genres svg { flex: none; width: 1.8rem; height: 1.8rem; } #guide .genres .cell span { margin: 0; } #guide .genres em { margin-left: auto; }
-
-/* ---- details ---- */
-#details h1 { position: absolute; left: 23.7rem; top: 4.4rem; width: 36rem; font-size: 1.5rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#details ol { position: absolute; left: 3.6rem; top: 16.1rem; padding: 0; list-style: none; width: 19rem; }
-#details li { display: flex; align-items: stretch; height: 2.95rem; margin-bottom: .1rem; }
-#details li i { width: 3rem; font-style: normal; color: var(--dim); background: #0b0c0a88; text-align: center; line-height: 2.8rem; }
-#details li .cell { position: relative; flex: 1; height: 2.85rem; --r: .7rem; }
-#details .logo { position: absolute; left: 14rem; top: 36.5rem; width: 8.6rem; height: 5.6rem; background: var(--black); }
-#details .panel { position: absolute; left: 23.6rem; top: 8.6rem; width: 36rem; height: 34rem; background: var(--panel-clear); border: .15rem solid var(--edge); }
-#details .panel header { display: flex; justify-content: space-between; padding: .4rem 1rem; background: var(--black); color: var(--dim); }
-#details dl { display: grid; grid-template-columns: 8rem 1fr; padding: .8rem 1rem; gap: .3rem; border-bottom: .1rem solid var(--edge); }
-#details .panel p { margin: .9rem 1rem; line-height: 1.4; }
-#details p.clip { -webkit-line-clamp: 4; }
-#details p.clip.long { -webkit-line-clamp: 11; }
-#details .episodes { padding: .4rem .5rem; border-bottom: .1rem solid var(--edge); }
-#details .episodes .cell { position: relative; width: 100%; height: 2.35rem; margin-bottom: .1rem; }
-#details .credit { position: absolute; right: 1rem; bottom: .5rem; color: var(--dim); font-size: 1.05rem; }
-
-/* ---- settings and startup ---- */
-#guide .mode { position: absolute; left: 4.4rem; right: 4.4rem; top: 45.2rem; display: flex; justify-content: center; gap: 1rem; color: var(--status); } #guide .mode [data-restart] { flex: none; color: var(--black); background: var(--status); }
-#settings h1 { position: absolute; left: 23.7rem; top: 4.4rem; font-size: 2rem; font-weight: 500; }
-#settings ol { position: absolute; left: 4.4rem; top: 19.2rem; width: 18rem; padding: 0; list-style: none; }
-#settings li { height: 2.95rem; }
-#settings .cell { position: relative; width: 100%; height: 2.75rem; justify-content: space-between; --r: .7rem; padding-right: 1.2rem; }
-.cell em { font-style: normal; color: var(--status); } .cell.on em { color: inherit; }
-#settings .panel { position: absolute; left: 23.6rem; top: 8.6rem; width: 36rem; height: 34rem; background: var(--panel-clear); border: .15rem solid var(--edge); }
-#settings .panel header { display: flex; justify-content: space-between; padding: .4rem 1rem; background: var(--black); color: var(--status); }
-#settings .panel p { margin: 1rem; line-height: 1.4; }
-#settings .cell span { line-height: 1.45; margin: 0; }
-/* Two columns, and if there are ever too many streams the list scrolls: it never leaves the box. */
-#settings .panel { display: flex; flex-direction: column; }
-#settings .streams { flex: 1; min-height: 0; overflow-y: auto; padding-right: 1rem; scrollbar-width: thin; scrollbar-color: var(--edge) var(--black); margin: .5rem 1rem 1rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; column-gap: 1.2rem; font-size: 1.05rem; }
-#settings .streams b { grid-column: 1 / -1; } #settings .streams div { gap: .5rem; } #settings .streams span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.streams b { display: block; font-weight: 500; color: var(--dim); margin-bottom: .5rem; }
-.streams div { display: flex; align-items: center; gap: .8rem; padding: .3rem 0; }
-.streams em { margin-left: auto; font-style: normal; color: var(--dim); }
-.streams .on em { color: var(--status); }
-.streams i, #startup li i { flex: none; width: 1rem; height: 1rem; border: .15rem solid var(--edge); background: var(--lamp); }
-.streams .on i, #startup li.ok i { background: #4fc36b; } .streams .off i { background: #e2483d; }
-#startup li.warn i { background: var(--status); } #startup li.busy i, .streams .busy i { background: var(--select); animation: lamp .5s steps(2) infinite; }
-@keyframes lamp { 50% { background: var(--lamp); } }
-@media (prefers-reduced-motion: reduce) { #startup i, .streams i { animation: none !important; } }
-#startup { cursor: pointer; }
-#startup header { position: absolute; left: 4.4rem; right: 4.4rem; top: 4rem; height: 4.8rem; padding: 0 1.4rem; display: flex; align-items: center; justify-content: space-between; background: var(--black); color: var(--status); }
-#startup header b { font-size: 1.9rem; font-weight: 500; color: var(--text); }
-#startup ol, #startup .streams { position: absolute; top: 9.4rem; height: 29.4rem; padding: 1rem 1.4rem; background: var(--panel-clear); border: .15rem solid var(--edge); list-style: none; }
-#startup ol { left: 4.4rem; width: 31rem; }
-#startup li { display: grid; grid-template-columns: 1rem 1fr; column-gap: 1rem; align-items: center; height: 3rem; line-height: 1.25; }
-#startup li em { grid-column: 2; font-style: normal; font-size: 1.1rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#startup li.wait { opacity: .45; }
-/* The rows shrink so the list always fits its box. From 18 streams on it has two columns and a wider box, and the lamps say what is on. From 37 on it has three. */
-#startup .streams { left: 36.2rem; width: 23.4rem; overflow: hidden; display: grid; grid-template-rows: auto; grid-auto-rows: minmax(0, 2.1rem); align-content: start; }
-#startup .streams div { font-size: 1.15rem; line-height: 1.2; min-height: 0; min-width: 0; padding: 0; }
-#startup .streams:has(div:nth-of-type(18)) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
-#startup .streams:has(div:nth-of-type(18)) b { grid-column: 1 / -1; } #startup .streams:has(div:nth-of-type(18)) em { display: none; } #startup .streams p { color: var(--dim); }
-#startup:has(.streams div:nth-of-type(18)) ol { width: 21rem; }
-#startup .streams:has(div:nth-of-type(18)) { left: 26.2rem; width: 33.4rem; } #startup .streams:has(div:nth-of-type(18)) div { gap: .5rem; }
-#startup .streams:has(div:nth-of-type(37)) { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: .8rem; } #startup .streams:has(div:nth-of-type(37)) div { font-size: 1.05rem; }
-#startup .streams span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#startup .meter { position: absolute; left: 4.4rem; right: 4.4rem; top: 39.4rem; height: 1.6rem; padding: .25rem; background: var(--black); border: .15rem solid var(--edge); }
-#startup .meter i { display: block; height: 100%; background: var(--status); transition: width .25s; }
-#startup footer { position: absolute; left: 0; right: 0; top: 41.8rem; text-align: center; color: var(--dim); }
-
-/* ---- YouTube and Twitch channels: nothing may cover the player, and it stays at least 200x200 ---- */
-.streaming #scanlines, .streaming #pig-channel { display: none !important; }
-.streaming[data-screen="tv"]:has(#banner:not([hidden])) #picture { top: 16.6rem; }
-.streaming[data-screen="tv"]:has(#banner:not([hidden]) .more) #picture { top: 24rem; }
-.streaming[data-screen="tv"]:has(#entry:not([hidden])):has(#banner[hidden]) #picture { top: 8rem; }
-.streaming[data-screen="tv"]:has(#toast:not([hidden])) #picture, .streaming[data-screen="tv"]:has(#volume:not([hidden])) #picture { bottom: 5.4rem; }
-.streaming #toast, .streaming #volume { bottom: 1rem; }
-.streaming #banner .more p { -webkit-line-clamp: 3; }
-.streaming:not([data-screen="tv"]) #picture { width: max(15.3rem, 200px); height: max(11.5rem, 200px); }
-.streaming #details ol, .streaming #settings ol { top: calc(5rem + max(11.5rem, 200px)); }
-.streaming #settings ol { top: min(calc(5rem + max(11.5rem, 200px)), 24.4rem); } /* all eight rows fit, also at 640x480 */
-.streaming #details .logo { top: 37.6rem; }
-.streaming.too-small:not([data-screen="tv"]) #picture { visibility: hidden; }
-
-/* ---- channel banner ---- */
-#banner { position: absolute; left: 0; right: 0; top: 0; padding-top: 3.2rem; isolation: isolate; }
-#banner::before { content: ""; position: absolute; z-index: -1; inset: calc(var(--y) * -1) calc(var(--x) * -1) 0; background: linear-gradient(180deg, var(--band-a) 0 calc(var(--y) + 3.2rem), var(--band-b) 0 calc(var(--y) + 10.6rem), var(--band-c) 0 calc(var(--y) + 16.4rem), var(--band-d) 0); }
-#banner .side { position: absolute; left: 1.4rem; top: 3rem; width: 12rem; height: 13.4rem; background: var(--black); text-align: center; color: #d6d6d0; padding-top: .8rem; }
-#banner .side .logo { height: 5rem; padding: 0 .8rem; }
-#banner .main { margin-left: 14rem; height: 13.2rem; padding-right: 5rem; }
-#banner .line { display: flex; justify-content: space-between; color: var(--status); }
-#banner .line.sub { color: var(--text); }
-#banner h1 { font-size: 2.1rem; line-height: 2.7rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#banner .icons { gap: .45rem; padding: 1.1rem 0 0; } #banner .icons button { width: 3.65rem; height: 3.65rem; padding: .5rem; }
-#banner .more { padding: .5rem 5rem .8rem 7rem; font-size: 1.4rem; line-height: 1.4; }
-
-/* ---- on demand: genres on the left, titles on the right, in the guide's own pieces ---- */
-#ondemand .status { left: 19.9rem; top: 4rem; width: 39.7rem; height: 4.8rem; }
-#ondemand .status .logo { position: absolute; left: .4rem; top: .3rem; width: 7.4rem; height: 4.2rem; }
-#ondemand .status > span { position: absolute; top: .3rem; } #ondemand .status .list { left: 8.4rem; } #ondemand .status .date { left: 20rem; } #ondemand .status .clock { right: .5rem; }
-#ondemand .status .station { left: 8.4rem; top: 2.4rem; color: var(--dim); } #ondemand .status .slot { right: .5rem; top: 2.4rem; color: var(--text); }
-#ondemand .about { position: absolute; left: 19.9rem; top: 9.1rem; width: 39.7rem; height: 9.1rem; padding: .3rem .6rem; background: var(--panel-clear); font-size: 1.32rem; }
-#ondemand .about p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
-#ondemand .credit { position: absolute; right: .6rem; bottom: .2rem; color: var(--dim); font-size: 1rem; }
-#ondemand .lists, #ondemand .titles { position: absolute; top: 19.2rem; height: 20.4rem; } #ondemand .lists { left: 4.4rem; width: 19rem; } #ondemand .titles { left: 23.6rem; width: 36rem; }
-#ondemand .cell { position: relative; width: 100%; height: 2.8rem; margin-bottom: .1rem; padding: 0 .9rem; gap: .8rem; } #ondemand .cell span { margin: 0; } #ondemand .cell em { flex: none; margin-left: auto; font-size: 1.15rem; }
-#ondemand .lists .cell { --r: .7rem; padding-right: 1.3rem; } #ondemand .lists svg { flex: none; width: 1.8rem; height: 1.8rem; } #ondemand .lists .here { color: var(--status); background: var(--status); }
-#ondemand .cell:not(.on):hover { background: var(--select-edge); }
-#ondemand .icons { position: absolute; left: 7rem; right: 6.6rem; top: 40.2rem; justify-content: space-between; }
-#ondemand .mode { position: absolute; left: 4.4rem; right: 4.4rem; top: 45.2rem; text-align: center; color: var(--dim); }
-
-/* ---- friends: a tab of the guide, made of the guide's own pieces ---- */
-#friends .status { left: 19.9rem; top: 4rem; width: 39.7rem; height: 4.8rem; }
-#friends .status > span { position: absolute; top: .3rem; }
-#friends .status .me { position: absolute; left: .5rem; top: .4rem; } #friends .status .face { width: 4rem; height: 4rem; font-size: 2rem; } #friends .me:hover .face { border-color: var(--select-edge); }
-#friends .status .list-name { left: 5.4rem; } #friends .status .date { left: 20rem; } #friends .status .clock { right: .5rem; }
-#friends .status .station { left: 5.4rem; top: 2.4rem; color: var(--text); font-weight: 700; } #friends .status .slot { right: .5rem; top: 2.4rem; color: var(--dim); }
-#friends .about { position: absolute; left: 19.9rem; top: 9.1rem; width: 39.7rem; height: 6.4rem; padding: .3rem .6rem; background: var(--panel-clear); font-size: 1.32rem; overflow: hidden; }
-#friends .tabs { position: absolute; left: 4.4rem; top: 16.9rem; width: 55.2rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: .2rem; }
-#friends .cell { position: relative; } #friends .tabs .cell { height: 2.9rem; justify-content: center; } #friends .tabs .here { color: var(--status); background: var(--status); }
-#friends button.cell:hover { background: var(--select-edge); color: var(--on); text-shadow: var(--on-shade); } #friends button.cell:hover em { color: inherit; } #friends button.cell:hover::before { background: var(--highlight); }
-#friends form { position: absolute; left: 4.4rem; top: 20.2rem; width: 55.2rem; display: flex; gap: .4rem; }
-#friends input { flex: 1; min-width: 0; height: 3.2rem; padding: 0 .8rem; font: inherit; font-size: 1.5rem; color: var(--text); background: var(--black); border: .15rem solid var(--edge); outline: none; user-select: text; } #friends input:focus { border-color: var(--select-edge); }
-#friends form .cell { height: 3.2rem; padding: 0 1.4rem; }
-#friends .say { position: absolute; left: 4.4rem; top: 23.9rem; color: var(--status); font-size: 1.5rem; }
-#friends .list { position: absolute; left: 4.4rem; top: 20.2rem; width: 55.2rem; height: 19.2rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--edge) var(--black); } #friends form:not([hidden]) ~ .list { top: 23.8rem; height: 15.6rem; }
-#friends .row-line { display: flex; gap: .2rem; } #friends .row-line .cell { height: 3.65rem; flex: none; padding-left: .9rem; padding-right: 1.4rem; }
-#friends .who { flex: none; width: 17rem; height: 3.65rem; display: flex; align-items: center; gap: .7rem; padding: 0 .5rem; background: var(--name-block); color: var(--dim); } #friends .who b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #friends .row-line.on .who b { color: var(--text); font-weight: 700; }
-#friends .row-line .what { flex: 1; min-width: 0; padding-right: .6rem; color: var(--dim); font-size: 1.2rem; } #friends .what.lit { color: var(--text); } #friends .what span { -webkit-line-clamp: 2; }
-#friends .icons { position: absolute; left: 7rem; right: 6.6rem; top: 40.2rem; justify-content: space-between; }
-#friends .mode { position: absolute; left: 4.4rem; right: 4.4rem; top: 45.2rem; text-align: center; color: var(--dim); }
-.icons button { position: relative; } .icons .count { position: absolute; right: -.4rem; top: -.5rem; min-width: 1.7rem; padding: 0 .3rem; font-size: 1.15rem; line-height: 1.6rem; text-align: center; color: var(--black); background: var(--status); }
-
-/* ---- watching together: a column on the right, and the picture moves over for it ---- */
-#tv { --pad-x: min(var(--x), 4rem); --pad-y: min(var(--y), 4rem); --chat: calc(15.5rem + var(--pad-x)); }
-#together { position: absolute; z-index: 3; right: calc(var(--x) * -1); top: calc(var(--y) * -1); bottom: calc(var(--y) * -1); width: var(--chat); padding: calc(var(--pad-y) + .8rem) calc(var(--pad-x) + .8rem) calc(var(--pad-y) + .8rem) .8rem; display: flex; flex-direction: column; gap: .7rem; font-size: 1.15rem; background: var(--swirl); border-left: .15rem solid var(--edge); user-select: text; }
-#tv:not([data-screen="tv"]) #together { display: none; }
-.chatting[data-screen="tv"] #picture { right: calc(var(--chat) - var(--x)); }
-#banner { z-index: 4; }
-.chatting #banner::before { background-color: #000; } /* so the chat doesn't show through */
-#together h2 { display: flex; justify-content: space-between; align-items: center; padding: .2rem .3rem .2rem .7rem; font-size: 1.25rem; font-weight: 500; color: var(--status); background: var(--black); margin-bottom: .6rem; }
-#together h2 button { margin: 0; padding: 0 .55rem; background: none; border-color: var(--edge); color: var(--text); }
-#together .small { font-size: 1rem; color: var(--dim); margin-top: .3rem; }
-/* The same pieces as the guide: a black name block, and rows with pointed ends. */
-#together .cell { position: relative; width: 100%; height: auto; min-height: 2.4rem; margin: .13rem 0 0; padding: .25rem .7rem; font-size: 1.15rem; border: 0; background: var(--edge); }
-#together .cell.goes-on { padding-right: 1.1rem; }
-#together .cell.on, #together button.cell:hover { background: var(--select-edge); color: var(--on); text-shadow: var(--on-shade); } #together button.cell:hover::before { background: var(--highlight); }
-#together .cell span { -webkit-line-clamp: 2; margin: 0; }
-#together button { margin-top: .4rem; padding: .2rem .7rem; color: var(--on); text-shadow: var(--on-shade); background: var(--highlight); border: .15rem solid var(--select-edge); }
-/* Who's online: one short line for each, so the chat keeps the room. */
-#together .friend { display: flex; gap: .15rem; height: 2.7rem; margin-top: .15rem; }
-#together .friend-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: .5rem; margin: 0; padding: 0 .3rem 0 .2rem; text-align: left; color: var(--text); text-shadow: inherit; background: var(--panel-clear); border: 0; } #together .friend-name:hover { color: var(--on); background: var(--highlight); } #together .friend-name:hover small { color: inherit; }
-#together .friend .face { width: 2.2rem; height: 2.2rem; font-size: 1.2rem; }
-#together .friend-name span { min-width: 0; line-height: 1.15; } #together .friend-name :is(b, small) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #together .friend-name b { font-weight: 500; font-size: 1.1rem; } #together .friend-name small { font-size: .9rem; color: var(--dim); }
-#together .tile { flex: none; width: 2.7rem; margin: 0; padding: .5rem; color: var(--text); background: var(--panel-clear); border: .15rem solid var(--edge); } #together .tile.on, #together .tile:hover { color: var(--on); background: var(--highlight); border-color: var(--select-edge); }
-#together .friend-name small.live { color: var(--status); }
-#together .friend-more { padding: .3rem .4rem .4rem; background: var(--panel-clear); font-size: 1rem; }
-#who { max-height: 55%; flex-shrink: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--edge) var(--black); }
-#together h3 { display: flex; justify-content: space-between; align-items: center; margin: .5rem 0 .15rem; padding: .1rem .3rem .1rem .7rem; font-size: 1.05rem; font-weight: 500; color: var(--status); background: var(--black); }
-#together h3 button { margin: 0; padding: 0 .5rem; font-size: .95rem; color: var(--text); background: none; border: .13rem solid var(--edge); } #together h3 button:hover { color: var(--on); background: var(--highlight); }
-#log .info { color: var(--dim); font-size: 1rem; }
-#together [hidden] { display: none; }
-#log { flex: 1; min-height: 0; overflow-y: auto; padding: .5rem .7rem; background: var(--panel-clear); overflow-wrap: anywhere; }
-#log:empty { visibility: hidden; }
-#log p { margin-bottom: .5rem; } #log b { color: var(--status); font-weight: 500; } #log .mine b { color: var(--dim); }
-#say { display: flex; flex-wrap: wrap; gap: .4rem; } #say input { flex-basis: 100%; } #say button { flex: 1; margin: 0; }
-/* Profile pictures, with the first letter of the name behind them. */
-.face { position: relative; flex: none; display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; overflow: hidden; font-size: 1.4rem; font-weight: 700; line-height: 1; color: var(--text); background: var(--cell); border: .13rem solid var(--edge); }
-.face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--cell); }
-#together h2 span:not(.face) { flex: 1; } #together h2 { gap: .5rem; } #together h2:has(.me) { padding: .3rem; gap: .4rem; font-size: 1.05rem; white-space: nowrap; } #together h2 > span { min-width: 0; overflow: hidden; } #together h2 button { flex: none; }
-#together h2 .me { padding: 0; border: 0; } #together h2 .face { width: 2.2rem; height: 2.2rem; display: grid; } #together h2 .me:hover .face { border-color: var(--select-edge); }
-#log .face { width: 1.7rem; height: 1.7rem; margin-right: .3rem; font-size: 1rem; vertical-align: middle; border-width: .1rem; }
-#together.picking > :not(#who, #pics), #together.picking #who > :not(h2) { display: none; }
-#pics { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .5rem; outline: none; }
-#together #pics .tabs button { font-size: .95rem; white-space: nowrap; }
-#pics .cell { flex: none; margin: 0; } #pics .small { margin: .3rem 0 0; }
-#pics .faces { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, 1fr); align-content: start; gap: .4rem; }
-#pics .faces button { margin: 0; padding: .2rem; aspect-ratio: 1; background: var(--panel-clear); border-color: var(--edge); }
-#pics .faces img { display: block; width: 100%; height: 100%; object-fit: contain; }
-#pics .faces .used { border-color: var(--status); } #pics .faces button:hover, #pics .faces .on { background: var(--highlight); border-color: var(--select-edge); }
-#log, #pics .faces, #gifs .found { scrollbar-width: thin; scrollbar-color: var(--edge) var(--black); }
-#log .gif { display: block; max-width: 100%; max-height: 12rem; margin-top: .2rem; }
-#gifs { flex: 2 1 0; min-height: 0; display: flex; flex-direction: column; gap: .5rem; border-top: .1rem solid var(--edge); padding-top: .6rem; }
-#together .tabs { display: flex; gap: .4rem; } #together .tabs button { flex: 1; margin: 0; padding: .1rem .2rem; font-size: 1rem; } #together .tabs button:not(.on) { background: none; border-color: var(--edge); }
-#gifs form { display: flex; gap: .4rem; } #gifs form button { margin: 0; } #gifs .small { margin: 0; }
-#say input, #gifs input { flex-grow: 1; min-width: 0; padding: .25rem .5rem; font: inherit; color: var(--text); background: var(--black); border: .15rem solid var(--edge); }
-#gifs .found { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 5.5rem; gap: .4rem; }
-#gifs .found button { margin: 0; padding: .2rem; min-width: 0; display: grid; place-items: center; overflow: hidden; background: var(--black); border-color: var(--edge); }
-#gifs .found button:hover, #gifs .found button.on { background: var(--highlight); border-color: var(--select-edge); padding: .45rem; }
-#gifs .found img { max-width: 100%; max-height: 100%; }
-.who-line { color: var(--status); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; padding: 0 1rem; }
-
-/* ---- small overlays ---- */
-#entry { position: absolute; z-index: 5; right: 5rem; top: 3.4rem; padding: .2rem 1.2rem; font-size: 3rem; font-weight: 700; color: var(--status); background: var(--black); }
-#volume { position: absolute; z-index: 5; left: 50%; bottom: 4rem; transform: translateX(-50%); display: flex; gap: .8rem; align-items: center; padding: .5rem 1rem; user-select: none; touch-action: none; background: var(--panel-clear); border: .15rem solid var(--edge); }
-#volume .bars { display: flex; padding: .3rem 0; cursor: pointer; } /* the gaps count too, so every spot can be clicked */
-.dragging iframe { pointer-events: none; }
-#volume i { width: 1.25rem; height: 1.8rem; border-right: .35rem solid transparent; background: var(--unlit); background-clip: padding-box; } #volume i.lit { background-color: var(--status); }
-#volume b { width: 4.6rem; text-align: right; }
-#volume button { width: 2.6rem; height: 2.6rem; padding: .3rem; border: .15rem solid var(--edge); background: var(--cell); } #volume button:hover, #volume.picking { border-color: var(--select-edge); }
-.chatting[data-screen="tv"] #volume { left: calc((100% - var(--chat) + var(--x)) / 2); } /* under the picture, not over the chat */
-#toast { position: absolute; z-index: 5; left: 50%; bottom: 4rem; transform: translateX(-50%); max-width: 60rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: .6rem 1.4rem; background: var(--panel-clear); border: .15rem solid var(--edge); }
-/* Someone invites you: Accept and Decline, wherever you are. */
-#toast.ask:not([hidden]) { display: flex; align-items: center; gap: .7rem; padding: .45rem .7rem; border-color: var(--select-edge); } #toast.ask > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } #toast.ask .cell { position: relative; flex: none; height: 2.7rem; padding: 0 1.4rem 0 .8rem; }
-.chatting[data-screen="tv"] #toast.ask { left: calc((100% - var(--chat) + var(--x)) / 2); max-width: calc(100% - var(--chat)); }
-/* Settings, Look: every color is a button in the grid, and the sliders make one of your own. */
-#settings .colors { display: grid; grid-template-columns: repeat(11, 1fr); gap: .3rem; padding: 0 1rem; }
-#settings .colors button { height: 2.5rem; background: var(--swatch); border: .15rem solid var(--edge); }
-#settings .colors .used { border-color: var(--text); box-shadow: 0 0 0 .1rem var(--text); }
-#settings .colors .on, #settings .colors button:hover { border-color: var(--text); box-shadow: 0 0 0 .15rem var(--black), 0 0 0 .35rem var(--text); position: relative; z-index: 1; }
-#settings .panel p.pick { margin: .4rem 1rem; white-space: nowrap; }
-#settings .slide { display: flex; align-items: center; gap: .8rem; margin: .45rem 1rem 0; padding: .1rem .5rem; border: .15rem solid transparent; }
-#settings .slide.on { border-color: var(--text); background: var(--panel); }
-#settings .slide b { width: 8rem; font-weight: 500; }
-#settings .slide div { flex: 1; position: relative; height: 1.5rem; background: var(--swatch); border: .15rem solid var(--edge); cursor: pointer; }
-#settings .slide i { position: absolute; top: -.35rem; bottom: -.35rem; width: .8rem; margin-left: -.4rem; background: var(--text); border: .15rem solid var(--black); pointer-events: none; }
-#scanlines { position: absolute; z-index: 8; inset: calc(var(--y) * -1) calc(var(--x) * -1); pointer-events: none; background: repeating-linear-gradient(180deg, #0000 0 .13rem, #00000052 .13rem .2rem), radial-gradient(120% 120% at 50% 50%, #0000 62%, #0008); }
-#power { display: none; position: absolute; z-index: 9; inset: calc(var(--y) * -1) calc(var(--x) * -1); background: #000; }
-[data-screen="off"] #power { display: grid; place-content: center; gap: .6rem; }
-#power b { font-size: 2.2rem; font-weight: 500; } #power span { color: var(--dim); }
 
 :focus-visible { outline: .15rem solid #fff; outline-offset: .1rem; }

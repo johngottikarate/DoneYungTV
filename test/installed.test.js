@@ -32,7 +32,7 @@ async function setup(t, { answer, files }) {
   const url = `http://127.0.0.1:${hub.address().port}`;
   return { tv, url, asked, go: () => updateInstalled(tv, { from: url }), read: (file) => readFile(join(tv, file), 'utf8') };
 }
-const NEWER = { 'start.js': 'new', 'server.js': 'new', 'package.json': '{}', 'public/index.html': 'new', 'public/extra/more.js': 'new', 'stations/751 Here.json': '{}', 'test/a.test.js': 'x' };
+const NEWER = { 'start.js': 'new', 'server.js': 'new', 'package.json': '{}', 'public/index.html': 'new', 'public/extra/more.js': 'new', 'stations/751 Here.json': '{}', 'test/a.test.js': 'x', 'CHANGELOG.md': 'new', 'HANDOFF.md': 'x' };
 const AHEAD = { status: 'ahead', commits: [{ sha: OLD.replace('a', 'c'), commit: { message: 'First\n\nMore words' } }, { sha: NEW, commit: { message: 'Second' } }] };
 
 test('an installed TV that is on hears about an update', async (t) => {
@@ -53,6 +53,8 @@ test('an installed TV updates without git, and keeps what is yours', async (t) =
   assert.deepEqual(await readdir(join(tv, 'stations')), ['751 Here.json'], 'a channel we removed is gone');
   assert.equal(existsSync(join(tv, 'public/gone.js')), false);
   assert.equal(existsSync(join(tv, 'test')), false);
+  assert.equal(await read('CHANGELOG.md'), 'new', 'the mail');
+  assert.equal(existsSync(join(tv, 'HANDOFF.md')), false);
   assert.equal(await read('.cache/settings.json'), 'mine');
   assert.deepEqual(JSON.parse(await read('installed.json')), { commit: NEW, invite: INVITE });
   assert.deepEqual(await readdir(join(tv, '.cache')), ['settings.json']);

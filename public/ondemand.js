@@ -19,18 +19,22 @@ export function libraryOf(stations, isLive = () => false) {
     const { titles } = lists.get(id);
     const key = episode.show.trim().toLowerCase();
     if (!titles.has(key)) titles.set(key, { show: episode.show, station, episodes: [] });
-    if (titles.get(key).station === station) titles.get(key).episodes.push(episode);
+    const title = titles.get(key);
+    if (title.station === station) title.episodes.push(episode);
   };
-  for (const movies of [true, false]) for (const station of stations) {
-    if (isMovie(station) !== movies) continue;
-    for (const e of station.episodes) {
-      if (isLive(e)) continue;
-      if (movies) put('movies', 'All Movies', 'movies', station, e);
-      if (movies) put(`movies ${station.number}`, station.name, 'movies', station, e);
-      else put(genreOf(station), genreName(genreOf(station)), genreOf(station), station, e);
+  for (const movies of [true, false]) {
+    for (const station of stations.filter((s) => isMovie(s) === movies)) {
+      const genre = genreOf(station);
+      for (const episode of station.episodes) {
+        if (isLive(episode)) continue;
+        if (movies) put('movies', 'All Movies', 'movies', station, episode);
+        if (movies) put(`movies ${station.number}`, station.name, 'movies', station, episode);
+        else put(genre, genreName(genre), genre, station, episode);
+      }
     }
   }
-  return [...lists.values()].map((l) => ({ ...l, titles: [...l.titles.values()].sort((a, b) => sortName(a.show).localeCompare(sortName(b.show), 'en', { numeric: true })) }));
+  const byName = (a, b) => sortName(a.show).localeCompare(sortName(b.show), 'en', { numeric: true });
+  return [...lists.values()].map((list) => ({ ...list, titles: [...list.titles.values()].sort(byName) }));
 }
 
 /** Where a list of `count` starts, so that row `at` is on the screen. */
@@ -43,16 +47,22 @@ export function createOnDemand(el, { paint, esc, icons, lists, facts, about, pla
   let right = false; // which side the keys are on
   let id = null; //    the list that's open. Its place can change when channels come and go
 
-  const all = () => {
+  /** The lists as they are now, with our place in them put right. */
+  function all() {
     const found = lists();
     const i = found.findIndex((l) => l.id === id);
     list = i >= 0 ? i : Math.min(list, Math.max(0, found.length - 1));
     id = found[list]?.id ?? null;
     at = Math.max(0, Math.min(at, (found[list]?.titles.length ?? 1) - 1));
     return found;
-  };
+  }
   const titles = () => all()[list]?.titles ?? [];
-  function choose(i) { const found = all(); list = (i + found.length) % found.length; id = found[list]?.id; at = 0; }
+  function choose(i) {
+    const found = all();
+    list = (i + found.length) % found.length;
+    id = found[list]?.id;
+    at = 0;
+  }
 
   function draw() {
     const found = all();
@@ -61,14 +71,16 @@ export function createOnDemand(el, { paint, esc, icons, lists, facts, about, pla
     const title = open?.titles[at];
     const left = topOf(list, found.length);
     const top = topOf(at, open?.titles.length ?? 0);
+    const hint = right ? 'Enter: watch from the beginning. Left: back to the genres' : 'Right: pick something to watch';
     paint(el, `
       <div class="status">${title ? logo(title.station) : ''}
         <span class="list">On Demand</span><span class="date">${date()}</span><span class="clock">${clock()}</span>
-        <span class="station">${open ? esc(open.name) : ''}</span><span class="slot">${open ? `${at + 1} of ${open.titles.length}` : ''}</span></div>
+        <span class="station">${open ? esc(open.name) : ''}</span>
+        <span class="slot">${open ? `${at + 1} of ${open.titles.length}` : ''}</span></div>
       <div class="about"><p>${title ? esc(about(title)) : 'Nothing to pick from yet. Shows and movies turn up here once they are on a channel.'}</p>${title ? credit(title) : ''}</div>
       <div class="lists" role="menu" aria-label="Genres">${found.slice(left, left + ROWS).map((l, i) => `<button type="button" tabindex="-1" class="cell ${left + i === list ? (right ? 'here' : 'on') : ''}" data-list="${left + i}">${icons[l.icon] ?? icons.variety}<span style="${fit(l.name, 11)}">${esc(l.name)}</span><em>${l.titles.length}</em></button>`).join('')}</div>
       <div class="titles" role="menu" aria-label="Titles">${(open?.titles ?? []).slice(top, top + ROWS).map((t, i) => `<button type="button" tabindex="-1" class="cell ${right && top + i === at ? 'on' : ''}" data-title="${top + i}"><span style="${fit(t.show)}">${esc(t.show)}</span><em>${esc(facts(t))}</em></button>`).join('')}</div>
-      <div class="mode"><span>${right ? 'Enter: watch from the beginning. Left: back to the genres' : 'Right: pick something to watch'}</span></div>
+      <div class="mode"><span>${hint}</span></div>
       <div class="icons">${row()}</div>`);
   }
   function press(key) {
@@ -78,7 +90,10 @@ export function createOnDemand(el, { paint, esc, icons, lists, facts, about, pla
     else if (key === 'exit' || (key === 'left' && !right)) return back();
     else if (key === 'left') right = false;
     else if (!right && (key === 'right' || key === 'select')) right = titles().length > 0;
-    else if (key === 'select' || key === 'info') { const t = titles()[at]; return t && play(t, key === 'info'); }
+    else if (key === 'select' || key === 'info') {
+      const title = titles()[at];
+      return title && play(title, key === 'info');
+    }
     draw();
   }
 
@@ -90,13 +105,27 @@ export function createOnDemand(el, { paint, esc, icons, lists, facts, about, pla
     picked: () => (right ? titles()[at] : undefined),
     click(target) {
       const of = (name) => target.closest(`[data-${name}]`)?.getAttribute(`data-${name}`);
-      if (of('list')) { right = false; choose(Number(of('list'))); return draw(); }
-      if (of('title')) { right = true; at = Number(of('title')); draw(); return play(titles()[at]); }
+      if (of('list')) {
+        right = false;
+        choose(Number(of('list')));
+        draw();
+      } else if (of('title')) {
+        right = true;
+        at = Number(of('title'));
+        draw();
+        play(titles()[at]);
+      }
     },
     /** Scrolling moves the side the mouse is on. */
     wheel(target, step) {
-      if (target.closest('.titles') && titles().length) { right = true; press(step > 0 ? 'down' : 'up'); }
-      else if (target.closest('.lists')) { right = false; choose(Math.max(0, Math.min(list + step, all().length - 1))); draw(); }
+      if (target.closest('.titles') && titles().length) {
+        right = true;
+        press(step > 0 ? 'down' : 'up');
+      } else if (target.closest('.lists')) {
+        right = false;
+        choose(Math.max(0, Math.min(list + step, all().length - 1)));
+        draw();
+      }
     },
   };
 }

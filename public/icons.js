@@ -1,5 +1,6 @@
 // Small silver pictograms in the spirit of the old guide's icon row. 24x24.
-const svg = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
+const LINES = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';
+const svg = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true" ${LINES}>${body}</svg>`;
 const solid = 'fill="currentColor" stroke="none"';
 
 export const icons = {
@@ -31,6 +32,8 @@ export const icons = {
   watch: svg(`<path d="M7 4.5v15l12-7.5z" ${solid}/>`),
   stop: svg(`<rect x="6" y="6" width="12" height="12" ${solid}/>`),
   ondemand: svg(`<rect x="2.5" y="7" width="19" height="13" rx="1.5"/><path d="M5 4h14"/><path d="M10 10.2v6.6l5.4-3.3z" ${solid}/>`),
+  mail: svg('<rect x="3" y="5.5" width="18" height="13.5" rx="1.5"/><path d="M3.6 6.6L12 13.4l8.4-6.8"/>'),
+  mailRead: svg('<path d="M3 10.2V19a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 19v-8.8L12 3.6z"/><path d="M3.4 10.8L12 16.4l8.6-5.6"/>'),
   settings: svg('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h7M15 18h5"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="13" cy="18" r="2"/>'),
   fullscreen: svg('<path d="M3 9V4h6M15 4h6v5M21 15v5h-6M9 20H3v-5"/>'),
 };

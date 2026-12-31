@@ -1,11 +1,14 @@
 // Watching together: who else is on, what they watch, and a chat.
 //
 // The TVs find each other through small files in our shared folder (lib/together.js), which can take
-// a minute. Between friends lib/meet.js does the same in a second. Those files carry a WebRTC offer and answer, and with that the two browsers connect
-// directly. From then on everything goes straight from one PC to the other. If a home network
-// doesn't allow that, messages keep going through the shared folder: slower, but they arrive.
+// a minute. Between friends lib/meet.js does the same in a second. Those files carry a WebRTC offer and
+// answer, and with that the two browsers connect directly. From then on everything goes straight from
+// one PC to the other. If a home network doesn't allow that, messages keep going through the shared
+// folder: slower, but they arrive.
 
+import { cleanState, text } from './friend-state.js';
 import { MAX_PHOTO, isPhoto, readPicture } from './pictures.js';
+import { post } from './post.js';
 import { MAX_PROFILE } from './profiles.js';
 
 const HELPERS = [{ urls: 'stun:stun.l.google.com:19302' }]; // only tells a PC its own internet address
@@ -14,27 +17,6 @@ const GIVE_UP = 4 * 60e3; // the shared folder is slow, so give an offer time to
 const LINGER = 90e3; //      a dropped connection may be a hiccup, so don't call them gone right away
 const KEEP = 10 * 60e3; //   how long a message waits in the shared folder
 export const MAX_TEXT = 300;
-
-const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
-/** Only what we expect, in the sizes we expect. This comes from another PC. */
-function cleanState(s, me) {
-  const w = s?.watching;
-  const forMe = (o) => (o && typeof o === 'object' && Object.hasOwn(o, me) && Number.isFinite(o[me]?.at) ? o[me] : null);
-  const [ask, answer] = [forMe(s?.asks), forMe(s?.answers)];
-  return {
-    name: text(s?.name, 20) || 'Someone',
-    picture: readPicture(s?.picture),
-    added: s?.friends && Object.hasOwn(s.friends, me) && Number.isFinite(s.friends[me]) && s.friends[me] > 0 ? s.friends[me] : null, // when they added us as a friend
-    live: text(s?.live, 40) || null, // the stream they are sending (golive.js)
-    chat: text(s?.chat, 60) || null, // these three are for chat.js
-    ask: ask && ['invite', 'join'].includes(ask.what) ? { what: ask.what, at: ask.at } : null,
-    answer: answer && { at: answer.at, yes: answer.yes === true },
-    following: text(s?.following, 40) || null,
-    watching: w && Number.isFinite(w.channel) && Number.isFinite(w.start)
-      ? { channel: w.channel, start: w.start, live: Boolean(w.live), episode: text(w.episode, 80), station: text(w.station, 60), show: text(w.show, 100), title: text(w.title, 100) }
-      : null,
-  };
-}
 
 /**
  * `state()` gives { name, following, watching } for this TV, or null while it isn't taking part.
@@ -49,7 +31,11 @@ function cleanState(s, me) {
  * `named(name)` is called when it was changed in another window on this PC.
  * `heardBeat(id, beat)` gets what a friend's sync.js says, unchecked.
  */
-export function createTogether({ state, friends, chat, changed, message, rename = () => {}, named = () => {}, profile = () => null, heardProfile = () => {}, heardLive = () => {}, heardBeat = () => {} }) {
+export function createTogether({
+  state, friends, chat, changed, message,
+  rename = () => {}, named = () => {}, profile = () => null,
+  heardProfile = () => {}, heardLive = () => {}, heardBeat = () => {},
+}) {
   const page = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`; // this visit to the page
   let me = null; //          this PC's id
   let status = 'off'; //     off, busy (another window has it), no-folder, or on
@@ -70,10 +56,14 @@ export function createTogether({ state, friends, chat, changed, message, rename 
     const file = files.get(id);
     const last = heard.get(id);
     // The shared folder lags behind, so what they told us directly counts until a newer file arrives.
-    const newest = !last || (!direct && file?.at > last.at) ? file : direct || Date.now() - last.here < LINGER ? last.state : null;
+    let newest = null;
+    if (!last || (!direct && file?.at > last.at)) newest = file;
+    else if (direct || Date.now() - last.here < LINGER) newest = last.state;
     if (!newest) return null;
     const p = { id, direct, at: (newest === file ? file : last).at, ...cleanState(newest, me) };
-    return friends.is(id) ? p : { ...p, picture: isPhoto(p.picture) ? '' : p.picture, chat: null, ask: null, answer: null, following: null, watching: null, live: null };
+    if (friends.is(id)) return p;
+    const picture = isPhoto(p.picture) ? '' : p.picture;
+    return { ...p, picture, chat: null, ask: null, answer: null, following: null, watching: null, live: null };
   }).filter(Boolean);
   const others = () => everyone().filter((p) => friends.is(p.id));
   let profiles = []; // of everyone else with a username, whether their TV is on or not
@@ -83,7 +73,8 @@ export function createTogether({ state, friends, chat, changed, message, rename 
       const id = text(raw?.id, 40);
       if (!id || !Number.isFinite(raw.at)) continue;
       const added = Number.isFinite(raw.added) && raw.added > 0 ? raw.added : null;
-      const p = { name: text(raw.name, 20) || 'Someone', added, at: raw.at, ...(raw.photo ? {} : { picture: readPicture(raw.picture) }) };
+      const p = { name: text(raw.name, 20) || 'Someone', added, at: raw.at };
+      if (!raw.photo) p.picture = readPicture(raw.picture);
       const live = all.get(id);
       if (!live) all.set(id, { id, on: false, direct: false, following: null, watching: null, ...p });
       else if (!live.direct && p.at > live.at) all.set(id, { ...live, ...p });
@@ -91,26 +82,48 @@ export function createTogether({ state, friends, chat, changed, message, rename 
     return [...all.values()];
   }
   function check() {
-    const text = JSON.stringify([status, people()]);
-    if (text !== told) { told = text; changed(); }
-    for (const link of [...links.values()]) if (!friends.is(link.id)) drop(link); // one of us ended it
+    const news = JSON.stringify([status, people()]);
+    if (news !== told) {
+      told = news;
+      changed();
+    }
+    for (const link of [...links.values()]) {
+      if (!friends.is(link.id)) drop(link); // one of us ended it
+    }
   }
 
   // ---- the direct connection ----
 
-  const send = (link, data) => { try { link.dc.send(JSON.stringify(data)); return true; } catch { return false; } };
+  function send(link, data) {
+    try {
+      link.dc.send(JSON.stringify(data));
+      return true;
+    } catch { return false; }
+  }
+  /** To every friend we're connected to directly. */
+  function sendAll(data) {
+    for (const link of links.values()) if (link.open) send(link, data);
+  }
   function receive(from, note) {
     const id = text(note?.id, 60);
     if (!friends.is(from) || (Array.isArray(note?.to) && !note.to.includes(me))) return;
     if (!id || got.has(id) || !text(note.text, MAX_TEXT).trim()) return;
     if (note.chat && note.chat !== chat().id) return; // from a chat we left, or aren't in yet
     got.add(id);
-    message({ from, name: others().find((p) => p.id === from)?.name ?? 'Someone', text: text(note.text, MAX_TEXT), at: Number.isFinite(note.at) ? note.at : 0 });
+    message({
+      from,
+      name: others().find((p) => p.id === from)?.name ?? 'Someone',
+      text: text(note.text, MAX_TEXT),
+      at: Number.isFinite(note.at) ? note.at : 0,
+    });
   }
   function drop(link) {
     if (links.get(link.id) === link) links.delete(link.id);
     if (link.open && heard.get(link.id)) heard.get(link.id).here = Date.now();
-    if (link.open && heard.get(link.id)?.state) { calls.delete(link.id); setTimeout(() => hello(link.id), 1000); } // not on purpose, so find them again
+    if (link.open && heard.get(link.id)?.state) { // not on purpose, so find them again
+      calls.delete(link.id);
+      setTimeout(() => hello(link.id), 1000);
+    }
     link.open = false;
     setTimeout(() => link.pc.close(), 300); // lets a goodbye get through
     check();
@@ -119,7 +132,10 @@ export function createTogether({ state, friends, chat, changed, message, rename 
     const old = links.get(peer.id);
     if (old) drop(old);
     const pc = new RTCPeerConnection({ iceServers: HELPERS });
-    const link = { id: peer.id, page: peer.page, n, pc, dc: null, open: false, opened: 0, local: null, remote: null, since: Date.now() };
+    const link = {
+      id: peer.id, page: peer.page, n, pc, dc: null,
+      open: false, opened: 0, local: null, remote: null, since: Date.now(),
+    };
     links.set(peer.id, link);
     pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' && link.open) drop(link); };
     return link;
@@ -141,7 +157,10 @@ export function createTogether({ state, friends, chat, changed, message, rename 
       if (typeof e.data !== 'string' || e.data.length > Math.max(MAX_PHOTO, MAX_PROFILE) + 5000) return;
       let data;
       try { data = JSON.parse(e.data); } catch { return; }
-      if (data && 'state' in data && Number.isFinite(data.at)) { heard.set(link.id, { at: data.at, here: Date.now(), state: data.state }); check(); }
+      if (data && 'state' in data && Number.isFinite(data.at)) {
+        heard.set(link.id, { at: data.at, here: Date.now(), state: data.state });
+        check();
+      }
       if (data?.note) receive(link.id, data.note);
       if (data?.profile && friends.is(link.id)) heardProfile(link.id, data.profile);
       if (data?.live && friends.is(link.id)) heardLive(link.id, data.live);
@@ -180,16 +199,21 @@ export function createTogether({ state, friends, chat, changed, message, rename 
   }
   async function connect(peer) {
     let link = links.get(peer.id);
-    if (!friends.is(peer.id) || link?.open || !peer.page || peer.at <= heard.get(peer.id)?.at || typeof RTCPeerConnection === 'undefined') return;
-    if (link && link.page !== peer.page) { drop(link); link = null; } // they opened the TV again
+    if (!friends.is(peer.id) || link?.open || !peer.page || peer.at <= heard.get(peer.id)?.at) return;
+    if (typeof RTCPeerConnection === 'undefined') return;
+    if (link && link.page !== peer.page) { // they opened the TV again
+      drop(link);
+      link = null;
+    }
     const theirs = peer.links?.[page];
     if (me < peer.id) { // one of the two makes the offer: the one whose id comes first
       if (!link || Date.now() - link.since > GIVE_UP) {
         link = newLink(peer, Date.now());
         wire(link, link.pc.createDataChannel('tv'));
         await describe(link, await link.pc.createOffer());
-      } else if (theirs?.type === 'answer' && theirs.n === link.n && !link.remote) await accept(link, theirs);
-      else if (link.remote) knock(link);
+      } else if (theirs?.type === 'answer' && theirs.n === link.n && !link.remote) {
+        await accept(link, theirs);
+      } else if (link.remote) knock(link);
     } else if (theirs?.type === 'offer' && theirs.n > (answered.get(peer.id) ?? 0)) {
       answered.set(peer.id, theirs.n);
       link = newLink(peer, theirs.n);
@@ -198,15 +222,21 @@ export function createTogether({ state, friends, chat, changed, message, rename 
       await describe(link, await link.pc.createAnswer());
     } else if (link?.remote) knock(link);
   }
+  /** It didn't work out, so the next try starts from nothing. */
+  function giveUp(id) {
+    const link = links.get(id);
+    if (link && !link.open) drop(link);
+  }
 
   // ---- finding each other quickly (lib/meet.js) ----
 
-  const quick = (id, more = {}) => fetch('/api/meet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ page, to: id, data: { page, at: Date.now(), ...more } }) }).catch(() => {});
+  const quick = (id, more = {}) => post('/api/meet', { page, to: id, data: { page, at: Date.now(), ...more } }).catch(() => {});
   /** Our half of the connection, for this visit of theirs. */
   function introduce(link) {
     const { type, sdp } = link.pc.localDescription ?? {};
     if (!sdp || link.open) return;
-    const useful = sdp.split(/(?<=\n)/).filter((line) => !/^a=candidate:.* tcptype /.test(line)).join(''); // messages there are short
+    const lines = sdp.split(/(?<=\n)/);
+    const useful = lines.filter((line) => !/^a=candidate:.* tcptype /.test(line)).join(''); // messages there are short
     quick(link.id, { for: link.page, link: { type, sdp: useful, n: link.n } });
   }
   /** "I'm here." Whoever makes the offer then does. Less and less often, for a friend who doesn't answer. */
@@ -217,32 +247,47 @@ export function createTogether({ state, friends, chat, changed, message, rename 
     calls.set(id, { at: Date.now(), gap: last ? Math.min(last.gap * 2, 15 * 60e3) : 20e3 });
     quick(id, { ask: true });
   }
+  /** Their half of the connection, if it's one for this visit of ours. */
+  function usableLink({ for: forPage, link }) {
+    if (forPage !== page || !link || !['offer', 'answer'].includes(link.type)) return null;
+    if (typeof link.sdp !== 'string' || link.sdp.length >= 20000 || !Number.isFinite(link.n)) return null;
+    return { type: link.type, sdp: link.sdp, n: link.n };
+  }
   /** A quick message from a friend's TV. It comes from another PC, so nothing in it is taken for granted. */
   async function meet({ from, data } = {}) {
     if (!from) return void poll(); // we can be reached from now on
     if (status !== 'on' || !state() || !friends.is(from)) return;
-    const { at, ask, link: l } = data ?? {};
+    const { at, ask } = data ?? {};
     const theirPage = text(data?.page, 60);
     if (!theirPage || !Number.isFinite(at) || at <= met.get(from)?.at) return;
     met.set(from, { page: theirPage, at });
     let link = links.get(from);
-    if (link?.open && (link.page !== theirPage || (ask && Date.now() - link.opened > 10e3))) { heard.delete(from); drop(link); link = null; } // they lost us
+    if (link?.open && (link.page !== theirPage || (ask && Date.now() - link.opened > 10e3))) { // they lost us
+      heard.delete(from);
+      drop(link);
+      link = null;
+    }
     if (link?.open) return;
-    const usable = data.for === page && l && ['offer', 'answer'].includes(l.type) && typeof l.sdp === 'string' && l.sdp.length < 20000 && Number.isFinite(l.n) ? { type: l.type, sdp: l.sdp, n: l.n } : null;
-    const again = link?.page === theirPage && link.pc.localDescription && (usable ? usable.type === 'offer' && usable.n === link.n : me < from && !link.remote);
-    if (again) return introduce(link); // they missed it
+    const usable = usableLink(data);
+    if (link?.page === theirPage && link.pc.localDescription) {
+      const missed = usable ? usable.type === 'offer' && usable.n === link.n : me < from && !link.remote;
+      if (missed) return introduce(link);
+    }
     if (!usable && ask === true && me > from) quick(from); // they make the offer, and now know we're here
-    await connect({ id: from, page: theirPage, at, links: usable ? { [page]: usable } : {} }).catch(() => { const l2 = links.get(from); if (l2 && !l2.open) drop(l2); });
+    await connect({ id: from, page: theirPage, at, links: usable ? { [page]: usable } : {} }).catch(() => giveUp(from));
   }
 
   // ---- the shared folder ----
 
-  const post = (body) => fetch('/api/together', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
   function stop() {
     if (status === 'off') return;
     status = 'off';
-    navigator.sendBeacon('/api/together', new Blob([JSON.stringify({ page, state: null })], { type: 'application/json' }));
-    for (const link of [...links.values()]) { if (link.open) send(link, { state: null, at: Date.now() }); drop(link); }
+    const goodbye = new Blob([JSON.stringify({ page, state: null })], { type: 'application/json' });
+    navigator.sendBeacon('/api/together', goodbye);
+    for (const link of [...links.values()]) {
+      if (link.open) send(link, { state: null, at: Date.now() });
+      drop(link);
+    }
     files.clear();
     heard.clear();
     profiles = [];
@@ -256,30 +301,40 @@ export function createTogether({ state, friends, chat, changed, message, rename 
     polling = true;
     try {
       while (waiting.length && Date.now() - waiting[0].at > KEEP) waiting.shift();
-      const offers = Object.fromEntries([...links.values()].filter((l) => l.local).map((l) => [l.page, l.local]));
-      const answer = await post({ page, state: { ...mine, profile: profile(), page, links: offers, notes: waiting } });
-      if (!state()) return;
-      status = answer.status;
-      me = answer.id ?? me;
-      if (Array.isArray(answer.people)) profiles = answer.people;
-      if (state()?.name === mine.name) { // not if it was changed while we asked
-        if (answer.rename) rename(answer.rename);
-        else if (answer.name && answer.name !== mine.name) named(answer.name);
-      }
-      files.clear();
-      for (const peer of answer.peers ?? []) {
-        files.set(peer.id, peer);
-        if (peer.profile && friends.is(peer.id)) heardProfile(peer.id, peer.profile);
-        const seen = met.get(peer.id);
-        if (seen && seen.page !== peer.page && peer.at < seen.at) continue; // from before they opened the TV again
-        connect(peer).catch(() => { const link = links.get(peer.id); if (link && !link.open) drop(link); });
-      }
-      check();
-      if (answer.meet && answer.meet !== reachable) { reachable = answer.meet; calls.clear(); for (const id of friends.ids()) hello(id); }
-      if (!answer.meet) reachable = 0;
-      for (const id of files.keys()) hello(id); // they're on, but not connected
-      for (const peer of files.values()) if (Array.isArray(peer.notes)) for (const note of peer.notes.slice(-30)) receive(peer.id, note);
+      const offers = Object.fromEntries([...links.values()].filter((link) => link.local).map((link) => [link.page, link.local]));
+      const news = { ...mine, profile: profile(), page, links: offers, notes: waiting };
+      const answer = await post('/api/together', { page, state: news }).then((res) => res.json());
+      if (state()) hearFolder(answer, mine);
     } catch { /* our own server is restarting: try again in a moment */ } finally { polling = false; }
+  }
+  /** What the folder says about us and the others. `mine` is our state from when we asked. */
+  function hearFolder(answer, mine) {
+    status = answer.status;
+    me = answer.id ?? me;
+    if (Array.isArray(answer.people)) profiles = answer.people;
+    if (state()?.name === mine.name) { // not if it was changed while we asked
+      if (answer.rename) rename(answer.rename);
+      else if (answer.name && answer.name !== mine.name) named(answer.name);
+    }
+    files.clear();
+    for (const peer of answer.peers ?? []) {
+      files.set(peer.id, peer);
+      if (peer.profile && friends.is(peer.id)) heardProfile(peer.id, peer.profile);
+      const seen = met.get(peer.id);
+      if (seen && seen.page !== peer.page && peer.at < seen.at) continue; // from before they opened the TV again
+      connect(peer).catch(() => giveUp(peer.id));
+    }
+    check();
+    if (answer.meet && answer.meet !== reachable) {
+      reachable = answer.meet;
+      calls.clear();
+      for (const id of friends.ids()) hello(id);
+    }
+    if (!answer.meet) reachable = 0;
+    for (const id of files.keys()) hello(id); // they're on, but not connected
+    for (const peer of files.values()) {
+      if (Array.isArray(peer.notes)) for (const note of peer.notes.slice(-30)) receive(peer.id, note);
+    }
   }
 
   setInterval(poll, POLL);
@@ -295,22 +350,33 @@ export function createTogether({ state, friends, chat, changed, message, rename 
     /** Call when this TV's state changed. */
     tell() {
       const mine = state();
-      if (mine) for (const link of links.values()) if (link.open) send(link, { state: mine, at: Date.now() });
+      if (mine) sendAll({ state: mine, at: Date.now() });
       check();
       poll();
     },
-    tellLive: (id, data) => { const link = links.get(id); return Boolean(link?.open) && friends.is(id) && send(link, { live: data }); },
+    tellLive(id, data) {
+      const link = links.get(id);
+      return Boolean(link?.open) && friends.is(id) && send(link, { live: data });
+    },
     /** Call when this TV's profile changed. */
     tellProfile() {
-      if (state()) for (const link of links.values()) if (link.open) send(link, { profile: profile() });
+      if (state()) sendAll({ profile: profile() });
       poll();
     },
     /** For sync.js: straight to one friend, or not at all. Late would be useless. */
-    beat(id, beat) { const link = links.get(id); if (link?.open) send(link, { beat }); },
+    beat(id, beat) {
+      const link = links.get(id);
+      if (link?.open) send(link, { beat });
+    },
     say(words) {
-      const note = { id: `${page}-${Math.random().toString(36).slice(2)}`, at: Date.now(), text: words.slice(0, MAX_TEXT), chat: chat().id, to: chat().ids };
-      const missed = others().filter((p) => note.to.includes(p.id)).filter((p) => !(p.direct && send(links.get(p.id), { note })));
-      if (missed.length) { waiting.push(note); if (waiting.length > 30) waiting.shift(); poll(); }
+      const id = `${page}-${Math.random().toString(36).slice(2)}`;
+      const note = { id, at: Date.now(), text: words.slice(0, MAX_TEXT), chat: chat().id, to: chat().ids };
+      const readers = others().filter((p) => note.to.includes(p.id));
+      const missed = readers.filter((p) => !(p.direct && send(links.get(p.id), { note })));
+      if (!missed.length) return;
+      waiting.push(note);
+      if (waiting.length > 30) waiting.shift();
+      poll();
     },
   };
 }

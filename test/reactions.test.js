@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { REACTIONS, readReaction } from '../public/reactions.js';
-import { playSound, setSounds, SOUND_SETTING, soundsOn } from '../public/sounds.js';
+import { playSound, setSounds, soundsOn } from '../public/sounds.js';
 
 test('a reaction is read back from a chat message, and ordinary messages are left alone', () => {
   for (const r of REACTIONS) assert.equal(readReaction(`:${r.id}:`), r);
@@ -26,7 +26,7 @@ test('sounds follow the volume, and stay quiet when muted, switched off or alrea
     assert.equal(playSound('no such sound'), false);
     setSounds(false);
     assert.equal(playSound('message'), false);
-    assert.equal(SOUND_SETTING[1](), 'Off');
+    assert.equal(soundsOn(), false);
     assert.equal(played.length, 0);
 
     setSounds(true);

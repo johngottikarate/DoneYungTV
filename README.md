@@ -57,9 +57,11 @@ Each line on the startup screen is a real check. Press any key to skip ahead to 
 
 ### Looks
 
-Press T for Settings and open **Look**. **Original** is the satellite TV look, and what you get until you pick something else. **Frutiger Aero** is bright, round and glossy. **Chrome** is polished grey metal. It only changes your own TV.
+Press T for Settings and open **Look**. **Original** is the satellite TV look, and what you get until you pick something else. Click the logo at the top right of a menu and it bounces around a black screen, like on an old DVD player. Any key or click brings you back. **Frutiger Aero** is bright, round and glossy. It only changes your own TV.
 
-You can give each look your own colors. Go to **Background** or **Highlight** and click a color, or press Enter and use the arrow keys: you see it on the whole TV right away. Enter keeps it and Esc undoes it. The three sliders make a color of your own, **Surprise me** picks two at random, and **Normal colors** puts the look back.
+With Frutiger Aero on, there's a **Wallpaper** row with five wallpapers: real pictures from 2007 by the studio Asadal ([credits](public/wallpapers/CREDITS.md)). On any of them, or on the normal background with the bubbles, click the logo at the top right of a menu and bubbles float around: drag them, throw them, or click them to pop them. Click the logo again to stop.
+
+You can give each look your own colors. Go to **Background** or **Highlight** and click a color, or press Enter and use the arrow keys: you see it on the whole TV right away. Enter keeps it and Esc undoes it. The three sliders make a color of your own, **Surprise me** picks two at random, and **Normal colors** puts the look back. Original has one more **Background**: **Chrome**, polished grey metal.
 
 ### Settings, and fitting your screen
 
@@ -95,6 +97,8 @@ This is about your PC's connection. A YouTube stream being offline is separate: 
 `npm start` and the shortcut get the newest version from GitHub at startup, show what changed, and restart into it. It only does this on the `main` branch, and it never overwrites your own changes: if they clash, it says so and starts the version you have. It doesn't update in offline mode. To skip it, run `node server.js` instead.
 
 While the TV is on, it looks every 3 minutes. When there's something new, it says so, and D restarts the TV into it. The window stays open.
+
+What's new in each version is in [CHANGELOG.md](CHANGELOG.md). Yours is in Settings, at **Check again**.
 
 ## Shared cloud
 
@@ -268,6 +272,7 @@ Click the picture to see what's on, with its description and the icons for the g
 | E | All episodes on this station | All episodes on that station |
 | C | Open the guide with the genres | Genres |
 | B | Open On Demand | Open On Demand |
+| X | Open your mail | Open your mail |
 | Esc | Hide the banner | Back to TV |
 
 Anywhere: P previous channel, M mute, + and - volume (or click the speaker in the banner, then click or drag the bar, or use the arrow keys), F full screen, V picture format, Z screen size, W watch together, K stay in sync, L go live, J invite, accept or watch along, N decline, A friends, U your profile, Y rate and review, H favorite, D get an update that's ready, R reactions, S old TV look, T settings, O power off.

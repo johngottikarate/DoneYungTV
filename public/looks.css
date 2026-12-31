@@ -4,7 +4,7 @@
  * of its own here either, so a look always changes every screen at once.
  */
 
-/* ---- Frutiger Aero: sky, water, grass, glass and bubbles, like 2007 ---- */
+/* Frutiger Aero: sky, water, grass, glass and bubbles, like 2007. */
 :root[data-look="aero"] {
   --bg: #1787d4;
   --panel: #0b5a9c;
@@ -33,8 +33,7 @@
   --shade: 0 .1rem .25rem #003a66cc; /* under all text, so it reads on the bright background */
   --glow: 0 0 1rem #d8ff8ab3;
   --lift: 0 .25rem .8rem #00356466, inset 0 0 .5rem #ffffff40;
-  --swirl:
-    /* bubbles: a rim that is lighter at the edge, with a spot of light in it */
+  --bubbles: /* a rim that is lighter at the edge, with a spot of light in it. In bubble mode they come loose (bubbles.js) */
     radial-gradient(circle at 5.1rem 30.6rem, #ffffffd9 0 .25rem, #ffffff00 .75rem),
     radial-gradient(circle at 6rem 32rem, #ffffff0d 0 1.9rem, #ffffff73 2.45rem, #ffffff00 2.6rem),
     radial-gradient(circle at calc(100% - 3.4rem) 14.4rem, #ffffffd9 0 .3rem, #ffffff00 .9rem),
@@ -42,7 +41,9 @@
     radial-gradient(circle at calc(100% - 7.5rem) calc(100% - 3.6rem), #ffffffd9 0 .2rem, #ffffff00 .6rem),
     radial-gradient(circle at calc(100% - 6.9rem) calc(100% - 2.8rem), #ffffff0d 0 1.2rem, #ffffff80 1.65rem, #ffffff00 1.8rem),
     radial-gradient(circle at 30% 1.6rem, #ffffff0d 0 .8rem, #ffffff66 1.1rem, #ffffff00 1.2rem),
-    radial-gradient(circle at 35% 2.7rem, #ffffff0d 0 .45rem, #ffffff66 .65rem, #ffffff00 .75rem),
+    radial-gradient(circle at 35% 2.7rem, #ffffff0d 0 .45rem, #ffffff66 .65rem, #ffffff00 .75rem);
+  --swirl:
+    var(--bubbles),
     /* a band of light through the sky, and hills of grass */
     radial-gradient(90% 26% at 70% 12%, #c9f4ff80, #ffffff00 72%),
     radial-gradient(120% 60% at -20% 70%, #ffffff00 58%, #ffffff33 61%, #ffffff00 70%),
@@ -51,45 +52,137 @@
     linear-gradient(180deg, #0c62b4, #1c93df 45%, #55c4ee 82%, #a8ecf5);
 }
 
+/* Bubble mode: the ones in the background are the ones that float around now. */
+:root[data-look="aero"][data-bubbles] { --bubbles: linear-gradient(transparent, transparent); }
+
+/* Wallpapers: real pictures from 2007. Who made them is in wallpapers/CREDITS.md. */
+:root[data-look="aero"][data-wallpaper="meadow"] { --swirl: url(wallpapers/meadow.jpg) center / cover; }
+:root[data-look="aero"][data-wallpaper="plane"] { --swirl: url(wallpapers/plane.jpg) center / cover; }
+:root[data-look="aero"][data-wallpaper="river"] { --swirl: url(wallpapers/river.jpg) center / cover; }
+:root[data-look="aero"][data-wallpaper="sunflower"] { --swirl: url(wallpapers/sunflower.jpg) center / cover; }
+:root[data-look="aero"][data-wallpaper="water"] { --swirl: url(wallpapers/water.jpg) center / cover; }
+
+/* The logo is the button for bubble mode, in this look. It stays lit while that's on. */
+[data-look="aero"][data-bubbles] #logo { filter: drop-shadow(0 0 .4rem var(--status)); }
+
 [data-look="aero"] #tv { text-shadow: var(--shade); }
+
+/* A picture can be bright right behind a word. */
+[data-look="aero"][data-wallpaper] #tv {
+  text-shadow: 0 .1rem .2rem var(--black), 0 0 .5rem var(--black), 0 0 .8rem var(--black);
+}
+
+[data-look="aero"][data-wallpaper] #tv .mode:not(:empty) {
+  width: fit-content;
+  margin: 0 auto;
+  padding: 0 1.2rem;
+  color: var(--text);
+  background: var(--panel-clear);
+  border-radius: 1rem;
+}
+
+[data-look="aero"][data-wallpaper] #guide .times { isolation: isolate; }
+
+[data-look="aero"][data-wallpaper] #guide .times::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--panel-clear);
+  border-radius: .7rem;
+}
+
 [data-look="aero"] #logo text { stroke-width: 4px; }
 
 /* Rounder, and glass instead of flat boxes. In the guide a program that goes on past the edge has a
    round end there, where the original has a point. */
 [data-look="aero"] .cell { clip-path: none; border-radius: .7rem; }
 [data-look="aero"] .cell::before { border-radius: inherit; }
-[data-look="aero"] .cell.from-before { border-top-left-radius: 1.8rem; border-bottom-left-radius: 1.8rem; }
-[data-look="aero"] .cell.goes-on { border-top-right-radius: 1.8rem; border-bottom-right-radius: 1.8rem; }
+
+[data-look="aero"] .cell.from-before {
+  border-top-left-radius: 1.8rem;
+  border-bottom-left-radius: 1.8rem;
+}
+
+[data-look="aero"] .cell.goes-on {
+  border-top-right-radius: 1.8rem;
+  border-bottom-right-radius: 1.8rem;
+}
+
 [data-look="aero"] .cell.on { box-shadow: var(--glow); }
 [data-look="aero"] .cell .part { margin: 0 .6rem; border-radius: .2rem; }
 
 [data-look="aero"] :is(.status, .about, .panel, .genres),
 [data-look="aero"] #startup :is(header, ol, .streams),
 [data-look="aero"] :is(#toast, #volume, #reactions, #entry, #notice, #log) {
-  background: var(--sheen), var(--panel-clear); border-radius: 1.2rem; box-shadow: var(--lift);
+  background: var(--sheen), var(--panel-clear);
+  border-radius: 1.2rem;
+  box-shadow: var(--lift);
 }
-[data-look="aero"] #guide .about, [data-look="aero"] #friends .about, [data-look="aero"] #ondemand .about { background: var(--sheen), var(--panel-clear); }
-[data-look="aero"] #guide .about, [data-look="aero"] #friends .about, [data-look="aero"] #ondemand .about { padding: .5rem 1rem; }
+
+[data-look="aero"] #guide .about,
+[data-look="aero"] #friends .about,
+[data-look="aero"] #ondemand .about {
+  background: var(--sheen), var(--panel-clear);
+  padding: .5rem 1rem;
+}
+
 [data-look="aero"] #profile header { border-radius: 1.2rem; box-shadow: var(--lift); }
-[data-look="aero"] #profile header .banner, [data-look="aero"] #profile .has-banner::before { border-radius: inherit; }
+
+[data-look="aero"] #profile header .banner, [data-look="aero"] #profile .has-banner::before {
+  border-radius: inherit;
+}
+
 [data-look="aero"] .panel { overflow: hidden; }
 [data-look="aero"] .panel header, [data-look="aero"] #profile nav { background: var(--name-block); }
-[data-look="aero"] #startup .meter { border-radius: 1rem; background: var(--black); } [data-look="aero"] #startup .meter i { border-radius: .7rem; background: var(--highlight); }
+[data-look="aero"] #startup .meter { border-radius: 1rem; background: var(--black); }
+[data-look="aero"] #startup .meter i { border-radius: .7rem; background: var(--highlight); }
 [data-look="aero"] :is(.chan, .who, .item, .friend-name, .friend-more) { border-radius: .9rem; }
 [data-look="aero"] #details li i { border-radius: .7rem; background: var(--panel-clear); }
-[data-look="aero"] #details .logo, [data-look="aero"] #banner .side { border-radius: 1.2rem; background: var(--sheen), var(--black); }
-[data-look="aero"] :is(#together h2, #together h3) { border-radius: 1rem; background: var(--name-block); }
+
+[data-look="aero"] #details .logo, [data-look="aero"] #banner .side {
+  border-radius: 1.2rem;
+  background: var(--sheen), var(--black);
+}
+
+[data-look="aero"] :is(#together h2, #together h3) {
+  border-radius: 1rem;
+  background: var(--name-block);
+}
+
 [data-look="aero"] :is(input, textarea) { border-radius: 1rem; }
 [data-look="aero"] :is(.streams i, #startup li i) { border-radius: 50%; }
-[data-look="aero"] .face { border-radius: 50%; } [data-look="aero"] #profile header .face { border-radius: 1.4rem; }
+[data-look="aero"] .face { border-radius: 50%; }
+[data-look="aero"] #profile header .face { border-radius: 1.4rem; }
 
 /* The round glass buttons. */
-[data-look="aero"] .icons button { color: var(--text); background: var(--cell); border-color: var(--edge); border-radius: 50%; box-shadow: var(--lift); }
+[data-look="aero"] .icons button {
+  color: var(--text);
+  background: var(--cell);
+  border-color: var(--edge);
+  border-radius: 50%;
+  box-shadow: var(--lift);
+}
+
 [data-look="aero"] .icons button.genre { border-radius: 2.2rem; padding-left: 1.3rem; }
-[data-look="aero"] .icons button.on { background: var(--highlight); color: var(--on); border-color: var(--select-edge); box-shadow: var(--glow); }
+
+[data-look="aero"] .icons button.on {
+  background: var(--highlight);
+  color: var(--on);
+  border-color: var(--select-edge);
+  box-shadow: var(--glow);
+}
+
 [data-look="aero"] .icons .count { border-radius: 1rem; text-shadow: none; }
-[data-look="aero"] :is(#together, #volume, #reactions, #gifs, #pics) button:not(.cell, .friend-name, .me) { border-radius: 1.1rem; }
-[data-look="aero"] #volume button:hover, [data-look="aero"] #together .tile { background: var(--cell); }
+
+[data-look="aero"] :is(#together, #volume, #reactions, #gifs, #pics) button:not(.cell, .friend-name, .me) {
+  border-radius: 1.1rem;
+}
+
+[data-look="aero"] #volume button:hover, [data-look="aero"] #together .tile {
+  background: var(--cell);
+}
+
 [data-look="aero"] :is(#pics, #gifs) button img { border-radius: .8rem; }
 [data-look="aero"] #volume i { border-radius: .7rem; }
 [data-look="aero"] #volume i:not(.lit) { background-color: var(--black); }
@@ -98,7 +191,7 @@
 /* The banner over a show: a sheet of glass. */
 [data-look="aero"] #banner::before { background: var(--sheen), var(--panel); opacity: .93; }
 
-/* ---- Chrome: polished grey metal, with a hard shine through the middle ---- */
+/* Chrome: polished grey metal, with a hard shine through the middle. You pick it as a Background of the original look. */
 :root[data-look="chrome"] {
   --bg: #5f666d;
   --panel: #23272b;
@@ -138,23 +231,64 @@
 /* Machined plates: small round corners, and a light edge on top. */
 [data-look="chrome"] .cell { clip-path: none; border-radius: .4rem; }
 [data-look="chrome"] .cell::before { border-radius: .3rem; }
-[data-look="chrome"] .cell.from-before { border-top-left-radius: 1rem; border-bottom-left-radius: 1rem; }
-[data-look="chrome"] .cell.goes-on { border-top-right-radius: 1rem; border-bottom-right-radius: 1rem; }
+
+[data-look="chrome"] .cell.from-before {
+  border-top-left-radius: 1rem;
+  border-bottom-left-radius: 1rem;
+}
+
+[data-look="chrome"] .cell.goes-on {
+  border-top-right-radius: 1rem;
+  border-bottom-right-radius: 1rem;
+}
+
 [data-look="chrome"] .cell.on { box-shadow: var(--glow); }
+
 [data-look="chrome"] :is(.status, .about, .panel, .genres),
 [data-look="chrome"] #startup :is(header, ol, .streams),
 [data-look="chrome"] :is(#toast, #volume, #reactions, #entry, #notice, #log),
-[data-look="chrome"] #guide .about, [data-look="chrome"] #friends .about, [data-look="chrome"] #ondemand .about {
-  background: var(--sheen), var(--panel-clear); border-radius: .5rem; box-shadow: var(--lift);
+[data-look="chrome"] #guide .about,
+[data-look="chrome"] #friends .about,
+[data-look="chrome"] #ondemand .about {
+  background: var(--sheen), var(--panel-clear);
+  border-radius: .5rem;
+  box-shadow: var(--lift);
 }
+
 [data-look="chrome"] .panel { overflow: hidden; }
-[data-look="chrome"] .panel header, [data-look="chrome"] #profile nav { background: var(--name-block); }
-[data-look="chrome"] :is(#details .logo, #banner .side) { border-radius: .5rem; background: var(--sheen), var(--black); }
-[data-look="chrome"] :is(#together h2, #together h3) { border-radius: .4rem; background: var(--name-block); }
+
+[data-look="chrome"] .panel header, [data-look="chrome"] #profile nav {
+  background: var(--name-block);
+}
+
+[data-look="chrome"] :is(#details .logo, #banner .side) {
+  border-radius: .5rem;
+  background: var(--sheen), var(--black);
+}
+
+[data-look="chrome"] :is(#together h2, #together h3) {
+  border-radius: .4rem;
+  background: var(--name-block);
+}
+
 [data-look="chrome"] :is(.streams i, #startup li i) { border-radius: 50%; }
-[data-look="chrome"] :is(.chan, .who, .item, .friend-name, .friend-more, .face, input, textarea, .tile) { border-radius: .4rem; }
+
+[data-look="chrome"] :is(.chan, .who, .item, .friend-name, .friend-more, .face, input, textarea, .tile) {
+  border-radius: .4rem;
+}
+
 [data-look="chrome"] .icons button { border-radius: .8rem; box-shadow: var(--lift); }
-[data-look="chrome"] .icons button.on { color: var(--on); background: var(--highlight); border-color: var(--select-edge); box-shadow: var(--glow); }
-[data-look="chrome"] :is(#together, #volume, #reactions, #gifs, #pics) button:not(.cell, .friend-name, .me) { border-radius: .4rem; }
+
+[data-look="chrome"] .icons button.on {
+  color: var(--on);
+  background: var(--highlight);
+  border-color: var(--select-edge);
+  box-shadow: var(--glow);
+}
+
+[data-look="chrome"] :is(#together, #volume, #reactions, #gifs, #pics) button:not(.cell, .friend-name, .me) {
+  border-radius: .4rem;
+}
+
 [data-look="chrome"] #startup .meter i { background: var(--highlight); }
 [data-look="chrome"] #guide .mode [data-restart] { border-radius: .4rem; text-shadow: none; }

@@ -1,6 +1,6 @@
 # Handoff
 
-For Chris, Elijah and their AIs. Last updated December 30, 2026.
+For Chris, Elijah and their AIs. Last updated December 31, 2026.
 
 **Who is building what is on the [to-do list](https://github.com/johngottikarate/DoneYungTV/issues).** Look there first, and put your name on a card before you start. The rules for our AIs are in [AGENTS.md](AGENTS.md). If your AI doesn't read that file by itself, tell it to.
 
@@ -10,7 +10,7 @@ This is a proof of concept. It's a TV for the PC that feels like an old DirecTV 
 
 This is a shared project. Nobody has a fixed job: build whatever you see fit, in any part of it. Everything below is ideas and background to use or ignore.
 
-## Where Elijah is at (December 30, 2026)
+## Where Elijah is at (December 31, 2026)
 
 **In `main` today, so your TV gets it by itself:**
 
@@ -19,11 +19,15 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - **On Demand:** press B, or the button next to the genres. Pick a movie or show, and it starts from the beginning. See [On Demand](#on-demand).
 - **15 movie channels by genre,** 145 to 159, with 386 free movies.
 - A choice of looks in Settings: Original or Frutiger Aero.
+- **Frutiger Aero has a page of its own:** five wallpapers from 2007, and bubbles you can pop when you click our logo. See [bubble mode and wallpapers](#frutiger-aero-bubble-mode-and-wallpapers).
+- **An idle screen in the Original look:** click our logo and it bounces around a black screen, like on an old DVD player. See [the idle screen](#original-the-idle-screen).
 - The window comes back the way you left it: size, place, maximized or full screen, also on a second screen.
 - An accent or emoji in a message no longer turns into odd signs now and then.
 - **No more gray window at the start.** On Elijah's PC the window stayed gray for about 6 seconds at every start. The TV was in a folder with a path of about 200 characters, and Chrome can't make its storage there. The window's storage now goes in a short place when that happens (`profileFolder` in `lib/window.js`). In a test with such a long folder, the startup screen was gone after about 3 seconds instead of 8.5.
 - The README and this file match how the TV works now, with new pictures.
 - **Two new channels, with a yes from both of you:** 112 Gospel, our church channel, in the shared cloud, and 113 Village, a live street camera. See [which channels we want](#which-channels-do-we-want).
+- **The code is cleaned up,** and works the same as before. Much of it is in another file now: see [the code is easier to read now](#the-code-is-easier-to-read-now-december-31-2026).
+- **Mail:** after an update there's a letter on the TV with what's new. Press X. See [Mail](#mail), also for how to write one.
 
 **Tried and parked: the background part in Rust** ([card 28](https://github.com/johngottikarate/DoneYungTV/issues/28)). Two of Elijah's AIs built a version that works, next to the normal one. It isn't on GitHub, and nothing changed for anyone.
 
@@ -53,10 +57,12 @@ From Elijah: **the textures are shared, so it all stays one UI. When one gets up
 - **`npm test` checks this.** It fails if a new screen brings its own colors (`test/look.test.js`).
 - **Tidied up by Chris:** the see-through panel color is now `var(--panel-clear)`, and the orange highlight is `var(--highlight)` with `var(--select-edge)` around it. Every screen shares them, and Watch Together uses them too.
 
-### Looks: Original, Frutiger Aero and Chrome
+### Looks: Original and Frutiger Aero
 
 Elijah asked for a choice of looks, and Chris for Chrome (polished grey metal) and for picking your own colors. It's all on the **Look** page in Settings. Original is the default, and each person picks their own.
 
+- **Chrome is a color of Original now,** Elijah's wish: Look, **Background**, the bar under the other colors. Nothing about the metal itself changed, and it still takes any Highlight. Whoever had the Chrome look keeps it by itself. In `public/looks.css` it's still written like a look, because it has its own textures and shapes. `styleNow()` in `public/app.js` picks it.
+- **The Wallpaper row** is only there while the look is Frutiger Aero (`fitLook()`).
 - **A look is the shared colors with other values,** plus rounder or squarer shapes. It's all in `public/looks.css`. The original stays in `public/style.css`.
 - **Made a new screen?** Use the shared colors and the `cell` class, and it follows every look. Then try it in both.
 - **Added a shared color?** Give it a value in every look too, and put its name in `PARTS` in `public/colors.js`, so it changes along with a picked color. `npm test` fails if one is missing.
@@ -65,14 +71,40 @@ Elijah asked for a choice of looks, and Chris for Chrome (polished grey metal) a
 - **How that works:** `public/colors.js` reads the shared colors of the look and gives them another hue. Light and dark mostly stay as they are, so the shine and the glass stay too. A new look can be recolored without extra work. The tests check that text stays readable with every color in every look.
 - **More colors to pick?** Add them to `COLORS` in `public/colors.js`, in full rows of 11.
 - **Tested** at 1024x768 and 640x480: guide, banner, profile, friends, Settings and an empty chat panel, in all three looks but not every screen in each. Not tried: a real chat with messages in the new colors, and a real CRT.
-- **A third look:** add its name to `LOOKS` in `public/app.js` and its colors to `public/looks.css`.
+- **A third look:** add its name to `LOOKS` in `public/look.js` and its colors to `public/looks.css`.
+
+### Original: the idle screen
+
+Elijah asked for this. In the Original look, Chrome included, a click on our logo in any menu starts it: the logo bounces off the edges of a black screen. Any key or click ends it, and that key does nothing else. Only F also works: full screen.
+
+- **It's in `public/saver.js`.** The size and speed are at the top. It bounces where you see the logo end, not at its dark outline, and it always touches the wall.
+- **The logo keeps its own colors,** also the ones you picked. Like on an old tube, there are scanlines, a little light around the letters, and red and blue are a hair apart.
+- **The show pauses and its picture is hidden,** because nothing may cover YouTube's player. Afterwards a live channel goes on at live, and an episode you picked goes on where it stopped.
+- **Messages and invites** still show on top of it. J, N and D answer them right away.
+- **It doesn't start by itself,** only with a click on the logo.
+- **Tested** in real Chrome, 1920x1080 and 1024x768: a YouTube stream, a YouTube episode, a video file, and Chrome colors. Not tried: Twitch, a friend's live stream, during Watch Together, and a real CRT.
+
+### Frutiger Aero: bubble mode and wallpapers
+
+Elijah asked for this. Pick the Frutiger Aero look in Settings, **Look**, and a **Wallpaper** row appears. It opens a page of its own.
+
+- **Bubbles** is the normal background, the same as before.
+- **Bubble mode** works on every Frutiger Aero background: click our logo in any menu, and the bubbles come loose. Drag them, throw them, or click them to pop them. The TV counts how many. Click the logo again to stop. The logo lights up when the mouse is on it.
+- **On a wallpaper** the bubbles get a thin blue edge, or you wouldn't see them on white. Water and Sunflower also have bubbles in the picture itself, and those stay where they are.
+- **How it feels** is at the top of `public/bubble-world.js`. A bubble in your hand has the speed of your hand, so a shove knocks others away like a throw does, and two that touch never stick. They bounce off the edges of the whole screen, not of the 4:3 menus. A pop tears the skin open from where you click, and it turns into drops and a few tiny bubbles.
+- **Five wallpapers:** Meadow, Paper Plane, River, Sunflower and Water. They're real pictures from 2007 by the Korean studio Asadal, free to use with credit (CC BY 4.0). The credits are in `public/wallpapers/CREDITS.md`.
+- **No AI art.** Elijah's rule. Wikimedia's Frutiger Aero category has AI pictures in between, so open a picture's own page before you use it, and check the license too.
+- **Another wallpaper?** Put the jpg in `public/wallpapers/`, its name in `WALLPAPERS` in `public/look.js`, a line in `public/looks.css` and a line in the credits. `npm test` fails if one is missing.
+- **Bubbles never cover the picture:** they bounce off it, and they're gone while a show fills the screen. That's YouTube's rule. A click where there's no bubble goes to the menu as always.
+- **Your own colors** change the panels and buttons on a wallpaper, not the picture itself.
+- **Tested** in real Chrome at 1024x768: popping, dragging, going to a show and back, the profile and Settings, and every wallpaper in the guide. Also a wide window, and one wallpaper at 640x480. Not tried: a touch screen and a real CRT.
 
 **The logo** at the top right of the menus is drawn from the app's name (`public/logo.js`), so a new name gives a new logo. It isn't shown over a full-screen show, because nothing may cover YouTube's player.
 
 ## What it can do now
 
 - **It's a desktop app.** The first time you run `npm start` and open the page, it puts a **DoneYungTV** shortcut on your desktop. After that, double-click it: the TV opens in its own window, with no terminal. This is Windows only so far.
-- **The window opens the way you left it:** size, place, maximized or full screen (Elijah asked for it). The page keeps that itself (`keepWindow` in `public/app.js`, `windowArgs` in `lib/window.js`), because Chrome doesn't when the folder path is long. It also comes back on a second screen, and moves to one you can see if that screen is gone. After an update with D, the first key or click brings full screen back, because Chrome doesn't let a page do that by itself.
+- **The window opens the way you left it:** size, place, maximized or full screen (Elijah asked for it). The page keeps that itself (`public/our-window.js`, `windowArgs` in `lib/window.js`), because Chrome doesn't when the folder path is long. It also comes back on a second screen, and moves to one you can see if that screen is gone. After an update with D, the first key or click brings full screen back, because Chrome doesn't let a page do that by itself.
 - **A volume selector** (Chris asked for it). The speaker in the channel banner opens the volume bar. Click or drag it, scroll on it, or use the arrow keys. Enter or Esc closes it, and it closes by itself after 6 seconds. The small speaker in the bar mutes. The +, - and M keys work like before. On YouTube channels the picture moves up for it, so it never covers the player.
 - **A startup screen that does real work.** It checks this PC's internet, updates, your videos, any web links, every YouTube stream and the guide, and shows each result as it comes in. After it, the guide opens first (Chris asked for that), with the last channel in the small picture. Turning the TV off and on with O still goes straight to the channel.
 - **Offline mode.** With no internet, the TV plays only the videos on this PC, and it switches back by itself. You can also turn it on in Settings (press T).
@@ -102,7 +134,7 @@ Chris and Elijah each built a version of this at the same time, on December 29, 
 - **Nothing changes until you pick something.** You start with Classic 4:3, Keep and no edges, which is how it always looked.
 - **Picking CRT turns on Medium edges** if they were off, and picking another size turns them off again.
 - **In Classic 4:3 the edges are black.** In every other size the picture runs to the edge and only the menus move in.
-- **To add a resolution,** add a line in `public/sizes.js`. `public/screen.js` does the fitting. For a new kind of setting, add a row to `PICTURE` in `public/app.js`.
+- **To add a resolution,** add a line in `public/sizes.js`. `public/screen.js` does the fitting. For a new kind of setting, add a row to the Picture page in `public/settings-pages.js`.
 - **How sizes work:** the menus are laid out 64 by 48 `rem`, which is 640x480. If you size things in `rem`, they fit any resolution. `--x` and `--y` in `public/style.css` are how far the picture goes on beyond the menus.
 - **Each PC keeps its own choice,** so Chris's CRT settings don't change Elijah's TV.
 - **On a small screen, such as 640x480 or Chris's 760x570 CRT, YouTube channels pause while the guide or Settings is open.** YouTube wants at least 200x200 pixels, and the small picture doesn't have room for that. They play again when you go back to the TV.
@@ -155,7 +187,7 @@ Built December 29, 2026. Press W, pick a username, and it's on. See what the oth
 | Finding each other through the shared folder | `lib/together.js`, `/api/together` in `server.js` | Chris, done |
 | The direct connection | `public/together.js` | Chris, done |
 | Introducing friends' TVs in a second | `lib/meet.js`, `/api/meet` in `server.js` | Chris, done |
-| Who's watching, Join, and the chat panel | `public/app.js`, `public/index.html`, `public/style.css` | Chris, done |
+| Who's watching, Join, and the chat panel | `public/together-panel.js`, `public/friend-row.js`, `public/together.css` | Chris, done |
 | A sound when a message comes in, with an off switch | `public/sounds.js` | Elijah, done and connected |
 | Quick reactions, like a laugh or a wow, on one key | `public/reactions.js`, `public/reactions.css` | Elijah, done and connected |
 | Trying it between two homes | It connects. What is left to try is on the [card](https://github.com/johngottikarate/DoneYungTV/issues/2) | Both |
@@ -235,7 +267,7 @@ Built December 29, 2026. Press W, pick a username, and it's on. See what the oth
 - **Your own banner** goes behind your name: Edit, then Banner. The middle of the picture is used, made small (576 by 132 pixels, at most 18000 characters). It travels inside the profile, so only friends get it.
 - **It works when a friend's TV is off.** Each TV keeps the last copy it got, and throws it away when you stop being friends.
 - **It's saved in the browser on each PC,** like the friends list. A second PC has its own profile, and clearing the browser's data empties it.
-- **For Elijah's AI:** `openProfile(id)` in `app.js` opens a friend's profile, `openProfile('me')` yours, and `rateShow(name)` the stars. In the Friends tab I only added the Profile button. The profiles in `lib/people.js` are something else: those are the usernames, and nothing from here goes in them. The rows in a program's details are a little lower, to make room for a seventh.
+- **For Elijah's AI:** `profileTab.open(id)` (`public/profile-tab.js`) opens a friend's profile, `profileTab.open('me')` yours, and `profileTab.rate(name)` the stars. In the Friends tab I only added the Profile button. The profiles in `lib/people.js` are something else: those are the usernames, and nothing from here goes in them. The rows in a program's details are a little lower, to make room for a seventh.
 - **Both TVs need this version** to see each other's.
 - **Tested** with two copies on one PC: reviews from the details, from a friend's list and by mouse, the banner, hiding and clearing the list, a friend whose TV is off, removing a friend, and 640x480 and 1920x1080 with a YouTube channel on. The 5 minutes were shortened for that, the real ones are checked by the automatic tests. The banner was handed over by a script, so picking one in the Windows file window still needs a try. Not tried between our two homes.
 
@@ -260,7 +292,7 @@ Built December 29, 2026. Press W, pick a username, and it's on. See what the oth
 Pick a later program in the guide and get "Your show is starting" when it's time, with a button to switch. The old box did this.
 
 - **How:** keep a list of channel, episode and start time in `localStorage`. Check it in `tick()`.
-- **Start in:** `MENU` in `public/app.js` for a "Remind Me" item, and a small pop-up in `public/style.css`.
+- **Start in:** the menu in `public/details.js` for a "Remind Me" item, and a small pop-up in `public/messages.css`.
 - **Watch out for:** on YouTube channels nothing may cover the player. Use the same `.streaming` rules the banner uses.
 
 ### 4. Time blocks
@@ -276,14 +308,14 @@ Cartoons in the morning, movies at night, on the same channel.
 A recorder-style list: save any episode, and pick up where you left off.
 
 - **How:** save the episode id and position in `localStorage` when you leave a program you started yourself. Add a "My List" screen built like All Episodes.
-- **Start in:** `watch()` and `drawDetails()` in `public/app.js`.
+- **Start in:** `watch()` in `public/tuner.js`, and `public/details.js`.
 
 ### 6. The feel of an old TV
 
 Static between channels, a click when the box responds, and the picture shrinking to a dot at power off.
 
 - **How:** draw the static on a canvas and make the sounds with the Web Audio API, so there are no files to license. Add an on/off row to `PICTURE`, next to Old TV look.
-- **Start in:** `tune()` and `power()` in `public/app.js`.
+- **Start in:** `tune()` in `public/tuner.js`, and `turnOn()` and `turnOff()` in `public/app.js`.
 - **Watch out for:** no static on top of YouTube channels.
 
 ### 7. Couch controls
@@ -304,7 +336,7 @@ The old box had a "mix" channel that showed several channels in a grid, with sou
 ### Smaller jobs
 
 - A Mac version of the desktop shortcut, only if one of us uses a Mac: `lib/shortcut.js`.
-- A search screen for finding a show by name: `public/app.js`.
+- A search screen for finding a show by name: a new file, like `public/ondemand.js`.
 - More [channels we want](#which-channels-do-we-want).
 
 ## This changes often, so stay up to date
@@ -317,6 +349,43 @@ We're updating this all the time, so what you saw last time may already be diffe
 - **It only updates the `main` branch.** On your own branch, bring in the newest version with `git pull origin main`.
 - **It never overwrites your work.** If your changes clash with an update, it tells you and starts the version you have.
 - **It works both ways.** Once your change is on `main`, everyone else gets it with D or the next time they start, friends with the .exe too. Test before you put something there.
+
+## Mail
+
+Press X, or click the envelope next to On Demand. After an update there's a letter with what's new, in the same words for everyone.
+
+**Writing a letter:** put it under `## Next` in [CHANGELOG.md](CHANGELOG.md), newest first. That's all, the TV does the rest.
+
+```
+### What it's about (January 5, 2027)
+
+One line about it.
+
+- What you can do now, and which key it is
+```
+
+- **Write it for who watches TV**, not for who builds it. Nothing to see on the TV? Then no letter.
+- **When there's a new version,** everything under `## Next` moves into the text of that version, and that's one letter. `## Next` goes away until the next update.
+- **You get a message once,** and the envelope shows how many you haven't read. What's on the screen counts as read. A TV that's new gets only the newest letter as unread.
+- **A friend goes first:** the line in the guide and the banner says "You have mail" only when there's nothing about a friend to say.
+- **It works offline,** because the letters come with the update. A TV from the .exe gets `CHANGELOG.md` one update later, because its old updater still leaves it out.
+
+## Versions
+
+Elijah wants releases with a version number, so we work towards a final build. All versions are on the [releases page](https://github.com/johngottikarate/DoneYungTV/releases), and what's in them is in [CHANGELOG.md](CHANGELOG.md).
+
+- **1.0.0 is the final build.** Until then it's 0.something. What has to be in 1.0.0 isn't decided yet: that's up to Chris and Elijah.
+- **The middle number goes up for new things** (0.1.0, then 0.2.0), **the last one for only fixes** (0.2.0, then 0.2.1).
+- **Nothing changes about updates.** Every TV still gets whatever is in `main` right away. A version is a point we give a number, when Elijah or Chris says it's time.
+- **Which one do I have?** Settings, **Check again**. The build behind it is the exact change, to compare two TVs in between versions.
+
+**Making a version**
+
+1. On your branch, put the new number in `package.json`, and at the top of `CHANGELOG.md` what's new since the last one, in plain words, with everything from `## Next` in it. `npm test` fails if the two don't say the same.
+2. Put it in `main`, after your person says yes, like any change.
+3. Run `npm run release`. It runs the tests, and puts the version and its text on GitHub. With `-- --check` it only looks if everything is ready.
+
+Never add the .exe for a friend to a release: the link to our shared folder is in it, and releases are public.
 
 ## Try it first
 
@@ -447,7 +516,9 @@ Where to look for what you want to change:
 | Channels and shows | `stations/`, `media/` |
 | How videos and their details are found | `lib/`, `server.js` |
 | What plays when | `public/schedule.js` |
-| How it looks and what the keys do | `public/app.js`, `public/style.css`, `public/looks.css`, `public/blocks.js` |
+| What a screen does | The file with its name: `public/guide.js`, `public/details.js`, `public/banner.js`, and so on |
+| How it looks | The `.css` file with its name, `public/style.css` for the shared colors, `public/looks.css` for the other looks |
+| What the keys and clicks do | `public/keys.js`, and `buttons` and `clicks` in `public/app.js` |
 
 There's more detail in [how the code fits together](#how-the-code-fits-together).
 
@@ -610,6 +681,20 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 
 ## How the code fits together
 
+### The code is easier to read now (December 31, 2026)
+
+Elijah asked for a cleanup. **The TV works and looks the same as before.** What changed is where things are.
+
+- **`public/app.js` was 1948 lines and did everything.** Now it only connects the parts, and each part has a file of its own. The styles are split by screen too. The table below says what is where, and the first lines of every file say what it's for.
+- **Can't find something?** Search for a word you see on the screen, or start in `buttons` or `clicks` in `app.js` and follow the name.
+- **A new screen** gets its own `.js` and `.css` file. Connect it in `app.js` like On Demand, and put its style in `index.html` before `reactions.css`.
+- **`npm test` keeps it readable.** A line is at most 140 characters and a file at most 400 lines. A few files were longer already, and their numbers are in `BEFORE` in `test/readable.test.js`. Another test checks that files don't need each other in a circle.
+- **Chris:** lines you're changing on `check-movies` stayed where they were, so your branch and `main` go together by themselves (tried). One test fails after that, `readable`, because it counts your new lines too. Put the numbers it names in `BEFORE`, or cut up those lines, whichever you like.
+- **Tested:** 626 steps through every screen, the old and the new TV next to each other, in all looks and three sizes. Real YouTube channels and movies, an mp4 from our folder, two TVs on one PC that chat, watch together and go live, and a real update from the old version. **Not tested:** Twitch, because no channel uses it now, two PCs in two homes, sound you can hear, and the .exe.
+- **One small difference:** the Friends screen notices up to a quarter of a second sooner that someone starts or stops watching your stream.
+
+### Which file does what
+
 | File | Job |
 | --- | --- |
 | `server.js` | Serves the page, the lineup (`/api/lineup`) and the videos (`/file/<id>`) |
@@ -626,6 +711,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `public/friends.js` | The friends list: who added who, and since when |
 | `lib/videos.js` | Which YouTube videos and movies still play here |
 | `public/ondemand.js` | On Demand: the lists and the screen |
+| `public/mail.js`, `public/mailbox.js`, `public/mail-screen.js`, `lib/patch-notes.js` | Mail: how you get there, which letters are new, the screen, and reading them from `CHANGELOG.md` |
 | `public/people.js` | The Friends tab: friends, requests, search and username |
 | `public/names.js` | What a username can be, when two are the same, and searching |
 | `public/boot.js`, `lib/saved.js` | A copy of everything the window saves, in `.cache/saved.json`. Chrome saves nothing, and doesn't say so, when its storage has a very long path. The TV then started as a new person each time. Now it gives the copy back, and with a long path the window's storage goes in `%LOCALAPPDATA%\TV window` (see `lib/window.js`). Anything you save in `localStorage` under a key that starts with `oldschool-tv` is kept by itself |
@@ -639,6 +725,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `lib/installed.js`, `lib/update-installed.js` | A TV that came as an .exe: its shows folder, its invite, and updates without git |
 | `lib/net.js` | Is this PC online? |
 | `lib/links.js` | Checks that web links to mp4s and YouTube videos still work |
+| `CHANGELOG.md`, `tools/release.js` | What's new in every version, and putting one on GitHub |
 | `tools/playlist.js` | Turns a YouTube playlist into a file in `stations/` |
 | `lib/update.js`, `lib/shortcut.js`, `lib/window.js` | Looks for and gets the newest version, adds the desktop shortcut, opens the app window the way you left it |
 | `lib/scan.js` | Turns station folders and `stations/` files into a lineup, and reads episode names |
@@ -646,12 +733,33 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `lib/live.js` | Checks which YouTube and Twitch streams are online |
 | `lib/mp4.js` | Reads how long an mp4 is, so we don't need ffmpeg |
 | `public/schedule.js` | Decides what is on, for any station at any time |
-| `public/app.js` | Everything you see and press: player, banner, guide, details |
+| `public/app.js` | Starts the TV and connects its parts. What each button and click does is in here too |
+| `public/keys.js`, `public/remote.js`, `public/mouse.js` | Which key is which button, and passing keys and clicks on |
+| `public/open-screen.js`, `public/on-now.js`, `public/settings.js`, `public/lineup.js`, `public/saved-people.js` | What every part may ask for: the open screen, what's on, your settings, the channels, and your friends |
+| `public/player.js`, `public/web-player.js`, `public/notice.js` | What's in the picture, and the message when there's no picture |
+| `public/tuner.js`, `public/number-entry.js`, `public/tv-screen.js` | Changing the channel, and the buttons while you just watch |
+| `public/guide.js`, `public/guide-rows.js`, `public/icon-row.js`, `public/who-line.js` | The guide, its rows, the buttons under it, and the line about friends |
+| `public/details.js`, `public/banner.js` | The program details and all episodes, and the channel banner |
+| `public/settings-screen.js`, `public/settings-pages.js`, `public/color-picker.js`, `public/size-list.js`, `public/picture-settings.js` | Settings: the screen, every row in it, and putting your choices on the TV |
+| `public/company.js` | Everything with friends, put together. Start here for watching together |
+| `public/together-panel.js`, `public/friend-row.js`, `public/chat-actions.js`, `public/friend-actions.js` | The chat panel, and what you can do with a friend |
+| `public/watch-along.js`, `public/in-sync.js`, `public/live-channels.js` | Watching along, staying in sync, and friends who are live |
+| `public/our-state.js`, `public/friend-state.js`, `public/friend-news.js`, `public/friend-words.js` | What our TV tells friends, checking what theirs tells, and how we say it |
+| `public/friends-tab.js`, `public/username.js`, `public/profile-tab.js`, `public/profile-editor.js` | Connects the Friends screen and the profile, your username, and writing a review |
+| `public/volume.js`, `public/first-sound.js`, `public/toast.js`, `public/updates.js` | The volume bar, sound after the first click, messages at the bottom, and the one about an update |
+| `public/our-window.js`, `public/starting-up.js` | The size and place of our window, and going from the startup screen to the guide |
+| `public/page.js`, `public/html.js`, `public/time.js`, `public/episodes.js`, `public/fit-text.js`, `public/post.js` | Small helpers that many files use |
 | `public/blocks.js` | Lets very short shows share a guide cell so their names can be read |
 | `public/youtube.js`, `public/twitch.js` | YouTube's and Twitch's own players |
-| `public/style.css` | The original look, and the colors every look shares |
+| `public/style.css` | The colors and textures every look shares, with the values of Original |
+| `public/pieces.css`, `public/picture.css`, `public/messages.css` | What every screen uses, the picture, and small pop-ups |
+| `public/guide.css`, `public/settings.css` and the others | The rest of a screen, in a file with its name |
 | `public/looks.css` | The other looks: Frutiger Aero and Chrome |
 | `public/colors.js` | Your own colors on any look: the list to pick from, and the recoloring |
+| `public/look.js` | Which look, colors and wallpaper are on, and the lists of looks and wallpapers |
+| `public/idle-screen.js`, `public/saver.js` | The idle screen: turning it on and off, and our logo bouncing off the edges |
+| `public/bubble-mode.js`, `public/bubbles.js`, `public/bubble-world.js` | Bubble mode: turning it on, drawing and popping the bubbles, and how they move |
+| `public/wallpapers/` | The Frutiger Aero wallpapers, and who made them |
 | `public/logo.js` | Our logo, drawn from the app's name |
 | `public/genres.js` | The genres in the guide's menu |
 | `public/icons.js`, `public/demo.js` | Icon drawings, and made-up stations that only show if there are no real ones |
@@ -661,7 +769,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 - **To add a startup check,** add a label and a `step()` in `lib/startup.js`. Only add real work, never a delay for show.
 - **The schedule is calculated, not saved.** `schedule.js` lays a station's episodes end to end from a fixed date in 2006 and works out where "now" lands. The guide and the player both ask it, so they can't disagree. Adding or removing files changes that station's schedule.
 - **Sizes are in 2006 pixels.** The CSS treats the screen as 640x480, and `1rem` is 10 of those pixels. If something is 153 pixels wide in the reference footage, it's `15.3rem`.
-- **One function handles keys.** They all go through `press()` in `app.js`. To add a shortcut, add it to `KEYS` and handle it there.
+- **One function handles keys.** They all go through `press()` in `public/remote.js`. To add a shortcut, add the key to `public/keys.js` and what it does to `buttons` in `public/app.js`.
 
 ## The real thing we're copying
 

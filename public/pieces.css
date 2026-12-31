@@ -1,0 +1,200 @@
+/*
+ * The pieces every menu is made of: the background, the black status box, the cells with their points, the
+ * round of icons, and faces. A screen puts them in place in a file of its own.
+ */
+
+#guide, #details, #settings, #friends, #ondemand, #mail, #startup {
+  display: none;
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+
+#guide::before,
+#details::before,
+#settings::before,
+#friends::before,
+#ondemand::before,
+#mail::before,
+#startup::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--y) * -1) calc(var(--x) * -1);
+  background: var(--swirl);
+}
+
+[data-screen="guide"] #guide,
+[data-screen="details"] #details,
+[data-screen="settings"] #settings,
+[data-screen="friends"] #friends,
+[data-screen="mail"] #mail,
+[data-screen="ondemand"] #ondemand,
+[data-screen="startup"] #startup {
+  display: block;
+}
+
+.status { position: absolute; background: var(--black); color: var(--status); }
+.logo { display: grid; place-items: center; overflow: hidden; }
+.logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+.logo b {
+  font: italic 900 1.75rem/1 "Arial Black", Impact, sans-serif;
+  letter-spacing: -.06em;
+  color: var(--c);
+}
+
+.row-line { position: relative; height: 3.75rem; }
+
+.chan {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 8.6rem;
+  height: 3.75rem;
+  padding-left: 1.2rem;
+  text-align: left;
+  background: var(--name-block);
+  color: var(--dim);
+  font-size: 1.25rem;
+  line-height: 1.5rem;
+}
+
+.chan span { display: block; }
+.row-line.on .chan { color: #fff; font-weight: 700; }
+
+.cells {
+  position: absolute;
+  left: 8.8rem;
+  top: 0;
+  width: 46.4rem;
+  height: 3.65rem;
+}
+
+.cell {
+  position: absolute;
+  top: 0;
+  height: 3.55rem;
+  padding: 0 .55rem;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: var(--edge);
+  clip-path: polygon(var(--l) 0, calc(100% - var(--r)) 0, 100% 50%, calc(100% - var(--r)) 100%, var(--l) 100%, 0 50%);
+  --l: 0rem;
+  --r: 0rem;
+  isolation: isolate;
+}
+
+.cell::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: .13rem;
+  background: var(--cell);
+  clip-path: inherit;
+}
+
+.cell span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+  line-height: 1.2;
+}
+
+.cell span:not(:only-child) { margin-bottom: .3rem; }
+
+.cell .part {
+  position: absolute;
+  bottom: .13rem;
+  height: .28rem;
+  border-right: .15rem solid var(--edge);
+}
+
+.cell .part:last-child { border-right: 0; }
+.cell.on .part { border-color: var(--select-edge); }
+.cell .part.on { background: #fff; }
+.cell.on .part.on { background: var(--on); }
+.cell.from-before { --l: .8rem; padding-left: 1rem; }
+.cell.goes-on { --r: .8rem; padding-right: 1rem; }
+.cell.on { background: var(--select-edge); color: var(--on); text-shadow: var(--on-shade); }
+.cell.on::before { background: var(--highlight); }
+
+.icons { display: flex; }
+
+.icons button {
+  width: 4.4rem;
+  height: 4.4rem;
+  padding: .7rem;
+  color: var(--button-text);
+  background: var(--button);
+  border: .15rem solid var(--button-edge);
+  position: relative;
+}
+
+.icons button.on { border-color: #fff; color: #fff; box-shadow: 0 0 .5rem var(--line); }
+
+.icons .genre {
+  width: 17rem;
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  font-size: 1.45rem;
+  text-align: left;
+}
+
+.icons .genre svg { flex: none; width: 2.7rem; }
+.icons .genre span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icons svg { display: block; width: 100%; height: 100%; }
+.cell em { font-style: normal; color: var(--status); }
+.cell.on em { color: inherit; }
+
+.icons .count {
+  position: absolute;
+  right: -.4rem;
+  top: -.5rem;
+  min-width: 1.7rem;
+  padding: 0 .3rem;
+  font-size: 1.15rem;
+  line-height: 1.6rem;
+  text-align: center;
+  color: var(--black);
+  background: var(--status);
+}
+
+/* Profile pictures, with the first letter of the name behind them. */
+.face {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  overflow: hidden;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text);
+  background: var(--cell);
+  border: .13rem solid var(--edge);
+}
+
+.face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--cell);
+}
+
+.who-line {
+  color: var(--status);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  padding: 0 1rem;
+}
