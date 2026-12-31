@@ -4,17 +4,26 @@
 //
 // Turns are quaternions [x, y, z, w], and a slide is { out, up }: where it is on the ball, and which way is up there.
 
-const FASTEST = 18; //  radians a second
-const FRICTION = 0.7; // how quickly it slows down by itself
-const PULL = 30; //     how hard the nearest slide pulls to the front
-const SETTLE = [1.4, 4]; // slower than the first the slide has it, faster than the second it spins freely
+const FASTEST = 18; // radians a second
 const AHEAD = 0.28; //  seconds. It goes to the slide that's in front by then, so a short swing gets you to the next one
 const STEP = 1 / 240;
 
-const WOBBLE = 13; //   radians a second: a bit over two wobbles
-const TIRED = 2.3; //   how quickly a wobble dies out
-const FLATTEN = 0.0011; // how much spinning flattens it
-const MOST = 0.16; //   it never gets longer or flatter than this
+/**
+ * How it can feel:
+ * - friction: how quickly it slows down by itself
+ * - pull: how hard the nearest slide pulls to the front
+ * - settle: slower than the first, in radians a second, the slide has it. Faster than the second it spins freely
+ * - damp: 1 stops right on the slide, and less swings past it first
+ * - wobble: how fast it wobbles, in radians a second, and tired: how quickly that dies out
+ * - flatten: how much spinning flattens it, and most: how flat it can get
+ */
+export const FEELS = {
+  normal: { friction: 0.7, pull: 30, settle: [1.4, 4], damp: 0.63, wobble: 13, tired: 2.3, flatten: 0.0011, most: 0.16 },
+  light: { friction: 1.5, pull: 62, settle: [2.4, 6.5], damp: 0.8, wobble: 19, tired: 4, flatten: 0.0008, most: 0.12 },
+  heavy: { friction: 0.42, pull: 11, settle: [1, 2.6], damp: 0.85, wobble: 8, tired: 3, flatten: 0.0004, most: 0.06 },
+  slippery: { friction: 0.14, pull: 18, settle: [0.7, 1.9], damp: 0.42, wobble: 13, tired: 2.3, flatten: 0.0011, most: 0.16 },
+  jelly: { friction: 0.8, pull: 26, settle: [1.4, 4], damp: 0.4, wobble: 10, tired: 1, flatten: 0.0045, most: 0.27 },
+};
 
 const add = (a, b, times = 1) => a.map((v, i) => v + b[i] * times);
 const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
@@ -80,6 +89,7 @@ export function createBall(slides) {
   let shape = [0, 0, 0, 0, 0, 0];
   let shapeSpeed = [0, 0, 0, 0, 0, 0];
   let rest = 0; //         time that isn't a whole step yet
+  let feel = FEELS.normal;
 
   function nearest() {
     const soon = held ? q : turnBy(turn(spin.map((s) => s * AHEAD)), q);
@@ -89,17 +99,17 @@ export function createBall(slides) {
   }
   /** Turns it towards a slide, harder as it goes slower. */
   function settle(dt) {
-    const [slow, fast] = SETTLE;
+    const [slow, fast] = feel.settle;
     const grip = wanted == null ? clamp((fast - size(spin)) / (fast - slow), 0, 1) : 1;
     const to = vectorOf(turnBy(fronts[wanted ?? nearest()], back(q)));
-    const drag = FRICTION + grip * Math.sqrt(PULL) * 1.25; // a little too weak on purpose, so it swings past once
-    spin = spin.map((s, i) => (s + to[i] * PULL * grip * dt) * Math.exp(-drag * dt));
+    const drag = feel.friction + grip * Math.sqrt(feel.pull) * 2 * feel.damp;
+    spin = spin.map((s, i) => (s + to[i] * feel.pull * grip * dt) * Math.exp(-drag * dt));
   }
   function wobble(dt) {
     const speed = size(spin);
-    const pushed = speed > 0.01 ? along(unit(spin), -Math.min(FLATTEN * speed * speed, MOST)) : shape.map(() => 0);
-    shapeSpeed = shapeSpeed.map((v, i) => (v - (shape[i] - pushed[i]) * WOBBLE * WOBBLE * dt) * Math.exp(-TIRED * dt));
-    shape = shape.map((v, i) => clamp(v + shapeSpeed[i] * dt, -MOST, MOST));
+    const pushed = speed > 0.01 ? along(unit(spin), -Math.min(feel.flatten * speed * speed, feel.most)) : shape.map(() => 0);
+    shapeSpeed = shapeSpeed.map((v, i) => (v - (shape[i] - pushed[i]) * feel.wobble ** 2 * dt) * Math.exp(-feel.tired * dt));
+    shape = shape.map((v, i) => clamp(v + shapeSpeed[i] * dt, -feel.most, feel.most));
   }
 
   return {
@@ -107,6 +117,8 @@ export function createBall(slides) {
     get shape() { return shape; },
     get speed() { return size(spin); },
     get held() { return held; },
+    /** One of FEELS. */
+    set feel(name) { feel = FEELS[name] ?? FEELS.normal; },
     /** The slide in front of you, or on its way there. */
     get slide() { return wanted ?? nearest(); },
     /** True once that slide stands still in front of you. */

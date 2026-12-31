@@ -4,11 +4,24 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ## Next
 
+### Make the main menu your own (December 31, 2026)
+
+Click Customize on the main menu, or press T. You see every change right away.
+
+- Eight kinds of ball: glowing gas, a soap bubble, a marble, liquid metal, lava, ice, lightning and a disco ball.
+- Eleven backgrounds: a machine, a tunnel, space, a neon grid, waves, the one of your TV, and five wallpapers.
+- Two colors of your own, from the same colors as the TV or with the sliders.
+- Rings around the ball, and sparks, bubbles or snow in the air.
+- How big the ball is, and how it feels when you spin it: light, heavy, slippery, or like jelly.
+- Nine ready-made themes, and Surprise me for something new every time.
+- Save up to six themes of your own. Share gives you a code: send it to a friend, and they paste it for the same menu.
+- Original and Frutiger Aero each keep a menu of their own.
+
 ### The main menu (December 31, 2026)
 
 DoneYungTV has a main menu now, like the one of the original Xbox. It's the first thing you see.
 
-- It has two looks, the same as the TV. Original is a glowing green ball in a dark machine. Frutiger Aero is a soap bubble in front of your own background. The button at the bottom left switches the menu and the TV together.
+- It has two looks, the same as the TV. Original is a glowing green ball in a dark machine. Frutiger Aero is a soap bubble in front of your own background. You switch the menu and the TV together, under Customize.
 - The ball in the middle is 3D. Drag it to spin it, or give it a good swing. The arrow keys and the mouse wheel turn it too.
 - Click DoneYungTV, or press Enter, to start the TV. It only starts when you pick it.
 - Press Q to go back to the menu. There's also a button for it in the guide, on the right, and a line in Settings.

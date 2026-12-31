@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { APPS, SLIDES } from '../public/menu-apps.js';
-import { createBall, facing, turned } from '../public/menu-ball.js';
+import { BACKS } from '../public/menu-backs.js';
+import { createBall, facing, FEELS, turned } from '../public/menu-ball.js';
+import { BALLS } from '../public/menu-balls.js';
 import { radiansPerDot, spotAt } from '../public/menu-draw.js';
-import { AERO } from '../public/menu-aero.js';
 import { fragment } from '../public/menu-shader.js';
-import { XBOX } from '../public/menu-xbox.js';
 
 const FRAME = 1 / 60;
 const wait = (ball, seconds) => { for (let t = 0; t < seconds; t += FRAME) ball.step(FRAME); };
@@ -102,10 +102,12 @@ test('ball: the arrow keys go to the slide next to it, and four times the same w
 
 test('ball: where you point at is on the ball, and what you hold stays under the mouse', () => {
   const box = { width: 1000, height: 800 };
-  near(spotAt(500, 400, box), [0, 0, 1], 1e-6);
-  assert.equal(spotAt(5, 5, box), null);
-  const spot = spotAt(540, 400, box);
-  assert.ok(Math.abs(Math.atan2(spot[0], spot[2]) - radiansPerDot(box) * 40) < 0.01);
+  for (const zoom of [0.48, 0.62, 0.74]) {
+    near(spotAt(500, 400, box, zoom), [0, 0, 1], 1e-6);
+    assert.equal(spotAt(5, 5, box, zoom), null);
+    const spot = spotAt(540, 400, box, zoom);
+    assert.ok(Math.abs(Math.atan2(spot[0], spot[2]) - radiansPerDot(box, zoom) * 40) < 0.01);
+  }
 });
 
 test('apps: DoneYungTV is the only one, and every app has what the menu needs', () => {
@@ -116,7 +118,7 @@ test('apps: DoneYungTV is the only one, and every app has what the menu needs', 
     if (icon) assert.match(icon, /^<svg xmlns=/);
     assert.equal(typeof open, 'function');
   }
-  assert.match(fragment(XBOX), new RegExp(`slides\\[${SLIDES.length}\\]`)); // the drawing has room for just as many
+  assert.match(fragment(BALLS.gas, BACKS.machine), new RegExp(`slides\\[${SLIDES.length}\\]`)); // the drawing has room for just as many
 });
 
 test('the TV is only loaded when it\'s picked', () => {
@@ -126,8 +128,20 @@ test('the TV is only loaded when it\'s picked', () => {
   assert.match(read('menu-apps.js'), /open: \(\) => import\('\.\/app\.js'\)/);
 });
 
-test('both looks of the menu have every part the drawing needs', () => {
-  for (const look of [XBOX, AERO]) {
-    for (const part of ['behind', 'inside', 'skin', 'shine', 'before']) assert.match(look, new RegExp(`^vec4 ${part}\\(`, 'm'));
+test('ball: with every feel it ends on a slide, and gets round again', () => {
+  for (const feel of Object.keys(FEELS)) for (const speed of [-4, 9, 18]) {
+    const ball = createBall(SLIDES);
+    ball.feel = feel;
+    swing(ball, speed, 2);
+    wait(ball, 25);
+    assert.ok(ball.isThere, `${feel} ${speed}`);
+    assert.ok(Math.max(...ball.shape.map(Math.abs)) < 0.005, feel);
   }
+});
+
+test('every ball and background has the parts the drawing needs', () => {
+  for (const [name, code] of Object.entries(BALLS)) {
+    for (const part of ['inside', 'skin', 'shine']) assert.match(code, new RegExp(`^vec4 ${part}\\(`, 'm'), name);
+  }
+  for (const [name, code] of Object.entries(BACKS)) assert.match(code, /^vec4 behind\(vec2 p, vec3 ray\)/m, name);
 });

@@ -1,5 +1,5 @@
-// Picking a color for the background or the highlight, on the Look page of Settings: the colors in rows
-// of 11, Chrome alone in a bar under them, and three sliders for a color of your own.
+// Picking a color for the background or the highlight, on the Look page of Settings and in the main menu: the colors in
+// rows of 11, Chrome alone in a bar under them, and three sliders for a color of your own.
 
 import { COLORS, COLUMNS, colorOf, ownColor, slidersOf } from './colors.js';
 import { button, esc } from './html.js';
@@ -26,30 +26,35 @@ export function nextSpot(at, key, count) {
   return at < COLORS.length ? Math.min(at + COLUMNS, COLORS.length) : at + 1;
 }
 
-/** `el` is the Settings screen, `draw()` draws it again, and `isShown()` tells if the colors are on it right now. */
-export function createColorPicker(el, { draw, isShown }) {
+const TV = { colorName, colorsFor, pickColor, picksNow, swatch };
+
+/**
+ * `el` is the Settings screen, `draw()` draws it again, and `isShown()` tells if the colors are on it right now.
+ * `of` is what gets the colors: the TV, if you leave it out.
+ */
+export function createColorPicker(el, { draw, isShown, of = TV }) {
   let picking = null; // { part, at, was } while you go through the colors with the arrows
   let dragging = null; // { part, slider } while you drag one
 
   function open(part) {
-    const was = picksNow()[part];
-    const colors = colorsFor(part);
+    const was = of.picksNow()[part];
+    const colors = of.colorsFor(part);
     const at = was?.startsWith('own:') ? colors.length : Math.max(0, colors.findIndex(({ id }) => id === was));
     picking = { part, at, was };
     draw();
   }
   function close({ keep }) {
-    if (!keep) pickColor(picking.part, picking.was);
+    if (!keep) of.pickColor(picking.part, picking.was);
     picking = null;
     draw();
   }
 
   function slide(part, slider, to) {
     const { key, max } = SLIDERS[slider];
-    const color = slidersOf(picksNow()[part]);
+    const color = slidersOf(of.picksNow()[part]);
     color[key] = key === 'hue' ? (to + 360) % 360 : Math.max(0, Math.min(to, max));
     if (key === 'hue' && !color.strong) color.strong = 50; // a grey has no color to change
-    pickColor(part, ownColor(color));
+    of.pickColor(part, ownColor(color));
     draw();
   }
 
@@ -58,19 +63,19 @@ export function createColorPicker(el, { draw, isShown }) {
     if (key === 'exit') return close({ keep: false });
     if (!['up', 'down', 'left', 'right', 'page-up', 'page-down'].includes(key)) return;
     const { part, at } = picking;
-    const colors = colorsFor(part);
+    const colors = of.colorsFor(part);
     const slider = SLIDERS[at - colors.length];
     if (slider && (key === 'left' || key === 'right')) {
-      const now = slidersOf(picksNow()[part])[slider.key];
+      const now = slidersOf(of.picksNow()[part])[slider.key];
       return slide(part, at - colors.length, now + (key === 'right' ? slider.step : -slider.step));
     }
     picking.at = nextSpot(at, key, colors.length);
-    if (picking.at < colors.length) pickColor(part, colors[picking.at].id); // you see it on the whole TV right away
+    if (picking.at < colors.length) of.pickColor(part, colors[picking.at].id); // you see it on the whole TV right away
     draw();
   }
   function click({ color, part }) {
-    if (picking) picking.at = colorsFor(part).findIndex(({ id }) => id === color);
-    pickColor(part, color);
+    if (picking) picking.at = of.colorsFor(part).findIndex(({ id }) => id === color);
+    of.pickColor(part, color);
     draw();
   }
 
@@ -87,7 +92,7 @@ export function createColorPicker(el, { draw, isShown }) {
     const bar = e.target.closest('[data-slide]');
     if (!bar || e.button) return;
     dragging = { part: bar.dataset.part, slider: Number(bar.dataset.slide) };
-    if (picking) picking.at = colorsFor(picking.part).length + dragging.slider;
+    if (picking) picking.at = of.colorsFor(picking.part).length + dragging.slider;
     $('tv').classList.add('dragging');
     slideTo(e);
   });
@@ -109,13 +114,13 @@ export function createColorPicker(el, { draw, isShown }) {
     return at.map((value) => colorOf(ownColor({ ...color, strong, [key]: value })).from);
   }
   function panel(part) {
-    const picked = picksNow()[part];
-    const colors = colorsFor(part);
+    const picked = of.picksNow()[part];
+    const colors = of.colorsFor(part);
     const at = picking?.part === part ? picking.at : -1;
     const own = slidersOf(picked);
     const cells = colors.map((color, i) => {
       const { id, name } = color;
-      const look = `class="${i === at ? 'on' : ''} ${id === picked ? 'used' : ''}" style="--swatch: ${swatch(part, id)}"`;
+      const look = `class="${i === at ? 'on' : ''} ${id === picked ? 'used' : ''}" style="--swatch: ${of.swatch(part, id)}"`;
       return button(`data-color="${id}" data-part="${part}" title="${name}" aria-label="${name}" ${look}`, color === CHROME ? name : '');
     });
     const sliders = SLIDERS.map(({ key, label, max }, i) => {
@@ -125,7 +130,7 @@ export function createColorPicker(el, { draw, isShown }) {
       return `<div class="slide ${at === colors.length + i ? 'on' : ''}"><b>${label}</b>${bar}</div>`;
     });
     const help = picking ? 'Arrows to look, Enter to keep it, Esc to undo.' : 'Click a color, or press Enter to use the arrows.';
-    return `<p class="pick">${esc(colorName(part))}${picked ? '' : ' colors of this look'}</p>
+    return `<p class="pick">${esc(of.colorName(part))}${picked ? '' : ' colors of this look'}</p>
     <div class="colors">${cells.join('')}</div>
     ${sliders.join('')}
     <p class="pick">${help}</p>`;

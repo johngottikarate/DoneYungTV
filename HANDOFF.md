@@ -24,16 +24,25 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 | **Sounds for the menu** | Chris, if he likes | [37](https://github.com/johngottikarate/DoneYungTV/issues/37) | New: `public/ball-sounds.js` |
 | **A plan for the global chat.** A plan only, see below | Chris, if he likes | [36](https://github.com/johngottikarate/DoneYungTV/issues/36) | None yet |
 
-**Chris:** take whichever you like, in any order, or something else. Elijah's AI is making the menu customizable right now ([card 38](https://github.com/johngottikarate/DoneYungTV/issues/38), branch `menu-customize`). You don't have to wait for that: see [working at the same time](#working-at-the-same-time). The parts in this table go in files of their own, so we don't get in each other's way. The voice channel is the biggest one, and the controller and the sounds are small. Put your name on the card when you start.
+**Chris:** take whichever you like, in any order, or something else. It's all open to change, by either of us, at any time: see [working at the same time](#working-at-the-same-time). The parts in this table go in files of their own, so we don't get in each other's way. The voice channel is the biggest one, and the controller and the sounds are small. Put your name on the card when you start.
 
 **How the menu works:**
 
 - **`public/boot.js` opens the menu** (`public/menu.js`), and nothing of the TV is loaded until you pick it. The startup checks wait for that too: the menu opens `/api/events?menu`, which keeps the server on without starting them.
 - **How it moves is in `public/menu-ball.js`,** with no page and no drawing in it, so tests can try it (`test/menu.test.js`). It has six slides. You drag it, it spins on with friction, and then it's pulled to the slide it's heading for. Spinning flattens it, and a click pushes it in and makes it wobble. The numbers at the top are the ones to play with.
-- **It has two looks, and they follow the TV's look** (`settings.look`). Original is after the first Xbox: a ball of glowing green gas in a dark machine (`public/menu-xbox.js`). Frutiger Aero is a clear soap bubble (`public/menu-aero.js`), and behind it is the TV's own background (`--swirl`), so the sky and the wallpapers are always the same as in the guide. The button at the bottom left switches the menu and the TV together.
-- **The drawing is done by the graphics card** (WebGL). What both looks share is in `public/menu-shader.js`, and a look only brings its own `behind`, `inside`, `skin`, `shine` and `before`. `public/menu-draw.js` runs it, and draws fewer dots if the PC can't keep up. No 3D on a PC? Then the name of the app is a button, and that's all.
-- **Its colors** are the `--menu-` ones at the top of `public/menu.css`, once for each look.
-- **The name of an app is written like our logo** (`public/logo.js`), so a new app gets that by itself.
+- **It follows the TV's look** (`settings.look`). Original comes with a menu after the first Xbox, and Frutiger Aero with a soap bubble in front of the TV's own background (`--swirl`). Each look keeps a menu of its own, in `settings.menu`.
+- **The drawing is done by the graphics card** (WebGL). `public/menu-shader.js` has what everything shares, and puts one ball (`menu-balls.js`, `menu-balls-solid.js`) and one background (`menu-backs.js`) together. Any two go together. `public/menu-draw.js` runs it, and draws fewer dots if the PC can't keep up. No 3D on a PC? Then the name of the app is a button, and that's all.
+- **Its colors** are the `--menu-` ones at the top of `public/menu.css`. A picked color goes over them (`menu-colors.js`), so nothing in the menu has a fixed color of its own.
+
+**How Customize works, and how to add to it:**
+
+- **Every choice, theme and code** is in `public/menu-style.js`, and the panel is `public/menu-customize.js`. The colors are the TV's own color screen (`color-picker.js`).
+- **Another ball:** write its `inside`, `skin` and `shine` in `menu-balls.js`, and put its name in `CHOICES.ball`. It's in the panel then, and works with every color and background.
+- **Another background:** write its `behind` in `menu-backs.js`, and put its name in `CHOICES.back` and in `DRAWN` in `menu.js`. A picture is a line in `menu.css` instead. Only real, freely licensed pictures.
+- **Another theme** is one line in `THEMES`. **Another feel** is one line in `FEELS` in `menu-ball.js`.
+- **A share code** is all ten choices on one line, in the order of `KEYS`. Add a new choice at the end and take a new mark instead of `DYT1`, so old codes don't come out wrong.
+- **`npm test` checks** that everything you can pick can be drawn, that every theme is complete, and that text on the buttons reads in every color.
+- **The name of an app is written like our logo** (`menu-stickers.js` draws it with `logo.js` and `logo-picture.js`), so a new app gets that by itself.
 - **An update while you watch** puts you back in the TV and not in the menu (`comeBack` in `public/menu-way.js`).
 - **NevolutionX was only an example** of the old Xbox menu. None of its code or pictures are in here.
 
@@ -59,7 +68,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 
 **In `main` today, so your TV gets it by itself:**
 
-- **The main menu:** a 3D ball you spin, with DoneYungTV on it, in two looks: the first Xbox and Frutiger Aero. See [the main menu](#the-main-menu-who-does-what).
+- **The main menu:** a 3D ball you spin, with DoneYungTV on it, in two looks, and you can make it your own. See [the main menu](#the-main-menu-who-does-what).
 - The new name, DoneYungTV, and our own logo at the top right of every menu.
 - **The TV finds out by itself what still plays.** Movies and videos that stop playing are hidden, and come back when they play again. See [What still plays](#what-still-plays).
 - **On Demand:** press B, or the button next to the genres. Pick a movie or show, and it starts from the beginning. See [On Demand](#on-demand).

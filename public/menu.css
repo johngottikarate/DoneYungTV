@@ -1,4 +1,7 @@
-/* The main menu: the ball fills the window (menu.js), with the name of the app in front of you under it. */
+/*
+ * The main menu: the ball fills the window (menu.js), with the name of the app in front of you under it.
+ * The colors here are what each look comes with. Your own go over them: see menu-colors.js.
+ */
 
 /* The original look: green on nearly black, like the first Xbox. */
 :root {
@@ -17,6 +20,9 @@
   --menu-logo-tv: #7fd21c;
   --menu-logo-tv-light: #eaffb0;
   --menu-logo-tv-dark: #2f7d06;
+  --menu-white: #ffffff;
+  --menu-silver: #b9c2cb;
+  --menu-glass: color-mix(in srgb, var(--menu-halo) 82%, transparent);
 }
 
 /* Frutiger Aero: the sky, grass and wallpapers of the TV itself, and glass. */
@@ -30,6 +36,11 @@
   --menu-pill: var(--highlight);
   --menu-pill-edge: var(--select-edge);
   --menu-font: inherit;
+  --menu-logo: var(--edge);
+  --menu-logo-tv: var(--select);
+  --menu-logo-tv-light: var(--select-edge);
+  --menu-logo-tv-dark: var(--select-dark);
+  --menu-glass: color-mix(in srgb, var(--menu-deep) 80%, transparent);
 }
 
 #menu {
@@ -43,15 +54,32 @@
   user-select: none;
 }
 
-/* The logo is green like the rest. In Frutiger Aero it has the colors it always has there. */
-:root:not([data-look="aero"]) #menu {
+/* The page's own backgrounds. The others are drawn with the ball. */
+#menu[data-back="tv"] { background: var(--swirl), var(--bg); }
+#menu[data-back="meadow"] { background: url(wallpapers/meadow.jpg) center / cover; }
+#menu[data-back="plane"] { background: url(wallpapers/plane.jpg) center / cover; }
+#menu[data-back="river"] { background: url(wallpapers/river.jpg) center / cover; }
+#menu[data-back="sunflower"] { background: url(wallpapers/sunflower.jpg) center / cover; }
+#menu[data-back="water"] { background: url(wallpapers/water.jpg) center / cover; }
+
+/* The name on the ball is our logo (logo.js) in these colors. With "TV colors" it has the ones it has on the TV. */
+#menu[data-logo="menu"] .holder {
+  --text: var(--menu-white);
   --edge: var(--menu-logo);
   --select: var(--menu-logo-tv);
   --select-edge: var(--menu-logo-tv-light);
   --select-dark: var(--menu-logo-tv-dark);
   --status: var(--menu-light);
-  --black: var(--menu-halo);
 }
+#menu[data-logo="white"] .holder {
+  --text: var(--menu-white);
+  --edge: var(--menu-silver);
+  --select: var(--menu-white);
+  --select-edge: var(--menu-white);
+  --select-dark: var(--menu-silver);
+  --status: var(--menu-white);
+}
+:root:not([data-look="aero"]) #menu .holder { --black: var(--menu-halo); }
 
 #menu canvas {
   position: absolute;
@@ -76,7 +104,7 @@
   transition: opacity .25s;
 }
 
-#menu button {
+#menu button:not([data-color]) {
   padding: .35rem 1.6rem .45rem;
   border: .12rem solid var(--menu-pill-edge);
   border-radius: 3rem;
@@ -90,8 +118,69 @@
 #menu .name { min-width: 17rem; font-size: 1.75rem; font-weight: 600; letter-spacing: .05em; pointer-events: auto; }
 #menu .name:disabled { opacity: .55; cursor: default; }
 #menu small { text-shadow: 0 .08rem .25rem var(--menu-halo), 0 0 .6rem var(--menu-halo); }
-#menu .look { position: absolute; left: 2.2rem; bottom: 1.8rem; font-size: 1.1rem; }
+#menu .open { position: absolute; left: 2.2rem; bottom: 1.8rem; font-size: 1.1rem; }
 #menu small { position: absolute; right: 2.4rem; bottom: 2.3rem; font-size: 1.1rem; opacity: .8; pointer-events: none; }
-#menu.opening footer, #menu.opening .look, #menu.opening small { opacity: 0; }
+#menu.opening footer, #menu.opening .open, #menu.opening small, #menu.customizing .open { visibility: hidden; }
 #menu.flat canvas { display: none; }
 #menu.flat footer { bottom: 40%; }
+
+/* Making it your own (menu-customize.js). What you pick shows on the ball right away, so this stays to the side. */
+#menu aside {
+  --edge: var(--menu-pill-edge);
+  --text: var(--menu-white);
+  --black: var(--menu-halo);
+  --panel: var(--menu-glass);
+  position: absolute;
+  left: 1rem;
+  top: 1rem;
+  bottom: 1rem;
+  width: 18.5rem;
+  padding: .7rem .8rem;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  border: .12rem solid var(--menu-pill-edge);
+  border-radius: 1.2rem;
+  background: var(--menu-glass);
+  color: var(--menu-white);
+  font-size: 1.05rem;
+}
+
+#menu h2 { margin: 0 .6rem .2rem; font-size: 1.4rem; font-weight: 600; }
+
+#menu aside button:not([data-color]) {
+  border: .1rem solid transparent;
+  border-radius: .9rem;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font-size: 1.05rem;
+}
+
+#menu aside .row { display: flex; float: left; justify-content: space-between; width: 100%; padding: .02rem .6rem .1rem; }
+#menu aside .half { width: 50%; border-color: color-mix(in srgb, var(--menu-pill-edge) 45%, transparent); }
+#menu aside .row span, #menu aside .row em { white-space: nowrap; }
+#menu aside .row em { opacity: .8; font-style: normal; overflow: hidden; text-overflow: ellipsis; margin-left: .8rem; }
+#menu aside button.row:hover, #menu aside button.chip:hover { border-color: var(--menu-pill-edge); }
+#menu aside button.on:not([data-color]) { background: var(--menu-pill); border-color: var(--menu-pill-edge); }
+
+#menu .options { clear: both; padding: .5rem .3rem 0; border-top: .08rem solid var(--menu-pill-edge); }
+#menu .options p, #menu .options p.pick { margin: 0 .3rem .4rem; font-size: 1rem; white-space: normal; }
+#menu .chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+#menu aside button.chip { padding: .12rem .7rem .2rem; border-color: color-mix(in srgb, var(--menu-pill-edge) 45%, transparent); }
+#menu .colors { gap: .18rem; padding: 0; margin-bottom: .4rem; }
+#menu .colors button { height: 1.3rem; border-width: .08rem; border-radius: .35rem; }
+#menu .slide { margin: 0; padding: .12rem .2rem; gap: .4rem; border-width: .08rem; border-radius: .5rem; }
+#menu .slide b { width: 5.4rem; font-size: 1rem; }
+#menu .slide div { height: 1rem; border-width: .08rem; border-radius: .5rem; }
+#menu .slide i { width: .6rem; margin-left: -.3rem; border-width: .1rem; border-radius: .3rem; }
+
+#menu input {
+  width: 100%;
+  padding: .3rem .5rem;
+  border: .1rem solid var(--menu-pill-edge);
+  border-radius: .5rem;
+  background: var(--menu-halo);
+  color: var(--menu-white);
+  font: 1rem Consolas, monospace;
+  user-select: text;
+}

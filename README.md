@@ -12,7 +12,11 @@ It's a proof of concept that two friends build together, so it changes often.
 
 ![The main menu in Frutiger Aero](docs/menu-aero.png)
 
-The first thing you see is a ball with apps on it. It has the same two looks as the TV, and the button at the bottom left switches both. DoneYungTV is the only one for now. The TV starts when you pick it, and Q brings you back to the menu.
+The first thing you see is a ball with apps on it. It has the same two looks as the TV. Click **Customize**, or press T, to make it your own: another ball, background, colors, rings, how it moves, or a whole theme. You can save themes, and give one to a friend as a code.
+
+![A few ways the main menu can look](docs/menu-themes.jpg)
+
+ DoneYungTV is the only one for now. The TV starts when you pick it, and Q brings you back to the menu.
 
 ## Run it
 

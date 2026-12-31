@@ -2,21 +2,27 @@
 // arrow keys, and pick the app in front of you. Nothing of an app runs until then.
 
 import { keyOf } from './keys.js';
-import { LOOKS, lookNow, showLook } from './look.js';
+import { showLook } from './look.js';
 import { APPS, SLIDES } from './menu-apps.js';
 import { createBall, turned } from './menu-ball.js';
+import { menuColors, NAMES } from './menu-colors.js';
+import { createCustomize } from './menu-customize.js';
 import { createDrawing, radiansPerDot, spotAt } from './menu-draw.js';
 import { drawStickers } from './menu-stickers.js';
+import { AIR, MOTION, RINGS, SIZES, styleNow } from './menu-style.js';
 import { createOurWindow } from './our-window.js';
 import { setScreen } from './screen.js';
-import { save, settings } from './settings.js';
+import { settings } from './settings.js';
 
 const CLICK = 6; //       dots. Further than this and you're dragging
 const ON_SLIDE = 0.8; //  how close to the middle of a slide counts as on it: the cosine of the angle
 const OPENS_IN = 0.85; // seconds, from picking an app until it's there
 const WHEEL = 5.2; //     radians a second, for one step of the wheel: enough for the next slide
 
-const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const DRAWN = ['machine', 'tunnel', 'space', 'grid', 'waves']; // the other backgrounds are the page's: see menu.css
+
+const page = document.documentElement;
+const css = (name) => getComputedStyle(page).getPropertyValue(name).trim();
 const colorOf = (name) => [1, 3, 5].map((i) => parseInt(css(name).slice(i, i + 2), 16) / 255);
 
 /** The server stops when nobody is there, and this tells it we are. A new version loads the page again. */
@@ -32,7 +38,7 @@ function stayOn() {
 }
 
 export async function openMenu(el) {
-  const [canvas, name, other] = ['canvas', '.name', '.look'].map((what) => el.querySelector(what));
+  const [canvas, name, customizeButton, panel] = ['canvas', '.name', '.open', 'aside'].map((what) => el.querySelector(what));
   const fit = () => setScreen(document.getElementById('tv'), settings);
   const ourWindow = createOurWindow();
   const events = stayOn();
@@ -41,6 +47,8 @@ export async function openMenu(el) {
   let hand = null; //    where you hold the ball: { x, y, at, moved }
   let opening = 0; //    since when an app is opening
   let shown = null;
+  let zoom = SIZES[styleNow().size]; // goes to the size you picked bit by bit
+  let time = 0; //       in seconds, faster or slower with the motion you picked
   let before = performance.now();
 
   fit();
@@ -48,28 +56,51 @@ export async function openMenu(el) {
   el.hidden = false;
   const drawing = createDrawing(canvas, SLIDES);
 
-  /** The menu has the look you picked for the TV: Original is like the first Xbox. */
-  async function dress() {
+  /** Your own colors go over the ones of the look, and those are only there to read without yours. */
+  function color() {
+    for (const one of NAMES) page.style.removeProperty(one);
     showLook();
-    other.textContent = `Look: ${LOOKS[lookNow()]}`;
-    const colors = { deep: colorOf('--menu-deep'), mid: colorOf('--menu-mid'), light: colorOf('--menu-light') };
-    const picture = await drawStickers(APPS, SLIDES, el, { halo: css('--menu-halo'), line: css('--menu-light') });
-    const drawn = drawing?.wear(lookNow(), colors, picture);
-    el.classList.toggle('flat', !drawn); // no 3D on this PC: the name of the app is a button, and that's enough
+    const own = menuColors(Object.fromEntries(NAMES.map((one) => [one, css(one)])), styleNow());
+    for (const [one, value] of Object.entries(own)) page.style.setProperty(one, value);
   }
-  other.addEventListener('click', () => {
-    const looks = Object.keys(LOOKS);
-    settings.look = looks[(looks.indexOf(lookNow()) + 1) % looks.length];
-    save();
-    dress();
-    other.blur(); // so Enter is for the app again
+  let sticking = 0;
+  /** The names on the ball. Only the last one counts, if you change it quickly. */
+  async function stick() {
+    const nr = ++sticking;
+    const picture = await drawStickers(APPS, SLIDES, el, { halo: css('--menu-halo'), line: css('--menu-light') });
+    if (nr === sticking) drawing?.stick(picture);
+  }
+  /** Puts everything you picked on the menu. */
+  async function dress() {
+    const { ball: kind, back, rings, air, feel, logo } = styleNow();
+    color();
+    Object.assign(el.dataset, { back, logo });
+    ball.feel = feel;
+    const colors = { deep: colorOf('--menu-deep'), mid: colorOf('--menu-mid'), light: colorOf('--menu-light') };
+    const drawn = { ball: kind, back: DRAWN.includes(back) ? back : 'page', colors, rings: RINGS[rings], air: AIR[air] };
+    const [works] = await Promise.all([drawing?.wear(drawn), stick()]);
+    el.classList.toggle('flat', !works); // no 3D on this PC: the name of the app is a button, and that's enough
+  }
+  const customize = createCustomize(panel, {
+    changed(what) {
+      dress();
+      if (['ball', 'theme', 'look', 'size', 'feel'].includes(what)) ball.poke([0.3, 0.4, 0.9], 1.2);
+    },
+    closed: () => el.classList.remove('customizing'),
   });
+  function openCustomize() {
+    el.classList.add('customizing');
+    customizeButton.blur(); // so Enter isn't for the button
+    customize.open();
+  }
+  customizeButton.addEventListener('click', openCustomize);
   await dress();
 
   // ---- opening an app ----
 
   async function open(app) {
     if (!app || opening) return;
+    if (customize.isOpen()) customize.close();
     opening = performance.now();
     hand = null;
     el.classList.add('opening');
@@ -92,11 +123,11 @@ export async function openMenu(el) {
   const box = () => canvas.getBoundingClientRect();
   /** The slide at this place in the window, or -1. */
   function slideAt(x, y) {
-    const spot = spotAt(x, y, box());
+    const spot = spotAt(x, y, box(), zoom);
     return spot ? SLIDES.findIndex(({ out }) => turned(ball.turn, out).reduce((sum, v, i) => sum + v * spot[i], 0) > ON_SLIDE) : -1;
   }
   function click(x, y) {
-    const spot = spotAt(x, y, box());
+    const spot = spotAt(x, y, box(), zoom);
     if (!spot) return;
     ball.poke(spot);
     const slide = slideAt(x, y);
@@ -119,7 +150,7 @@ export async function openMenu(el) {
     hand.moved += Math.hypot(right, down);
     if (hand.moved <= CLICK) return;
     if (!ball.held) ball.grab();
-    const much = radiansPerDot(box());
+    const much = radiansPerDot(box(), zoom);
     ball.drag(right * much, down * much, (e.timeStamp - hand.at) / 1000);
     Object.assign(hand, { x: e.clientX, y: e.clientY, at: e.timeStamp });
   });
@@ -139,10 +170,13 @@ export async function openMenu(el) {
 
   function key(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.tagName === 'INPUT' && e.key !== 'Escape') return; // you're typing in it
     const pressed = keyOf(e);
-    if (['left', 'right', 'up', 'down'].includes(pressed)) ball.turnTo(ball.beside(pressed));
+    if (pressed === 'fullscreen') ourWindow.fullScreen();
+    else if (customize.isOpen()) customize.press(pressed);
+    else if (pressed === 'settings') openCustomize();
+    else if (['left', 'right', 'up', 'down'].includes(pressed)) ball.turnTo(ball.beside(pressed));
     else if (pressed === 'select') { if (!e.repeat) open(APPS[ball.slide]); }
-    else if (pressed === 'fullscreen') ourWindow.fullScreen();
     else return;
     e.preventDefault();
   }
@@ -159,8 +193,10 @@ export async function openMenu(el) {
     ball.step(seconds);
     const { slide } = ball;
     SLIDES.forEach((_, i) => { bright[i] += ((i === slide && ball.isThere ? 1 : 0) - bright[i]) * Math.min(1, seconds * 8); });
-    const time = still.matches ? 0 : at / 1000;
-    drawing?.draw(ball, { time, bright, opening: opening ? Math.min(1, (at - opening) / 1000 / OPENS_IN) : 0 });
+    const { size, motion } = styleNow();
+    if (!still.matches) time += seconds * MOTION[motion];
+    zoom += (SIZES[size] - zoom) * Math.min(1, seconds * 9);
+    drawing?.draw(ball, { time, zoom, bright, opening: opening ? Math.min(1, (at - opening) / 1000 / OPENS_IN) : 0 });
     if (shown === slide) return;
     shown = slide;
     name.textContent = APPS[slide]?.name ?? 'Empty';
