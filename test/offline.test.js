@@ -74,6 +74,7 @@ function tv({ online = true, offline = false } = {}) {
     net: { online: null, async check() { calls.push('net'); return (this.online = online); } },
     update: async () => { calls.push('update'); return ['ok', 'You have the newest version.']; },
     links: { async recheck(_, report) { calls.push('links'); report(web('good'), true); report(web('gone'), false); } },
+    videos: { working: async (s) => s, async first() { calls.push('videos'); }, async rest() { calls.push('rest'); }, hidden: async () => [] },
     live: { streams: () => [{ name: '3 Station 3' }, { name: '3 Station 3' }], async recheck(_, report) { calls.push('live'); report('3 Station 3', true); report('3 Station 3', false); } },
     cloud: { status: { drive: true, found: true, videos: 3, unnumbered: 0, reading: 0 }, folder: 'G:/x', async settled() { calls.push('cloud'); } },
   };
@@ -84,7 +85,7 @@ function tv({ online = true, offline = false } = {}) {
 test('startup checks everything when online', async () => {
   const { startup, calls, result } = tv();
   await Promise.all([startup.start(), startup.start()]); // a second page doesn't start it twice
-  assert.deepEqual(calls.slice().sort(), ['cloud', 'links', 'live', 'net', 'update']);
+  assert.deepEqual(calls.slice().sort(), ['cloud', 'links', 'live', 'net', 'rest', 'update', 'videos']);
   assert.equal(calls[0], 'net');
   assert.equal(calls[1], 'update');
   assert.equal(startup.state.mode, 'online');
@@ -92,7 +93,7 @@ test('startup checks everything when online', async () => {
   const steps = result();
   assert.equal(steps.videos, 'ok: 1 video');
   assert.equal(steps.cloud, 'ok: 3 videos');
-  assert.equal(steps.shows, 'warn: 1 of 2 ready. Gone: gone');
+  assert.equal(steps.shows, 'warn: 1 of 2 ready. Hidden: gone');
   assert.equal(steps.streams, 'ok: 1 of 2 online');
   assert.match(steps.guide, /^ok: 1 channel, \d+ programs/);
 });

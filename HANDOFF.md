@@ -15,6 +15,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 **In `main` today, so your TV gets it by itself:**
 
 - The new name, DoneYungTV, and our own logo at the top right of every menu.
+- **The TV finds out by itself what still plays.** Movies and videos that stop playing are hidden, and come back when they play again. See [What still plays](#what-still-plays).
 - **On Demand:** press B, or the button next to the genres. Pick a movie or show, and it starts from the beginning. See [On Demand](#on-demand).
 - **15 movie channels by genre,** 145 to 159, with 386 free movies.
 - A choice of looks in Settings: Original or Frutiger Aero.
@@ -557,21 +558,33 @@ These aren't free to copy. They play in YouTube's own player, from channels that
 
 Chris asked for more than YouTube live streams and mp4s (December 30, 2026). The first one is 144 Pokémon: all 112 full episodes of seasons 1 and 2, from the [official Pokémon TV channel](https://www.youtube.com/playlist?list=PLRcHmntfmJ8B5eUO9b-J_fSWF5tPjnSWB). No channel uses Twitch yet. How to write the file is in the [README](README.md#add-a-station).
 
-- **Ordinary YouTube videos** (`youtubeVideo` and `duration`) play on the guide's clock, like our own mp4s: you drop into the middle, and Watch From Start works. After the last video it starts again at the first (Chris asked for that, and there is a test for it). Ads make yours run late, so a video may go on for up to 20 minutes after its time to finish. Then you're back on the guide's clock. A video that doesn't play is skipped after 6 seconds, and the next one starts from the beginning.
+- **Ordinary YouTube videos** (`youtubeVideo` and `duration`) play on the guide's clock, like our own mp4s: you drop into the middle, and Watch From Start works. After the last video it starts again at the first (Chris asked for that, and there is a test for it). Ads make yours run late, so a video may go on for up to 20 minutes after its time to finish. Then you're back on the guide's clock. A video that doesn't play is skipped after 6 seconds.
 - **A whole playlist** becomes a channel with `npm run playlist -- "<link>" <number> "<name>"` (`tools/playlist.js`). It only saves the names, ids and lengths. New videos in the playlist aren't picked up by themselves.
 - **The movie channels, 145 to 159,** have 386 movies. Chris asked for all the free ones that play, sorted by genre. They play YouTube's own "Free with ads" movies, and Mud, Knowing, The Next Three Days and Fair Game from Lionsgate Movies. Each one was started ten minutes in with the TV's own player (`public/youtube.js`) in Chrome, and only went in if the picture kept running. That was on December 30, 2026, in the United States.
   - The "Free with ads" ones are copy-protected. They play in Chrome, but not in every built-in test browser of an AI, where they give error 5.
   - Ordinary YouTube videos are the other way around: they stay black or give error 5 in a Chrome that a script controls. To test, open a plain Chrome window, like the TV does.
-  - Age-restricted movies only play on YouTube itself: error 150. The check of links doesn't notice that, so try a movie before adding it.
+  - Age-restricted movies only play on YouTube itself: error 150. The TV hides those by itself, but try a movie before adding it.
   - 106 have no description, because Wikipedia has no page that surely fits. Never copy YouTube's own text.
-  - YouTube changes which movies are free, and other countries may have other ones. The channel skips one that stops working, and its time in the guide stays until someone takes it out of the file.
+  - YouTube changes which movies are free, and other countries may have other ones. The TV hides what doesn't play where you are.
 - **101 Spiderman** plays [a playlist Chris picked](https://www.youtube.com/playlist?list=PLsDWH6WgespCQS6SfKD2wRYX7Yq-o1AhZ). It looks like fans uploaded it, so episodes may disappear. To go back to the mp4s, delete `stations/101 Spiderman.json`.
 - **Taking the place of a shared folder:** `"replacesCloud": true` in a file in `stations/` leaves out the folder with the same number in the shared cloud. Without it, both play on that channel.
-- **Gone or blocked videos** are left out. `lib/links.js` asks YouTube's oEmbed address about each video, and again a week after a yes. Videos from other sites are checked daily.
+- **Gone or blocked videos** are left out. See [What still plays](#what-still-plays).
 - **Twitch** (`twitch`) plays in Twitch's own player (`public/twitch.js`). It hides itself while it's offline, like the YouTube streams. Twitch wants at least 400x300 pixels and nothing on top, so it pauses in the guide and the other menus. With the long description open on a 640x480 screen it's a bit smaller than that.
 - **Watching together:** ordinary videos stay at the same moment like mp4s do. Twitch doesn't say where in the stream you are, so there it isn't in sync to the second.
 - **Tested** on one PC with a playlist of 17 videos, a 19-second video and RiffTrax on Twitch: joining halfway, the next one starting, Watch From Start, a click on the picture, and 640x480. Not tested yet: two people watching the same YouTube video in sync.
 - Prefer official channels. Uploads by fans of a show that isn't theirs tend to disappear.
+
+### What still plays
+
+Chris asked for it (December 30, 2026): the TV should find out by itself what is online and what stopped playing, so nobody has to report it. Live streams already did this (`lib/live.js`). For YouTube videos and movies it's `lib/videos.js`, and for mp4s from other sites `lib/links.js`.
+
+- **How it knows:** a video's page on YouTube says if it plays, costs money, has an age limit, is private or is gone, for the country this TV is in. The address we used before only noticed videos that were deleted.
+- **When the TV starts:** what's on right now on each channel is checked first, during the startup screen. The hundreds of others follow in the background, one every 8 seconds: first what's on in the next 6 hours, then the rest. All of them takes a bit over an hour, and it goes on where it was after a restart. After that each video is asked about every 2 days, also on a TV that stays on. Hidden ones are asked about again after 3 hours, so they come back by themselves.
+- **While you watch:** when YouTube's player says a video is gone or blocked (100, 101 or 150), the TV hides it right away and something else starts after 6 seconds. It stays hidden for a week, whatever its page says. Other errors can be this PC, so those hide nothing.
+- **Hidden** means on no channel and not in On Demand. The startup screen says how many. The files in `stations/` stay as they are, and each TV keeps its own list in `.cache/videos.json`. Delete that file to start over.
+- **Careful on purpose:** no answer hides nothing. When YouTube refuses us it stops for a while. **Don't make it faster:** at one per second YouTube refused after 350 videos, and then the live channels can't be checked either. When most videos seem to be gone at once it hides none, because then YouTube's page has changed. That's the place to look: `readVideo`.
+- **The other programs move** when a movie leaves a channel, because the guide is worked out from the lengths. The answers are used 20 at a time for that reason, and a movie you're watching is never cut off by it. Two TVs can differ for a while, until both have checked. Watching together follows the other person's movie, so that isn't affected.
+- **Tested** with the real YouTube: SWEEP
 
 ### On Demand
 
@@ -611,6 +624,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `public/sync.js` | Watching the same moment of a live channel |
 | `public/golive.js` | Going live: sending your screen to friends, watching theirs, and their channels |
 | `public/friends.js` | The friends list: who added who, and since when |
+| `lib/videos.js` | Which YouTube videos and movies still play here |
 | `public/ondemand.js` | On Demand: the lists and the screen |
 | `public/people.js` | The Friends tab: friends, requests, search and username |
 | `public/names.js` | What a username can be, when two are the same, and searching |

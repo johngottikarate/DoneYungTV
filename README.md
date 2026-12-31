@@ -51,7 +51,7 @@ Each line on the startup screen is a real check. Press any key to skip ahead to 
 | Desktop shortcut | Adds it the first time |
 | Videos on this PC | Scans your `media/` folder |
 | Shared cloud videos | Reads the shared Google Drive folder, and puts it on your desktop the first time |
-| Shows from web links | Asks if each link still works, once a day, and hides the ones that are gone |
+| Shows from web links | Finds out which movies, videos and links still play, and hides the ones that don't. What's on now goes first, the rest follows in the background |
 | Live streams | Finds out which streams are online, and hides the ones that aren't |
 | Program guide | Builds the schedule |
 

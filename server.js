@@ -9,6 +9,7 @@ import { createCloud, makeFolder } from './lib/cloud.js';
 import { createGifs } from './lib/gifs.js';
 import { createLiveCheck } from './lib/live.js';
 import { createLinkCheck } from './lib/links.js';
+import { createVideoCheck, videosOf } from './lib/videos.js';
 import { createNet } from './lib/net.js';
 import { createStartup } from './lib/startup.js';
 import { createTogether } from './lib/together.js';
@@ -57,6 +58,7 @@ try { Object.assign(settings, JSON.parse(readFileSync(SETTINGS, 'utf8'))); } cat
 const net = createNet();
 const live = createLiveCheck({ connected: net.probe });
 const links = createLinkCheck({ cacheFile: join(CACHE, 'links.json') });
+const videos = createVideoCheck({ cacheFile: join(CACHE, 'videos.json'), changed: () => tell('lineup', {}) });
 const cloud = createCloud({ cacheFile: join(CACHE, 'cloud.json'), ids: installed?.invite ? [basename(installed.invite)] : [], changed: () => tell('lineup', {}) });
 const together = createTogether({ idFile: join(CACHE, 'together.json'), folder: () => (isOffline() ? null : cloud.folder) });
 const meet = createMeet({ keyFile: join(CACHE, 'meet.pem'), myId: together.id, heard: (from, data) => tell('meet', { from, data }), ready: () => tell('meet', {}) });
@@ -85,7 +87,7 @@ async function lineup() {
   const onThisPc = (s) => ({ ...s, episodes: s.episodes.filter((e) => e.src.startsWith('/file/')) });
   const stations = offline
     ? result.stations.map(onThisPc).filter((s, i) => s.episodes.length || !result.stations[i].episodes.length)
-    : await live.watchable(await links.working(result.stations)); // leaves out dead links and YouTube channels that are offline
+    : await live.watchable(await videos.working(await links.working(result.stations))); // leaves out dead links, videos that don't play and channels that are offline
   return { stations, warnings: result.warnings, mode: offline ? 'offline' : 'online', chosen: settings.offline, cloud: { ...cloud.status, invited: Boolean(installed?.invite) }, update: waiting[0] ?? null };
 }
 scan.lineup = lineup;
@@ -108,9 +110,11 @@ async function waitForFolder() {
   tell('lineup', {});
 }
 setInterval(waitForFolder, 10000).unref();
+/** A TV that stays on keeps checking too. It only asks about what wasn't checked lately. */
+setInterval(async () => { if (startup.state.done && !isOffline()) videos.rest((await scan()).stations).catch(() => {}); }, 1800e3).unref();
 
 const startup = createStartup({
-  settings, net, live, links, scan, cloud,
+  settings, net, live, links, videos, scan, cloud,
   shortcut: desktop ? () => shortcutOnce(HERE) : null,
   cloudShortcut: desktop ? (folder) => folderOnce(HERE, folder) : null,
   async update() {
@@ -202,6 +206,7 @@ const ORDERS = {
   },
   '/api/startup': () => { startup.start(); },
   '/api/restart': restart,
+  '/api/failed': async ({ video }) => { if (!isOffline() && videosOf((await scan()).stations).some((e) => e.youtubeVideo === video)) await videos.failed(video); },
   '/api/together': async (data) => {
     const answer = await together.exchange(data);
     if (answer.status !== 'on') { if (answer.status !== 'busy') meet.stop(); return answer; }

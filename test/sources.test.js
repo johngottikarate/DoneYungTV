@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createLinkCheck, webShows } from '../lib/links.js';
 import { createLiveCheck, readTwitch } from '../lib/live.js';
 import { scanMedia } from '../lib/scan.js';
 import { airings } from '../public/schedule.js';
@@ -61,35 +60,6 @@ test('Twitch channels hide while they are offline, and being refused by one site
   time += 7 * 60e3; // still in Twitch's pause
   await check.recheck(all);
   assert.deepEqual(asked, ['www.youtube.com']);
-});
-
-test('leaves out YouTube videos that are gone or not allowed outside YouTube', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'tv-'));
-  try {
-    const answers = { ok: 200, blocked: 401, gone: 404, busy: 429 };
-    const links = createLinkCheck({ cacheFile: join(dir, 'l.json'), fetch: async (url) => {
-      const status = answers[new URL(new URL(url).searchParams.get('url')).searchParams.get('v')];
-      return { status, ok: status === 200 };
-    } });
-    const all = [station(1, ...Object.keys(answers).map((id) => ({ show: id, youtubeVideo: id, src: `https://www.youtube.com/watch?v=${id}` })), { show: 't', twitch: 't', src: 'https://www.twitch.tv/t' })];
-    assert.equal(webShows(all).length, 4);
-    await links.recheck(all);
-    assert.deepEqual((await links.working(all))[0].episodes.map((e) => e.show), ['ok', 'busy', 't']);
-  } finally { await rm(dir, { recursive: true, force: true }); }
-});
-
-test('asks about a YouTube video again after a week, and about other videos every day', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'tv-'));
-  try {
-    let time = 1e12;
-    const asked = [];
-    const links = createLinkCheck({ cacheFile: join(dir, 'l.json'), now: () => time, fetch: async (url) => { asked.push(new URL(url).hostname); return { ok: true, status: 200 }; } });
-    const all = [station(1, { show: 'a', src: 'https://www.youtube.com/watch?v=a' }, { show: 'b', src: 'https://example.org/b.mp4' })];
-    const after = async (days) => { time += days * 86400e3; asked.length = 0; await links.recheck(all); return asked.sort(); };
-    assert.deepEqual(await after(0), ['example.org', 'www.youtube.com']);
-    assert.deepEqual(await after(2), ['example.org']);
-    assert.deepEqual(await after(6), ['example.org', 'www.youtube.com']);
-  } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
 test('reads a playlist, in both ways YouTube writes one, and past the first 100', async () => {

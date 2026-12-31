@@ -313,6 +313,7 @@ function allowSound() {
 addEventListener('keydown', (e) => { if (!['Escape', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) allowSound(); }, true);
 addEventListener('click', allowSound, true);
 
+const GONE = [100, 101, 150]; // YouTube's own words for: it's gone, or it doesn't play outside YouTube. Other numbers can be this PC
 const playerEvents = (site) => ({
   ready() { clearTimeout(picture.searching); setNotice(null); },
   blocked() { // same rule as for videos: start silent, and add the sound at the first key or click
@@ -330,12 +331,15 @@ const playerEvents = (site) => ({
   error(code) {
     clearTimeout(picture.searching);
     web.stop();
-    setNotice('This program cannot be shown. (721)', code == null ? `${site} did not answer. Check your internet connection.` : playing?.episode.youtubeVideo ? `YouTube could not play this video. It may be gone, or not allowed outside YouTube. (${code})` : `YouTube could not play this stream. It may have ended or moved. (${code})`);
-    if (code != null && playing?.episode.youtubeVideo && (playing.live || playing.tries)) picture.searching = setTimeout(skipAhead, 6000);
+    setNotice('This program cannot be shown. (721)', code == null ? `${site} did not answer. Check your internet connection.` : playing?.episode.youtubeVideo ? `YouTube doesn't play this one here${GONE.includes(code) ? ', so the TV hides it from now on' : ''}. Something else starts in a moment. (${code})` : `YouTube could not play this stream. It may have ended or moved. (${code})`);
+    if (code == null || !playing?.episode.youtubeVideo) return;
+    if (GONE.includes(code)) order('/api/failed', { video: playing.episode.youtubeVideo }); // hidden from now on (lib/videos.js)
+    if (!playing.joined) picture.searching = setTimeout(skipAhead, 6000);
   },
 });
 /** A video that doesn't play, like a movie that isn't free anymore, would leave the channel empty for hours. So the next one starts early. */
 function skipAhead() {
+  if (!playing.live && !playing.tries) return playLive(); // picked from a list, like On Demand: back to what's on
   const { end, after = end, tries = 0 } = playing;
   const next = airings(current, after, after + 1)[0];
   if (!next || next.episode.id === playing.episode.id || tries >= 4) return;
@@ -609,7 +613,7 @@ const onDemand = createOnDemand($('ondemand'), {
   date: () => weekday(now()),
   clock: () => clock(now()),
   row: () => iconRow('ondemand'),
-  fit: (text) => fitStyle(text, 23, CELL_SIZES),
+  fit: (text, width = 23) => fitStyle(text, width, CELL_SIZES),
   back: leaveOnDemand,
 });
 /** The B key, and the button under the guide. */
@@ -1791,7 +1795,8 @@ async function loadLineup() {
   const fresh = (s, e) => s.episodes.find((x) => x.id === e?.id) ?? e;
   if (playing) playing.episode = fresh(current, playing.episode);
   if (gone) playLive();
-  else if (playing?.live !== false && nowPlaying(current, now())?.episode.id !== playing?.episode.id) playLive();
+  else if (playing?.live !== false && !(now() < playing?.end && current.episodes.some((x) => x.id === playing.episode.id)) // a movie that left the channel moves the others, but never cuts off what you're watching
+    && nowPlaying(current, now())?.episode.id !== playing?.episode.id) playLive();
   if (screen === 'details') {
     const picked = details.pick != null && details.station.episodes[details.pick].id;
     details.station = stations.find((s) => s.number === details.station.number) ?? current;
