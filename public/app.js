@@ -30,6 +30,7 @@ import { $, paint } from './page.js';
 import { createPictureSettings } from './picture-settings.js';
 import { createPlayer } from './player.js';
 import { createProfileTab } from './profile-tab.js';
+import { isGone, whyNot } from './refused.js';
 import { createRemote } from './remote.js';
 import { friends } from './saved-people.js';
 import { airings, nowPlaying } from './schedule.js';
@@ -80,7 +81,6 @@ const sound = createFirstSound(video, {
   say: toast,
 });
 
-const GONE = [100, 101, 150]; // YouTube's own words for: it's gone, or it doesn't play outside YouTube. Other numbers can be this PC
 const playerEvents = (site) => ({
   ready() { clearTimeout(picture.searching); setNotice(null); if (idleScreen.on) web.pause(); },
   blocked() { // same rule as for videos: start silent, and add the sound at the first key or click
@@ -97,13 +97,13 @@ const playerEvents = (site) => ({
   error(code) {
     clearTimeout(picture.searching);
     web.stop();
-    setNotice('This program cannot be shown. (721)', code == null ? `${site} did not answer. Check your internet connection.` : playing?.episode.youtubeVideo ? `YouTube doesn't play this one here${GONE.includes(code) ? ', so the TV hides it from now on' : ''}. Something else starts in a moment. (${code})` : `YouTube could not play this stream. It may have ended or moved. (${code})`);
+    setNotice('This program cannot be shown. (721)', whyNot(site, code, playing?.episode.youtubeVideo));
     if (code == null || !playing?.episode.youtubeVideo) return;
-    if (GONE.includes(code)) order('/api/failed', { video: playing.episode.youtubeVideo }); // hidden from now on (lib/videos.js)
+    if (isGone(code)) order('/api/failed', { video: playing.episode.youtubeVideo }); // lib/videos.js
     if (!playing.joined) picture.searching = setTimeout(skipAhead, 6000);
   },
 });
-/** A video that doesn't play, like a movie that isn't free anymore, would leave the channel empty for hours. So the next one starts early. */
+/** A video that doesn't play would leave the channel empty for hours. So the next one starts early. */
 function skipAhead() {
   if (!playing.live && !playing.tries) return playLive(); // picked from a list, like On Demand: back to what's on
   const { end, after = end, tries = 0 } = playing;
@@ -451,6 +451,8 @@ function tick() {
   if (screen === 'guide') guide.tick();
 }
 
+/** A movie that leaves a channel moves the others, but that never cuts off what you're watching. */
+const stillOn = () => now() < playing?.end && current.episodes.some((e) => e.id === playing.episode.id);
 async function loadLineup() {
   const news = await readLineup();
   if (!news) return;
@@ -465,8 +467,7 @@ async function loadLineup() {
   if (gone) banner.show(true);
   if (playing) playing.episode = freshEpisode(current, playing.episode);
   if (gone) playLive();
-  else if (playing?.live !== false && !(now() < playing?.end && current.episodes.some((x) => x.id === playing.episode.id)) // a movie that left the channel moves the others, but never cuts off what you're watching
-    && nowPlaying(current, now())?.episode.id !== playing?.episode.id) playLive();
+  else if (playing?.live !== false && !stillOn() && nowPlaying(current, now())?.episode.id !== playing?.episode.id) playLive();
   if (screen === 'details') {
     details.newLineup();
   }

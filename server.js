@@ -92,6 +92,9 @@ async function scan() {
   return result;
 }
 
+/** Leaves out dead links, videos that don't play here, and channels that are offline. */
+const playable = async (stations) => live.watchable(await videos.working(await links.working(stations)));
+
 /** What can be watched right now. Offline that is only the videos on this PC. */
 async function lineup() {
   const result = await scan();
@@ -99,7 +102,7 @@ async function lineup() {
   const onThisPc = (s) => ({ ...s, episodes: s.episodes.filter((e) => e.src.startsWith('/file/')) });
   const stations = offline
     ? result.stations.map(onThisPc).filter((s, i) => s.episodes.length || !result.stations[i].episodes.length)
-    : await live.watchable(await videos.working(await links.working(result.stations))); // leaves out dead links, videos that don't play and channels that are offline
+    : await playable(result.stations);
   return { stations, warnings: result.warnings, mode: offline ? 'offline' : 'online', chosen: settings.offline, cloud: { ...cloud.status, invited: Boolean(installed?.invite) }, update: waiting[0] ?? null };
 }
 scan.lineup = lineup;
@@ -124,7 +127,17 @@ async function waitForFolder() {
 }
 setInterval(waitForFolder, 10000).unref();
 /** A TV that stays on keeps checking too. It only asks about what wasn't checked lately. */
-setInterval(async () => { if (startup.state.done && !isOffline()) videos.rest((await scan()).stations).catch(() => {}); }, 1800e3).unref();
+async function checkVideos() {
+  if (startup.state.done && !isOffline()) await videos.rest((await scan()).stations);
+}
+setInterval(() => checkVideos().catch(() => {}), 1800e3).unref();
+
+/** The player said no to this video. */
+async function videoFailed({ video }) {
+  if (isOffline()) return;
+  const ours = videosOf((await scan()).stations).some((e) => e.youtubeVideo === video);
+  if (ours) await videos.failed(video);
+}
 
 const startup = createStartup({
   settings, net, live, links, videos, scan, cloud,
@@ -226,7 +239,7 @@ const ORDERS = {
   },
   '/api/startup': () => { startup.start(); },
   '/api/restart': restart,
-  '/api/failed': async ({ video }) => { if (!isOffline() && videosOf((await scan()).stations).some((e) => e.youtubeVideo === video)) await videos.failed(video); },
+  '/api/failed': videoFailed,
   '/api/together': async (data) => {
     const answer = await together.exchange(data);
     if (answer.status !== 'on') { if (answer.status !== 'busy') meet.stop(); return answer; }

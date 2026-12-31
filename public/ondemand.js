@@ -64,6 +64,11 @@ export function createOnDemand(el, { paint, esc, icons, lists, facts, about, pla
     at = 0;
   }
 
+  function genreRow(l, i) {
+    const state = i !== list ? '' : right ? 'here' : 'on';
+    return `<button type="button" tabindex="-1" class="cell ${state}" data-list="${i}">${icons[l.icon] ?? icons.variety}
+      <span style="${fit(l.name, 11)}">${esc(l.name)}</span><em>${l.titles.length}</em></button>`;
+  }
   function draw() {
     const found = all();
     if (!found.length) right = false;
@@ -78,7 +83,7 @@ export function createOnDemand(el, { paint, esc, icons, lists, facts, about, pla
         <span class="station">${open ? esc(open.name) : ''}</span>
         <span class="slot">${open ? `${at + 1} of ${open.titles.length}` : ''}</span></div>
       <div class="about"><p>${title ? esc(about(title)) : 'Nothing to pick from yet. Shows and movies turn up here once they are on a channel.'}</p>${title ? credit(title) : ''}</div>
-      <div class="lists" role="menu" aria-label="Genres">${found.slice(left, left + ROWS).map((l, i) => `<button type="button" tabindex="-1" class="cell ${left + i === list ? (right ? 'here' : 'on') : ''}" data-list="${left + i}">${icons[l.icon] ?? icons.variety}<span style="${fit(l.name, 11)}">${esc(l.name)}</span><em>${l.titles.length}</em></button>`).join('')}</div>
+      <div class="lists" role="menu" aria-label="Genres">${found.slice(left, left + ROWS).map((l, i) => genreRow(l, left + i)).join('')}</div>
       <div class="titles" role="menu" aria-label="Titles">${(open?.titles ?? []).slice(top, top + ROWS).map((t, i) => `<button type="button" tabindex="-1" class="cell ${right && top + i === at ? 'on' : ''}" data-title="${top + i}"><span style="${fit(t.show)}">${esc(t.show)}</span><em>${esc(facts(t))}</em></button>`).join('')}</div>
       <div class="mode"><span>${hint}</span></div>
       <div class="icons">${row()}</div>`);
