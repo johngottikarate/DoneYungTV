@@ -65,6 +65,7 @@ export function createProfileTab(el, { company, player, icons, backTo, inFrontOf
     open,
     toggle() { if (screen === 'profile') leave(); else open(); },
     press: itself.press,
+    click: itself.click,
     refresh: itself.refresh,
     rate,
     rateThis: () => withShow(rate),

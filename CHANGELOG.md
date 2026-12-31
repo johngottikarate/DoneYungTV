@@ -4,6 +4,12 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ## Next
 
+### Three small fixes (December 31, 2026)
+
+- T closes Settings where you opened it, so you're back in the guide if you came from there.
+- The details of a show always open now. Some shows from the shared folder could stop them.
+- Clicking something in a profile no longer closes a friend you had open in the chat.
+
 ### Mail on your TV (December 31, 2026)
 
 Your TV has a mailbox now. After an update you get a letter here with what's new.

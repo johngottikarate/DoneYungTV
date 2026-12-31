@@ -268,7 +268,7 @@ export function createProfileScreen(el, { mine, copyOf, me, friends, showing, ic
     return true;
   }
 
-  el.addEventListener('click', (e) => {
+  function click(e) {
     const hit = (name) => e.target.closest(`[data-${name}]`)?.getAttribute(`data-${name}`);
     if (hit('who')) {
       editor.close();
@@ -277,10 +277,11 @@ export function createProfileScreen(el, { mine, copyOf, me, friends, showing, ic
     if (hit('tab')) return setTab(hit('tab'));
     if (hit('row')) return useRow(Number(hit('row')));
     if (editor.on) editor.click(e);
-  });
+  }
 
   return {
     press,
+    click,
     review(show) { editor.review(show); draw(); },
     /** Shows someone, or you. Without an id it stays where it was, so a half-written review isn't lost. */
     open(id, which) {

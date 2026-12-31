@@ -26,9 +26,9 @@ export const episodeName = ({ show, title, season, episode }) => (
   [show, season != null && `S${season} E${episode}`, title].filter(Boolean).join('  ')
 );
 
-/** Where the description came from. Wikipedia's license asks for that. */
+/** Where the description came from. Wikipedia's license asks for that. Nothing if `source` isn't a web address. */
 export function credit({ source }) {
-  if (!source) return '';
+  if (!/^https?:/i.test(source) || !URL.canParse(source)) return '';
   const { hostname } = new URL(source);
   const license = /\bwikipedia\.org$/.test(hostname) ? ' (CC BY-SA)' : '';
   const text = `Description from ${esc(hostname)}${license}`;

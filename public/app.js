@@ -389,7 +389,7 @@ createMouse(tv, {
   clicks: [
     ['#logo', () => (isAero() ? bubbleMode.toggle() : idleScreen.start())],
     ['#settings', (_, { target }) => settingsScreen.click(target)],
-    ['#profile', stay, (target) => !target.closest('.icons')], // it takes its own clicks
+    ['#profile', (_, e) => profileTab.click(e), (target) => !target.closest('.icons')],
     ['#volume [data-mute]', () => press('mute')],
     ['#volume', stay],
     ['[data-restart]', restartTv],

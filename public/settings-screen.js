@@ -42,7 +42,11 @@ export function createSettingsScreen(el, { openGuide, backTo, apply, ...tv }) {
   /** One step back: from Picture or Look to Settings, and from there to where you were. */
   function leave() {
     if (page.back) open(page.back);
-    else if (cameFrom === 'guide') openGuide();
+    else close();
+  }
+  /** Out of Settings, from any page. */
+  function close() {
+    if (cameFrom === 'guide') openGuide();
     else show('tv');
   }
   function openSizes() {
@@ -105,7 +109,7 @@ export function createSettingsScreen(el, { openGuide, backTo, apply, ...tv }) {
     refresh,
     open: (label) => open(main, label),
     toggle() {
-      if (screen === 'settings' && !sizes.isOpen()) show('tv');
+      if (screen === 'settings' && !sizes.isOpen()) close();
       else open();
     },
     toggleSizes() {
