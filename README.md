@@ -52,7 +52,7 @@ Each line on the startup screen is a real check. Press any key to skip ahead to 
 | Videos on this PC | Scans your `media/` folder |
 | Shared cloud videos | Reads the shared Google Drive folder, and puts it on your desktop the first time |
 | Shows from web links | Asks if each link still works, once a day, and hides the ones that are gone |
-| YouTube live streams | Finds out which streams are online, and hides the ones that aren't |
+| Live streams | Finds out which streams are online, and hides the ones that aren't |
 | Program guide | Builds the schedule |
 
 ### Looks
@@ -224,6 +224,26 @@ A station can also be a YouTube live stream. Use the 11 characters after `v=` in
 ```
 
 It plays in YouTube's own player, so ads and YouTube's branding can appear, and the stream's owner has to allow embedding. Channels are hidden while their stream is offline. If a stream ends for good, put the new link's id in the file.
+
+A Twitch channel works the same way, with its name from the link: `{ "show": "The Show", "twitch": "channelname" }`. It pauses while the guide or Settings is open, because Twitch doesn't allow its player that small.
+
+**Ordinary YouTube videos** work too, without downloading them. Each one needs its length in seconds, and then it plays on the guide's schedule like an mp4:
+
+```json
+{
+  "category": "kids",
+  "order": "sequential",
+  "episodes": [{ "show": "The Show", "title": "Episode 1", "youtubeVideo": "abcdefghijk", "duration": 1380 }]
+}
+```
+
+`"order": "sequential"` plays them in the order of the file. Leave it out to shuffle. For a whole playlist, this writes the file for you:
+
+```
+npm run playlist -- "<playlist link>" 144 "Channel Name"
+```
+
+The playlist has to be public or unlisted. Videos that are gone, private or not allowed outside YouTube are left out of the channel. A video added to the playlist later isn't added by itself: delete the file and run it again.
 
 ### Episode descriptions
 

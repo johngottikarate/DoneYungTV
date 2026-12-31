@@ -386,9 +386,10 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 | --- | --- | --- | --- |
 | Our own mp4 files | Yes | Shows we already have | Big files. Use the [shared cloud](#the-shared-cloud) so we both get them |
 | Web links straight to an mp4 | Yes | A show we picked that's online as an mp4 | Links can die, and some files use formats browsers can't play |
+| Twitch channels | Yes | Marathons that run around the clock | Has to use Twitch's own player, so ads show. Pauses in the guide |
 | YouTube live streams | Yes | Shows, news and weather that run around the clock | Has to use YouTube's own player, so ads may show. Streams can go offline |
-| Other live streams | No | Real live channels | Needs new code, and permission to use the stream |
-| Regular YouTube videos | No | Clips, old commercials | Has to use YouTube's own player, so ads and its controls may show |
+| Other live streams | No | Real live channels | Needs new code, and permission to use the stream. Tubi, Plex, Roku, Xumo, Rakuten, RetroCrush and AsianCrush block other apps, and Pluto TV's terms want written permission |
+| Regular YouTube videos and playlists | Yes | Full episodes and movies from official channels | Has to use YouTube's own player, so ads may show. Some owners don't allow it outside YouTube, and videos can disappear |
 | A media server like Jellyfin or Plex | No | A big library that one of us hosts | One computer has to stay on, plus new code to connect it |
 
 The "No" rows are only things we haven't built. Any of them is fair game if you want to try it.
@@ -400,6 +401,7 @@ What works now, all described in the [README](README.md#add-a-station):
 - **A folder of mp4s** in `media/`, named like `201 Cartoons`.
 - **A file in `stations/`** that lists web links, named like `202 Movie Vault.json`. The README has an example to copy.
 - **A YouTube live stream**, also a file in `stations/`. See [the YouTube channels](#the-youtube-live-streams-102-to-110-and-113-to-143).
+- **A Twitch channel, ordinary YouTube videos or a whole playlist**, also a file in `stations/`. See [Twitch, videos and playlists](#twitch-youtube-videos-and-playlists).
 
 Either way, the guide, schedule and episode list pick it up on their own.
 
@@ -533,6 +535,18 @@ These aren't free to copy. They play in YouTube's own player, from channels that
 - The check reads YouTube's normal watch page, so a change on YouTube's side could break it. If it can't understand the page, it leaves the channel as it was.
 - YouTube's ads and branding can appear. Leave them alone.
 
+### Twitch, YouTube videos and playlists
+
+Chris asked for more than YouTube live streams and mp4s (December 30, 2026). No channel uses these yet: they're here for when one of us picks something. How to write the file is in the [README](README.md#add-a-station).
+
+- **Ordinary YouTube videos** (`youtubeVideo` and `duration`) play on the guide's clock, like our own mp4s: you drop into the middle, and Watch From Start works. An ad makes yours run a little late, and the next program still starts on time.
+- **A whole playlist** becomes a channel with `npm run playlist -- "<link>" <number> "<name>"` (`tools/playlist.js`). It only saves the names, ids and lengths. New videos in the playlist aren't picked up by themselves.
+- **Gone or blocked videos** are left out. `lib/links.js` asks YouTube's oEmbed address once a day per video.
+- **Twitch** (`twitch`) plays in Twitch's own player (`public/twitch.js`). It hides itself while it's offline, like the YouTube streams. Twitch wants at least 400x300 pixels and nothing on top, so it pauses in the guide and the other menus. With the long description open on a 640x480 screen it's a bit smaller than that.
+- **Watching together:** ordinary videos stay at the same moment like mp4s do. Twitch doesn't say where in the stream you are, so there it isn't in sync to the second.
+- **Tested** on one PC with a playlist of 17 videos, a 19-second video and RiffTrax on Twitch: joining halfway, the next one starting, Watch From Start, a click on the picture, and 640x480. Not tested yet: two people watching the same YouTube video in sync.
+- Prefer official channels. Uploads by fans of a show that isn't theirs tend to disappear.
+
 ## What we've asked for so far
 
 These came up while building the proof of concept. They can change.
@@ -573,16 +587,17 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `tools/friend-exe/` | Makes the .exe for a friend, and the small program that unpacks and starts it |
 | `lib/installed.js`, `lib/update-installed.js` | A TV that came as an .exe: its shows folder, its invite, and updates without git |
 | `lib/net.js` | Is this PC online? |
-| `lib/links.js` | Checks that web links to mp4s still work |
+| `lib/links.js` | Checks that web links to mp4s and YouTube videos still work |
+| `tools/playlist.js` | Turns a YouTube playlist into a file in `stations/` |
 | `lib/update.js`, `lib/shortcut.js`, `lib/window.js` | Looks for and gets the newest version, adds the desktop shortcut, opens the app window the way you left it |
 | `lib/scan.js` | Turns station folders and `stations/` files into a lineup, and reads episode names |
 | `stations/*.json` | Stations that stream from the web, including the YouTube channels |
-| `lib/live.js` | Checks which YouTube streams are online |
+| `lib/live.js` | Checks which YouTube and Twitch streams are online |
 | `lib/mp4.js` | Reads how long an mp4 is, so we don't need ffmpeg |
 | `public/schedule.js` | Decides what is on, for any station at any time |
 | `public/app.js` | Everything you see and press: player, banner, guide, details |
 | `public/blocks.js` | Lets very short shows share a guide cell so their names can be read |
-| `public/youtube.js` | YouTube's player, for stations that are live streams |
+| `public/youtube.js`, `public/twitch.js` | YouTube's and Twitch's own players |
 | `public/style.css` | The original look, and the colors every look shares |
 | `public/looks.css` | The other looks: Frutiger Aero and Chrome |
 | `public/colors.js` | Your own colors on any look: the list to pick from, and the recoloring |

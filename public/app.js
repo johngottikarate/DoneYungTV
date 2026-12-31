@@ -3,6 +3,7 @@ import { blockLabel, toBlocks } from './blocks.js';
 import { icons } from './icons.js';
 import { demoStations } from './demo.js';
 import { createYouTube } from './youtube.js';
+import { createTwitch } from './twitch.js';
 import { SIZES, aboutSize, sizeOf } from './sizes.js';
 import { createChat } from './chat.js';
 import { MAX_TEXT, createTogether } from './together.js';
@@ -155,14 +156,17 @@ function setNotice(title, text = '') {
  * YouTube asks for two things: nothing may cover its player, and it may not be smaller than
  * 200x200. The CSS for .streaming moves the player out from under our banner and pop-ups.
  * In a window too small for the guide's little picture, the stream pauses until you're back.
+ * Twitch has the same rules but wants 400x300, so it always pauses there.
  */
+const inPlayer = (e) => Boolean(e?.youtube || e?.youtubeVideo || e?.twitch);
+const isLiveStream = (e) => Boolean(e?.youtube || e?.twitch || e?.live);
 const cramped = () => parseFloat(getComputedStyle(document.documentElement).fontSize) < 14.28;
 function fitYouTube() {
-  const streaming = Boolean(playing?.episode.youtube);
-  const tooSmall = streaming && (screen === 'startup' || (screen !== 'tv' && cramped()));
+  const streaming = inPlayer(playing?.episode);
+  const tooSmall = streaming && (screen === 'startup' || (screen !== 'tv' && (playing.episode.twitch || cramped())));
   tv.classList.toggle('streaming', streaming);
   tv.classList.toggle('too-small', tooSmall);
-  if (streaming) { if (tooSmall) youtube.pause(); else youtube.resume(); }
+  if (streaming) { if (tooSmall) web.pause(); else web.resume(); }
 }
 addEventListener('resize', () => { setScreen(tv, settings); fitYouTube(); if (screen === 'settings') drawSettings(); });
 /**
@@ -227,11 +231,11 @@ function play(airing, live = true, joined = false) {
   setNotice(null);
   testcard.hidden = true;
   $('pig-channel').textContent = current.number;
-  const { src, youtube: stream, live: from } = airing?.episode ?? {};
+  const { src, youtube: stream, youtubeVideo, twitch: channel, live: from } = airing?.episode ?? {};
   if (from) {
     if (playingLive === airing.episode.stream) return; // a new block in the guide, but the same stream
     stopLiveVideo();
-    youtube.stop();
+    web.stop();
     video.removeAttribute('src');
     video.load();
     picture.classList.add('tuning');
@@ -242,16 +246,19 @@ function play(airing, live = true, joined = false) {
     return;
   }
   stopLiveVideo();
-  if (stream) {
+  if (inPlayer(airing?.episode)) {
+    const next = channel ? twitch : youtube;
+    if (web !== next) { web.stop(); web = next; }
     video.removeAttribute('src');
     video.load();
     picture.classList.remove('tuning');
-    if (youtube.showing(stream)) return; // a new block in the guide, but the same stream
+    if (web.showing(channel ?? stream)) return; // a new block in the guide, but the same stream
     picture.searching = setTimeout(() => { if ($('youtube').hidden) setNotice('Searching for satellite signal...', 'Please stand by. (771)'); }, 4000);
-    youtube.play(stream);
+    if (youtubeVideo) youtube.play(youtubeVideo, live || joined ? Math.max(0, now() - airing.start) : 0);
+    else web.play(channel ?? stream);
     return;
   }
-  youtube.stop();
+  web.stop();
   if (!src) {
     video.removeAttribute('src');
     video.load();
@@ -305,22 +312,29 @@ function allowSound() {
 addEventListener('keydown', (e) => { if (!['Escape', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) allowSound(); }, true);
 addEventListener('click', allowSound, true);
 
-const youtube = createYouTube($('youtube'), {
+const playerEvents = (site) => ({
   ready() { clearTimeout(picture.searching); setNotice(null); },
   blocked() { // same rule as for videos: start silent, and add the sound at the first key or click
     if (video.muted) return toast('Press any key to start the picture', 6000);
     silenced = video.muted = true;
     applySettings();
-    youtube.resume();
+    web.resume();
     toast('Press any key for sound', 6000);
   },
-  ended() { youtube.stop(); setNotice('This station is off the air.', 'The YouTube stream has ended. It may have moved to a new link.'); },
+  ended() {
+    if (playing?.episode.youtubeVideo) { if (!playing.live) playLive(); return; } // on the guide's clock, the next one starts by itself
+    web.stop();
+    setNotice('This station is off the air.', `The ${site} stream has ended. It may have moved to a new link.`);
+  },
   error(code) {
     clearTimeout(picture.searching);
-    youtube.stop();
-    setNotice('This program cannot be shown. (721)', code == null ? 'YouTube did not answer. Check your internet connection.' : `YouTube could not play this stream. It may have ended or moved. (${code})`);
+    web.stop();
+    setNotice('This program cannot be shown. (721)', code == null ? `${site} did not answer. Check your internet connection.` : playing?.episode.youtubeVideo ? `YouTube could not play this video. It may be gone, or not allowed outside YouTube. (${code})` : `YouTube could not play this stream. It may have ended or moved. (${code})`);
   },
 });
+const youtube = createYouTube($('youtube'), playerEvents('YouTube'));
+const twitch = createTwitch($('youtube'), playerEvents('Twitch')); // the same spot on the screen: only one is on at a time
+let web = youtube; // the one that's on
 // Clicking YouTube's player pauses it and hands it the keyboard. Nothing may cover the player to stop
 // that, so take the keyboard back, start it again, and do what a click on any other picture does.
 addEventListener('blur', () => setTimeout(() => {
@@ -328,7 +342,7 @@ addEventListener('blur', () => setTimeout(() => {
   document.activeElement.blur();
   window.focus();
   if (document.hidden) return; // it was one of YouTube's own links, and that page is open now
-  youtube.clicked();
+  web.clicked();
   allowSound();
   if (screen === 'tv') press('info');
 }, 200));
@@ -390,7 +404,7 @@ const ACTIONS = [
 
 function drawBanner() {
   const e = playing?.episode;
-  const time = !playing ? '' : e.youtube ? 'Live on YouTube' : e.live ? 'Live' : playing.live ? `${clock(playing.start)} to ${clock(playing.end)}` : 'From the beginning';
+  const time = !playing ? '' : e.youtube ? 'Live on YouTube' : e.twitch ? 'Live on Twitch' : e.live ? 'Live' : playing.live ? `${clock(playing.start)} to ${clock(playing.end)}` : 'From the beginning';
   paint(banner, `
     <div class="side">${logo(current)}<div>${esc(current.callsign)}</div><div>${current.number}</div></div>
     <div class="main">
@@ -560,7 +574,7 @@ function watch(station, episode) {
   if (!episode.src && !episode.live) return toast('Demo program. Add your own mp4s to watch something');
   stopFollowing();
   show('tv');
-  if (episode.youtube || episode.live) return tune(station); // a live stream has no beginning to go back to
+  if (isLiveStream(episode)) return tune(station); // a live stream has no beginning to go back to
   if (station !== current) { previous = current.number; current = station; settings.channel = station.number; save(); }
   play({ episode, start: now(), end: now() + episode.duration }, false);
   bannerIcon = 0;
@@ -606,7 +620,7 @@ function drawDetails() {
   }
   const body = times
     ? `<p>${times.length ? times.map((a) => `${weekday(a.start)} &nbsp; ${clock(a.start)}`).join('<br>') : 'No other showings in the next 7 days.'}</p>`
-    : `<dl><dt>Rating:</dt><dd>${esc(e.rating ?? 'No Rating')}</dd><dt>Start:</dt><dd>${clock(airing.start)}</dd><dt>Length:</dt><dd>${e.youtube || e.live ? 'Live stream' : length(e.duration)}</dd></dl><p class="clip long">${esc(about(e))}</p>${credit(e)}`;
+    : `<dl><dt>Rating:</dt><dd>${esc(e.rating ?? 'No Rating')}</dd><dt>Start:</dt><dd>${clock(airing.start)}</dd><dt>Length:</dt><dd>${isLiveStream(e) ? 'Live stream' : length(e.duration)}</dd></dl><p class="clip long">${esc(about(e))}</p>${credit(e)}`;
   drawPanel(body, day(airing.start));
 }
 const credit = (e) => (e.source ? `<a class="credit" href="${esc(e.source)}" target="_blank" rel="noopener" tabindex="-1">Description from ${esc(new URL(e.source).hostname)}${/\bwikipedia\.org$/.test(new URL(e.source).hostname) ? ' (CC BY-SA)' : ''}</a>` : '');
@@ -907,13 +921,14 @@ const sync = createSync({
     if (screen === 'off' || !playing) return null;
     const { episode: e } = playing;
     if (e.youtube) { const s = youtube.spot(); return s && { ...s, key: `youtube ${e.youtube}`, file: false }; }
+    if (e.youtubeVideo) { const s = youtube.spot(); return s && { ...s, key: e.id, file: true }; }
     return e.src && video.readyState > 2 ? { key: e.id, at: video.currentTime, playing: !video.paused && !video.seeking && !video.ended, file: true } : null;
   },
   leader: () => following,
   send: (id, beat) => together.beat(id, beat),
-  slow: (seconds) => youtube.slow(SLOWER, seconds),
-  jump(seconds) { video.currentTime = Math.max(0, Math.min(video.currentTime + seconds, video.duration - 0.2)); },
-  again() { toast('Going back to live, so you are in sync', 4000); youtube.again(); },
+  slow: (seconds) => web.slow(SLOWER, seconds),
+  jump(seconds) { if (playing?.episode.youtubeVideo) youtube.jump(seconds); else video.currentTime = Math.max(0, Math.min(video.currentTime + seconds, video.duration - 0.2)); },
+  again() { toast('Going back to live, so you are in sync', 4000); web.again(); },
 });
 sync.on = settings.sync;
 let wasSynced = ''; // who we were in sync with, and on what
@@ -927,7 +942,7 @@ function keepSync() {
 setInterval(keepSync, 1000);
 function syncKey() {
   settings.sync = sync.on = !settings.sync;
-  if (!sync.on) youtube.steady();
+  if (!sync.on) web.steady();
   save();
   toast(sync.on ? 'Sync is on: on the same live channel, your chat sees the same moment' : 'Sync is off', 4000);
   drawTogether();
@@ -1039,7 +1054,7 @@ function match(p) {
   const episode = station.episodes.find((e) => e.id === w.episode);
   matching = true;
   try {
-    if (w.live || episode?.youtube) {
+    if (w.live || isLiveStream(episode)) {
       if (station !== current || !playing?.live) tune(station);
       if (screen !== 'tv') show('tv');
       if (playing?.episode.id !== w.episode) toast(`Your channel ${w.channel} has other videos, so you may not see the same thing`, 5000);
@@ -1365,9 +1380,9 @@ const watchedEnough = createCounter();
 /** Puts what's on in your list once you've watched enough of it. */
 function countWatching() {
   const e = playing?.episode;
-  const on = e && (e.youtube ? !$('youtube').hidden && !tv.classList.contains('too-small') : e.src && !video.paused && video.readyState > 2);
-  const id = e?.youtube ? `stream ${current.number}` : e?.id;
-  if (!watchedEnough(on ? id : null, e?.youtube ? Infinity : e?.duration)) return;
+  const on = e && (inPlayer(e) ? !$('youtube').hidden && !tv.classList.contains('too-small') : e.src && !video.paused && video.readyState > 2);
+  const id = isLiveStream(e) && !e.live ? `stream ${current.number}` : e?.id;
+  if (!watchedEnough(on ? id : null, e?.youtube || e?.twitch ? Infinity : e?.duration)) return;
   profile.watch({ id, show: e.show, title: e.title ?? '', part: e.season != null ? `S${e.season} E${e.episode}` : '', station: `${current.number} ${current.name}` });
   together.tellProfile();
 }
@@ -1395,6 +1410,7 @@ function enterNumber() {
 function applySettings() {
   video.volume = settings.volume;
   youtube.setSound(settings.volume, video.muted);
+  twitch.setSound(settings.volume, video.muted);
   video.dataset.format = settings.format;
   $('scanlines').hidden = !settings.scanlines;
   if (document.documentElement.dataset.look !== lookNow()) { document.documentElement.dataset.look = lookNow(); colorTv(); }
@@ -1465,7 +1481,7 @@ function power() {
     playing = null;
     entry.hidden = volumeEl.hidden = toastEl.hidden = true;
     clearTimeout(picture.searching);
-    youtube.stop();
+    web.stop();
     stopLiveVideo();
     video.removeAttribute('src');
     video.load();
