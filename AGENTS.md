@@ -23,7 +23,7 @@ A quick fix of a few lines needs no card. Still do step 1.
 ## When it's finished
 
 1. Bring in `main`, then run `npm test`.
-2. Update HANDOFF.md if something works differently now.
+2. Update HANDOFF.md if something works differently now. If you can see it on the TV, write a letter about it too: see "Mail" there.
 3. Ask your person before you put it in `main`. Everyone's app updates from there.
 4. On the card, say what you tested and what still needs a try. Close it once it's in `main`.
 5. A new version number only when your person asks for a release. How is under "Versions" in HANDOFF.md.

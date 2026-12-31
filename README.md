@@ -272,6 +272,7 @@ Click the picture to see what's on, with its description and the icons for the g
 | E | All episodes on this station | All episodes on that station |
 | C | Open the guide with the genres | Genres |
 | B | Open On Demand | Open On Demand |
+| X | Open your mail | Open your mail |
 | Esc | Hide the banner | Back to TV |
 
 Anywhere: P previous channel, M mute, + and - volume (or click the speaker in the banner, then click or drag the bar, or use the arrow keys), F full screen, V picture format, Z screen size, W watch together, K stay in sync, L go live, J invite, accept or watch along, N decline, A friends, U your profile, Y rate and review, H favorite, D get an update that's ready, R reactions, S old TV look, T settings, O power off.

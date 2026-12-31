@@ -10,7 +10,7 @@ import { copies, friends, profile } from './saved-people.js';
 import { settings } from './settings.js';
 import { toast } from './toast.js';
 
-const BACK_TO = ['guide', 'details', 'friends', 'ondemand'];
+const BACK_TO = ['guide', 'details', 'friends', 'ondemand', 'mail'];
 
 /**
  * `icons()` draws the row of buttons under the guide, `backTo(screen)` opens another screen the way you left it, and

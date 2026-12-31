@@ -2,6 +2,16 @@
 
 Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How the numbers work is in [HANDOFF.md](HANDOFF.md#versions).
 
+## Next
+
+### Mail on your TV (December 31, 2026)
+
+Your TV has a mailbox now. After an update you get a letter here with what's new.
+
+- An envelope in the guide shows how many letters you haven't read. Click it, or press X from anywhere.
+- The arrow keys go through the letters. If one is long, press Right to read on.
+- Old letters stay, so you can look up what changed.
+
 ## 0.1.0 (December 31, 2026)
 
 The first version with a number. Everything we have so far:

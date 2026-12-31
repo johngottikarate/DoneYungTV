@@ -3,7 +3,7 @@
  * round of icons, and faces. A screen puts them in place in a file of its own.
  */
 
-#guide, #details, #settings, #friends, #ondemand, #startup {
+#guide, #details, #settings, #friends, #ondemand, #mail, #startup {
   display: none;
   position: absolute;
   inset: 0;
@@ -15,6 +15,7 @@
 #settings::before,
 #friends::before,
 #ondemand::before,
+#mail::before,
 #startup::before {
   content: "";
   position: absolute;
@@ -27,6 +28,7 @@
 [data-screen="details"] #details,
 [data-screen="settings"] #settings,
 [data-screen="friends"] #friends,
+[data-screen="mail"] #mail,
 [data-screen="ondemand"] #ondemand,
 [data-screen="startup"] #startup {
   display: block;

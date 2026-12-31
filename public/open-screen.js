@@ -1,4 +1,4 @@
-// Which screen is open: startup, tv, guide, details, ondemand, friends, profile, settings, or off.
+// Which screen is open: startup, tv, guide, details, ondemand, mail, friends, profile, settings, or off.
 // Don't forget to import `screen`. Every window has one of its own, about the monitor, so it wouldn't give an error.
 
 import { $ } from './page.js';

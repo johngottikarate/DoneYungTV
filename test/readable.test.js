@@ -16,7 +16,7 @@ const UNBREAKABLE = /<(?:path|circle|ellipse|rect)\b[^>]*>|https?:\/\/[^\s'"`)]+
  */
 const BEFORE = {
   // Chris is changing these lines or the ones next to them, so they wait for his branch.
-  'public/app.js': [5, 475],
+  'public/app.js': [5, 487],
   'public/ondemand.js': [3, 0],
   'lib/links.js': [1, 0],
   'lib/startup.js': [1, 0],

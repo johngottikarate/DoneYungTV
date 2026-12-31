@@ -3,16 +3,9 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { versionsIn } from '../lib/patch-notes.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-
-/** All versions in CHANGELOG.md, newest first: [{ version, notes }]. */
-export function versionsIn(text) {
-  return text.replaceAll('\r\n', '\n').split(/^## /m).slice(1).map((part) => {
-    const [title, ...notes] = part.split('\n');
-    return { version: title.split(' ')[0], notes: notes.join('\n').trim() };
-  });
-}
 
 function release() {
   const stop = (text) => { console.error(text); process.exit(1); };

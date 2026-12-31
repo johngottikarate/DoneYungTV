@@ -18,6 +18,7 @@ import { createIdleScreen } from './idle-screen.js';
 import { internet, readLineup, stations } from './lineup.js';
 import { logo as ourLogo } from './logo.js';
 import { isAero } from './look.js';
+import { createMail } from './mail.js';
 import { createMouse } from './mouse.js';
 import { setNotice } from './notice.js';
 import { createNumberEntry } from './number-entry.js';
@@ -218,16 +219,20 @@ tv.addEventListener('error', (e) => { if (e.target.matches?.('.face img')) e.tar
 /** Back to a screen the way you left it. */
 function backTo(name) {
   show(name);
-  const screens = { guide, details, friends: friendsTab, ondemand: onDemand };
+  const screens = { guide, details, friends: friendsTab, ondemand: onDemand, mail };
   screens[name]?.draw();
 }
 const iconRow = createIconRow({
   genre: () => guide.genre,
   asks: () => (settings.name ? together.people().filter((p) => friends.status(p.id) === 'asks').length : 0),
+  mail: () => mail.count(),
   isLive: () => Boolean(goLive.id),
 });
+/** The line in the guide and the banner. A friend goes first, because mail can wait. */
+const newsLine = () => whoLine() || mail.line();
 const details = createDetails($('details'), { tune, watch, rate: (name) => profileTab.rate(name), backTo });
-const guide = createGuide($('guide'), { tune, watch, openDetails: details.open, iconRow, whoLine });
+const guide = createGuide($('guide'), { tune, watch, openDetails: details.open, iconRow, whoLine: newsLine });
+const mail = createMail($('mail'), { iconRow, openGuide: guide.open });
 const banner = createBanner($('banner'), {
   press,
   openGuide: guide.open,
@@ -235,7 +240,7 @@ const banner = createBanner($('banner'), {
   openEpisodes: details.openEpisodes,
   openSettings: () => settingsScreen.open(),
   watch,
-  whoLine,
+  whoLine: newsLine,
 });
 
 const friendsTab = createFriendsTab($('friends'), {
@@ -254,7 +259,7 @@ const profileTab = createProfileTab($('profile'), {
 
 const numberEntry = createNumberEntry($('entry'), {
   otherUse(digit) {
-    if (screen !== 'details') return ['friends', 'ondemand'].includes(screen);
+    if (screen !== 'details') return ['friends', 'ondemand', 'mail'].includes(screen);
     details.choose(digit);
     return true;
   },
@@ -321,6 +326,7 @@ const buttons = {
     details.openEpisodes(screen === 'details' ? details.station : current);
   },
   ondemand: openOnDemand,
+  mail: mail.toggle,
   friends: friendsTab.toggle,
   profile: profileTab.toggle,
   settings: settingsScreen.toggle,
@@ -369,6 +375,7 @@ const remote = createRemote({
     details,
     friends: friendsTab,
     ondemand: onDemand,
+    mail,
     settings: settingsScreen,
   },
   typing: { friends: friendsTab.typing, together: panel.typing },
@@ -401,12 +408,14 @@ createMouse(tv, {
     ['[data-open=favorites]', () => profileTab.open('me', 'favorites')],
     ['[data-open=friends]', () => { if (screen !== 'friends') friendsTab.open(); }],
     ['[data-open=ondemand]', () => { if (screen !== 'ondemand') openOnDemand(); }],
+    ['[data-open=mail]', () => { if (screen !== 'mail') mail.toggle(); }],
     ['[data-open=together]', panel.open],
     ['[data-open=settings]', () => settingsScreen.open()],
     ['[data-close]', panel.close],
     ['#together', stay],
     ['#friends', (_, { target }) => friendsTab.click(target)],
     ['#ondemand', (_, { target }) => onDemand.click(target)],
+    ['#mail', (_, { target }) => mail.click(target)],
     ['[data-tune]', ({ dataset }) => {
       show('tv');
       tune(stations.find((s) => s.number === Number(dataset.tune)));
@@ -419,6 +428,7 @@ createMouse(tv, {
     details: details.wheel,
     settings: settingsScreen.wheel,
     ondemand: (step, target) => onDemand.wheel(target, step),
+    mail: mail.wheel,
   },
 });
 
@@ -433,6 +443,7 @@ function tick() {
   company.tick();
   friendsTab.draw();
   if (screen === 'ondemand') onDemand.draw();
+  if (screen === 'mail') mail.draw();
   if (screen === 'guide') guide.tick();
 }
 
@@ -467,6 +478,7 @@ const startingUp = createStartingUp($('startup'), {
   openGuide: guide.open,
   openSettings: settingsScreen.open,
   meet: together.meet,
+  started: mail.check,
 });
 for (const event of ['online', 'offline']) addEventListener(event, () => order('/api/check'));
 

@@ -1,0 +1,93 @@
+/* Mail: the letters on the left and the open one on the right, made of the guide's own pieces. */
+
+#mail .status { left: 23.6rem; top: 4rem; width: 36rem; height: 4.8rem; }
+#mail .status > span { position: absolute; top: .3rem; }
+#mail .status .list-name { left: .8rem; }
+#mail .status .date { left: 16rem; }
+#mail .status .clock { right: .5rem; }
+#mail .status .station { left: .8rem; top: 2.4rem; color: var(--dim); }
+#mail .status .slot { right: .5rem; top: 2.4rem; color: var(--text); }
+
+#mail .letters { position: absolute; left: 4.4rem; top: 19.2rem; width: 19rem; }
+
+#mail .cell {
+  --r: .7rem;
+  position: relative;
+  width: 100%;
+  height: 3.9rem;
+  margin-bottom: .2rem;
+  padding: 0 1.3rem 0 .8rem;
+  gap: .8rem;
+}
+
+#mail .cell div { min-width: 0; }
+#mail .cell svg { flex: none; width: 2.2rem; height: 2.2rem; color: var(--dim); }
+#mail .cell span { margin: 0; }
+#mail .cell em { display: block; font-size: 1.1rem; line-height: 1.3; color: var(--dim); }
+#mail .cell.new span { font-weight: 700; }
+#mail .cell.new svg { color: var(--status); }
+#mail .cell.on svg, #mail .cell.on em { color: inherit; }
+#mail .cell.here { color: var(--status); background: var(--status); }
+#mail .cell:not(.on):hover { background: var(--select-edge); }
+
+#mail .letter {
+  position: absolute;
+  left: 23.6rem;
+  top: 9.1rem;
+  width: 36rem;
+  height: 30.5rem;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel-clear);
+  border: .15rem solid var(--edge);
+}
+
+#mail .letter header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: .5rem .9rem;
+  background: var(--black);
+}
+
+#mail .letter header b { font-size: 1.6rem; font-weight: 600; }
+#mail .letter header span { flex: none; font-size: 1.15rem; color: var(--dim); }
+
+#mail .text {
+  flex: 1;
+  min-height: 0;
+  padding: .7rem .9rem;
+  overflow-y: auto;
+  outline: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge) var(--black);
+  font-size: 1.32rem;
+  line-height: 1.4;
+}
+
+#mail .text h2 { margin: .8rem 0 .2rem; font-size: 1.32rem; font-weight: 700; color: var(--status); }
+#mail .text h2:first-child { margin-top: 0; }
+#mail .text p { margin-bottom: .6rem; }
+#mail .text li { margin: 0 0 .3rem 1.4rem; list-style: square; }
+#mail .none { padding: 1rem .9rem; color: var(--dim); }
+
+#mail .icons {
+  position: absolute;
+  left: 7rem;
+  right: 6.6rem;
+  top: 40.2rem;
+  justify-content: space-between;
+}
+
+#mail .mode {
+  position: absolute;
+  left: 4.4rem;
+  right: 4.4rem;
+  top: 45.2rem;
+  text-align: center;
+  color: var(--dim);
+}
+
+/* "You have mail", with its envelope. */
+.who-line svg { width: 1.7rem; height: 1.7rem; margin-right: .5rem; vertical-align: -.35rem; }

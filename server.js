@@ -17,6 +17,7 @@ import { createMeet } from './lib/meet.js';
 import { createSaved } from './lib/saved.js';
 import { GET_DRIVE, makeShows, openFolder, openInBrowser, readInstalled } from './lib/installed.js';
 import { folderOnce, shortcutOnce, showsOnce } from './lib/shortcut.js';
+import { readLetters } from './lib/patch-notes.js';
 import { newer, update, version } from './lib/update.js';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
@@ -294,6 +295,10 @@ const server = createServer(async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405).end();
     if (path === '/api/events') return openPage(res);
     if (path === '/api/ping') return res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"app":"oldschool-ui"}');
+    if (path === '/api/mail') {
+      const body = JSON.stringify(await readLetters(HERE));
+      return res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body);
+    }
     if (path === '/api/lineup') {
       const body = JSON.stringify(await lineup());
       return res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body);

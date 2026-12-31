@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { versionsIn } from '../tools/release.js';
+import { versionsIn } from '../lib/patch-notes.js';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const number = (version) => version.split('.').reduce((sum, n) => sum * 1000 + Number(n), 0);

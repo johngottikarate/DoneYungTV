@@ -8,8 +8,8 @@ import { paint } from './page.js';
 import { save, settings } from './settings.js';
 import { connect, startupScreen } from './startup.js';
 
-/** `meet(data)` gets news about friends, which comes over the same connection. */
-export function createStartingUp(el, { loadLineup, turnOn, openGuide, openSettings, meet }) {
+/** `meet(data)` gets news about friends, which comes over the same connection. `started()` is for once the TV is on. */
+export function createStartingUp(el, { loadLineup, turnOn, openGuide, openSettings, meet, started }) {
   const info = { version: '', commit: '', checks: null }; // which version this is, exactly, and how the last checks went
   let leaving = false;
 
@@ -28,6 +28,7 @@ export function createStartingUp(el, { loadLineup, turnOn, openGuide, openSettin
       save();
       openSettings('Shared cloud');
     }
+    started();
     leaving = false;
   }
 

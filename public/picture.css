@@ -20,6 +20,7 @@
 [data-screen="details"] #youtube,
 [data-screen="settings"] #youtube,
 [data-screen="friends"] #youtube,
+[data-screen="mail"] #youtube,
 [data-screen="ondemand"] #youtube {
   pointer-events: none;
 }
@@ -30,6 +31,7 @@
 [data-screen="details"] #picture,
 [data-screen="settings"] #picture,
 [data-screen="friends"] #picture,
+[data-screen="mail"] #picture,
 [data-screen="ondemand"] #picture {
   z-index: 2;
   left: 4.4rem;
@@ -78,6 +80,7 @@
 [data-screen="details"] #testcard div,
 [data-screen="settings"] #testcard div,
 [data-screen="friends"] #testcard div,
+[data-screen="mail"] #testcard div,
 [data-screen="ondemand"] #testcard div {
   display: none;
 }
@@ -100,6 +103,7 @@
 [data-screen="details"] #notice,
 [data-screen="settings"] #notice,
 [data-screen="friends"] #notice,
+[data-screen="mail"] #notice,
 [data-screen="ondemand"] #notice {
   top: 50%;
   width: 100%;
@@ -113,6 +117,7 @@
 [data-screen="details"] #notice b,
 [data-screen="settings"] #notice b,
 [data-screen="friends"] #notice b,
+[data-screen="mail"] #notice b,
 [data-screen="ondemand"] #notice b {
   font-size: 1.1rem;
 }

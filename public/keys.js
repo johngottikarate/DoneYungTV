@@ -4,7 +4,8 @@ const KEYS = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', PageUp: 'page-up', PageDown: 'page-down',
   Enter: 'select', ' ': 'select', Escape: 'exit', Backspace: 'exit',
   // screens
-  g: 'guide', i: 'info', e: 'episodes', c: 'category', b: 'ondemand', a: 'friends', u: 'profile', t: 'settings', z: 'size',
+  g: 'guide', i: 'info', e: 'episodes', c: 'category', b: 'ondemand', x: 'mail', a: 'friends', u: 'profile',
+  t: 'settings', z: 'size',
   // the TV itself
   o: 'power', p: 'previous', f: 'fullscreen', v: 'format', s: 'scanlines', d: 'update',
   m: 'mute', '+': 'louder', '=': 'louder', '-': 'quieter', _: 'quieter',
