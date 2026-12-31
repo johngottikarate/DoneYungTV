@@ -133,18 +133,20 @@ export function createWorld({ area, random = Math.random }) {
   };
 }
 
-/** One bubble, drawn once and then copied: like the ones in the background, with a second spot of light below. */
-function drawBubble(size) {
+const BLUE = '0 70 130';
+/** One bubble, drawn once and then copied: like the ones in the background, with a second spot of light below. With `edge` it has a thin blue line around it, so you also see it on white. */
+function drawBubble(size, edge) {
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const g = c.getContext('2d');
   const r = size / 2;
-  const round = (x, y, inner, outer, stops) => {
+  const round = (x, y, inner, outer, stops, color = '255 255 255') => {
     const fill = g.createRadialGradient(x, y, inner * r, x, y, outer * r);
-    for (const [at, alpha] of stops) fill.addColorStop(at, `rgb(255 255 255 / ${alpha})`);
+    for (const [at, alpha] of stops) fill.addColorStop(at, `rgb(${color} / ${alpha})`);
     g.fillStyle = fill;
     g.fillRect(0, 0, size, size);
   };
+  if (edge) round(r, r, 0, 1, [[0, 0.04], [0.8, 0.1], [0.9, 0.2], [0.97, 0.6], [1, 0]], BLUE);
   round(r, r, 0, 1, [[0, 0.05], [0.72, 0.07], [0.93, 0.5], [0.97, 0.42], [1, 0]]);
   round(r * 1.25, r * 1.4, 0, 0.42, [[0, 0.22], [1, 0]]);
   round(r * 0.66, r * 0.5, 0, 0.3, [[0, 0.9], [0.32, 0.8], [1, 0]]);
@@ -152,12 +154,12 @@ function drawBubble(size) {
 }
 
 /** One drop of water: a bright middle and a soft edge. */
-function drawDrop(size) {
+function drawDrop(size, edge) {
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const g = c.getContext('2d');
   const fill = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  for (const [at, alpha] of [[0, 1], [0.35, 0.95], [0.55, 0.35], [1, 0]]) fill.addColorStop(at, `rgb(255 255 255 / ${alpha})`);
+  for (const [at, alpha, color = '255 255 255'] of edge ? [[0, 1], [0.35, 0.95], [0.55, 0.6, BLUE], [1, 0, BLUE]] : [[0, 1], [0.35, 0.95], [0.55, 0.35], [1, 0]]) fill.addColorStop(at, `rgb(${color} / ${alpha})`);
   g.fillStyle = fill;
   g.fillRect(0, 0, size, size);
   return c;
@@ -184,7 +186,7 @@ export function createBurst({ x, y, r }, poke, random = Math.random) {
 }
 
 /**
- * `canvas` lies over the whole TV. `area()` gives { rem, w, h, wall }, or null where bubbles don't belong,
+ * `canvas` lies over the whole TV. `area()` gives { rem, w, h, wall, edge }, or null where bubbles don't belong,
  * like over a show. `popped(count)` is called for every bubble you pop.
  */
 export function createBubbles(canvas, { area, popped = () => {} }) {
@@ -199,6 +201,7 @@ export function createBubbles(canvas, { area, popped = () => {} }) {
   let bursts = [];
   let picture = null;
   let drop = null;
+  let edged = false; // drawn with an edge?
   const world = createWorld({ area: () => here });
 
   const place = (e) => { const box = canvas.getBoundingClientRect(); return { x: (e.clientX - box.left) / here.rem, y: (e.clientY - box.top) / here.rem }; };
@@ -269,7 +272,7 @@ export function createBubbles(canvas, { area, popped = () => {} }) {
     const scale = here.rem * Math.min(devicePixelRatio, 2);
     const [w, h] = [Math.round(here.w * scale), Math.round(here.h * scale)];
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; picture = null; }
-    if (!picture) { picture = drawBubble(Math.ceil(9 * scale)); drop = drawDrop(Math.ceil(scale)); }
+    if (!picture || edged !== Boolean(here.edge)) { edged = Boolean(here.edge); picture = drawBubble(Math.ceil(9 * scale), edged); drop = drawDrop(Math.ceil(scale), edged); }
     g.setTransform(scale, 0, 0, scale, 0, 0);
     g.clearRect(0, 0, here.w, here.h);
     for (const b of world.all) {

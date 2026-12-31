@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 // Our rule: it all stays one UI. The colors and textures are shared, so changing the guide's look
 // changes every other screen too. See "The rule: one look" in HANDOFF.md.
@@ -41,4 +43,11 @@ test('one look: the check notices a screen with its own colors', () => {
   assert.equal(ownColors('@media (x) { #chat b { color: rgb(1 2 3); } }', true).length, 1);
   assert.equal(ownColors('#chat { background: var(--panel); } :root { --panel: #021e3c; } #guide { color: #fff; }', true).length, 0);
   assert.equal(ownColors('.anything { color: #fff; }', false).length, 1);
+});
+
+test('every file of the page can be read', () => { // the page itself isn't started here, and one wrong quote leaves the TV empty
+  for (const file of readdirSync(PUBLIC).filter((name) => name.endsWith('.js'))) {
+    const { status, stderr } = spawnSync(process.execPath, ['--check', fileURLToPath(new URL(file, PUBLIC))], { encoding: 'utf8' });
+    assert.equal(status, 0, `${file}: ${stderr}`);
+  }
 });

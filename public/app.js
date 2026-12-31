@@ -735,7 +735,7 @@ const picksNow = () => ({ ...settings.colors?.[lookNow()] });
 const CHROME = { id: 'chrome', name: 'Chrome' };
 const styleNow = () => (lookNow() === 'original' && picksNow().main === CHROME.id ? 'chrome' : lookNow());
 const colorsFor = (part) => (part === 'main' && lookNow() === 'original' ? [...COLORS, CHROME] : COLORS);
-/** Frutiger Aero's own pictures. All real ones from 2007, by the studio Asadal: see wallpapers/CREDITS.md. Only the normal background has bubble mode. */
+/** Frutiger Aero's own pictures. All real ones from 2007, by the studio Asadal: see wallpapers/CREDITS.md. Bubble mode works on all of them. */
 const WALLPAPERS = { '': 'Bubbles', meadow: 'Meadow', plane: 'Paper Plane', river: 'River', sunflower: 'Sunflower', water: 'Water' };
 const wallpaperNow = () => (lookNow() === 'aero' && Object.hasOwn(WALLPAPERS, settings.wallpaper) ? settings.wallpaper : '');
 /** Puts the look, its wallpaper and bubble mode on the page. The colors are read from the page, so they come after. */
@@ -749,7 +749,7 @@ function showLook(recolored = false) {
 }
 
 // ---- bubble mode: a click on the logo (bubbles.js) ----
-const canBubble = () => lookNow() === 'aero' && !wallpaperNow();
+const canBubble = () => lookNow() === 'aero';
 const drawPopped = () => { $('popped').hidden = !bubbles?.on; $('popped').textContent = bubbles?.count ? `${bubbles.count} popped` : 'Click a bubble to pop it, or drag it'; };
 var bubbles = createBubbles($('bubbles'), { // var: the first screen shows before this line
   area() {
@@ -758,7 +758,7 @@ var bubbles = createBubbles($('bubbles'), { // var: the first screen shows befor
     const all = $('bubbles').getBoundingClientRect();
     const p = $('picture').getBoundingClientRect();
     const edge = 0.3;
-    return { rem, w: all.width / rem, h: all.height / rem, wall: { x: (p.left - all.left) / rem - edge, y: (p.top - all.top) / rem - edge, w: p.width / rem + edge * 2, h: p.height / rem + edge * 2 } };
+    return { rem, edge: Boolean(wallpaperNow()), w: all.width / rem, h: all.height / rem, wall: { x: (p.left - all.left) / rem - edge, y: (p.top - all.top) / rem - edge, w: p.width / rem + edge * 2, h: p.height / rem + edge * 2 } };
   },
   popped() { playSound('pop', { volume: settings.volume, muted: video.muted }); drawPopped(); },
 });
@@ -884,8 +884,8 @@ function fitLook() {
 }
 const AERO = [
   ...Object.entries(WALLPAPERS).map(([id, name]) => [name, () => (lookNow() === 'aero' && wallpaperNow() === id ? 'In use' : ''), () => { settings.look = 'aero'; settings.wallpaper = id; applySettings(); save(); }, () => (id
-    ? `</p><img class="wallpaper" src="wallpapers/${id}.jpg" alt=""><p>A real picture from 2007 by the studio Asadal (CC BY 4.0). Press Enter to use it.`
-    : 'The normal background: sky, grass and bubbles.</p><p>This one has a little game. Click the logo at the top right in any menu, and the bubbles come loose. Drag them around, throw them, or click them to pop them. Click the logo again to stop.</p><p>Press Enter to use it.')]),
+    ? `</p><img class="wallpaper" src="wallpapers/${id}.jpg" alt=""><p>A real picture from 2007 by the studio Asadal (CC BY 4.0). Press Enter to use it. Click the logo for bubbles.`
+    : 'The normal background: sky, grass and bubbles.</p><p>It has a little game, and so do the wallpapers. Click the logo at the top right in any menu, and the bubbles come loose. Drag them around, throw them, or click them to pop them. Click the logo again to stop.</p><p>Press Enter to use it.')]),
   ['Back to Look', () => '', () => leaveSettings(), () => ''],
 ];
 let page = SETTINGS;
