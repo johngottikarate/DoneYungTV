@@ -7,6 +7,7 @@ const QUIET = 400; // a pile of messages at once makes one sound, not ten
 /** [notes in Hz, seconds between them, seconds each one rings, how loud]. */
 const SOUNDS = {
   message: [[880, 1318.5], 0.09, 0.28, 0.22],
+  pop: [[1174.7, 1760], 0.018, 0.07, 0.2],
   reaction: [[659.3, 880, 1108.7], 0.055, 0.16, 0.16],
 };
 
@@ -24,7 +25,7 @@ export function setSounds(value) {
 /** Follows the TV's own volume, and stays silent when the TV is muted. True if there was one to play. */
 export function playSound(name, { volume = 0.7, muted = false } = {}) {
   const now = performance.now();
-  if (!on || muted || volume <= 0 || !SOUNDS[name] || now - last < QUIET) return false;
+  if (!on || muted || volume <= 0 || !SOUNDS[name] || now - last < (name === 'pop' ? 40 : QUIET)) return false;
   audio ??= new AudioContext();
   last = now;
   // It takes a moment to start. Before the first key or click a browser may not allow sound at

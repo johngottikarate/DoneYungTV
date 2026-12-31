@@ -90,6 +90,13 @@ body.idle { cursor: none; }
 }
 [data-screen="guide"] #guide, [data-screen="details"] #details, [data-screen="settings"] #settings, [data-screen="friends"] #friends, [data-screen="ondemand"] #ondemand, [data-screen="startup"] #startup { display: block; }
 
+/* ---- bubble mode (bubbles.js), in every menu, behind the chat and the messages. It never covers the picture ---- */
+#bubbles { position: absolute; z-index: 2; left: calc(var(--x) * -1); top: calc(var(--y) * -1); width: calc(100% + var(--x) * 2); height: calc(100% + var(--y) * 2); pointer-events: none; touch-action: none; }
+#popped { position: absolute; z-index: 2; left: 4.4rem; top: 1.1rem; font-size: 1.5rem; color: var(--status); pointer-events: none; }
+[data-screen="tv"] #popped, [data-screen="off"] #popped, [data-screen="startup"] #popped { display: none; }
+#settings .panel p:empty { display: none; }
+#settings .wallpaper { display: block; width: calc(100% - 2rem); height: 20rem; margin: 1rem 1rem 0; object-fit: cover; border: .15rem solid var(--edge); }
+
 /* ---- our logo (logo.js), in the strip above every menu. Never over a show: nothing may cover YouTube's player ---- */
 #logo { position: absolute; z-index: 2; right: 4.4rem; top: .5rem; height: 3.1rem; pointer-events: none; }
 [data-screen="tv"] #logo, [data-screen="off"] #logo { display: none; }

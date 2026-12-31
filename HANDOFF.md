@@ -18,6 +18,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - **On Demand:** press B, or the button next to the genres. Pick a movie or show, and it starts from the beginning. See [On Demand](#on-demand).
 - **15 movie channels by genre,** 145 to 159, with 386 free movies.
 - A choice of looks in Settings: Original or Frutiger Aero.
+- **Frutiger Aero has a page of its own:** five wallpapers from 2007, and bubbles you can pop when you click our logo. See [bubble mode and wallpapers](#frutiger-aero-bubble-mode-and-wallpapers).
 - The window comes back the way you left it: size, place, maximized or full screen, also on a second screen.
 - An accent or emoji in a message no longer turns into odd signs now and then.
 - **No more gray window at the start.** On Elijah's PC the window stayed gray for about 6 seconds at every start. The TV was in a folder with a path of about 200 characters, and Chrome can't make its storage there. The window's storage now goes in a short place when that happens (`profileFolder` in `lib/window.js`). In a test with such a long folder, the startup screen was gone after about 3 seconds instead of 8.5.
@@ -65,6 +66,18 @@ Elijah asked for a choice of looks, and Chris for Chrome (polished grey metal) a
 - **More colors to pick?** Add them to `COLORS` in `public/colors.js`, in full rows of 11.
 - **Tested** at 1024x768 and 640x480: guide, banner, profile, friends, Settings and an empty chat panel, in all three looks but not every screen in each. Not tried: a real chat with messages in the new colors, and a real CRT.
 - **A third look:** add its name to `LOOKS` in `public/app.js` and its colors to `public/looks.css`.
+
+### Frutiger Aero: bubble mode and wallpapers
+
+Elijah asked for this. It's in Settings, **Look**, **Frutiger Aero**, a page of its own.
+
+- **Bubbles** is the normal background, the same as before. It's the only one with **bubble mode**: click our logo in any menu, and the bubbles come loose. Drag them, throw them, or click them to pop them. The TV counts how many. Click the logo again to stop. The logo lights up when the mouse is on it.
+- **Five wallpapers:** Meadow, Paper Plane, River, Sunflower and Water. They're real pictures from 2007 by the Korean studio Asadal, free to use with credit (CC BY 4.0). The credits are in `public/wallpapers/CREDITS.md`.
+- **No AI art.** Elijah's rule. Wikimedia's Frutiger Aero category has AI pictures in between, so open a picture's own page before you use it, and check the license too.
+- **Another wallpaper?** Put the jpg in `public/wallpapers/`, its name in `WALLPAPERS` in `public/app.js`, a line in `public/looks.css` and a line in the credits. `npm test` fails if one is missing.
+- **Bubbles never cover the picture:** they bounce off it, and they're gone while a show fills the screen. That's YouTube's rule. A click where there's no bubble goes to the menu as always.
+- **Your own colors** change the panels and buttons on a wallpaper, not the picture itself.
+- **Tested** in real Chrome at 1024x768: popping, dragging, going to a show and back, the profile and Settings, and every wallpaper in the guide. Also a wide window, and one wallpaper at 640x480. Not tried: a touch screen and a real CRT.
 
 **The logo** at the top right of the menus is drawn from the app's name (`public/logo.js`), so a new name gives a new logo. It isn't shown over a full-screen show, because nothing may cover YouTube's player.
 
@@ -638,6 +651,8 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `public/style.css` | The original look, and the colors every look shares |
 | `public/looks.css` | The other looks: Frutiger Aero and Chrome |
 | `public/colors.js` | Your own colors on any look: the list to pick from, and the recoloring |
+| `public/bubbles.js` | Bubble mode: how the bubbles move, and dragging and popping them |
+| `public/wallpapers/` | The Frutiger Aero wallpapers, and who made them |
 | `public/logo.js` | Our logo, drawn from the app's name |
 | `public/genres.js` | The genres in the guide's menu |
 | `public/icons.js`, `public/demo.js` | Icon drawings, and made-up stations that only show if there are no real ones |

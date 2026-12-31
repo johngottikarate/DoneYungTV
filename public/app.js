@@ -21,6 +21,7 @@ import { createGoLive, createLiveStations } from './golive.js';
 import { createProfileScreen } from './profile-screen.js';
 import { createReactions, readReaction } from './reactions.js';
 import { SOUND_SETTING, playSound } from './sounds.js';
+import { createBubbles } from './bubbles.js';
 import { createGifs, gifPicture, readGif } from './gifs.js';
 import { connect, order, startupScreen } from './startup.js';
 import { COLORS, COLUMNS, PARTS, colorOf, ownColor, recolor, slidersOf } from './colors.js';
@@ -38,7 +39,7 @@ const PALETTE = ['#ff8a1f', '#5aa9ff', '#4fc36b', '#e2483d', '#ffd23f', '#c86bff
 document.title = NAME; // also the name of the window
 $('logo').innerHTML = ourLogo();
 const saved = JSON.parse(localStorage.getItem('oldschool-tv') ?? '{}');
-const settings = { channel: null, volume: 0.7, sync: true, format: 'fit', scanlines: false, name: '', lastName: '', picture: '', photo: '', size: 'classic', look: 'original', colors: {}, shape: 'keep', edges: saved.size === 'crt' ? 'medium' : 'none', ...saved };
+const settings = { channel: null, volume: 0.7, sync: true, format: 'fit', scanlines: false, name: '', lastName: '', picture: '', photo: '', size: 'classic', look: 'original', wallpaper: '', colors: {}, shape: 'keep', edges: saved.size === 'crt' ? 'medium' : 'none', ...saved };
 const save = () => localStorage.setItem('oldschool-tv', JSON.stringify(settings));
 
 let stations = []; //  every channel: the lineup, and friends who are live
@@ -137,6 +138,7 @@ function show(name) {
   if (name !== 'tv') banner.hidden = true;
   fitYouTube();
   setTimeout(tellUpdate);
+  bubbles?.look();
 }
 let toldUpdate = null;
 /** Says once that there's an update. The guide has its own button for it, so there it waits until you go on. */
@@ -728,6 +730,41 @@ const PICTURE = [
 // ---- the look, and its colors ----
 const PART_NAMES = { main: 'Background', accent: 'Highlight' };
 const picksNow = () => ({ ...settings.colors?.[lookNow()] });
+/** Frutiger Aero's own pictures. All real ones from 2007, by the studio Asadal: see wallpapers/CREDITS.md. Only the normal background has bubble mode. */
+const WALLPAPERS = { '': 'Bubbles', meadow: 'Meadow', plane: 'Paper Plane', river: 'River', sunflower: 'Sunflower', water: 'Water' };
+const wallpaperNow = () => (lookNow() === 'aero' && Object.hasOwn(WALLPAPERS, settings.wallpaper) ? settings.wallpaper : '');
+/** Puts the look, its wallpaper and bubble mode on the page. The colors are read from the page, so they come after. */
+function showLook() {
+  const { dataset } = document.documentElement;
+  const want = { look: lookNow(), wallpaper: wallpaperNow(), bubbles: bubbles?.on ? 'on' : '' };
+  if (bubbles?.on && !canBubble()) { bubbles.stop(); want.bubbles = ''; drawPopped(); }
+  if (Object.entries(want).every(([key, value]) => (dataset[key] ?? '') === value)) return;
+  for (const [key, value] of Object.entries(want)) if (value) dataset[key] = value; else delete dataset[key];
+  colorTv();
+}
+
+// ---- bubble mode: a click on the logo (bubbles.js) ----
+const canBubble = () => lookNow() === 'aero' && !wallpaperNow();
+const drawPopped = () => { $('popped').hidden = !bubbles?.on; $('popped').textContent = bubbles?.count ? `${bubbles.count} popped` : 'Click a bubble to pop it, or drag it'; };
+var bubbles = createBubbles($('bubbles'), { // var: the first screen shows before this line
+  area() {
+    if (['tv', 'off', 'startup'].includes(screen)) return null;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const box = tv.getBoundingClientRect();
+    const all = $('bubbles').getBoundingClientRect();
+    if (!all.width) return { rem, w: box.width / rem, h: box.height / rem, wall: null };
+    const p = $('picture').getBoundingClientRect();
+    const edge = 0.3;
+    return { rem, w: all.width / rem, h: all.height / rem, wall: { x: (p.left - all.left) / rem - edge, y: (p.top - all.top) / rem - edge, w: p.width / rem + edge * 2, h: p.height / rem + edge * 2 } };
+  },
+  popped() { playSound('pop', { volume: settings.volume, muted: video.muted }); drawPopped(); },
+});
+function bubbleMode() {
+  if (!canBubble()) return;
+  if (bubbles.on) bubbles.stop(); else bubbles.start();
+  showLook();
+  drawPopped();
+}
 const partOf = (row) => (page === LOOK ? { Background: 'main', Highlight: 'accent' }[page[row][0]] : null);
 let coloring = null; // { part, at, was } while you go through the colors. `at` past the last color is one of the sliders
 const SLIDERS = [['hue', 'Color', 360, 5], ['strong', 'Strength', 100, 5], ['bright', 'Brightness', 100, 5]];
@@ -825,17 +862,25 @@ function colorsPanel(part) {
 }
 const LOOK = [
   ['Look', () => LOOKS[lookNow()], () => { settings.look = next(Object.keys(LOOKS), lookNow()); applySettings(); save(); }, () => `${ABOUT_LOOK[lookNow()]}</p><p>Press Enter for the next look. Each look keeps its own colors, and it only changes your own TV.`],
+  ['Frutiger Aero', () => (lookNow() === 'aero' ? WALLPAPERS[wallpaperNow()] : ''), () => openSettings(AERO), () => 'Backgrounds for the Frutiger Aero look: the one with the bubbles, and wallpapers from 2007.</p><p>Press Enter to see them.'],
   ['Background', () => colorName('main'), () => openColors('main'), () => ''],
   ['Highlight', () => colorName('accent'), () => openColors('accent'), () => ''],
   ['Surprise me', () => '', () => surprise(), () => `Two colors at random. Press Enter again for other ones.</p><p>Now: ${esc(colorName('main'))} with ${esc(colorName('accent'))}.`],
   ['Normal colors', () => '', () => { settings.colors = { ...settings.colors, [lookNow()]: {} }; colorTv(); save(); }, () => `Puts back the colors ${LOOKS[lookNow()]} came with. Your other looks keep theirs.`],
   ['Back to Settings', () => '', () => leaveSettings(), () => ''],
 ];
+const AERO = [
+  ...Object.entries(WALLPAPERS).map(([id, name]) => [name, () => (lookNow() === 'aero' && wallpaperNow() === id ? 'In use' : ''), () => { settings.look = 'aero'; settings.wallpaper = id; applySettings(); save(); }, () => (id
+    ? `</p><img class="wallpaper" src="wallpapers/${id}.jpg" alt=""><p>A real picture from 2007 by the studio Asadal (CC BY 4.0). Press Enter to use it.`
+    : 'The normal background: sky, grass and bubbles.</p><p>This one has a little game. Click the logo at the top right in any menu, and the bubbles come loose. Drag them around, throw them, or click them to pop them. Click the logo again to stop.</p><p>Press Enter to use it.')]),
+  ['Back to Look', () => '', () => leaveSettings(), () => ''],
+];
 let page = SETTINGS;
 let cameFrom = 'tv'; // the guide or the TV: where Settings was opened, and where it goes back to
 function openSettings(to = SETTINGS) {
   if (screen !== 'settings') cameFrom = screen === 'guide' ? 'guide' : 'tv';
-  choice = to === SETTINGS && page !== SETTINGS && screen === 'settings' ? SETTINGS.findIndex(([label]) => label === (page === LOOK ? 'Look' : 'Picture')) : 0;
+  const from = screen === 'settings' ? new Map([[LOOK, 'Look'], [PICTURE, 'Picture'], [AERO, 'Frutiger Aero']]).get(page) : null; // going back, you're on the row you came from
+  choice = to === AERO ? Object.keys(WALLPAPERS).indexOf(wallpaperNow()) : Math.max(0, to.findIndex(([label]) => label === from));
   page = to;
   coloring = null;
   sizing = null;
@@ -844,6 +889,7 @@ function openSettings(to = SETTINGS) {
 }
 /** One step back: from Picture or Look to Settings, and from there to where you were. */
 function leaveSettings() {
+  if (page === AERO) return openSettings(LOOK);
   if (page !== SETTINGS) return openSettings();
   if (cameFrom === 'guide') openGuide(); else show('tv');
 }
@@ -887,9 +933,9 @@ function drawSettings() {
   const streams = lastStartup?.steps.find((s) => s.id === 'streams')?.items ?? [];
   const status = internet.mode === 'offline' ? (internet.chosen ? 'Offline mode, chosen here' : 'Offline mode, no internet') : 'Online';
   paint(settingsEl, `
-    <h1>${page === PICTURE ? 'Picture' : page === LOOK ? 'Look' : 'Settings'}</h1>
+    <h1>${page === PICTURE ? 'Picture' : page === LOOK ? 'Look' : page === AERO ? 'Frutiger Aero' : 'Settings'}</h1>
     <ol>${page.map(([label, value], i) => `<li><button type="button" tabindex="-1" data-setting="${i}" class="cell ${i === choice ? 'on' : ''}"><span>${typeof label === 'function' ? label() : label}</span><em>${value()}</em></button></li>`).join('')}</ol>
-    <div class="panel"><header><span>${page === PICTURE ? `This window: ${windowSize().slice(0, 2).map((n) => Math.round(n * devicePixelRatio)).join(' x ')}` : page === LOOK ? `${LOOKS[lookNow()]}${partOf(choice) ? `: ${PART_NAMES[partOf(choice)]}` : ''}` : status}</span></header>${partOf(choice) ? colorsPanel(partOf(choice)) : `<p>${page[choice][3]()}</p>`}
+    <div class="panel"><header><span>${page === PICTURE ? `This window: ${windowSize().slice(0, 2).map((n) => Math.round(n * devicePixelRatio)).join(' x ')}` : page === AERO ? page[choice][0] : page === LOOK ? `${LOOKS[lookNow()]}${partOf(choice) ? `: ${PART_NAMES[partOf(choice)]}` : ''}` : status}</span></header>${partOf(choice) ? colorsPanel(partOf(choice)) : `<p>${page[choice][3]()}</p>`}
       ${page === SETTINGS && streams.length && internet.mode === 'online' ? `<div class="streams"><b>Live streams at the last check</b>${streams.map((s) => `<div class="${s.state}"><i></i><span>${esc(s.name)}</span><em>${s.state === 'on' ? 'Online' : 'Offline'}</em></div>`).join('')}</div>` : ''}</div>`);
 }
 function changeSetting(i) { choice = i; coloring = null; page[i][2](); if (screen === 'settings') drawSettings(); }
@@ -1454,7 +1500,7 @@ function applySettings() {
   twitch.setSound(settings.volume, video.muted);
   video.dataset.format = settings.format;
   $('scanlines').hidden = !settings.scanlines;
-  if (document.documentElement.dataset.look !== lookNow()) { document.documentElement.dataset.look = lookNow(); colorTv(); }
+  showLook();
   setScreen(tv, settings);
   fitYouTube();
 }
@@ -1664,6 +1710,8 @@ addEventListener('keydown', (e) => {
 tv.addEventListener('click', (e) => {
   if (screen === 'off') return power();
   if (screen === 'startup') return leaveStartup();
+  if (e.target.id === 'bubbles') return; // bubbles.js
+  if (e.target.closest('#logo')) return bubbleMode();
   if (e.target.closest('#profile') && !e.target.closest('.icons')) return; // it takes its own clicks
   const hit = (name) => e.target.closest(`[data-${name}]`)?.getAttribute(`data-${name}`);
   if (e.target.closest('#volume')) return hit('mute') ? press('mute') : undefined;
