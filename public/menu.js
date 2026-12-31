@@ -1,11 +1,13 @@
 // The main menu: the first thing you see. A bubble you can spin, with apps on it (menu-apps.js). Drag it, or use the
 // arrow keys, and pick the app in front of you. Nothing of an app runs until then.
 
+import { hum, pick, turn } from './ball-sounds.js';
 import { keyOf } from './keys.js';
 import { APPS, SLIDES } from './menu-apps.js';
 import { createBall, turned } from './menu-ball.js';
 import { createDrawing, radiansPerDot, spotAt } from './menu-draw.js';
 import { drawStickers } from './menu-stickers.js';
+import { createMenuVolume } from './menu-volume.js';
 import { createOurWindow } from './our-window.js';
 import { setScreen } from './screen.js';
 import { settings } from './settings.js';
@@ -35,6 +37,7 @@ export async function openMenu(el) {
   const [canvas, name, about] = ['canvas', 'button', 'p'].map((tag) => el.querySelector(tag));
   const fit = () => setScreen(document.getElementById('tv'), settings);
   const ourWindow = createOurWindow();
+  const volume = createMenuVolume(document.getElementById('menu-volume'));
   const events = stayOn();
   const ball = createBall(SLIDES);
   const bright = SLIDES.map(() => 0);
@@ -43,6 +46,7 @@ export async function openMenu(el) {
   let shown = null;
   let before = performance.now();
 
+  hum(true);
   fit();
   addEventListener('resize', fit);
   el.hidden = false;
@@ -59,7 +63,9 @@ export async function openMenu(el) {
   async function open(app) {
     if (!app || opening) return;
     opening = performance.now();
+    pick();
     hand = null;
+    hum(false);
     el.classList.add('opening');
     ball.poke([0, 0, 1], 1.5);
     await new Promise((done) => { setTimeout(done, OPENS_IN * 1000); });
@@ -86,6 +92,7 @@ export async function openMenu(el) {
   function click(x, y) {
     const spot = spotAt(x, y, box());
     if (!spot) return;
+    pick();
     ball.poke(spot);
     const slide = slideAt(x, y);
     if (slide < 0) return;
@@ -131,7 +138,7 @@ export async function openMenu(el) {
     if (['left', 'right', 'up', 'down'].includes(pressed)) ball.turnTo(ball.beside(pressed));
     else if (pressed === 'select') { if (!e.repeat) open(APPS[ball.slide]); }
     else if (pressed === 'fullscreen') ourWindow.fullScreen();
-    else return;
+    else if (!volume(pressed)) return;
     e.preventDefault();
   }
   addEventListener('keydown', key);
@@ -145,6 +152,7 @@ export async function openMenu(el) {
     drawing?.took(at - before);
     before = at;
     ball.step(seconds);
+    turn(ball.speed);
     const { slide } = ball;
     SLIDES.forEach((_, i) => { bright[i] += ((i === slide && ball.isThere ? 1 : 0) - bright[i]) * Math.min(1, seconds * 8); });
     const time = still.matches ? 0 : at / 1000;

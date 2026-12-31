@@ -42,6 +42,7 @@ const TYPES = {
   '.webp': 'image/webp',
   '.gif': 'image/gif',
   '.ico': 'image/x-icon',
+  '.mp3': 'audio/mpeg',
   '.mp4': 'video/mp4',
   '.m4v': 'video/mp4',
 };

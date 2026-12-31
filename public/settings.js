@@ -7,6 +7,9 @@ const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
 export const settings = {
   channel: null,
   volume: 0.7,
+  menuVolume: 0.5,
+  menuMuted: false,
+  menuSounds: '', // of which look. Empty is the look you have
   sync: true,
   format: 'fit',
   scanlines: false,

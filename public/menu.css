@@ -62,3 +62,25 @@
 #menu.opening footer { opacity: 0; }
 #menu.flat canvas { display: none; }
 #menu.flat footer { bottom: 40%; }
+
+/* How loud the menu is (menu-volume.js). */
+#menu-volume {
+  position: absolute;
+  left: 2.4rem;
+  bottom: 1.8rem;
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  font-size: 1.05rem;
+  opacity: .6;
+  transition: opacity .25s;
+}
+
+#menu-volume:hover, #menu-volume:focus-within { opacity: 1; }
+#menu.opening #menu-volume { opacity: 0; }
+#menu-volume button { width: 2rem; height: 2rem; color: var(--menu-light); }
+#menu-volume svg { width: 100%; height: 100%; }
+#menu-volume .bars { display: flex; padding: .5rem 0; cursor: pointer; touch-action: none; }
+#menu-volume i { width: .5rem; height: 1.3rem; margin-right: .2rem; background: var(--menu-mid); opacity: .35; }
+#menu-volume i.lit { background: var(--menu-light); opacity: 1; }
+#menu-volume b { width: 3rem; font-weight: 500; }
