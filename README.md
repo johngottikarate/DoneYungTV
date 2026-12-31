@@ -175,7 +175,7 @@ media/
     The Last Rental.mp4
 ```
 
-Numbers 101 to 148 are taken by the channels we have now. With one of those, your videos join that channel.
+Numbers 101 to 159 are taken by the channels we have now. With one of those, your videos join that channel.
 
 New files show up within 30 seconds, without a restart. Show, season, episode and title come from the file name. Subfolders such as `Space Dogs/Season 1/S01E01.mp4` work too.
 
@@ -267,9 +267,12 @@ Click the picture to see what's on, with its description and the icons for the g
 | I | Show or hide the description | Program details |
 | E | All episodes on this station | All episodes on that station |
 | C | Open the guide with the genres | Genres |
+| B | Open On Demand | Open On Demand |
 | Esc | Hide the banner | Back to TV |
 
 Anywhere: P previous channel, M mute, + and - volume (or click the speaker in the banner, then click or drag the bar, or use the arrow keys), F full screen, V picture format, Z screen size, W watch together, K stay in sync, L go live, J invite, accept or watch along, N decline, A friends, U your profile, Y rate and review, H favorite, D get an update that's ready, R reactions, S old TV look, T settings, O power off.
+
+**On Demand** (B, or the button next to the genres) has every movie and show that isn't live. Pick one and it starts from the beginning, whatever time it is. Up and Down move, Right goes to the titles, Left goes back to the genres.
 
 Very short programs share a cell in the guide, shown like "Superman: 2 episodes" or "Duck and Cover +1". Left and Right still step through each one, and clicking picks the one under the mouse.
 

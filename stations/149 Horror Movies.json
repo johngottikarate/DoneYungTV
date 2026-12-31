@@ -1,0 +1,130 @@
+{
+  "callsign": "HORR",
+  "category": "movies",
+  "color": "#d02b2b",
+  "order": "sequential",
+  "episodes": [
+    {
+      "show": "The Jester",
+      "rating": "PG-13",
+      "description": "The plot follows a deadly magician who terrorizes the inhabitants of a small town on Halloween night.",
+      "source": "https://en.wikipedia.org/wiki/The_Jester_(2023_film)",
+      "youtubeVideo": "4XoB3Wl_how",
+      "duration": 5407
+    },
+    {
+      "show": "The Eye",
+      "rating": "PG-13",
+      "description": "The plot centres around Sydney Wells, a violinist who undergoes a cornea transplantation surgery to regain her eyesight.",
+      "source": "https://en.wikipedia.org/wiki/The_Eye_(2008_film)",
+      "youtubeVideo": "RQdgeX-DcNQ",
+      "duration": 5794
+    },
+    {
+      "show": "When a Stranger Calls",
+      "rating": "PG-13",
+      "description": "The film stars Camilla Belle, Brian Geraghty, Katie Cassidy, and Clark Gregg.",
+      "source": "https://en.wikipedia.org/wiki/When_a_Stranger_Calls_(2006_film)",
+      "youtubeVideo": "S-r3VH_J5ps",
+      "duration": 5218
+    },
+    {
+      "show": "The Fog",
+      "rating": "PG-13",
+      "description": "The film tells the story of a strange fog that sweeps in over an island town off the coast of Oregon, bringing with it the vengeful spirits of mariners who were murdered there 134 years before.",
+      "source": "https://en.wikipedia.org/wiki/The_Fog_(2005_film)",
+      "youtubeVideo": "J2UYk9HPz28",
+      "duration": 5996
+    },
+    {
+      "show": "R.L. Stine's Zombie Town",
+      "rating": "PG-13",
+      "youtubeVideo": "YFd0zuUvnlE",
+      "duration": 5557
+    },
+    {
+      "show": "Polaroid",
+      "rating": "PG-13",
+      "description": "The film follows high schooler Bird Fitcher, who is given a vintage Polaroid camera that holds dark and mysterious secrets.",
+      "source": "https://en.wikipedia.org/wiki/Polaroid_(film)",
+      "youtubeVideo": "WZKp2xxymHw",
+      "duration": 5287
+    },
+    {
+      "show": "Darkness Falls",
+      "rating": "PG-13",
+      "description": "The film follows a boy who witnessed his mother's murder by a vengeful spirit which had haunted his Maine hometown of Darkness Falls for over a century.",
+      "source": "https://en.wikipedia.org/wiki/Darkness_Falls_(2003_film)",
+      "youtubeVideo": "OOha3TFCCWY",
+      "duration": 5138
+    },
+    {
+      "show": "Jessabelle",
+      "rating": "PG-13",
+      "description": "The film stars Sarah Snook, Mark Webber, David Andrews, Joelle Carter, and Ana de la Reguera.",
+      "source": "https://en.wikipedia.org/wiki/Jessabelle",
+      "youtubeVideo": "K-rwpF6Pwhk",
+      "duration": 5409
+    },
+    {
+      "show": "The Moor",
+      "rating": "PG-13",
+      "description": "The Moor is a 2024 British mystery horror drama film written by Paul Thomas, directed by Chris Cronin and starring Sophia La Porta, David Edward-Robertson, Elizabeth Dormer-Phillips, Vicki Hackett and Bernard Hill.",
+      "source": "https://en.wikipedia.org/wiki/The_Moor_(film)",
+      "youtubeVideo": "X8eY7SOtwLU",
+      "duration": 7210
+    },
+    {
+      "show": "Secrets in the Walls",
+      "rating": "TV-PG",
+      "description": "Secrets in the Walls is an American made for television mystery horror drama film directed by Christopher Leitch and starring Jeri Ryan.",
+      "source": "https://en.wikipedia.org/wiki/Secrets_in_the_Walls",
+      "youtubeVideo": "6znLXmJZNFY",
+      "duration": 5180
+    },
+    {
+      "show": "The Haunting in Connecticut",
+      "rating": "PG-13",
+      "description": "The film follows a family who, to help mitigate the strains of travel on their cancer-stricken son, move into a former funeral home with a dark history.",
+      "source": "https://en.wikipedia.org/wiki/The_Haunting_in_Connecticut",
+      "youtubeVideo": "m8pmmSB1XrA",
+      "duration": 6149
+    },
+    {
+      "show": "The Possession",
+      "rating": "PG-13",
+      "description": "It stars Jeffrey Dean Morgan, Kyra Sedgwick, Natasha Calis, Grant Show, Madison Davenport, and Matisyahu.",
+      "source": "https://en.wikipedia.org/wiki/The_Possession",
+      "youtubeVideo": "bAQEIupXljw",
+      "duration": 5532
+    },
+    {
+      "show": "Amityville III",
+      "rating": "PG",
+      "youtubeVideo": "jaGLhLhU7gw",
+      "duration": 5600
+    },
+    {
+      "show": "An American Haunting",
+      "rating": "PG-13",
+      "description": "An American Haunting is a 2005 historical supernatural horror film written and directed by Courtney Solomon and starring Donald Sutherland, Sissy Spacek, James D'Arcy, and Rachel Hurd-Wood.",
+      "source": "https://en.wikipedia.org/wiki/An_American_Haunting",
+      "youtubeVideo": "EOY8qCI39GQ",
+      "duration": 5416
+    },
+    {
+      "show": "Lights Out",
+      "rating": "PG-13",
+      "description": "It follows a woman who must protect her young half-brother against a spirit from her family's past that kills its victims in the dark.",
+      "source": "https://en.wikipedia.org/wiki/Lights_Out_(2016_film)",
+      "youtubeVideo": "FhuwPZi7jfw",
+      "duration": 4854
+    },
+    {
+      "show": "The Witching",
+      "rating": "TV-G",
+      "youtubeVideo": "E6wzDfd3tqY",
+      "duration": 4810
+    }
+  ]
+}

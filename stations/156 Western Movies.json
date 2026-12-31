@@ -1,0 +1,88 @@
+{
+  "callsign": "WEST",
+  "category": "movies",
+  "color": "#c98d4a",
+  "order": "sequential",
+  "episodes": [
+    {
+      "show": "Support Your Local Sheriff!",
+      "rating": "G",
+      "description": "Support Your Local Sheriff! is a 1969 American comedy Western film directed by Burt Kennedy and starring James Garner, Joan Hackett, and Walter Brennan.",
+      "source": "https://en.wikipedia.org/wiki/Support_Your_Local_Sheriff!",
+      "youtubeVideo": "KRNbbNBGaj0",
+      "duration": 5580
+    },
+    {
+      "show": "The Quick and the Dead",
+      "rating": "TV-PG",
+      "description": "The Quick and the Dead is a 1987 American made-for-television Western film based on the 1973 novel by Louis L'Amour, starring Sam Elliott, Tom Conti, and Kate Capshaw, and broadcast on HBO.",
+      "source": "https://en.wikipedia.org/wiki/The_Quick_and_the_Dead_(1987_film)",
+      "youtubeVideo": "cqfulTeDZrU",
+      "duration": 5412
+    },
+    {
+      "show": "Quigley Down Under",
+      "rating": "PG-13",
+      "description": "Quigley Down Under is a 1990 Western film, directed by Simon Wincer and starring Tom Selleck, Alan Rickman, and Laura San Giacomo, and set in Australia.",
+      "source": "https://en.wikipedia.org/wiki/Quigley_Down_Under",
+      "youtubeVideo": "Ah28qap5Row",
+      "duration": 7197
+    },
+    {
+      "show": "The Shootist",
+      "rating": "PG-13",
+      "description": "It stars John Wayne in his last film appearance before his death in 1979, along with Lauren Bacall, Ron Howard, James Stewart, Richard Boone, John Carradine, Scatman Crothers, Rick Lenz, Harry Morgan, Sheree North, and Hugh O'Brian.",
+      "source": "https://en.wikipedia.org/wiki/The_Shootist",
+      "youtubeVideo": "wCfggelZuZk",
+      "duration": 5941
+    },
+    {
+      "show": "Chato's Land",
+      "rating": "PG",
+      "description": "Chato's Land is a 1972 American Western Technicolor film directed by Michael Winner, starring Charles Bronson and Jack Palance.",
+      "source": "https://en.wikipedia.org/wiki/Chato's_Land",
+      "youtubeVideo": "PXK2J9F5eO0",
+      "duration": 6031
+    },
+    {
+      "show": "Hondo",
+      "rating": "PG",
+      "description": "Hondo is a 1953 Warnercolor three-dimensional (3D) Western film directed by John Farrow and starring John Wayne and Geraldine Page.",
+      "source": "https://en.wikipedia.org/wiki/Hondo_(film)",
+      "youtubeVideo": "wkxyDGQ-sEk",
+      "duration": 5043
+    },
+    {
+      "show": "Joe Kidd",
+      "rating": "PG",
+      "description": "Joe Kidd is a 1972 American Revisionist Western film starring Clint Eastwood and Robert Duvall, written by Elmore Leonard and directed by John Sturges.",
+      "source": "https://en.wikipedia.org/wiki/Joe_Kidd",
+      "youtubeVideo": "B4noGSf4v6U",
+      "duration": 5283
+    },
+    {
+      "show": "Once Upon a Time in the West",
+      "rating": "PG-13",
+      "description": "During production, Leone recruited Donati to rewrite the script due to concerns over time limitations.",
+      "source": "https://en.wikipedia.org/wiki/Once_Upon_a_Time_in_the_West",
+      "youtubeVideo": "Gzk0f9xuIFg",
+      "duration": 9950
+    },
+    {
+      "show": "Comanche Station",
+      "rating": "TV-PG",
+      "description": "Comanche Station is a 1960 American CinemaScope Western film directed by Budd Boetticher and starring Randolph Scott.",
+      "source": "https://en.wikipedia.org/wiki/Comanche_Station",
+      "youtubeVideo": "aBRl6aiBvks",
+      "duration": 4387
+    },
+    {
+      "show": "The Shadow Riders",
+      "rating": "PG",
+      "description": "The Shadow Riders is a 1982 American Western television film directed by Andrew V. McLaglen and starring Tom Selleck, Sam Elliott, Dominique Dunne, and Katharine Ross.",
+      "source": "https://en.wikipedia.org/wiki/The_Shadow_Riders",
+      "youtubeVideo": "5aFTp43Kj2Y",
+      "duration": 5765
+    }
+  ]
+}

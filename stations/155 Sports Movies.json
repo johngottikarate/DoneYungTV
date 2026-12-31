@@ -1,0 +1,176 @@
+{
+  "callsign": "SPRTM",
+  "category": "movies",
+  "color": "#4fc36b",
+  "order": "sequential",
+  "episodes": [
+    {
+      "show": "Blue Crush",
+      "rating": "PG-13",
+      "description": "Starring Kate Bosworth, Michelle Rodriguez, Matthew Davis, Sanoe Lake, and Mika Boorem, the film follows three friends, working at the hotel resort and surfing in Oahu, Hawaii.",
+      "source": "https://en.wikipedia.org/wiki/Blue_Crush",
+      "youtubeVideo": "f9PK_1w1KSg",
+      "duration": 6259
+    },
+    {
+      "show": "Over the Top",
+      "rating": "PG",
+      "description": "Over the Top is a 1987 American sports drama film directed by Menahem Golan, and written by Stirling Silliphant and Sylvester Stallone, who stars as Lincoln Hawk, a long-haul truck driver who tries to win back his estranged son Michael while becoming a champion arm wrestler.",
+      "source": "https://en.wikipedia.org/wiki/Over_the_Top_(1987_film)",
+      "youtubeVideo": "05ReFYqxIsk",
+      "duration": 5624
+    },
+    {
+      "show": "Comeback Kids: A Middle School Basketball Story",
+      "rating": "TV-PG",
+      "youtubeVideo": "HkuRn8SrwkE",
+      "duration": 4702
+    },
+    {
+      "show": "Facing the Giants",
+      "rating": "PG",
+      "description": "Facing the Giants is a 2006 American Christian drama sports film directed by and starring Alex Kendrick.",
+      "source": "https://en.wikipedia.org/wiki/Facing_the_Giants",
+      "youtubeVideo": "HEkWIoz2FIw",
+      "duration": 6672
+    },
+    {
+      "show": "Ladybugs",
+      "rating": "PG-13",
+      "description": "Ladybugs is a 1992 American sports-comedy film starring Rodney Dangerfield and directed by Sidney J. Furie.",
+      "source": "https://en.wikipedia.org/wiki/Ladybugs_(film)",
+      "youtubeVideo": "0ae3_oWBCW0",
+      "duration": 5381
+    },
+    {
+      "show": "Abel's Field",
+      "rating": "PG",
+      "youtubeVideo": "A7DoYhBfP24",
+      "duration": 6222
+    },
+    {
+      "show": "Concussion",
+      "rating": "PG-13",
+      "description": "Set during the 2000s, the film stars Will Smith as Bennet Omalu, a forensic pathologist who fights against the National Football League trying to suppress his research on chronic traumatic encephalopathy (CTE), a degenerative brain disease suffered by professional football players.",
+      "source": "https://en.wikipedia.org/wiki/Concussion_(2015_film)",
+      "youtubeVideo": "hwuotR2xhN8",
+      "duration": 7370
+    },
+    {
+      "show": "Blue Chips",
+      "rating": "PG-13",
+      "description": "Blue Chips is a 1994 American sports drama film, directed by William Friedkin, written by Ron Shelton and starring Nick Nolte as a college basketball coach trying to recruit a winning team.",
+      "source": "https://en.wikipedia.org/wiki/Blue_Chips",
+      "youtubeVideo": "4OFneAGlTqE",
+      "duration": 6473
+    },
+    {
+      "show": "Undefeated",
+      "rating": "PG-13",
+      "youtubeVideo": "6y0W_x5RQEI",
+      "duration": 6801
+    },
+    {
+      "show": "Greater",
+      "rating": "PG",
+      "youtubeVideo": "Vx3AwYsZ9Yk",
+      "duration": 7858
+    },
+    {
+      "show": "Major League II",
+      "rating": "PG",
+      "description": "The film stars most of the same cast from the original, including Charlie Sheen, Tom Berenger, and Corbin Bernsen.",
+      "source": "https://en.wikipedia.org/wiki/Major_League_II",
+      "youtubeVideo": "WL0kDXb1pmA",
+      "duration": 6284
+    },
+    {
+      "show": "Eight Men Out",
+      "rating": "PG",
+      "description": "Eight Men Out is a 1988 American period sports drama film based on Eliot Asinof's 1963 book Eight Men Out: The Black Sox and the 1919 World Series.",
+      "source": "https://en.wikipedia.org/wiki/Eight_Men_Out",
+      "youtubeVideo": "1b2WNNXhlOI",
+      "duration": 7191
+    },
+    {
+      "show": "Forever Strong",
+      "rating": "PG-13",
+      "youtubeVideo": "acix6xKYlig",
+      "duration": 6579
+    },
+    {
+      "show": "The Mighty Macs",
+      "rating": "G",
+      "youtubeVideo": "52QLRxcw5os",
+      "duration": 5939
+    },
+    {
+      "show": "United",
+      "rating": "TV-PG",
+      "youtubeVideo": "UEpGugvZykE",
+      "duration": 5635
+    },
+    {
+      "show": "A League of Their Own",
+      "rating": "PG",
+      "description": "A League of Their Own is a 1992 American sports comedy drama film directed by Penny Marshall that tells a fictionalized account of the real-life All-American Girls Professional Baseball League (AAGPBL).",
+      "source": "https://en.wikipedia.org/wiki/A_League_of_Their_Own",
+      "youtubeVideo": "L90eFnK1oRg",
+      "duration": 7679
+    },
+    {
+      "show": "Major League: Back to the Minors",
+      "rating": "PG-13",
+      "description": "The film stars Scott Bakula, Corbin Bernsen, Dennis Haysbert, Takaaki Ishibashi, Jensen Daggett, Eric Bruskotter, Ted McGinley and Bob Uecker.",
+      "source": "https://en.wikipedia.org/wiki/Major_League:_Back_to_the_Minors",
+      "youtubeVideo": "sa2Fq6IT43o",
+      "duration": 5977
+    },
+    {
+      "show": "The Express",
+      "rating": "PG",
+      "youtubeVideo": "IicHmCW2xuM",
+      "duration": 7780
+    },
+    {
+      "show": "Overcomer",
+      "rating": "PG",
+      "description": "Overcomer is a 2019 American Christian drama film directed by Alex Kendrick, who co-wrote the script with Stephen Kendrick.",
+      "source": "https://en.wikipedia.org/wiki/Overcomer_(film)",
+      "youtubeVideo": "TqGy0457-BM",
+      "duration": 7144
+    },
+    {
+      "show": "Fighting",
+      "rating": "PG-13",
+      "description": "Fighting is a 2009 American sports action film directed by Dito Montiel, with a screenplay by Robert Munic and Montiel, and starring Channing Tatum, Terrence Howard and Luis Guzmán.",
+      "source": "https://en.wikipedia.org/wiki/Fighting_(2009_film)",
+      "youtubeVideo": "spVuYL15-8g",
+      "duration": 6291
+    },
+    {
+      "show": "Shaolin Soccer",
+      "rating": "PG-13",
+      "description": "The film revolves around a former Shaolin monk who reunites his five brothers, years after their master's death, to apply their superhuman martial arts skills to play soccer and bring Shaolin kung fu to the masses.",
+      "source": "https://en.wikipedia.org/wiki/Shaolin_Soccer",
+      "youtubeVideo": "1Hndlgw95OI",
+      "duration": 5270
+    },
+    {
+      "show": "Days of Thunder",
+      "rating": "PG-13",
+      "description": "The film stars Cruise, Robert Duvall, Randy Quaid, Michael Rooker, Nicole Kidman and Cary Elwes.",
+      "source": "https://en.wikipedia.org/wiki/Days_of_Thunder",
+      "youtubeVideo": "jNgj3lMza40",
+      "duration": 6437
+    },
+    {
+      "show": "Rudy",
+      "rating": "PG",
+      "description": "It stars Sean Astin as the title character, along with Ned Beatty, Jason Miller, Robert Prosky, Lili Taylor, and Charles S. Dutton.",
+      "source": "https://en.wikipedia.org/wiki/Rudy_(film)",
+      "youtubeVideo": "iPbKEIKdlTY",
+      "duration": 6839
+    }
+  ]
+}

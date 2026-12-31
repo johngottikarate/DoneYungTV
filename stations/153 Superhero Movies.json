@@ -1,0 +1,182 @@
+{
+  "callsign": "HERO",
+  "category": "movies",
+  "color": "#5aa9ff",
+  "order": "sequential",
+  "episodes": [
+    {
+      "show": "All-Star Superman",
+      "rating": "PG",
+      "description": "All-Star Superman is a 2011 American animated superhero film based on the comic book series of the same name by Grant Morrison and Frank Quitely.",
+      "source": "https://en.wikipedia.org/wiki/All-Star_Superman_(film)",
+      "youtubeVideo": "MGHaT7m3ys4",
+      "duration": 4592
+    },
+    {
+      "show": "Superman: Doomsday",
+      "rating": "PG-13",
+      "description": "Superman: Doomsday is a 2007 American animated superhero film adapted from the DC Comics storyline \"The Death of Superman\", which focuses on the death and return of the superhero Superman.",
+      "source": "https://en.wikipedia.org/wiki/Superman:_Doomsday",
+      "youtubeVideo": "ADvWLnmwVVA",
+      "duration": 4660
+    },
+    {
+      "show": "Batman: Bad Blood",
+      "rating": "PG-13",
+      "description": "Batman: Bad Blood is a 2016 American animated superhero film which is the 25th film of the DC Universe Animated Original Movies and the sixth film in the DC Animated Movie Universe.",
+      "source": "https://en.wikipedia.org/wiki/Batman:_Bad_Blood",
+      "youtubeVideo": "FUo4UrAl0RU",
+      "duration": 4358
+    },
+    {
+      "show": "Batman: Mystery of the Batwoman",
+      "rating": "PG",
+      "description": "Batman: Mystery of the Batwoman is a 2003 American animated superhero film based on The New Batman Adventures (1997–1999).",
+      "source": "https://en.wikipedia.org/wiki/Batman:_Mystery_of_the_Batwoman",
+      "youtubeVideo": "3zv9TUN7eHA",
+      "duration": 4864
+    },
+    {
+      "show": "Batman And Mr. Freeze: Subzero",
+      "rating": "TV-PG",
+      "youtubeVideo": "x6exyw1-J_E",
+      "duration": 3993
+    },
+    {
+      "show": "Batman: Year One",
+      "rating": "PG-13",
+      "description": "Batman: Year One is a 2011 American animated superhero film based on the four-issue story arc of the same name printed in 1987.",
+      "source": "https://en.wikipedia.org/wiki/Batman:_Year_One_(film)",
+      "youtubeVideo": "u0kpoIDLP8g",
+      "duration": 3845
+    },
+    {
+      "show": "Justice League vs. the Fatal Five",
+      "rating": "PG-13",
+      "description": "The film features the voices of Elyes Gabel and Diane Guerrero alongside Kevin Conroy, Susan Eisenberg, and George Newbern reprising their roles as Batman, Wonder Woman, and Superman, from various DC productions.",
+      "source": "https://en.wikipedia.org/wiki/Justice_League_vs._the_Fatal_Five",
+      "youtubeVideo": "PUxgQ_SnSiY",
+      "duration": 4647
+    },
+    {
+      "show": "Ghost Rider Spirit Of Vengeance",
+      "rating": "PG-13",
+      "youtubeVideo": "yzxUH4TTnw8",
+      "duration": 5733
+    },
+    {
+      "show": "LEGO Batman: The Movie",
+      "rating": "G",
+      "youtubeVideo": "t2dchDnp07c",
+      "duration": 4240
+    },
+    {
+      "show": "Wonder Woman",
+      "rating": "PG-13",
+      "description": "Wonder Woman is a 2009 American animated superhero film focusing on the DC Comics character Wonder Woman.",
+      "source": "https://en.wikipedia.org/wiki/Wonder_Woman_(2009_film)",
+      "youtubeVideo": "aNP5Y7klTpc",
+      "duration": 4418
+    },
+    {
+      "show": "Justice League: The New Frontier",
+      "rating": "PG-13",
+      "description": "The film was written by Stan Berkowitz, with Darwyn Cooke providing additional material.",
+      "source": "https://en.wikipedia.org/wiki/Justice_League:_The_New_Frontier",
+      "youtubeVideo": "FAwdbvDNBZU",
+      "duration": 4491
+    },
+    {
+      "show": "Batman: Gotham Knight",
+      "rating": "PG-13",
+      "description": "Set within The Dark Knight trilogy, specifically between Batman Begins and The Dark Knight, the film depicts Batman battling against the mob of Gotham City, as well as other villains such as the Scarecrow, Killer Croc, and Deadshot.",
+      "source": "https://en.wikipedia.org/wiki/Batman:_Gotham_Knight",
+      "youtubeVideo": "S4_C2KKEGlg",
+      "duration": 4561
+    },
+    {
+      "show": "Superman/Shazam! The Return of Black Adam",
+      "rating": "PG-13",
+      "youtubeVideo": "pc6zFrJU8SU",
+      "duration": 3744
+    },
+    {
+      "show": "Batman vs. Two-Face",
+      "rating": "PG",
+      "description": "Based on the 1960s Batman television series, the film stars Adam West, Burt Ward, and Julie Newmar reprising their roles of Batman, Robin and Catwoman from the series.",
+      "source": "https://en.wikipedia.org/wiki/Batman_vs._Two-Face",
+      "youtubeVideo": "X198PaGzq8U",
+      "duration": 4324
+    },
+    {
+      "show": "Superman vs. The Elite",
+      "rating": "PG-13",
+      "description": "Superman vs. The Elite is a 2012 American animated superhero film based on the comic book story \"What's So Funny About Truth, Justice & the American Way?\" in Action Comics #775 (March 2001).",
+      "source": "https://en.wikipedia.org/wiki/Superman_vs._The_Elite",
+      "youtubeVideo": "WnNxOhWtBbg",
+      "duration": 4450
+    },
+    {
+      "show": "Justice League: Gods & Monsters",
+      "rating": "PG-13",
+      "youtubeVideo": "Oh1dMlWud3U",
+      "duration": 4539
+    },
+    {
+      "show": "Wonder Woman: Bloodlines",
+      "rating": "PG-13",
+      "description": "Wonder Woman: Bloodlines is a 2019 American animated superhero film focusing on the superheroine Wonder Woman, the fourteenth installment of the DC Animated Movie Universe and the 39th overall film of the DC Universe Animated Original Movies line.",
+      "source": "https://en.wikipedia.org/wiki/Wonder_Woman:_Bloodlines",
+      "youtubeVideo": "7X6TkYBS_ic",
+      "duration": 4969
+    },
+    {
+      "show": "Batman: Assault on Arkham",
+      "rating": "PG-13",
+      "description": "The story focuses primarily on the Suicide Squad, particularly Batman villains Deadshot and Harley Quinn with Batman himself in a supporting role.",
+      "source": "https://en.wikipedia.org/wiki/Batman:_Assault_on_Arkham",
+      "youtubeVideo": "H1an1NZ8tMA",
+      "duration": 4552
+    },
+    {
+      "show": "Freedom Fighters: The Ray",
+      "rating": "PG-13",
+      "youtubeVideo": "uWsy6LN5jzs",
+      "duration": 4387
+    },
+    {
+      "show": "Batman: The Dark Knight Returns: Part 1",
+      "rating": "PG-13",
+      "youtubeVideo": "uw9TfnQqG2E",
+      "duration": 4576
+    },
+    {
+      "show": "Batman Beyond: The Return of the Joker",
+      "rating": "PG-13",
+      "youtubeVideo": "WZmID8vFoE0",
+      "duration": 4615
+    },
+    {
+      "show": "Justice League: Crisis on Two Earths",
+      "rating": "PG-13",
+      "description": "Justice League: Crisis on Two Earths is a 2010 American animated superhero film directed by Lauren Montgomery and Sam Liu and written by Dwayne McDuffie.",
+      "source": "https://en.wikipedia.org/wiki/Justice_League:_Crisis_on_Two_Earths",
+      "youtubeVideo": "K2Dz1sEe-to",
+      "duration": 4516
+    },
+    {
+      "show": "Batman vs Robin",
+      "rating": "PG-13",
+      "youtubeVideo": "LP6lUdSIgAw",
+      "duration": 4796
+    },
+    {
+      "show": "Batman: Hush",
+      "rating": "PG-13",
+      "description": "Batman: Hush is a 2019 American animated superhero film featuring the DC Comics superhero Batman and loosely based on the 2002 comic book story arc of the same name.",
+      "source": "https://en.wikipedia.org/wiki/Batman:_Hush_(film)",
+      "youtubeVideo": "zzN8TSKAhNc",
+      "duration": 4920
+    }
+  ]
+}

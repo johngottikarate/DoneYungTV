@@ -78,6 +78,20 @@ test('leaves out YouTube videos that are gone or not allowed outside YouTube', a
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
+test('asks about a YouTube video again after a week, and about other videos every day', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'tv-'));
+  try {
+    let time = 1e12;
+    const asked = [];
+    const links = createLinkCheck({ cacheFile: join(dir, 'l.json'), now: () => time, fetch: async (url) => { asked.push(new URL(url).hostname); return { ok: true, status: 200 }; } });
+    const all = [station(1, { show: 'a', src: 'https://www.youtube.com/watch?v=a' }, { show: 'b', src: 'https://example.org/b.mp4' })];
+    const after = async (days) => { time += days * 86400e3; asked.length = 0; await links.recheck(all); return asked.sort(); };
+    assert.deepEqual(await after(0), ['example.org', 'www.youtube.com']);
+    assert.deepEqual(await after(2), ['example.org']);
+    assert.deepEqual(await after(6), ['example.org', 'www.youtube.com']);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
 test('reads a playlist, in both ways YouTube writes one, and past the first 100', async () => {
   assert.equal(playlistId('https://www.youtube.com/watch?v=abcdefghijk&list=PLabc_def-12345&index=2'), 'PLabc_def-12345');
   assert.equal(playlistId('https://www.youtube.com/watch?v=abcdefghijk'), null);

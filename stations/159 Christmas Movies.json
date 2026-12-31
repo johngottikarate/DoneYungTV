@@ -1,0 +1,130 @@
+{
+  "callsign": "XMAS",
+  "category": "movies",
+  "color": "#3fae5a",
+  "order": "sequential",
+  "episodes": [
+    {
+      "show": "Santa Claws",
+      "rating": "TV-Y",
+      "youtubeVideo": "HgcxSBEjokw",
+      "duration": 5169
+    },
+    {
+      "show": "Christmas Break-In",
+      "rating": "TV-PG",
+      "youtubeVideo": "BUEMAGLHjmw",
+      "duration": 5198
+    },
+    {
+      "show": "Road to Christmas",
+      "rating": "TV-G",
+      "youtubeVideo": "2tOJv568rzQ",
+      "duration": 5136
+    },
+    {
+      "show": "A Princess for Christmas",
+      "rating": "TV-G",
+      "youtubeVideo": "ULmpMtzbWaw",
+      "duration": 5450
+    },
+    {
+      "show": "Christmas with a Prince",
+      "rating": "TV-G",
+      "youtubeVideo": "mXrMLmr6OZs",
+      "duration": 5164
+    },
+    {
+      "show": "The Night Before Christmas",
+      "rating": "TV-G",
+      "youtubeVideo": "9d8-24wzzuQ",
+      "duration": 2900
+    },
+    {
+      "show": "Alone for Christmas",
+      "rating": "TV-Y",
+      "description": "It stars David DeLuise, Kim Little and Davis Cleveland.",
+      "source": "https://en.wikipedia.org/wiki/Alone_for_Christmas",
+      "youtubeVideo": "oubk4k2zTDE",
+      "duration": 5253
+    },
+    {
+      "show": "An All Dogs Christmas Carol",
+      "rating": "G",
+      "description": "An All Dogs Christmas Carol is a 1998 direct-to-video animated musical comedy drama television special based on the 1843 novella A Christmas Carol by Charles Dickens.",
+      "source": "https://en.wikipedia.org/wiki/An_All_Dogs_Christmas_Carol",
+      "youtubeVideo": "kN_36BNNHF4",
+      "duration": 4402
+    },
+    {
+      "show": "Santa Baby",
+      "rating": "PG",
+      "description": "The film stars Jenny McCarthy, Ivan Sergei, and George Wendt and was filmed in Calgary, Alberta, Canada.",
+      "source": "https://en.wikipedia.org/wiki/Santa_Baby_(film)",
+      "youtubeVideo": "g4D7z57eZeA",
+      "duration": 5162
+    },
+    {
+      "show": "Love at the Christmas Contest",
+      "rating": "TV-Y7",
+      "youtubeVideo": "o1Ul-ZTmrnk",
+      "duration": 5157
+    },
+    {
+      "show": "Merry Mystery Christmas",
+      "rating": "TV-PG",
+      "youtubeVideo": "Z_JH_ov986s",
+      "duration": 5072
+    },
+    {
+      "show": "The Flight Before Christmas",
+      "rating": "G",
+      "description": "It revolves around a young reindeer named Niko who must overcome his fear of flying by heading to Santa Claus' fell to save him and his fleet of flying reindeer from a pack of wolves.",
+      "source": "https://en.wikipedia.org/wiki/The_Flight_Before_Christmas_(2008_film)",
+      "youtubeVideo": "TrAikCFgZi0",
+      "duration": 4872
+    },
+    {
+      "show": "Christmas at Rosemont",
+      "rating": "TV-PG",
+      "youtubeVideo": "iD7Hx8QpW8k",
+      "duration": 5621
+    },
+    {
+      "show": "Christmas With A Prince: The Royal Baby",
+      "rating": "TV-PG",
+      "youtubeVideo": "g5jfHKxSA-A",
+      "duration": 5255
+    },
+    {
+      "show": "Emmet Otter's Jug-Band Christmas",
+      "rating": "TV-G",
+      "description": "The special features characters from Hoban's novel, in a teleplay adapted by Jerry Juhl, beginning with an introduction by Kermit the Frog, who tells the story of Emmet Otter and his widowed Ma, a poor family of otters who struggle to get Christmas presents for the other as a result of their financial situation.",
+      "source": "https://en.wikipedia.org/wiki/Emmet_Otter's_Jug-Band_Christmas",
+      "youtubeVideo": "HKp5A9j06fo",
+      "duration": 3175
+    },
+    {
+      "show": "The Christmas Hope",
+      "rating": "TV-PG",
+      "description": "The Christmas Hope is a 2009 American-Canadian made-for-television drama film directed by Norma Bailey and starring Madeleine Stowe which was broadcast on Lifetime on December 13, 2009.",
+      "source": "https://en.wikipedia.org/wiki/The_Christmas_Hope",
+      "youtubeVideo": "fOeOq4frHbI",
+      "duration": 5118
+    },
+    {
+      "show": "The Christmas Contract",
+      "rating": "TV-PG",
+      "youtubeVideo": "Vc6m-Wu1NzU",
+      "duration": 5227
+    },
+    {
+      "show": "Unexpected Christmas",
+      "rating": "TV-PG",
+      "description": "Unexpected Christmas is a 2025 American Christmas romantic comedy film starring Lil Rel Howery and Tabitha Brown.",
+      "source": "https://en.wikipedia.org/wiki/Unexpected_Christmas",
+      "youtubeVideo": "6GULbDOymGc",
+      "duration": 6213
+    }
+  ]
+}

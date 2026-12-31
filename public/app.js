@@ -10,6 +10,7 @@ import { MAX_TEXT, createTogether } from './together.js';
 import { SLOWER, createSync } from './sync.js';
 import { createFriends, howLong } from './friends.js';
 import { createPeopleScreen } from './people.js';
+import { createOnDemand, libraryOf } from './ondemand.js';
 import { MAX_NAME } from './names.js';
 import { NAME } from './brand.js';
 import { logo as ourLogo } from './logo.js';
@@ -513,7 +514,8 @@ function iconRow(open) {
   const star = `<button type="button" tabindex="-1" data-open="favorites" title="Favorites, ratings and reviews (U)" aria-label="Favorites, ratings and reviews" class="${open === 'favorites' ? 'on' : ''}">${icons.rate}</button>`;
   const golive = `<button type="button" tabindex="-1" data-live="key" title="${goLive.id ? "You're live. Stop streaming (L)" : 'Go live: share your screen with friends (L)'}" aria-label="Go live" class="${goLive.id ? 'on' : ''}">${icons.live}</button>`;
   const genre = `<button type="button" tabindex="-1" data-open="genres" title="Genres (C)" class="genre ${open === 'guide' ? 'on' : ''}">${icons[guide.category] ?? icons.variety}<span>${esc(genreName(guide.category))}</span></button>`;
-  return `${genre}${size}${star}${golive}
+  const demand = `<button type="button" tabindex="-1" data-open="ondemand" title="On Demand: start a movie or show whenever you like (B)" aria-label="On Demand" class="${open === 'ondemand' ? 'on' : ''}">${icons.ondemand}</button>`;
+  return `${genre}${demand}${size}${star}${golive}
     <button type="button" tabindex="-1" data-open="friends" title="Friends (A)" aria-label="Friends" class="${open === 'friends' ? 'on' : ''}">${icons.together}${asks ? `<b class="count">${asks}</b>` : ''}</button><button type="button" tabindex="-1" data-open="settings" title="Settings" aria-label="Settings">${icons.settings}</button>`;
 }
 function drawGuide() {
@@ -575,7 +577,7 @@ function openEpisodes(station) {
   menuSelect(EPISODES);
 }
 function closeDetails() {
-  if (details.back === 'guide') { show('guide'); drawGuide(); } else show('tv');
+  if (details.back === 'guide') { show('guide'); drawGuide(); } else if (details.back === 'ondemand') { show('ondemand'); onDemand.draw(); } else show('tv');
 }
 /** Plays any episode from the beginning, whatever the clock says. */
 function watch(station, episode) {
@@ -589,6 +591,36 @@ function watch(station, episode) {
   bannerIcon = 0;
   showBanner(true);
 }
+// ---- On Demand -------------------------------------------------------------
+
+let demandBack = 'guide'; // where it was opened, and where Esc goes
+const onDemand = createOnDemand($('ondemand'), {
+  paint, esc, icons, logo,
+  lists: () => libraryOf(stations, isLiveStream),
+  facts: ({ episodes: [e, ...more] }) => (more.length ? `${more.length + 1} episodes` : [e.rating, length(e.duration)].filter(Boolean).join(' - ')),
+  about: ({ show: name, episodes }) => (episodes.length > 1 ? `${name}. ${episodes[0].description ?? `${episodes.length} episodes. Pick one to watch.`}` : about(episodes[0])),
+  credit: (t) => credit(t.episodes[0]),
+  /** A movie starts right away. A show opens its episodes, and I opens the details of either. */
+  play({ station, episodes: [e, ...more] }, info) {
+    if (!more.length && !info) return watch(station, e);
+    openDetails(station, { episode: e, start: now(), end: now() + e.duration });
+    if (more.length) menuSelect(EPISODES);
+  },
+  date: () => weekday(now()),
+  clock: () => clock(now()),
+  row: () => iconRow('ondemand'),
+  fit: (text) => fitStyle(text, 23, CELL_SIZES),
+  back: leaveOnDemand,
+});
+/** The B key, and the button under the guide. */
+function openOnDemand() {
+  if (screen === 'ondemand') return leaveOnDemand();
+  demandBack = screen === 'tv' ? 'tv' : 'guide';
+  show('ondemand');
+  onDemand.open();
+}
+function leaveOnDemand() { if (demandBack === 'tv') show('tv'); else openGuide(); }
+
 const MENU = [
   ['Go Back', closeDetails],
   [null, () => { details.times = details.pick = null; drawDetails(); }],
@@ -1376,12 +1408,12 @@ const profileScreen = createProfileScreen($('profile'), {
 let profileFrom = 'tv';
 /** Opens the profile of a friend by id, or yours. */
 function openProfile(id, tab) {
-  if (screen !== 'profile') profileFrom = ['guide', 'details', 'friends'].includes(screen) ? screen : 'tv';
+  if (screen !== 'profile') profileFrom = ['guide', 'details', 'friends', 'ondemand'].includes(screen) ? screen : 'tv';
   show('profile');
   profileScreen.open(id, tab);
 }
 function closeProfile() {
-  if (profileFrom === 'guide') { show('guide'); drawGuide(); } else if (profileFrom === 'details') { show('details'); drawDetails(); } else if (profileFrom === 'friends') { show('friends'); friendsScreen.draw(); } else show('tv');
+  if (profileFrom === 'guide') { show('guide'); drawGuide(); } else if (profileFrom === 'details') { show('details'); drawDetails(); } else if (profileFrom === 'friends') { show('friends'); friendsScreen.draw(); } else if (profileFrom === 'ondemand') { show('ondemand'); onDemand.draw(); } else show('tv');
 }
 function rateShow(name) { openProfile('me'); profileScreen.review(name); }
 
@@ -1524,7 +1556,7 @@ function press(key) {
   }
 
   if (key === 'episodes') return openEpisodes(screen === 'guide' ? guide.station : screen === 'details' ? details.station : current);
-  if (/^\d$/.test(key) && screen === 'friends') return;
+  if (/^\d$/.test(key) && ['friends', 'ondemand'].includes(screen)) return;
   if (/^\d$/.test(key)) return screen === 'details' ? menuSelect(Number(key)) : digit(key);
   switch (key) {
     case 'power': return power();
@@ -1552,7 +1584,7 @@ function press(key) {
     case 'together': return togetherEl.hidden || screen !== 'tv' ? openTogether() : closeTogether();
     case 'profile': return screen === 'profile' ? closeProfile() : openProfile();
     case 'rate': case 'favorite': { // whatever you're looking at, or else what's on
-      const e = (screen === 'guide' ? guide.airing : screen === 'details' ? details.airing : playing)?.episode;
+      const e = (screen === 'guide' ? guide.airing : screen === 'details' ? details.airing : screen === 'ondemand' ? { episode: onDemand.picked()?.episodes[0] } : playing)?.episode;
       if (!e) return toast('Nothing is on right now');
       if (e.live) return toast('This is a live stream, not a show', 3000);
       if (key === 'rate') return rateShow(e.show);
@@ -1563,6 +1595,7 @@ function press(key) {
     case 'decline': return declineKey();
     case 'live': return liveKey();
     case 'friends': return friendsKey();
+    case 'ondemand': return openOnDemand();
     case 'sync': return syncKey();
     case 'size': return screen === 'settings' && sizing ? closeSizes() : openSizes();
     case 'scanlines': settings.scanlines = !settings.scanlines; applySettings(); return save();
@@ -1572,6 +1605,7 @@ function press(key) {
   if (key === 'select' && !entry.hidden) return enterNumber();
 
   if (screen === 'friends') return friendsScreen.press(key);
+  if (screen === 'ondemand') return onDemand.press(key);
   if (screen === 'settings' && sizing) {
     const step = { up: -1, down: 1, 'page-up': -SIZE_ROWS, 'page-down': SIZE_ROWS }[key];
     if (step) return sizeMove(step);
@@ -1614,7 +1648,7 @@ function press(key) {
 const KEYS = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'select', ' ': 'select',
   Escape: 'exit', Backspace: 'exit', PageUp: 'page-up', PageDown: 'page-down',
-  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', d: 'update', v: 'format', s: 'scanlines', z: 'size', w: 'together', j: 'join', n: 'decline', k: 'sync', l: 'live', a: 'friends', r: 'react', u: 'profile', y: 'rate', h: 'favorite', t: 'settings', o: 'power',
+  g: 'guide', i: 'info', e: 'episodes', p: 'previous', m: 'mute', f: 'fullscreen', c: 'category', d: 'update', v: 'format', s: 'scanlines', z: 'size', w: 'together', j: 'join', n: 'decline', k: 'sync', l: 'live', a: 'friends', b: 'ondemand', r: 'react', u: 'profile', y: 'rate', h: 'favorite', t: 'settings', o: 'power',
   '+': 'louder', '=': 'louder', '-': 'quieter', _: 'quieter',
 };
 addEventListener('keydown', (e) => {
@@ -1656,10 +1690,12 @@ tv.addEventListener('click', (e) => {
   if (hit('profile')) return openProfile(hit('profile'));
   if (hit('open') === 'favorites') return openProfile('me', 'favorites');
   if (hit('open') === 'friends') return screen === 'friends' ? undefined : openFriends();
+  if (hit('open') === 'ondemand') return screen === 'ondemand' ? undefined : openOnDemand();
   if (hit('open')) return hit('open') === 'together' ? openTogether() : openSettings();
   if (hit('close')) return closeTogether();
   if (e.target.closest('#together')) return;
   if (e.target.closest('#friends')) return friendsScreen.click(e.target);
+  if (e.target.closest('#ondemand')) return onDemand.click(e.target);
   if (hit('tune')) { show('tv'); return tune(station(hit('tune'))); }
   if (hit('channel')) { pointAt(e.target.closest('[data-channel]'), e.clientX); return guideSelect(); }
   if (e.target.closest('#picture')) return screen === 'tv' ? press('info') : show('tv');
@@ -1685,6 +1721,7 @@ guideEl.addEventListener('contextmenu', (e) => {
 tv.addEventListener('wheel', (e) => {
   if (!e.deltaY) return;
   if (screen === 'guide' && guide.menu === null) guideMove(0, Math.sign(e.deltaY));
+  if (screen === 'ondemand') onDemand.wheel(e.target, Math.sign(e.deltaY));
   if (screen === 'details' && details.pick != null) pickMove(Math.sign(e.deltaY));
   if (screen === 'settings' && sizing) sizeMove(Math.sign(e.deltaY));
 }, { passive: true });
@@ -1714,6 +1751,7 @@ function tick() {
   if (chat.overdue()) othersChanged();
   drawTogether(); // how long you've been friends
   friendsScreen.draw();
+  if (screen === 'ondemand') onDemand.draw();
   if (screen === 'guide') {
     if (guide.from < earliest()) guide.from = earliest();
     if (guide.airing && guide.airing.end <= guide.from) focusGuide(guide.station, now());

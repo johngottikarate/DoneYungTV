@@ -68,8 +68,8 @@
 [data-look="aero"] :is(#toast, #volume, #reactions, #entry, #notice, #log) {
   background: var(--sheen), var(--panel-clear); border-radius: 1.2rem; box-shadow: var(--lift);
 }
-[data-look="aero"] #guide .about, [data-look="aero"] #friends .about { background: var(--sheen), var(--panel-clear); }
-[data-look="aero"] #guide .about, [data-look="aero"] #friends .about { padding: .5rem 1rem; }
+[data-look="aero"] #guide .about, [data-look="aero"] #friends .about, [data-look="aero"] #ondemand .about { background: var(--sheen), var(--panel-clear); }
+[data-look="aero"] #guide .about, [data-look="aero"] #friends .about, [data-look="aero"] #ondemand .about { padding: .5rem 1rem; }
 [data-look="aero"] #profile header { border-radius: 1.2rem; box-shadow: var(--lift); }
 [data-look="aero"] #profile header .banner, [data-look="aero"] #profile .has-banner::before { border-radius: inherit; }
 [data-look="aero"] .panel { overflow: hidden; }
@@ -144,7 +144,7 @@
 [data-look="chrome"] :is(.status, .about, .panel, .genres),
 [data-look="chrome"] #startup :is(header, ol, .streams),
 [data-look="chrome"] :is(#toast, #volume, #reactions, #entry, #notice, #log),
-[data-look="chrome"] #guide .about, [data-look="chrome"] #friends .about {
+[data-look="chrome"] #guide .about, [data-look="chrome"] #friends .about, [data-look="chrome"] #ondemand .about {
   background: var(--sheen), var(--panel-clear); border-radius: .5rem; box-shadow: var(--lift);
 }
 [data-look="chrome"] .panel { overflow: hidden; }

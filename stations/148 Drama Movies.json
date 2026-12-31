@@ -5,12 +5,158 @@
   "order": "sequential",
   "episodes": [
     {
+      "show": "Beat Street",
+      "rating": "PG",
+      "description": "Set in the South Bronx, the film follows the lives of a pair of brothers and their group of friends, all of whom are devoted to various elements of early hip hop culture, including breakdancing, DJing and graffiti.",
+      "source": "https://en.wikipedia.org/wiki/Beat_Street",
+      "youtubeVideo": "4o5nrZGxyZQ",
+      "duration": 6378
+    },
+    {
+      "show": "55 Steps",
+      "rating": "PG-13",
+      "description": "55 Steps is a 2017 German-Belgian drama film directed by Bille August and starring Helena Bonham Carter, Hilary Swank, and Jeffrey Tambor.",
+      "source": "https://en.wikipedia.org/wiki/55_Steps",
+      "youtubeVideo": "8uewIjQ0GeQ",
+      "duration": 6847
+    },
+    {
       "show": "The Notebook",
       "rating": "PG-13",
       "description": "The film stars Ryan Gosling and Rachel McAdams as a young couple who fall in love in the 1940s.",
       "source": "https://en.wikipedia.org/wiki/The_Notebook",
       "youtubeVideo": "q-pY1Sy4iTA",
       "duration": 7384
+    },
+    {
+      "show": "The Pursuit of Happyness",
+      "rating": "PG-13",
+      "description": "The Pursuit of Happyness is a 2006 American biographical drama film directed by Gabriele Muccino and starring Will Smith as Chris Gardner, a homeless salesman.",
+      "source": "https://en.wikipedia.org/wiki/The_Pursuit_of_Happyness",
+      "youtubeVideo": "j0vgVn24ohc",
+      "duration": 7046
+    },
+    {
+      "show": "Freedom Writers",
+      "rating": "PG-13",
+      "description": "Freedom Writers is a 2007 American biographical drama film written and directed by Richard LaGravenese and starring Hilary Swank, Scott Glenn, Imelda Staunton, Patrick Dempsey and Mario.",
+      "source": "https://en.wikipedia.org/wiki/Freedom_Writers",
+      "youtubeVideo": "-8yKSbdDens",
+      "duration": 7376
+    },
+    {
+      "show": "Fair Game",
+      "rating": "PG-13",
+      "description": "Fair Game is a 2010 biographical political drama film directed by Doug Liman and starring Naomi Watts and Sean Penn.",
+      "source": "https://en.wikipedia.org/wiki/Fair_Game_(2010_film)",
+      "youtubeVideo": "PQCeYf0ZcrI",
+      "duration": 6462
+    },
+    {
+      "show": "Staying Alive",
+      "rating": "PG",
+      "description": "It stars John Travolta, reprising his Saturday Night Fever role as Tony Manero, with Cynthia Rhodes, Finola Hughes, Joyce Hyser, Julie Bovasso, Viktor Manoel and Kevyn Morrow.",
+      "source": "https://en.wikipedia.org/wiki/Staying_Alive_(1983_film)",
+      "youtubeVideo": "n44F1mIWgVU",
+      "duration": 5781
+    },
+    {
+      "show": "Stomp the Yard",
+      "rating": "PG-13",
+      "description": "Directed by Sylvain White, Stomp the Yard centers on DJ Williams, a college student at a fictional historically black university who pledges to join a fictional Greek-letter fraternity.",
+      "source": "https://en.wikipedia.org/wiki/Stomp_the_Yard",
+      "youtubeVideo": "fFDQNbS_iKE",
+      "duration": 6866
+    },
+    {
+      "show": "Ray",
+      "rating": "PG-13",
+      "description": "It stars Jamie Foxx as Charles, along with Kerry Washington, Clifton Powell, Harry Lennix, Terrence Howard, Larenz Tate, Richard Schiff, and Regina King in supporting roles.",
+      "source": "https://en.wikipedia.org/wiki/Ray_(film)",
+      "youtubeVideo": "U0KqovZSSzs",
+      "duration": 9147
+    },
+    {
+      "show": "What's Eating Gilbert Grape",
+      "rating": "PG-13",
+      "description": "It follows a grocery store clerk living with his dysfunctional family, including his obese mother, his mentally disabled younger brother and two sisters in the fictional rural town of Endora, Iowa.",
+      "source": "https://en.wikipedia.org/wiki/What's_Eating_Gilbert_Grape",
+      "youtubeVideo": "1N-jIunWUB0",
+      "duration": 7074
+    },
+    {
+      "show": "Being Human",
+      "rating": "PG-13",
+      "youtubeVideo": "nsGIy9ZKtHE",
+      "duration": 7313
+    },
+    {
+      "show": "Flawless",
+      "rating": "PG-13",
+      "description": "Flawless is a 2007 British heist film directed by Michael Radford, written by Edward Anderson, and starring Michael Caine and Demi Moore.",
+      "source": "https://en.wikipedia.org/wiki/Flawless_(2007_film)",
+      "youtubeVideo": "BWdKdp7BVlc",
+      "duration": 6524
+    },
+    {
+      "show": "The Ultimate Gift",
+      "rating": "PG",
+      "youtubeVideo": "2gAIVYrQxRo",
+      "duration": 7030
+    },
+    {
+      "show": "My Life",
+      "rating": "PG-13",
+      "description": "My Life is a 1993 American drama film written, directed, and co-produced by Bruce Joel Rubin, starring Michael Keaton and Nicole Kidman.",
+      "source": "https://en.wikipedia.org/wiki/My_Life_(film)",
+      "youtubeVideo": "XXBqhDz4vm4",
+      "duration": 7015
+    },
+    {
+      "show": "A Family Thing",
+      "rating": "PG-13",
+      "description": "The film features Robert Duvall as a farm equipment rental and dealership owner in rural Arkansas who travels to Chicago, Illinois to meet his long-lost half brother, portrayed by James Earl Jones, after discovering that his biological mother was an African-American maid to his family.",
+      "source": "https://en.wikipedia.org/wiki/A_Family_Thing",
+      "youtubeVideo": "dkzdtmXVmpw",
+      "duration": 6565
+    },
+    {
+      "show": "Mr. Church",
+      "rating": "PG-13",
+      "description": "The film centers around a cook who becomes a caretaker and father figure to three generations of women over the years.",
+      "source": "https://en.wikipedia.org/wiki/Mr._Church",
+      "youtubeVideo": "7H4uz2Fq24Y",
+      "duration": 6321
+    },
+    {
+      "show": "Man In The Moon",
+      "rating": "PG-13",
+      "youtubeVideo": "8w52zq7U8bk",
+      "duration": 5979
+    },
+    {
+      "show": "Mermaids",
+      "rating": "PG-13",
+      "description": "Based on Patty Dann's 1986 novel of the same name, and set in 1963, its plot follows a neurotic teenage girl who moves with her wayward mother and younger sister to a small town in Massachusetts.",
+      "source": "https://en.wikipedia.org/wiki/Mermaids_(1990_film)",
+      "youtubeVideo": "hFCvHknA41w",
+      "duration": 6613
+    },
+    {
+      "show": "The Prisoner of Second Avenue",
+      "rating": "PG",
+      "description": "The Prisoner of Second Avenue is a 1975 American black comedy film written by Neil Simon, directed and produced by Melvin Frank and starring Jack Lemmon and Anne Bancroft.",
+      "source": "https://en.wikipedia.org/wiki/The_Prisoner_of_Second_Avenue",
+      "youtubeVideo": "EStbsVirvjg",
+      "duration": 5883
+    },
+    {
+      "show": "Things You Can Tell Just by Looking at Her",
+      "rating": "PG-13",
+      "description": "Things You Can Tell Just by Looking at Her is a 2000 American romantic drama film written and directed by Rodrigo García and starring an ensemble cast.",
+      "source": "https://en.wikipedia.org/wiki/Things_You_Can_Tell_Just_by_Looking_at_Her",
+      "youtubeVideo": "vqcIiySTnq4",
+      "duration": 6569
     },
     {
       "show": "Mud",
@@ -21,12 +167,18 @@
       "duration": 7841
     },
     {
-      "show": "Fair Game",
+      "show": "The Majestic",
+      "rating": "PG",
+      "description": "The film depicts a 1950s Hollywood screenwriter suspected of being a communist.",
+      "source": "https://en.wikipedia.org/wiki/The_Majestic_(film)",
+      "youtubeVideo": "rI3rKMUfPu4",
+      "duration": 9160
+    },
+    {
+      "show": "Broken Land",
       "rating": "PG-13",
-      "description": "Fair Game is a 2010 biographical political drama film directed by Doug Liman and starring Naomi Watts and Sean Penn.",
-      "source": "https://en.wikipedia.org/wiki/Fair_Game_(2010_film)",
-      "youtubeVideo": "PQCeYf0ZcrI",
-      "duration": 6462
+      "youtubeVideo": "F8agYdmn_kU",
+      "duration": 5979
     }
   ]
 }

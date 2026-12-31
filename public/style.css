@@ -64,31 +64,31 @@ body.idle { cursor: none; }
 #youtube { position: absolute; inset: 0; }
 #youtube > div { width: 100%; height: 100%; } /* Twitch puts its player inside ours */
 #youtube iframe { display: block; width: 100%; height: 100%; border: 0; }
-[data-screen="guide"] #youtube, [data-screen="details"] #youtube, [data-screen="settings"] #youtube, [data-screen="friends"] #youtube { pointer-events: none; } /* a click on the small picture goes back to TV */
+[data-screen="guide"] #youtube, [data-screen="details"] #youtube, [data-screen="settings"] #youtube, [data-screen="friends"] #youtube, [data-screen="ondemand"] #youtube { pointer-events: none; } /* a click on the small picture goes back to TV */
 #pig-channel { display: none; }
-[data-screen="guide"] #picture, [data-screen="details"] #picture, [data-screen="settings"] #picture, [data-screen="friends"] #picture { z-index: 2; left: 4.4rem; top: 4rem; right: auto; bottom: auto; width: 15.3rem; height: 11.5rem; }
+[data-screen="guide"] #picture, [data-screen="details"] #picture, [data-screen="settings"] #picture, [data-screen="friends"] #picture, [data-screen="ondemand"] #picture { z-index: 2; left: 4.4rem; top: 4rem; right: auto; bottom: auto; width: 15.3rem; height: 11.5rem; }
 [data-screen="guide"] #pig-channel, [data-screen="details"] #pig-channel { display: block; position: absolute; right: .5rem; bottom: .1rem; text-shadow: .1rem .1rem 0 #000; }
 
 #testcard { position: absolute; inset: 0; background: linear-gradient(90deg, #b4b4b4 0 14.29%, #b4b410 0 28.57%, #10b4b4 0 42.86%, #10b410 0 57.14%, #b410b4 0 71.43%, #b41010 0 85.71%, #1010b4 0) 0 0 / 100% 72% no-repeat, linear-gradient(90deg, #10214c 0 18%, #fff 0 36%, #32106a 0 54%, #101010 0) 0 100% / 100% 28% no-repeat; }
 #testcard div { position: absolute; left: 50%; top: 60%; transform: translate(-50%, -50%); width: 42rem; padding: 1.2rem 1.6rem; background: var(--black); text-align: center; }
 #testcard b { display: block; font-size: 2.4rem; }
 #testcard small { display: block; font-size: 1.3rem; color: var(--dim); margin-top: .4rem; }
-[data-screen="guide"] #testcard div, [data-screen="details"] #testcard div, [data-screen="settings"] #testcard div, [data-screen="friends"] #testcard div { display: none; }
+[data-screen="guide"] #testcard div, [data-screen="details"] #testcard div, [data-screen="settings"] #testcard div, [data-screen="friends"] #testcard div, [data-screen="ondemand"] #testcard div { display: none; }
 
 #notice { position: absolute; left: 50%; top: 72%; transform: translate(-50%, -50%); width: 40rem; padding: 1.6rem 2rem; background: var(--panel); border: .15rem solid var(--edge); text-align: center; }
 #notice b { display: block; font-size: 1.7rem; margin-bottom: .5rem; }
-[data-screen="guide"] #notice, [data-screen="details"] #notice, [data-screen="settings"] #notice, [data-screen="friends"] #notice { top: 50%; width: 100%; height: 100%; padding: 2rem .5rem; border: 0; font-size: 0; }
-[data-screen="guide"] #notice b, [data-screen="details"] #notice b, [data-screen="settings"] #notice b, [data-screen="friends"] #notice b { font-size: 1.1rem; }
+[data-screen="guide"] #notice, [data-screen="details"] #notice, [data-screen="settings"] #notice, [data-screen="friends"] #notice, [data-screen="ondemand"] #notice { top: 50%; width: 100%; height: 100%; padding: 2rem .5rem; border: 0; font-size: 0; }
+[data-screen="guide"] #notice b, [data-screen="details"] #notice b, [data-screen="settings"] #notice b, [data-screen="friends"] #notice b, [data-screen="ondemand"] #notice b { font-size: 1.1rem; }
 
 /* ---- blue swirl shared by the full-screen menus ---- */
-#guide, #details, #settings, #friends, #startup {
+#guide, #details, #settings, #friends, #ondemand, #startup {
   display: none; position: absolute; inset: 0; isolation: isolate;
 }
-#guide::before, #details::before, #settings::before, #friends::before, #startup::before {
+#guide::before, #details::before, #settings::before, #friends::before, #ondemand::before, #startup::before {
   content: ""; position: absolute; z-index: -1; inset: calc(var(--y) * -1) calc(var(--x) * -1);
   background: var(--swirl);
 }
-[data-screen="guide"] #guide, [data-screen="details"] #details, [data-screen="settings"] #settings, [data-screen="friends"] #friends, [data-screen="startup"] #startup { display: block; }
+[data-screen="guide"] #guide, [data-screen="details"] #details, [data-screen="settings"] #settings, [data-screen="friends"] #friends, [data-screen="ondemand"] #ondemand, [data-screen="startup"] #startup { display: block; }
 
 /* ---- our logo (logo.js), in the strip above every menu. Never over a show: nothing may cover YouTube's player ---- */
 #logo { position: absolute; z-index: 2; right: 4.4rem; top: .5rem; height: 3.1rem; pointer-events: none; }
@@ -239,6 +239,21 @@ body.idle { cursor: none; }
 #banner h1 { font-size: 2.1rem; line-height: 2.7rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #banner .icons { gap: .45rem; padding: 1.1rem 0 0; } #banner .icons button { width: 3.65rem; height: 3.65rem; padding: .5rem; }
 #banner .more { padding: .5rem 5rem .8rem 7rem; font-size: 1.4rem; line-height: 1.4; }
+
+/* ---- on demand: genres on the left, titles on the right, in the guide's own pieces ---- */
+#ondemand .status { left: 19.9rem; top: 4rem; width: 39.7rem; height: 4.8rem; }
+#ondemand .status .logo { position: absolute; left: .4rem; top: .3rem; width: 7.4rem; height: 4.2rem; }
+#ondemand .status > span { position: absolute; top: .3rem; } #ondemand .status .list { left: 8.4rem; } #ondemand .status .date { left: 20rem; } #ondemand .status .clock { right: .5rem; }
+#ondemand .status .station { left: 8.4rem; top: 2.4rem; color: var(--dim); } #ondemand .status .slot { right: .5rem; top: 2.4rem; color: var(--text); }
+#ondemand .about { position: absolute; left: 19.9rem; top: 9.1rem; width: 39.7rem; height: 9.1rem; padding: .3rem .6rem; background: var(--panel-clear); font-size: 1.32rem; }
+#ondemand .about p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+#ondemand .credit { position: absolute; right: .6rem; bottom: .2rem; color: var(--dim); font-size: 1rem; }
+#ondemand .lists, #ondemand .titles { position: absolute; top: 19.2rem; height: 20.4rem; } #ondemand .lists { left: 4.4rem; width: 19rem; } #ondemand .titles { left: 23.6rem; width: 36rem; }
+#ondemand .cell { position: relative; width: 100%; height: 2.8rem; margin-bottom: .1rem; padding: 0 .9rem; gap: .8rem; } #ondemand .cell span { margin: 0; } #ondemand .cell em { flex: none; margin-left: auto; font-size: 1.15rem; }
+#ondemand .lists .cell { --r: .7rem; padding-right: 1.3rem; } #ondemand .lists svg { flex: none; width: 1.8rem; height: 1.8rem; } #ondemand .lists .here { color: var(--status); background: var(--status); }
+#ondemand .cell:not(.on):hover { background: var(--select-edge); }
+#ondemand .icons { position: absolute; left: 7rem; right: 6.6rem; top: 40.2rem; justify-content: space-between; }
+#ondemand .mode { position: absolute; left: 4.4rem; right: 4.4rem; top: 45.2rem; text-align: center; color: var(--dim); }
 
 /* ---- friends: a tab of the guide, made of the guide's own pieces ---- */
 #friends .status { left: 19.9rem; top: 4rem; width: 39.7rem; height: 4.8rem; }

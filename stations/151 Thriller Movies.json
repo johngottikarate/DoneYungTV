@@ -1,0 +1,192 @@
+{
+  "callsign": "THRIL",
+  "category": "movies",
+  "color": "#8fb3c9",
+  "order": "sequential",
+  "episodes": [
+    {
+      "show": "No Good Deed",
+      "rating": "PG-13",
+      "description": "The film stars Idris Elba, Taraji P. Henson, Leslie Bibb, Kate del Castillo, and Henry Simmons.",
+      "source": "https://en.wikipedia.org/wiki/No_Good_Deed_(2014_film)",
+      "youtubeVideo": "5W8AYoDVZHE",
+      "duration": 5034
+    },
+    {
+      "show": "Mark Felt - The Man Who Brought down the White House",
+      "rating": "PG-13",
+      "youtubeVideo": "k1s-jGFKzfY",
+      "duration": 6177
+    },
+    {
+      "show": "Lethal Soccer Mom",
+      "rating": "TV-PG",
+      "youtubeVideo": "_tpqp6HhISk",
+      "duration": 5153
+    },
+    {
+      "show": "Takers",
+      "rating": "PG-13",
+      "description": "The film follows a group of professional bank robbers who specialize in spectacular robberies.",
+      "source": "https://en.wikipedia.org/wiki/Takers",
+      "youtubeVideo": "Z3UPLBdKooE",
+      "duration": 6427
+    },
+    {
+      "show": "Fallen",
+      "rating": "PG-13",
+      "description": "The film stars Addison Timlin, Jeremy Irvine, Harrison Gilbertson, and Joely Richardson.",
+      "source": "https://en.wikipedia.org/wiki/Fallen_(2016_film)",
+      "youtubeVideo": "l9anc5RS5NY",
+      "duration": 5510
+    },
+    {
+      "show": "Jesse Stone: Benefit of the Doubt",
+      "rating": "PG-13",
+      "description": "The story is set in the fictitious town of Paradise, Massachusetts.",
+      "source": "https://en.wikipedia.org/wiki/Jesse_Stone:_Benefit_of_the_Doubt",
+      "youtubeVideo": "5av0jv3lrlk",
+      "duration": 5377
+    },
+    {
+      "show": "Hailey Dean Mysteries: A Marriage Made for Murder",
+      "rating": "TV-PG",
+      "youtubeVideo": "x8SqH1HOaM8",
+      "duration": 5290
+    },
+    {
+      "show": "Ainsley McGregor Mysteries: A Case for the Winemaker",
+      "rating": "G",
+      "youtubeVideo": "ysELY-K-ZZk",
+      "duration": 5215
+    },
+    {
+      "show": "The Good Shepherd",
+      "rating": "PG-13",
+      "description": "The film follows Edward Wilson, a fictional counterintelligence officer, from 1939 to 1961 as the CIA develops and grows around him.",
+      "source": "https://en.wikipedia.org/wiki/The_Good_Shepherd_(film)",
+      "youtubeVideo": "SQ4t6l467vM",
+      "duration": 10045
+    },
+    {
+      "show": "Morning Show Mysteries: Mortal Mishaps",
+      "rating": "TV-PG",
+      "youtubeVideo": "v0-XZffNqaI",
+      "duration": 5041
+    },
+    {
+      "show": "The Mystery Cruise",
+      "rating": "TV-G",
+      "youtubeVideo": "nbDKRJayheg",
+      "duration": 4960
+    },
+    {
+      "show": "Searching",
+      "rating": "PG-13",
+      "description": "Set almost entirely on computer screens and smartphones, the film follows a father (John Cho) trying to find his missing 16-year-old daughter (Michelle La) with the help of a police detective (Debra Messing).",
+      "source": "https://en.wikipedia.org/wiki/Searching_(film)",
+      "youtubeVideo": "lTA6Sp48efA",
+      "duration": 6142
+    },
+    {
+      "show": "Jesse Stone: Lost in Paradise",
+      "rating": "PG-13",
+      "description": "Jesse Stone: Lost in Paradise is a 2015 American made-for-television crime drama film directed by Robert Harmon and starring Tom Selleck, Mackenzie Foy, William Devane, and Luke Perry.",
+      "source": "https://en.wikipedia.org/wiki/Jesse_Stone:_Lost_in_Paradise",
+      "youtubeVideo": "1gptIXLBJ3Y",
+      "duration": 5341
+    },
+    {
+      "show": "Ainsley McGregor Mysteries: A Case for the Yarnmaker",
+      "rating": "G",
+      "youtubeVideo": "EeA3c7ZYey4",
+      "duration": 5291
+    },
+    {
+      "show": "Left Behind",
+      "rating": "PG-13",
+      "description": "It depicts the worldwide disaster of the Rapture from the perspective of one family: a husband (airline pilot Rayford Steele) and wife facing marital difficulties, as well as their two children.",
+      "source": "https://en.wikipedia.org/wiki/Left_Behind_(2014_film)",
+      "youtubeVideo": "MxhJOGN2KDo",
+      "duration": 6620
+    },
+    {
+      "show": "Matchstick Men",
+      "rating": "PG-13",
+      "description": "The film stars Nicolas Cage, Sam Rockwell, and Alison Lohman.",
+      "source": "https://en.wikipedia.org/wiki/Matchstick_Men",
+      "youtubeVideo": "vr2Dqf5m724",
+      "duration": 6964
+    },
+    {
+      "show": "Amish Abduction",
+      "rating": "TV-PG",
+      "youtubeVideo": "Ycfsul9rGAM",
+      "duration": 5272
+    },
+    {
+      "show": "Fixer Upper Mysteries: Framed for Murder",
+      "rating": "TV-PG",
+      "youtubeVideo": "ZBuzBdRJpqU",
+      "duration": 5048
+    },
+    {
+      "show": "Salt",
+      "rating": "PG-13",
+      "description": "It stars Angelina Jolie, Liev Schreiber, Daniel Olbrychski, August Diehl, and Chiwetel Ejiofor.",
+      "source": "https://en.wikipedia.org/wiki/Salt_(2010_film)",
+      "youtubeVideo": "aIwcN6uuUo8",
+      "duration": 6068
+    },
+    {
+      "show": "Blumhouse's The Craft: Legacy",
+      "rating": "PG-13",
+      "youtubeVideo": "KHPbuq3P-Lg",
+      "duration": 5663
+    },
+    {
+      "show": "The Last of Sheila",
+      "rating": "PG",
+      "description": "It stars Richard Benjamin, Dyan Cannon, James Coburn, Joan Hackett, James Mason, Ian McShane, and Raquel Welch.",
+      "source": "https://en.wikipedia.org/wiki/The_Last_of_Sheila",
+      "youtubeVideo": "NyCoPvRvReo",
+      "duration": 7154
+    },
+    {
+      "show": "Beyond a Reasonable Doubt",
+      "rating": "PG-13",
+      "description": "Beyond a Reasonable Doubt is a 2009 American crime thriller film written, shot, and directed by Peter Hyams, starring Michael Douglas, Jesse Metcalfe and Amber Tamblyn.",
+      "source": "https://en.wikipedia.org/wiki/Beyond_a_Reasonable_Doubt_(2009_film)",
+      "youtubeVideo": "L9AQELWJkFA",
+      "duration": 6329
+    },
+    {
+      "show": "Angels & Demons",
+      "rating": "PG-13",
+      "description": "Tom Hanks reprises his role as Professor Robert Langdon, while Ayelet Zurer stars as Dr. Vittoria Vetra, a CERN scientist joining Langdon in the quest to recover a missing vial of antimatter from a mysterious Illuminati terrorist.",
+      "source": "https://en.wikipedia.org/wiki/Angels_%26_Demons_(film)",
+      "youtubeVideo": "vK6svOCXFfk",
+      "duration": 8317
+    },
+    {
+      "show": "John Q.",
+      "rating": "PG-13",
+      "description": "It stars Denzel Washington as the title character, a man who takes a hospital emergency room hostage in order for his son to receive a heart transplant.",
+      "source": "https://en.wikipedia.org/wiki/John_Q.",
+      "youtubeVideo": "0dsQ1cF5Lj8",
+      "duration": 6962
+    },
+    {
+      "show": "180",
+      "rating": "TV-PG",
+      "youtubeVideo": "V8cId8A2hpE",
+      "duration": 5384
+    },
+    {
+      "show": "Backstabbed",
+      "rating": "TV-G",
+      "youtubeVideo": "eSH-bZimgUg",
+      "duration": 5284
+    }
+  ]
+}

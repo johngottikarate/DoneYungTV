@@ -5,12 +5,12 @@
   "order": "sequential",
   "episodes": [
     {
-      "show": "Mr. & Mrs. Smith",
+      "show": "Honest Thief",
       "rating": "PG-13",
-      "description": "Mr. & Mrs. Smith is a 2005 American action comedy film directed by Doug Liman and written by Simon Kinberg.",
-      "source": "https://en.wikipedia.org/wiki/Mr._%26_Mrs._Smith_(2005_film)",
-      "youtubeVideo": "KQLlHyVC5dg",
-      "duration": 7528
+      "description": "The film stars Liam Neeson, Kate Walsh, Jai Courtney, Jeffrey Donovan, Anthony Ramos and Robert Patrick, and follows a former bank robber (Neeson) who decides to turn himself in to the FBI, only to be set up by corrupt agents.",
+      "source": "https://en.wikipedia.org/wiki/Honest_Thief",
+      "youtubeVideo": "BqluXcZ9RyU",
+      "duration": 5951
     },
     {
       "show": "Knowing",
@@ -21,12 +21,200 @@
       "duration": 7288
     },
     {
+      "show": "Sahara",
+      "rating": "PG-13",
+      "description": "It stars Matthew McConaughey, Steve Zahn and Penélope Cruz, and follows a treasure hunter who partners with a medical doctor to find a lost American Civil War Ironclad warship in the Sahara Desert.",
+      "source": "https://en.wikipedia.org/wiki/Sahara_(2005_film)",
+      "youtubeVideo": "7F5URf66qUE",
+      "duration": 7442
+    },
+    {
+      "show": "Bullitt",
+      "rating": "PG",
+      "description": "It stars Steve McQueen, Robert Vaughn, Jacqueline Bisset, Don Gordon, Robert Duvall, Simon Oakland, and Norman Fell.",
+      "source": "https://en.wikipedia.org/wiki/Bullitt",
+      "youtubeVideo": "okhrP5K6Lj8",
+      "duration": 6818
+    },
+    {
+      "show": "The Hunt for Red October",
+      "rating": "PG",
+      "description": "The story is set during the late Cold War era and involves a rogue Soviet naval captain who wishes to defect to the United States with his officers and the Soviet Navy's newest and most advanced ballistic missile submarine, a fictional improvement on the Soviet Typhoon-class submarine.",
+      "source": "https://en.wikipedia.org/wiki/The_Hunt_for_Red_October_(film)",
+      "youtubeVideo": "f1ahG3ySyV8",
+      "duration": 8108
+    },
+    {
+      "show": "Red Dawn",
+      "rating": "PG-13",
+      "description": "The film centers on a group of teenage guerrillas defending their hometown from a North Korean invasion.",
+      "source": "https://en.wikipedia.org/wiki/Red_Dawn_(2012_film)",
+      "youtubeVideo": "zKAWbxAEaho",
+      "duration": 5603
+    },
+    {
+      "show": "Daylight",
+      "rating": "PG-13",
+      "description": "The plot follows a group of people trapped inside a collapsed roadway tunnel beneath the Hudson River in Manhattan, as they struggle to escape to safety.",
+      "source": "https://en.wikipedia.org/wiki/Daylight_(1996_film)",
+      "youtubeVideo": "_V-Zb58btao",
+      "duration": 6867
+    },
+    {
+      "show": "The Cold Light of Day",
+      "rating": "PG-13",
+      "description": "The story follows Will (Cavill), who finds that his family has been kidnapped by foreign agents searching for a briefcase stolen by his father (Willis), which forces him to take matters into his own hands to find them.",
+      "source": "https://en.wikipedia.org/wiki/The_Cold_Light_of_Day_(2012_film)",
+      "youtubeVideo": "KKOEww7qOuc",
+      "duration": 5600
+    },
+    {
+      "show": "The Mask of Zorro",
+      "rating": "PG-13",
+      "description": "Directed by Martin Campbell from a screenplay by John Eskow, Ted Elliott, and Terry Rossio, it stars Antonio Banderas in the main role, with Anthony Hopkins, Catherine Zeta-Jones, and Stuart Wilson co-starring in supporting roles.",
+      "source": "https://en.wikipedia.org/wiki/The_Mask_of_Zorro",
+      "youtubeVideo": "BJhIIOyUd9k",
+      "duration": 8256
+    },
+    {
+      "show": "Ike: Countdown To D-day",
+      "rating": "PG",
+      "youtubeVideo": "Z1SM7xWQ30I",
+      "duration": 5325
+    },
+    {
       "show": "The Next Three Days",
       "rating": "PG-13",
       "description": "A remake of the 2008 French film Pour elle (Anything for Her), the plot follows a husband who takes extreme measures to break his wife out of prison after she is wrongfully convicted of murder.",
       "source": "https://en.wikipedia.org/wiki/The_Next_Three_Days",
       "youtubeVideo": "AuI5pCLmsso",
       "duration": 7988
+    },
+    {
+      "show": "Home Invasion",
+      "rating": "PG-13",
+      "description": "It stars Jason Patric, Scott Adkins, Natasha Henstridge, William Dickinson, Kyra Zagorsky and Michael Rogers.",
+      "source": "https://en.wikipedia.org/wiki/Home_Invasion_(film)",
+      "youtubeVideo": "HINXxg7KPmc",
+      "duration": 5312
+    },
+    {
+      "show": "K-19: The Widowmaker",
+      "rating": "PG-13",
+      "description": "The film stars Harrison Ford and Liam Neeson alongside Peter Sarsgaard, Joss Ackland, Donald Sumpter, Christian Camargo, Michael Gladis and John Shrapnel in supporting roles.",
+      "source": "https://en.wikipedia.org/wiki/K-19:_The_Widowmaker",
+      "youtubeVideo": "oswp1Xoo5g0",
+      "duration": 8283
+    },
+    {
+      "show": "Mr. & Mrs. Smith",
+      "rating": "PG-13",
+      "description": "Mr. & Mrs. Smith is a 2005 American action comedy film directed by Doug Liman and written by Simon Kinberg.",
+      "source": "https://en.wikipedia.org/wiki/Mr._%26_Mrs._Smith_(2005_film)",
+      "youtubeVideo": "KQLlHyVC5dg",
+      "duration": 7528
+    },
+    {
+      "show": "Non-Stop",
+      "rating": "PG-13",
+      "description": "The film follows an alcoholic ex-NYPD officer turned Federal Air Marshal who must find the killer on an international flight from New York to London after receiving texts saying someone on board will die every 20 minutes until financial demands are met.",
+      "source": "https://en.wikipedia.org/wiki/Non-Stop_(film)",
+      "youtubeVideo": "OsxJJ-Y1UDE",
+      "duration": 6393
+    },
+    {
+      "show": "The Bounty",
+      "rating": "PG",
+      "description": "It depicts the voyage and mutiny of HMS Bounty, with Robert Bolt's screenplay adapting the 1972 book Captain Bligh and Mr. Christian by Richard Hough.",
+      "source": "https://en.wikipedia.org/wiki/The_Bounty_(1984_film)",
+      "youtubeVideo": "zYQkTrpM8ME",
+      "duration": 7867
+    },
+    {
+      "show": "Ice Station Zebra",
+      "rating": "G",
+      "description": "The film concerns a United States nuclear submarine that is rushed to the North Pole to rescue the personnel of Ice Station Zebra.",
+      "source": "https://en.wikipedia.org/wiki/Ice_Station_Zebra",
+      "youtubeVideo": "p6B-BY4W4xQ",
+      "duration": 8948
+    },
+    {
+      "show": "Survivor",
+      "rating": "PG-13",
+      "youtubeVideo": "fzfMsnqD-yM",
+      "duration": 5799
+    },
+    {
+      "show": "Breakout",
+      "rating": "PG",
+      "description": "Breakout is a 1975 action film from Columbia Pictures starring Charles Bronson, Jill Ireland, Robert Duvall, John Huston, Sheree North and Randy Quaid.",
+      "source": "https://en.wikipedia.org/wiki/Breakout_(1975_film)",
+      "youtubeVideo": "eengqOpIgfw",
+      "duration": 5804
+    },
+    {
+      "show": "The Magnificent Seven",
+      "rating": "PG-13",
+      "description": "The film stars Denzel Washington, Chris Pratt, Ethan Hawke, Vincent D'Onofrio, Lee Byung-hun, Manuel Garcia-Rulfo, Martin Sensmeier, and Peter Sarsgaard.",
+      "source": "https://en.wikipedia.org/wiki/The_Magnificent_Seven_(2016_film)",
+      "youtubeVideo": "AmLnYYZJj8o",
+      "duration": 7970
+    },
+    {
+      "show": "Escape from Alcatraz",
+      "rating": "PG",
+      "description": "Escape from Alcatraz is a 1979 American prison thriller film directed and produced by Don Siegel that depicts the June 1962 prisoner escape from the federal penitentiary on Alcatraz Island.",
+      "source": "https://en.wikipedia.org/wiki/Escape_from_Alcatraz_(film)",
+      "youtubeVideo": "-wAtJxFOCOU",
+      "duration": 6714
+    },
+    {
+      "show": "The Man from U.N.C.L.E.",
+      "rating": "PG-13",
+      "description": "The film stars Henry Cavill, Armie Hammer, Alicia Vikander, Elizabeth Debicki, and Hugh Grant.",
+      "source": "https://en.wikipedia.org/wiki/The_Man_from_U.N.C.L.E._(film)",
+      "youtubeVideo": "m1_2TFpples",
+      "duration": 6987
+    },
+    {
+      "show": "The Great Train Robbery",
+      "rating": "PG",
+      "description": "The story is based on an actual event, the Great Gold Robbery, which took place on 15 May 1855, when the contents of 3 strongboxes of gold bullion and coins were stolen from the guard's van of the train service between London Bridge Station and Folkestone while they were being shipped to Paris.",
+      "source": "https://en.wikipedia.org/wiki/The_First_Great_Train_Robbery",
+      "youtubeVideo": "QqyXKLV72qQ",
+      "duration": 6654
+    },
+    {
+      "show": "Bird on a Wire",
+      "rating": "PG-13",
+      "description": "Bird on a Wire is a 1990 American action comedy film directed by John Badham and starring Mel Gibson and Goldie Hawn.",
+      "source": "https://en.wikipedia.org/wiki/Bird_on_a_Wire_(film)",
+      "youtubeVideo": "R1L7qnGcwR4",
+      "duration": 6632
+    },
+    {
+      "show": "The Marksman",
+      "rating": "PG-13",
+      "description": "The plot follows a rancher and former Marine (Liam Neeson), living in an Arizona border town, who must help a young boy (Jacob Perez) escape a Mexican drug cartel.",
+      "source": "https://en.wikipedia.org/wiki/The_Marksman_(2021_film)",
+      "youtubeVideo": "bAJMBmpMiFc",
+      "duration": 6474
+    },
+    {
+      "show": "Small Soldiers",
+      "rating": "PG-13",
+      "description": "The film depicts two factions of action figures that gain sentience after being implanted with military microprocessors.",
+      "source": "https://en.wikipedia.org/wiki/Small_Soldiers",
+      "youtubeVideo": "D-O8xTWxiCU",
+      "duration": 6588
+    },
+    {
+      "show": "Bandits",
+      "rating": "PG-13",
+      "description": "It stars Bruce Willis, Billy Bob Thornton and Cate Blanchett.",
+      "source": "https://en.wikipedia.org/wiki/Bandits_(2001_film)",
+      "youtubeVideo": "JWdjUvPT-CA",
+      "duration": 7381
     }
   ]
 }

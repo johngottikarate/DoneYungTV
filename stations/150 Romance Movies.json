@@ -1,0 +1,306 @@
+{
+  "callsign": "ROMNC",
+  "category": "movies",
+  "color": "#ff7fa8",
+  "order": "sequential",
+  "episodes": [
+    {
+      "show": "Serendipity",
+      "rating": "PG-13",
+      "description": "Serendipity is a 2001 American romantic comedy film directed by Peter Chelsom, written by Marc Klein, and starring John Cusack and Kate Beckinsale.",
+      "source": "https://en.wikipedia.org/wiki/Serendipity_(film)",
+      "youtubeVideo": "NfKTserUv1Y",
+      "duration": 5459
+    },
+    {
+      "show": "Alex & Emma",
+      "rating": "PG-13",
+      "description": "Alex & Emma is a 2003 American romantic comedy-drama film directed by Rob Reiner and starring Kate Hudson and Luke Wilson.",
+      "source": "https://en.wikipedia.org/wiki/Alex_%26_Emma",
+      "youtubeVideo": "YpkGeEsXs0E",
+      "duration": 5754
+    },
+    {
+      "show": "Snapshot of Love",
+      "rating": "TV-Y7",
+      "youtubeVideo": "nhLq330Fux0",
+      "duration": 5167
+    },
+    {
+      "show": "Darling Companion",
+      "rating": "PG-13",
+      "description": "Darling Companion is a 2012 American comedy drama film directed by Lawrence Kasdan, written by Kasdan and his wife Meg, and starring Diane Keaton and Kevin Kline.",
+      "source": "https://en.wikipedia.org/wiki/Darling_Companion",
+      "youtubeVideo": "k6n55M6jWr8",
+      "duration": 6236
+    },
+    {
+      "show": "Meet Joe Black",
+      "rating": "PG-13",
+      "description": "The story follows media mogul Bill Parrish, who is approached by Death shortly before his 65th birthday.",
+      "source": "https://en.wikipedia.org/wiki/Meet_Joe_Black",
+      "youtubeVideo": "dNiohv2hoiw",
+      "duration": 10816
+    },
+    {
+      "show": "Singles",
+      "rating": "PG-13",
+      "description": "\"It's the story of disconnected single people making their way, forming their own unspoken family,\" Crowe wrote.",
+      "source": "https://en.wikipedia.org/wiki/Singles_(1992_film)",
+      "youtubeVideo": "DuN1P-VYzE4",
+      "duration": 5949
+    },
+    {
+      "show": "Legal Eagles",
+      "rating": "PG",
+      "description": "Legal Eagles is a 1986 American legal romantic comedy thriller film directed by Ivan Reitman, written by Jim Cash and Jack Epps, Jr. from a story by Reitman and the screenwriters, and starring Robert Redford, Debra Winger, and Daryl Hannah.",
+      "source": "https://en.wikipedia.org/wiki/Legal_Eagles",
+      "youtubeVideo": "nqCHMqnu-e0",
+      "duration": 6935
+    },
+    {
+      "show": "Black Coffee",
+      "rating": "PG",
+      "youtubeVideo": "biYiLVErgN4",
+      "duration": 4885
+    },
+    {
+      "show": "Pride & Prejudice",
+      "rating": "PG",
+      "description": "The film features five sisters from an English family of landed gentry as they deal with issues of marriage, morality, and misconceptions.",
+      "source": "https://en.wikipedia.org/wiki/Pride_%26_Prejudice_(2005_film)",
+      "youtubeVideo": "UnHK6ofg1i0",
+      "duration": 7689
+    },
+    {
+      "show": "Love at First Bark",
+      "rating": "G",
+      "youtubeVideo": "Ft-l7mRjj5g",
+      "duration": 5041
+    },
+    {
+      "show": "Ghosts of Girlfriends Past",
+      "rating": "PG-13",
+      "description": "The film stars Matthew McConaughey, Jennifer Garner, Breckin Meyer, Lacey Chabert, Robert Forster, Anne Archer, Emma Stone, and Michael Douglas.",
+      "source": "https://en.wikipedia.org/wiki/Ghosts_of_Girlfriends_Past",
+      "youtubeVideo": "B2NN-V3VtAc",
+      "duration": 6035
+    },
+    {
+      "show": "Persuasion",
+      "rating": "PG",
+      "description": "Persuasion follows the two as they become reacquainted with each other while supporting characters threaten to interfere.",
+      "source": "https://en.wikipedia.org/wiki/Persuasion_(1995_film)",
+      "youtubeVideo": "0VwE51szCEc",
+      "duration": 6423
+    },
+    {
+      "show": "In the Mix",
+      "rating": "PG-13",
+      "description": "The film's plot follows Darrell, a popular DJ who is hired to play music at a party for Frank, a mob leader.",
+      "source": "https://en.wikipedia.org/wiki/In_the_Mix_(film)",
+      "youtubeVideo": "xv0OHReBDEQ",
+      "duration": 5749
+    },
+    {
+      "show": "Emma",
+      "rating": "TV-G",
+      "youtubeVideo": "G55U92sw5yk",
+      "duration": 6415
+    },
+    {
+      "show": "It Had to Be You",
+      "rating": "PG",
+      "youtubeVideo": "DftvYZBpg_8",
+      "duration": 5755
+    },
+    {
+      "show": "She's All That",
+      "rating": "PG-13",
+      "description": "It stars Freddie Prinze Jr., Rachael Leigh Cook, Matthew Lillard, Paul Walker, Jodi Lyn O'Keefe, Kevin Pollak, Usher Raymond, Kimberly \"Lil' Kim\" Jones, and Anna Paquin.",
+      "source": "https://en.wikipedia.org/wiki/She's_All_That",
+      "youtubeVideo": "ASHHK8xS8xQ",
+      "duration": 5745
+    },
+    {
+      "show": "The Thing Called Love",
+      "rating": "PG-13",
+      "description": "Starring River Phoenix, Samantha Mathis, Dermot Mulroney, and Sandra Bullock, the film follows Miranda Presley (Mathis), an aspiring country musician who moves from New York City to Nashville and becomes embroiled in a love triangle between fellow musicians James Wright (Phoenix) and Kyle Davidson (Mulroney).",
+      "source": "https://en.wikipedia.org/wiki/The_Thing_Called_Love",
+      "youtubeVideo": "ysRO8nRubiw",
+      "duration": 6875
+    },
+    {
+      "show": "Retreat To Paradise",
+      "rating": "TV-PG",
+      "youtubeVideo": "elre1cgliRg",
+      "duration": 5243
+    },
+    {
+      "show": "Sabrina",
+      "rating": "PG",
+      "description": "It is a remake of Billy Wilder's 1954 film of the same name, which in turn was based upon the 1953 play Sabrina Fair, and follows a young woman, played by Julia Ormond, who becomes the center of an unexpected romantic rivalry between two very different brothers.",
+      "source": "https://en.wikipedia.org/wiki/Sabrina_(1995_film)",
+      "youtubeVideo": "E9U7j8sKfAU",
+      "duration": 7636
+    },
+    {
+      "show": "In Love and War",
+      "rating": "PG-13",
+      "description": "The film stars Sandra Bullock, Chris O'Donnell, Mackenzie Astin, and Margot Steinberg.",
+      "source": "https://en.wikipedia.org/wiki/In_Love_and_War_(1996_film)",
+      "youtubeVideo": "euulu-Vwthw",
+      "duration": 6805
+    },
+    {
+      "show": "Moonstruck",
+      "rating": "PG",
+      "description": "It stars Cher as a widowed Italian American woman who falls in love with her fiancé's hot-tempered, estranged younger brother, played by Nicolas Cage.",
+      "source": "https://en.wikipedia.org/wiki/Moonstruck",
+      "youtubeVideo": "DA_UrBAv6vk",
+      "duration": 6117
+    },
+    {
+      "show": "The Back-up Plan",
+      "rating": "PG-13",
+      "description": "The film follows a woman who aims to be a single mother through planned pregnancy, but soon falls in love with a man who wants to father her unborn children.",
+      "source": "https://en.wikipedia.org/wiki/The_Back-up_Plan",
+      "youtubeVideo": "Gje9sv2Gpxg",
+      "duration": 6254
+    },
+    {
+      "show": "The Reality of Love",
+      "rating": "PG-13",
+      "youtubeVideo": "XN4CoMX5zB8",
+      "duration": 5410
+    },
+    {
+      "show": "Last Holiday",
+      "rating": "PG-13",
+      "description": "The film stars Queen Latifah as Georgia Byrd, a humble department store assistant who is told that she has a rare brain condition and only has a few weeks to live.",
+      "source": "https://en.wikipedia.org/wiki/Last_Holiday_(2006_film)",
+      "youtubeVideo": "l51xQRbQdIU",
+      "duration": 6697
+    },
+    {
+      "show": "Flipped",
+      "rating": "PG",
+      "description": "The film tells the story of Juli and Bryce, neighbors since the second grade who are never on the same page with their feelings until six years later (just when she is about to give up at her house) they both start to have feelings for each other, despite being total opposites.",
+      "source": "https://en.wikipedia.org/wiki/Flipped_(2010_film)",
+      "youtubeVideo": "kEHpdMIQOaQ",
+      "duration": 5388
+    },
+    {
+      "show": "Just Like Heaven",
+      "rating": "PG-13",
+      "youtubeVideo": "qFJdwkBWWQY",
+      "duration": 5681
+    },
+    {
+      "show": "Dirty Dancing: Television Special",
+      "rating": "TV-PG",
+      "youtubeVideo": "2Uk5dFfVT3Y",
+      "duration": 7823
+    },
+    {
+      "show": "Signed, Sealed, Delivered: From Paris With Love",
+      "rating": "G",
+      "youtubeVideo": "ccGnYFbmGz8",
+      "duration": 5071
+    },
+    {
+      "show": "Titanic",
+      "rating": "PG-13",
+      "description": "Leonardo DiCaprio and Kate Winslet star as members of different social classes who fall in love during the ship's ill-fated maiden voyage.",
+      "source": "https://en.wikipedia.org/wiki/Titanic_(1997_film)",
+      "youtubeVideo": "QnmMjj9e2Dc",
+      "duration": 11688
+    },
+    {
+      "show": "High Strung Free Dance",
+      "rating": "PG",
+      "youtubeVideo": "utxFAZ0SbDc",
+      "duration": 6212
+    },
+    {
+      "show": "The Third Wheel",
+      "rating": "PG-13",
+      "description": "Its plot concerns a first date between the clumsy, shy Stanley (Luke Wilson) and the gorgeous Diana (Denise Richards), which is interrupted by a homeless man Phil (Jay Lacopo).",
+      "source": "https://en.wikipedia.org/wiki/The_Third_Wheel_(film)",
+      "youtubeVideo": "NJUDmd_eMVQ",
+      "duration": 5189
+    },
+    {
+      "show": "Valentine Ever After",
+      "rating": "TV-G",
+      "youtubeVideo": "1nmcsC8MQNM",
+      "duration": 5041
+    },
+    {
+      "show": "Over Her Dead Body",
+      "rating": "PG-13",
+      "description": "Over Her Dead Body is a 2008 American romantic comedy film starring Eva Longoria, Paul Rudd, Lake Bell, Lindsay Sloane and Jason Biggs.",
+      "source": "https://en.wikipedia.org/wiki/Over_Her_Dead_Body_(2008_film)",
+      "youtubeVideo": "zfG98hPdwqA",
+      "duration": 5679
+    },
+    {
+      "show": "Recipe for Love",
+      "rating": "G",
+      "youtubeVideo": "TAmAO-9gTe4",
+      "duration": 5194
+    },
+    {
+      "show": "Three Wishes for Cinderella",
+      "rating": "TV-PG",
+      "youtubeVideo": "AU0w2Uq9tNU",
+      "duration": 5220
+    },
+    {
+      "show": "Murphy's Romance",
+      "rating": "PG-13",
+      "description": "The plot is about a single mother (Field) who moves to a town in rural Arizona, and gets caught in a love triangle between a middle-aged widower (Garner) and her ex-husband (Kerwin).",
+      "source": "https://en.wikipedia.org/wiki/Murphy's_Romance",
+      "youtubeVideo": "FsmQPYmVzkc",
+      "duration": 6466
+    },
+    {
+      "show": "Not Cinderella's Type",
+      "rating": "TV-PG",
+      "youtubeVideo": "jscIFKQkrw8",
+      "duration": 5824
+    },
+    {
+      "show": "My Best Friend's Wedding",
+      "rating": "PG-13",
+      "description": "The film stars Julia Roberts, Dermot Mulroney, Cameron Diaz, and Rupert Everett.",
+      "source": "https://en.wikipedia.org/wiki/My_Best_Friend's_Wedding",
+      "youtubeVideo": "o0h2YFaGj00",
+      "duration": 6292
+    },
+    {
+      "show": "The Prince & Me",
+      "rating": "PG",
+      "description": "The Prince & Me is a 2004 American romantic comedy film directed by Martha Coolidge, and starring Julia Stiles, Luke Mably and Ben Miller, with Miranda Richardson, James Fox and Alberta Watson.",
+      "source": "https://en.wikipedia.org/wiki/The_Prince_%26_Me",
+      "youtubeVideo": "9jJ2oPtHJe8",
+      "duration": 6711
+    },
+    {
+      "show": "My Big Fat Greek Wedding 2",
+      "rating": "PG-13",
+      "description": "The film stars Vardalos, John Corbett, Lainie Kazan, Michael Constantine (in his final film role), Andrea Martin, Ian Gomez, and Elena Kampouris.",
+      "source": "https://en.wikipedia.org/wiki/My_Big_Fat_Greek_Wedding_2",
+      "youtubeVideo": "vWK9z9sHT-8",
+      "duration": 5633
+    },
+    {
+      "show": "The Great Gatsby",
+      "rating": "PG-13",
+      "description": "The film follows the life and times of millionaire Jay Gatsby (DiCaprio) and his neighbor Nick Carraway (Maguire), who recounts his interactions with Gatsby amid the riotous parties of the Jazz Age on Long Island in New York.",
+      "source": "https://en.wikipedia.org/wiki/The_Great_Gatsby_(2013_film)",
+      "youtubeVideo": "0mh0F9WLfPI",
+      "duration": 8528
+    }
+  ]
+}

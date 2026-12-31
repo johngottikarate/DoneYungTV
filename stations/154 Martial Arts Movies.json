@@ -1,0 +1,64 @@
+{
+  "callsign": "KUNFU",
+  "category": "movies",
+  "color": "#ffd23f",
+  "order": "sequential",
+  "episodes": [
+    {
+      "show": "Mr. Nice Guy",
+      "rating": "PG-13",
+      "youtubeVideo": "yfZuEHcM5f0",
+      "duration": 5300
+    },
+    {
+      "show": "Jackie Chan's First Strike",
+      "rating": "PG-13",
+      "description": "Police Story 4: First Strike (Chinese: 警察故事4之簡單任務), also known as First Strike or Jackie Chan's First Strike, is a 1996 Hong Kong action film directed and co-written by Stanley Tong, and starring Jackie Chan, Jackson Lou, Annie Wu, Bill Tung, Yuri Petrov, and Nonna Grishayeva.",
+      "source": "https://en.wikipedia.org/wiki/First_Strike_(1996_film)",
+      "youtubeVideo": "3avUwF25ZTY",
+      "duration": 5034
+    },
+    {
+      "show": "The Grandmaster",
+      "rating": "PG-13",
+      "description": "The Grandmaster (Chinese: 一代宗师, Yi dai zong shi) is a 2013 martial arts drama film based on the life story of the Wing Chun grandmaster Ip Man.",
+      "source": "https://en.wikipedia.org/wiki/The_Grandmaster_(film)",
+      "youtubeVideo": "k3tOREQ8uYo",
+      "duration": 6512
+    },
+    {
+      "show": "Jackie Chan: City Hunter",
+      "rating": "PG-13",
+      "youtubeVideo": "bQKFJMOP_e0",
+      "duration": 5974
+    },
+    {
+      "show": "Panda Plan: The Magical Tribe",
+      "rating": "PG-13",
+      "youtubeVideo": "Vi6gWtw9K3c",
+      "duration": 6006
+    },
+    {
+      "show": "An Old Kung Fu Master",
+      "rating": "TV-PG",
+      "youtubeVideo": "PpVrCrr_svY",
+      "duration": 5221
+    },
+    {
+      "show": "Never Back Down",
+      "rating": "PG-13",
+      "description": "It tells the story of a frustrated and conflicted teenager who arrives at a new high school and discovers an underground fight club there.",
+      "source": "https://en.wikipedia.org/wiki/Never_Back_Down",
+      "youtubeVideo": "7ZGdHSD62xg",
+      "duration": 6790
+    },
+    {
+      "show": "The Paper Tigers",
+      "rating": "PG-13",
+      "description": "It stars Alain Uy, Ron Yuan and Mykel Shannon Jenkins as three middle-aged former kung fu prodigies who set out to avenge the murder of their master.",
+      "source": "https://en.wikipedia.org/wiki/The_Paper_Tigers",
+      "youtubeVideo": "_g_HDgY08mY",
+      "duration": 6647
+    }
+  ]
+}

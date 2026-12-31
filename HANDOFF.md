@@ -15,6 +15,8 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 **In `main` today, so your TV gets it by itself:**
 
 - The new name, DoneYungTV, and our own logo at the top right of every menu.
+- **On Demand:** press B, or the button next to the genres. Pick a movie or show, and it starts from the beginning. See [On Demand](#on-demand).
+- **15 movie channels by genre,** 145 to 159, with 386 free movies.
 - A choice of looks in Settings: Original or Frutiger Aero.
 - The window comes back the way you left it: size, place, maximized or full screen, also on a second screen.
 - An accent or emoji in a message no longer turns into odd signs now and then.
@@ -377,10 +379,21 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 | 142 | Chip 'n Dale | Rescue Rangers, full episodes | YouTube live stream | Yes, by Chris |
 | 143 | Coast Guard Alaska | Real rescues, full episodes | YouTube live stream | Yes, by Chris |
 | 144 | Pokémon | Seasons 1 and 2, all 112 episodes in order | YouTube videos | Yes, by Chris |
-| 145 | Comedy Movies | Mean Girls, Nacho Libre, The Wedding Singer, Easy A | YouTube videos | Yes, by Chris |
-| 146 | Action Movies | Mr. & Mrs. Smith, Knowing, The Next Three Days | YouTube videos | Yes, by Chris |
-| 147 | Family Movies | Hotel Transylvania 3, The Karate Kid, Cloudy with a Chance of Meatballs 2 | YouTube videos | Yes, by Chris |
-| 148 | Drama Movies | The Notebook, Mud, Fair Game | YouTube videos | Yes, by Chris |
+| 145 | Comedy Movies | 48 movies | YouTube videos | Yes, by Chris |
+| 146 | Action Movies | 27 movies | YouTube videos | Yes, by Chris |
+| 147 | Family Movies | 75 movies | YouTube videos | Yes, by Chris |
+| 148 | Drama Movies | 23 movies | YouTube videos | Yes, by Chris |
+| 149 | Horror Movies | 16 movies | YouTube videos | Yes, by Chris |
+| 150 | Romance Movies | 41 movies | YouTube videos | Yes, by Chris |
+| 151 | Thriller Movies | 26 movies | YouTube videos | Yes, by Chris |
+| 152 | Sci-Fi and Fantasy Movies | 34 movies | YouTube videos | Yes, by Chris |
+| 153 | Superhero Movies | 24 movies | YouTube videos | Yes, by Chris |
+| 154 | Martial Arts Movies | 8 movies | YouTube videos | Yes, by Chris |
+| 155 | Sports Movies | 23 movies | YouTube videos | Yes, by Chris |
+| 156 | Western Movies | 10 movies | YouTube videos | Yes, by Chris |
+| 157 | Anime Movies | 4 movies | YouTube videos | Yes, by Chris |
+| 158 | Documentary Movies | 9 movies | YouTube videos | Yes, by Chris |
+| 159 | Christmas Movies | 18 movies | YouTube videos | Yes, by Chris |
 | | | | | |
 
 **Removed on December 29, 2026:** the whole keep or drop list, at Chris's request, and Elijah agrees: no open source or public domain filler. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back unless one of us asks for it.
@@ -546,18 +559,29 @@ Chris asked for more than YouTube live streams and mp4s (December 30, 2026). The
 
 - **Ordinary YouTube videos** (`youtubeVideo` and `duration`) play on the guide's clock, like our own mp4s: you drop into the middle, and Watch From Start works. After the last video it starts again at the first (Chris asked for that, and there is a test for it). Ads make yours run late, so a video may go on for up to 20 minutes after its time to finish. Then you're back on the guide's clock. A video that doesn't play is skipped after 6 seconds, and the next one starts from the beginning.
 - **A whole playlist** becomes a channel with `npm run playlist -- "<link>" <number> "<name>"` (`tools/playlist.js`). It only saves the names, ids and lengths. New videos in the playlist aren't picked up by themselves.
-- **The movie channels, 145 to 148,** play YouTube's own "Free with ads" movies, and Mud, Knowing, The Next Three Days and Fair Game from Lionsgate Movies. All 13 were seen playing on December 30, 2026, from the United States.
+- **The movie channels, 145 to 159,** have 386 movies. Chris asked for all the free ones that play, sorted by genre. They play YouTube's own "Free with ads" movies, and Mud, Knowing, The Next Three Days and Fair Game from Lionsgate Movies. Each one was started ten minutes in with the TV's own player (`public/youtube.js`) in Chrome, and only went in if the picture kept running. That was on December 30, 2026, in the United States.
   - The "Free with ads" ones are copy-protected. They play in Chrome, but not in every built-in test browser of an AI, where they give error 5.
   - Ordinary YouTube videos are the other way around: they stay black or give error 5 in a Chrome that a script controls. To test, open a plain Chrome window, like the TV does.
-  - Age-restricted movies only play on YouTube itself: error 150. The daily check doesn't notice that, so try a movie before adding it.
+  - Age-restricted movies only play on YouTube itself: error 150. The check of links doesn't notice that, so try a movie before adding it.
+  - 106 have no description, because Wikipedia has no page that surely fits. Never copy YouTube's own text.
   - YouTube changes which movies are free, and other countries may have other ones. The channel skips one that stops working, and its time in the guide stays until someone takes it out of the file.
 - **101 Spiderman** plays [a playlist Chris picked](https://www.youtube.com/playlist?list=PLsDWH6WgespCQS6SfKD2wRYX7Yq-o1AhZ). It looks like fans uploaded it, so episodes may disappear. To go back to the mp4s, delete `stations/101 Spiderman.json`.
 - **Taking the place of a shared folder:** `"replacesCloud": true` in a file in `stations/` leaves out the folder with the same number in the shared cloud. Without it, both play on that channel.
-- **Gone or blocked videos** are left out. `lib/links.js` asks YouTube's oEmbed address once a day per video.
+- **Gone or blocked videos** are left out. `lib/links.js` asks YouTube's oEmbed address about each video, and again a week after a yes. Videos from other sites are checked daily.
 - **Twitch** (`twitch`) plays in Twitch's own player (`public/twitch.js`). It hides itself while it's offline, like the YouTube streams. Twitch wants at least 400x300 pixels and nothing on top, so it pauses in the guide and the other menus. With the long description open on a 640x480 screen it's a bit smaller than that.
 - **Watching together:** ordinary videos stay at the same moment like mp4s do. Twitch doesn't say where in the stream you are, so there it isn't in sync to the second.
 - **Tested** on one PC with a playlist of 17 videos, a 19-second video and RiffTrax on Twitch: joining halfway, the next one starting, Watch From Start, a click on the picture, and 640x480. Not tested yet: two people watching the same YouTube video in sync.
 - Prefer official channels. Uploads by fans of a show that isn't theirs tend to disappear.
+
+### On Demand
+
+Chris asked for it (December 30, 2026): a section like the old satellite boxes had, so you don't have to watch something at a certain time. The same movies and shows are still on their channels.
+
+- **Open it** with B or the button next to the genres. On the left All Movies, each movie channel, and the shows of every other genre. On the right the titles from A to Z, without counting "The". Enter plays a movie from the beginning, and opens the episodes of a show. I opens the details, Y and H rate it or make it a favorite, Esc goes back.
+- **It fills itself:** everything on a channel that isn't live is in it (`libraryOf` in `public/ondemand.js`), so a new channel needs nothing extra. A title on two channels is listed once.
+- **After a movie** you're on its channel, at whatever is on there by the clock.
+- **Tested** on one PC: keys, mouse, 1024x768, 640x480, and all three looks. Not tested: watching an On Demand movie together from two homes.
+- **Not in it:** pausing, and picking up where you left off. That last one is part of the My List card.
 
 ## What we've asked for so far
 
@@ -587,6 +611,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `public/sync.js` | Watching the same moment of a live channel |
 | `public/golive.js` | Going live: sending your screen to friends, watching theirs, and their channels |
 | `public/friends.js` | The friends list: who added who, and since when |
+| `public/ondemand.js` | On Demand: the lists and the screen |
 | `public/people.js` | The Friends tab: friends, requests, search and username |
 | `public/names.js` | What a username can be, when two are the same, and searching |
 | `public/boot.js`, `lib/saved.js` | A copy of everything the window saves, in `.cache/saved.json`. Chrome saves nothing, and doesn't say so, when its storage has a very long path. The TV then started as a new person each time. Now it gives the copy back, and with a long path the window's storage goes in `%LOCALAPPDATA%\TV window` (see `lib/window.js`). Anything you save in `localStorage` under a key that starts with `oldschool-tv` is kept by itself |

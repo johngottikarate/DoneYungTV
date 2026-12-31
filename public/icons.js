@@ -30,6 +30,7 @@ export const icons = {
   no: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
   watch: svg(`<path d="M7 4.5v15l12-7.5z" ${solid}/>`),
   stop: svg(`<rect x="6" y="6" width="12" height="12" ${solid}/>`),
+  ondemand: svg(`<rect x="2.5" y="7" width="19" height="13" rx="1.5"/><path d="M5 4h14"/><path d="M10 10.2v6.6l5.4-3.3z" ${solid}/>`),
   settings: svg('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h7M15 18h5"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="13" cy="18" r="2"/>'),
   fullscreen: svg('<path d="M3 9V4h6M15 4h6v5M21 15v5h-6M9 20H3v-5"/>'),
 };

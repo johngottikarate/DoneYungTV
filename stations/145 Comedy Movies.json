@@ -5,12 +5,10 @@
   "order": "sequential",
   "episodes": [
     {
-      "show": "Mean Girls",
+      "show": "Stranger Than Fiction",
       "rating": "PG-13",
-      "description": "The film follows Cady Heron, a naïve teenager who transfers to an American high school after years of homeschooling in Africa, who quickly befriends two outcasts.",
-      "source": "https://en.wikipedia.org/wiki/Mean_Girls",
-      "youtubeVideo": "HPkDFc8hq5c",
-      "duration": 5812
+      "youtubeVideo": "wQVYau2s20M",
+      "duration": 6774
     },
     {
       "show": "Nacho Libre",
@@ -21,6 +19,14 @@
       "duration": 5526
     },
     {
+      "show": "The Cookout",
+      "rating": "PG-13",
+      "description": "It tells the story of a basketball player who has joined the New Jersey Nets which his parents celebrate with a family cookout at his new home while a former classmate comes up with a devious plot.",
+      "source": "https://en.wikipedia.org/wiki/The_Cookout",
+      "youtubeVideo": "5Xcmj1PBZW0",
+      "duration": 5309
+    },
+    {
       "show": "The Wedding Singer",
       "rating": "PG-13",
       "description": "The film stars Adam Sandler, Drew Barrymore, and Christine Taylor, and tells the story of a wedding singer in 1985 who falls in love with a waitress.",
@@ -29,12 +35,350 @@
       "duration": 5801
     },
     {
+      "show": "The Cobbler",
+      "rating": "PG-13",
+      "youtubeVideo": "FI_gnVXEB98",
+      "duration": 5883
+    },
+    {
+      "show": "Employee of the Month",
+      "rating": "PG-13",
+      "description": "The film's plot revolves around two warehouse club employees who compete for the affection of their newest co-worker.",
+      "source": "https://en.wikipedia.org/wiki/Employee_of_the_Month_(2006_film)",
+      "youtubeVideo": "hdl_9-1K3zk",
+      "duration": 6489
+    },
+    {
+      "show": "Catch Me If You Can",
+      "rating": "PG-13",
+      "description": "Catch Me If You Can is a 2002 American crime comedy film directed and produced by Steven Spielberg and starring Leonardo DiCaprio and Tom Hanks with Christopher Walken, Martin Sheen, Nathalie Baye, Amy Adams and James Brolin in supporting roles.",
+      "source": "https://en.wikipedia.org/wiki/Catch_Me_If_You_Can",
+      "youtubeVideo": "AZ2wdVcIgAc",
+      "duration": 8444
+    },
+    {
+      "show": "Clueless",
+      "rating": "PG-13",
+      "description": "Loosely adapted from Jane Austen's 1815 novel Emma, the film follows a \"beautiful, popular, wealthy\" high school student who wants to do \"good deeds\".",
+      "source": "https://en.wikipedia.org/wiki/Clueless",
+      "youtubeVideo": "fajG1C0xj9c",
+      "duration": 5834
+    },
+    {
+      "show": "Legally Blonde 2: Red, White & Blonde",
+      "rating": "PG-13",
+      "description": "Although the story is set in Washington, D.C., the film was shot in the offices at the Delta Center and the Utah State Capitol in Salt Lake City, Utah, and the Illinois State Capitol in Springfield, Illinois.",
+      "source": "https://en.wikipedia.org/wiki/Legally_Blonde_2:_Red%2C_White_%26_Blonde",
+      "youtubeVideo": "APh1Ke9pV58",
+      "duration": 5679
+    },
+    {
+      "show": "Norbit",
+      "rating": "PG-13",
+      "description": "Norbit is a 2007 American comedy film, directed by Brian Robbins, and co-written by, co-produced by, and starring Eddie Murphy.",
+      "source": "https://en.wikipedia.org/wiki/Norbit",
+      "youtubeVideo": "-lbDPdksl-E",
+      "duration": 6123
+    },
+    {
+      "show": "Dog Days",
+      "rating": "PG",
+      "description": "The plot follows the intertwining lives of various dogs and their owners around Los Angeles.",
+      "source": "https://en.wikipedia.org/wiki/Dog_Days_(2018_film)",
+      "youtubeVideo": "y31E4uFSJhU",
+      "duration": 6782
+    },
+    {
+      "show": "Mean Girls 2",
+      "rating": "PG-13",
+      "description": "The film stars Meaghan Martin, Maiara Walsh, Jennifer Stone, Nicole Gale Anderson, Claire Holt, Diego Boneta, and Linden Ashby.",
+      "source": "https://en.wikipedia.org/wiki/Mean_Girls_2",
+      "youtubeVideo": "Hu6BPG4nb6A",
+      "duration": 5804
+    },
+    {
+      "show": "The Clique",
+      "rating": "PG",
+      "description": "It stars Elizabeth McLaughlin and Ellen Marlow, with Bridgit Mendler, Samantha Boscarino, and Sophie Anna Everhard in supporting roles.",
+      "source": "https://en.wikipedia.org/wiki/The_Clique_(film)",
+      "youtubeVideo": "51UM0dKm4hU",
+      "duration": 5237
+    },
+    {
+      "show": "Lars and the Real Girl",
+      "rating": "PG-13",
+      "description": "Its plot follows Lars, a kind-hearted but socially awkward young man who develops a romantic yet nonsexual relationship with an anatomically correct sex doll, a RealDoll named Bianca.",
+      "source": "https://en.wikipedia.org/wiki/Lars_and_the_Real_Girl",
+      "youtubeVideo": "gl4Uc72tk1I",
+      "duration": 6406
+    },
+    {
+      "show": "What's the Worst That Could Happen?",
+      "rating": "PG-13",
+      "description": "Loosely based on a book by Donald E. Westlake, the film follows the misadventures of a skilled thief and a wealthy businessman facing financial trouble.",
+      "source": "https://en.wikipedia.org/wiki/What's_the_Worst_That_Could_Happen%3F",
+      "youtubeVideo": "9LaZ6pqSnqM",
+      "duration": 5906
+    },
+    {
+      "show": "Summer Rental",
+      "rating": "PG",
+      "description": "It tells the story of an overworked air traffic controller who is put on a five weeks' paid leave and takes his family to the fictional resort town of Citrus Cove, Florida as he experiences hilarious mishaps and contends with an arrogant sailing champion.",
+      "source": "https://en.wikipedia.org/wiki/Summer_Rental",
+      "youtubeVideo": "VD9_0FNSwZA",
+      "duration": 5214
+    },
+    {
+      "show": "Carbon Copy",
+      "rating": "PG",
+      "description": "The film stars George Segal, Susan Saint James, Jack Warden and Denzel Washington in his film acting debut.",
+      "source": "https://en.wikipedia.org/wiki/Carbon_Copy_(film)",
+      "youtubeVideo": "hLp0tFyqjYw",
+      "duration": 5475
+    },
+    {
+      "show": "Little Nicky",
+      "rating": "PG-13",
+      "description": "The film depicts the son of Satan and an angel who is tasked with returning his two brothers to Hell and preventing them from destroying the boundary between good and evil on Earth.",
+      "source": "https://en.wikipedia.org/wiki/Little_Nicky",
+      "youtubeVideo": "Z23JeEtzTUM",
+      "duration": 5419
+    },
+    {
+      "show": "Much Ado About Nothing",
+      "rating": "PG-13",
+      "description": "It is written, co-produced and directed by Kenneth Branagh, who also stars in the film alongside Emma Thompson, Robert Sean Leonard, Denzel Washington, Michael Keaton, Keanu Reeves and Kate Beckinsale in her film debut.",
+      "source": "https://en.wikipedia.org/wiki/Much_Ado_About_Nothing_(1993_film)",
+      "youtubeVideo": "7vtBsKPokHs",
+      "duration": 6658
+    },
+    {
+      "show": "Big Mommas: Like Father, Like Son",
+      "rating": "PG-13",
+      "description": "The film was directed by John Whitesell and stars Martin Lawrence reprising his role as FBI agent Malcolm Turner.",
+      "source": "https://en.wikipedia.org/wiki/Big_Mommas:_Like_Father%2C_Like_Son",
+      "youtubeVideo": "P4n4XnVL6qc",
+      "duration": 6439
+    },
+    {
+      "show": "Cool World",
+      "rating": "PG-13",
+      "description": "Its plot follows cartoonist Jack Deebs who finds himself in a cartoon-based universe he believes he created, where he is seduced by one of the characters, femme fatale Holli Would, who wants to become real.",
+      "source": "https://en.wikipedia.org/wiki/Cool_World",
+      "youtubeVideo": "j85JmknljRw",
+      "duration": 6099
+    },
+    {
+      "show": "High Spirits",
+      "rating": "PG-13",
+      "description": "High Spirits is a 1988 fantasy comedy film written and directed by Neil Jordan and starring Steve Guttenberg, Daryl Hannah, Beverly D'Angelo, Liam Neeson and Peter O'Toole.",
+      "source": "https://en.wikipedia.org/wiki/High_Spirits_(film)",
+      "youtubeVideo": "q6xMsvD927s",
+      "duration": 5867
+    },
+    {
       "show": "Easy A",
       "rating": "PG-13",
       "description": "The screenplay was partially inspired by the 1850 novel The Scarlet Letter by Nathaniel Hawthorne.",
       "source": "https://en.wikipedia.org/wiki/Easy_A",
       "youtubeVideo": "9UdVPeY5iD8",
       "duration": 5545
+    },
+    {
+      "show": "Crimes and Misdemeanors",
+      "rating": "PG-13",
+      "description": "Crimes and Misdemeanors is a 1989 American existential comedy-drama film written and directed by Woody Allen, who stars alongside Martin Landau, Mia Farrow, Anjelica Huston, Jerry Orbach, Alan Alda, Sam Waterston, and Joanna Gleason.",
+      "source": "https://en.wikipedia.org/wiki/Crimes_and_Misdemeanors",
+      "youtubeVideo": "zcO12hRkEOQ",
+      "duration": 6256
+    },
+    {
+      "show": "She-Devil",
+      "rating": "PG-13",
+      "youtubeVideo": "VumP4csBt_M",
+      "duration": 5966
+    },
+    {
+      "show": "Dirty Work",
+      "rating": "PG-13",
+      "description": "The film follows long-time friends Mitch (Norm Macdonald) and Sam (Artie Lange) who start a revenge-for-hire business, and work to fund heart surgery for Sam's father Pops (Jack Warden).",
+      "source": "https://en.wikipedia.org/wiki/Dirty_Work_(1998_film)",
+      "youtubeVideo": "jAsgMpwX5uk",
+      "duration": 4894
+    },
+    {
+      "show": "The Pest",
+      "rating": "PG-13",
+      "description": "The Pest is a 1997 American black comedy film directed by Paul Miller (in his feature directorial debut) and written by David Bar Katz, inspired by the classic 1924 Richard Connell short story \"The Most Dangerous Game\".",
+      "source": "https://en.wikipedia.org/wiki/The_Pest_(1997_film)",
+      "youtubeVideo": "Hgmp8I0pCNk",
+      "duration": 5056
+    },
+    {
+      "show": "Men at Work",
+      "rating": "PG-13",
+      "description": "Men at Work are an Australian rock band.",
+      "source": "https://en.wikipedia.org/wiki/Men_at_Work_(disambiguation)",
+      "youtubeVideo": "jpzyLrhgvdw",
+      "duration": 5923
+    },
+    {
+      "show": "The Wendell Baker Story",
+      "rating": "PG-13",
+      "description": "The Wendell Baker Story is a 2005 American comedy film directed by Luke Wilson and Andrew Wilson and starring Luke Wilson, Eva Mendes, Owen Wilson, Eddie Griffin, Kris Kristofferson, Harry Dean Stanton, Seymour Cassel, and Will Ferrell.",
+      "source": "https://en.wikipedia.org/wiki/The_Wendell_Baker_Story",
+      "youtubeVideo": "2DrUd0BbcRU",
+      "duration": 5953
+    },
+    {
+      "show": "Uptown Girls",
+      "rating": "PG-13",
+      "description": "The plot focuses on Molly Gunn, the naïve daughter of a famous rock musician who, after learning her inheritance has been embezzled, finds herself employed as a nanny for a precocious hypochondriac girl named Ray (Fanning) in Manhattan, New York.",
+      "source": "https://en.wikipedia.org/wiki/Uptown_Girls",
+      "youtubeVideo": "WybszDOC3tQ",
+      "duration": 5550
+    },
+    {
+      "show": "LOL",
+      "rating": "PG-13",
+      "description": "A remake of the 2008 French film LOL (Laughing Out Loud) (also directed by Azuelos), the film stars Miley Cyrus, Demi Moore, Ashley Greene, and Adam Sevani.",
+      "source": "https://en.wikipedia.org/wiki/LOL_(2012_film)",
+      "youtubeVideo": "FfphJiDcHlY",
+      "duration": 5807
+    },
+    {
+      "show": "So Undercover",
+      "rating": "PG-13",
+      "description": "The film stars Miley Cyrus, Jeremy Piven, and Mike O'Malley.",
+      "source": "https://en.wikipedia.org/wiki/So_Undercover",
+      "youtubeVideo": "ZldYaXKZlrs",
+      "duration": 5615
+    },
+    {
+      "show": "Nothing in Common",
+      "rating": "PG",
+      "description": "It stars Tom Hanks and Jackie Gleason in his final film role.",
+      "source": "https://en.wikipedia.org/wiki/Nothing_in_Common",
+      "youtubeVideo": "S3RrlwMfA_A",
+      "duration": 7134
+    },
+    {
+      "show": "The Maid",
+      "rating": "G",
+      "description": "The Maid is a 1990 made-for-TV film directed by Ian Toynton in which Anthony Wayne (Martin Sheen) goes to Paris for a new job and has a 30-day period before he starts work to get settled.",
+      "source": "https://en.wikipedia.org/wiki/The_Maid_(1990_film)",
+      "youtubeVideo": "KqqMtSeRTB8",
+      "duration": 5434
+    },
+    {
+      "show": "Kingpin",
+      "rating": "PG-13",
+      "description": "The film's plot follows Roy Munson (Harrelson), a former bowling prodigy whose career is cut short after he loses his hand, and his attempt to return to the sport by managing Ishmael (Quaid), a talented Amish bowler.",
+      "source": "https://en.wikipedia.org/wiki/Kingpin_(1996_film)",
+      "youtubeVideo": "A_HFfM4lqyQ",
+      "duration": 6829
+    },
+    {
+      "show": "Beauty Shop",
+      "rating": "PG-13",
+      "description": "The film serves as a spin-off of the Barbershop film series, and stars Queen Latifah as Gina Norris, a character first introduced in the 2004 film Barbershop 2: Back in Business.",
+      "source": "https://en.wikipedia.org/wiki/Beauty_Shop",
+      "youtubeVideo": "WLqyduKmeLM",
+      "duration": 6323
+    },
+    {
+      "show": "Date Movie",
+      "rating": "PG-13",
+      "description": "It stars Alyson Hannigan, Adam Campbell, Sophie Monk, Tony Cox, Jennifer Coolidge, Eddie Griffin, and Fred Willard.",
+      "source": "https://en.wikipedia.org/wiki/Date_Movie",
+      "youtubeVideo": "HfWh2gF5gD4",
+      "duration": 4970
+    },
+    {
+      "show": "Ride Along",
+      "rating": "PG-13",
+      "youtubeVideo": "-ZtsKCHr-Ts",
+      "duration": 6168
+    },
+    {
+      "show": "Barbershop 2: Back in Business",
+      "rating": "PG-13",
+      "description": "Ice Cube, Cedric the Entertainer, Sean Patrick Thomas, Eve, and several more actors reprise their roles from the original film.",
+      "source": "https://en.wikipedia.org/wiki/Barbershop_2:_Back_in_Business",
+      "youtubeVideo": "zY4cdXaiQQ8",
+      "duration": 6360
+    },
+    {
+      "show": "Picture This",
+      "rating": "PG-13",
+      "description": "Starring Ashley Tisdale and Kevin Pollak.",
+      "source": "https://en.wikipedia.org/wiki/Picture_This_(2008_film)",
+      "youtubeVideo": "51dtvdRyUYc",
+      "duration": 5551
+    },
+    {
+      "show": "Legally Blonde",
+      "rating": "PG-13",
+      "description": "The story follows Elle Woods (Witherspoon), a sorority girl who attempts to win back her ex-boyfriend Warner Huntington III (Davis) by getting a Juris Doctor degree at Harvard Law School and, in the process, overcomes stereotypes against blondes and triumphs as a successful lawyer.",
+      "source": "https://en.wikipedia.org/wiki/Legally_Blonde",
+      "youtubeVideo": "FS2ODDaGuZc",
+      "duration": 5762
+    },
+    {
+      "show": "Bruce Almighty",
+      "rating": "PG-13",
+      "description": "The film follows Bruce Nolan, a down-on-his-luck television reporter who accuses God (played by Morgan Freeman) of not doing his job correctly and is offered the chance to try being God himself for one week.",
+      "source": "https://en.wikipedia.org/wiki/Bruce_Almighty",
+      "youtubeVideo": "rNn_pmywvr8",
+      "duration": 6069
+    },
+    {
+      "show": "Barbershop",
+      "rating": "PG-13",
+      "description": "Its plot revolves around the social life in a barbershop on the South Side of Chicago.",
+      "source": "https://en.wikipedia.org/wiki/Barbershop_(film)",
+      "youtubeVideo": "mqsJKbia5Lg",
+      "duration": 6140
+    },
+    {
+      "show": "Little Man",
+      "rating": "PG-13",
+      "description": "It follows a jewel thief with dwarfism who hides the proceeds of his latest robbery, then pretends to be a very large baby in order to retrieve it.",
+      "source": "https://en.wikipedia.org/wiki/Little_Man_(2006_film)",
+      "youtubeVideo": "3LQ64-FtPMo",
+      "duration": 5860
+    },
+    {
+      "show": "You Don't Mess with the Zohan",
+      "rating": "PG-13",
+      "description": "The film follows an IDF super soldier (Sandler), who fakes his own death to pursue his dream of becoming a hairstylist in the United States.",
+      "source": "https://en.wikipedia.org/wiki/You_Don't_Mess_with_the_Zohan",
+      "youtubeVideo": "YnSK9Py44dg",
+      "duration": 6766
+    },
+    {
+      "show": "Mean Girls",
+      "rating": "PG-13",
+      "description": "The film follows Cady Heron, a naïve teenager who transfers to an American high school after years of homeschooling in Africa, who quickly befriends two outcasts.",
+      "source": "https://en.wikipedia.org/wiki/Mean_Girls",
+      "youtubeVideo": "HPkDFc8hq5c",
+      "duration": 5812
+    },
+    {
+      "show": "Once Bitten",
+      "rating": "PG-13",
+      "description": "Once Bitten is a 1985 American teen comedy horror film directed by Howard Storm and starring Lauren Hutton, Jim Carrey, Karen Kopins, and Cleavon Little.",
+      "source": "https://en.wikipedia.org/wiki/Once_Bitten_(1985_film)",
+      "youtubeVideo": "H_8nq87Om5I",
+      "duration": 5583
+    },
+    {
+      "show": "Duplex",
+      "rating": "PG-13",
+      "description": "It stars Ben Stiller and Drew Barrymore, with Eileen Essell, Harvey Fierstein, Robert Wisdom, Justin Theroux, and James Remar in supporting roles.",
+      "source": "https://en.wikipedia.org/wiki/Duplex_(film)",
+      "youtubeVideo": "McA_TWHhs_0",
+      "duration": 5356
     }
   ]
 }

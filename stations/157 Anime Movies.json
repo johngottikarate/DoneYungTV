@@ -1,0 +1,34 @@
+{
+  "callsign": "ANIME",
+  "category": "movies",
+  "color": "#ff6bd0",
+  "order": "sequential",
+  "episodes": [
+    {
+      "show": "Penguin Highway",
+      "rating": "TV-Y7",
+      "youtubeVideo": "I-VMVpvBPQY",
+      "duration": 7073
+    },
+    {
+      "show": "Hunter x Hunter: The Last Mission",
+      "rating": "TV-PG",
+      "description": "Hunter × Hunter: The Last Mission (Japanese: 劇場版 Hunter×Hunter - The Last Mission-, Hepburn: Gekijō-ban Hantā Hantā: Za Rasuto Misshon) is a 2013 Japanese animated feature film directed by Keiichiro Kawaguchi.",
+      "source": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter:_The_Last_Mission",
+      "youtubeVideo": "f-dXnqa1CMs",
+      "duration": 5835
+    },
+    {
+      "show": "The House Of The Lost On The Cape",
+      "rating": "TV-PG",
+      "youtubeVideo": "mdGO6kcljm0",
+      "duration": 6310
+    },
+    {
+      "show": "The Wonderland",
+      "rating": "TV-PG",
+      "youtubeVideo": "gwp8bDaE_rs",
+      "duration": 6920
+    }
+  ]
+}

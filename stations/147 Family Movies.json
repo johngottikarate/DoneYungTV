@@ -5,12 +5,56 @@
   "order": "sequential",
   "episodes": [
     {
-      "show": "Hotel Transylvania 3",
+      "show": "Cool Dog",
       "rating": "PG",
-      "description": "Produced by Sony Pictures Animation, it is the third film in the Hotel Transylvania franchise.",
-      "source": "https://en.wikipedia.org/wiki/Hotel_Transylvania_3:_Summer_Vacation",
-      "youtubeVideo": "5jfoqkr19RE",
-      "duration": 5840
+      "youtubeVideo": "1tIke8ESI9Q",
+      "duration": 5312
+    },
+    {
+      "show": "A Turtle's Tale: Sammy's Adventures",
+      "rating": "PG",
+      "description": "The British version stars Dominic Cooper, Gemma Arterton, John Hurt, Kayvan Novak, and Robert Sheehan; the US version stars Yuri Lowenthal, Anthony Anderson, Tim Curry, Kathy Griffin, Melanie Griffith, and Jenny McCarthy.",
+      "source": "https://en.wikipedia.org/wiki/A_Turtle's_Tale:_Sammy's_Adventures",
+      "youtubeVideo": "SyTUnqT626o",
+      "duration": 5135
+    },
+    {
+      "show": "Cats",
+      "rating": "PG",
+      "youtubeVideo": "1kTSjB4qubg",
+      "duration": 5451
+    },
+    {
+      "show": "1776",
+      "rating": "G",
+      "description": "The film stars William Daniels, Howard Da Silva, Ken Howard, Donald Madden, John Cullum and Blythe Danner.",
+      "source": "https://en.wikipedia.org/wiki/1776_(film)",
+      "youtubeVideo": "X7x9cv1FsyA",
+      "duration": 9905
+    },
+    {
+      "show": "Tim Burton's Corpse Bride",
+      "rating": "PG",
+      "description": "Set in an English village, Corpse Bride stars Johnny Depp as the voice of Victor, while Helena Bonham Carter voices Emily, the title character.",
+      "source": "https://en.wikipedia.org/wiki/Corpse_Bride",
+      "youtubeVideo": "9l9Se-4QbdY",
+      "duration": 4635
+    },
+    {
+      "show": "Planet 51",
+      "rating": "PG",
+      "description": "An inversion of classic alien invasion and first contact premises, the film follows a human astronaut who lands on an alien planet and is hunted as an \"invader\", while one of the aliens and his friends try to help him return home.",
+      "source": "https://en.wikipedia.org/wiki/Planet_51",
+      "youtubeVideo": "Pp0zz8BoWTw",
+      "duration": 5461
+    },
+    {
+      "show": "Panda Bear in Africa",
+      "rating": "PG",
+      "description": "The film is an international co-production between Denmark, the Netherlands, France, Germany, and Estonia and it follows a panda cub who travels to Africa in order to rescue his dragon friend who has been kidnapped.",
+      "source": "https://en.wikipedia.org/wiki/Panda_Bear_in_Africa",
+      "youtubeVideo": "2Y4VCeBRs3c",
+      "duration": 5358
     },
     {
       "show": "The Karate Kid",
@@ -21,12 +65,510 @@
       "duration": 7616
     },
     {
+      "show": "All Dogs Go to Heaven 2",
+      "rating": "G",
+      "description": "Produced by MGM/UA Family Entertainment and Metro-Goldwyn-Mayer Animation, it was directed by Paul Sabella, with Larry Leker, previously involved in writing the story for the first film, as co-director.",
+      "source": "https://en.wikipedia.org/wiki/All_Dogs_Go_to_Heaven_2",
+      "youtubeVideo": "dwZGx48DEYo",
+      "duration": 4970
+    },
+    {
+      "show": "Mazes And Monsters",
+      "rating": "PG",
+      "youtubeVideo": "6HfU0UjcCeE",
+      "duration": 5836
+    },
+    {
+      "show": "Oklahoma!",
+      "rating": "G",
+      "youtubeVideo": "WVimoL2oGeU",
+      "duration": 8402
+    },
+    {
+      "show": "Goosebumps",
+      "rating": "PG",
+      "youtubeVideo": "81WD-ae_jb0",
+      "duration": 6198
+    },
+    {
+      "show": "Agent Cody Banks",
+      "rating": "PG",
+      "description": "The film stars Frankie Muniz as Cody Banks, a 15-year-old who goes undercover for the CIA as a James Bond–type superspy.",
+      "source": "https://en.wikipedia.org/wiki/Agent_Cody_Banks",
+      "youtubeVideo": "Z5fXhyCdHmY",
+      "duration": 6131
+    },
+    {
+      "show": "Wish Upon a Star",
+      "rating": "PG",
+      "description": "Wish Upon a Star is a 1996 American fantasy comedy-drama television film directed by Blair Treu, written by Jessica Barondes, and starring Katherine Heigl and Danielle Harris.",
+      "source": "https://en.wikipedia.org/wiki/Wish_Upon_a_Star",
+      "youtubeVideo": "3ZH1_bRbSiY",
+      "duration": 5383
+    },
+    {
+      "show": "Shepherd: The Story of a Hero Dog",
+      "rating": "TV-PG",
+      "youtubeVideo": "Xck2tXwowbc",
+      "duration": 5629
+    },
+    {
+      "show": "Thunder And The House Of Magic",
+      "rating": "TV-G",
+      "description": "The House of Magic (Thunder and The House of Magic in the United States.",
+      "source": "https://en.wikipedia.org/wiki/The_House_of_Magic",
+      "youtubeVideo": "sjYqzQJ86JY",
+      "duration": 5111
+    },
+    {
+      "show": "Monster Trucks",
+      "rating": "PG",
+      "description": "The film stars Lucas Till, Jane Levy, Amy Ryan, Rob Lowe, Danny Glover, Barry Pepper, Thomas Lennon, and Holt McCallany, and follows Tripp Coley, a young junkyard employee who finds a subterranean creature living in his truck.",
+      "source": "https://en.wikipedia.org/wiki/Monster_Trucks_(film)",
+      "youtubeVideo": "K07HPdEPRDc",
+      "duration": 6287
+    },
+    {
+      "show": "Sleepover",
+      "rating": "PG",
+      "description": "The film follows a group of four female junior high school graduates who enter an all-night scavenger hunt against a popular rival clique at their school.",
+      "source": "https://en.wikipedia.org/wiki/Sleepover_(2004_film)",
+      "youtubeVideo": "3vRr-A-_j7E",
+      "duration": 5369
+    },
+    {
+      "show": "The Dark Crystal",
+      "rating": "PG",
+      "description": "Set on a fictional planet, the film revolves around Jen and Kira, two Gelflings on a quest to restore balance to the world of Thra and overthrow the evil, ruling Skeksis by restoring a powerful broken Crystal.",
+      "source": "https://en.wikipedia.org/wiki/The_Dark_Crystal",
+      "youtubeVideo": "4XMRm9igLGo",
+      "duration": 5596
+    },
+    {
+      "show": "The Kung Fu Kid",
+      "rating": "TV-PG",
+      "youtubeVideo": "eeE3khRywJc",
+      "duration": 8027
+    },
+    {
+      "show": "Son of the Mask",
+      "rating": "PG",
+      "description": "The film stars Jamie Kennedy as Tim Avery, an aspiring animator whose child is born with the powers of the Mask of Loki.",
+      "source": "https://en.wikipedia.org/wiki/Son_of_the_Mask",
+      "youtubeVideo": "2IQw29YUAms",
+      "duration": 5675
+    },
+    {
+      "show": "Wallace & Gromit: The Curse of the Were-Rabbit",
+      "rating": "G",
+      "description": "Produced by DreamWorks Animation and Aardman Features, it is the fourth installment in the Wallace & Gromit series and the first to be feature-length.",
+      "source": "https://en.wikipedia.org/wiki/Wallace_%26_Gromit:_The_Curse_of_the_Were-Rabbit",
+      "youtubeVideo": "ZQ5oe4hebX8",
+      "duration": 5075
+    },
+    {
+      "show": "Good Burger",
+      "rating": "PG",
+      "description": "The story follows Dexter Reed, a high school student who, to pay off the damages he made to his teacher's car, takes a summer job at the titular fast-food restaurant, where he and Ed, his dimwitted co-worker, stumble upon an evil plot by a rival fast-food restaurant.",
+      "source": "https://en.wikipedia.org/wiki/Good_Burger",
+      "youtubeVideo": "GyYJV1psDow",
+      "duration": 5719
+    },
+    {
+      "show": "Surf's Up",
+      "rating": "PG",
+      "description": "It is a parody of surfing documentaries, such as The Endless Summer, Step into Liquid, and Riding Giants, with parts of the plot parodying North Shore.",
+      "source": "https://en.wikipedia.org/wiki/Surf's_Up_(film)",
+      "youtubeVideo": "dp31p_b3BNw",
+      "duration": 5129
+    },
+    {
+      "show": "The Wild Life",
+      "rating": "PG",
+      "description": "The film is loosely based on the 1719 novel Robinson Crusoe by Daniel Defoe, but from the point of view of the island's animals.",
+      "source": "https://en.wikipedia.org/wiki/Robinson_Crusoe_(2016_film)",
+      "youtubeVideo": "WS1kRBvskY0",
+      "duration": 5492
+    },
+    {
+      "show": "To Survive",
+      "rating": "TV-G",
+      "youtubeVideo": "d6cg7P7Y7yM",
+      "duration": 4504
+    },
+    {
+      "show": "The Master of Disguise",
+      "rating": "PG",
+      "description": "It tells the story of a man who is trained to become a \"Master of Disguise\" by his grandfather when a master criminal kidnaps his parents.",
+      "source": "https://en.wikipedia.org/wiki/The_Master_of_Disguise",
+      "youtubeVideo": "2gfYx-fGoUU",
+      "duration": 4820
+    },
+    {
+      "show": "The Wolf and the Lion",
+      "rating": "PG",
+      "description": "The film stars Molly Kunz as Alma, who returns to her late grandfather's cabin and finds herself taking care of a wolf pup and a lion cub who grow up together as brothers.",
+      "source": "https://en.wikipedia.org/wiki/The_Wolf_and_the_Lion_(film)",
+      "youtubeVideo": "TFhSNWDoI1Q",
+      "duration": 6004
+    },
+    {
+      "show": "Another Cinderella Story",
+      "rating": "PG",
+      "description": "The film stars Selena Gomez, Drew Seeley, and Jane Lynch.",
+      "source": "https://en.wikipedia.org/wiki/Another_Cinderella_Story",
+      "youtubeVideo": "7MwgfkhcG7Q",
+      "duration": 5517
+    },
+    {
+      "show": "Monster Family",
+      "rating": "PG",
+      "youtubeVideo": "SxR3yzybXOo",
+      "duration": 5596
+    },
+    {
+      "show": "Roald Dahl's The Witches",
+      "rating": "PG",
+      "description": "The film stars Anne Hathaway, Octavia Spencer, Stanley Tucci, Kristin Chenoweth, and Jahzir Bruno, with narration by Chris Rock.",
+      "source": "https://en.wikipedia.org/wiki/The_Witches_(2020_film)",
+      "youtubeVideo": "zeWzSlf_tDE",
+      "duration": 6251
+    },
+    {
+      "show": "Show Dogs",
+      "rating": "PG",
+      "description": "The film follows a Rottweiler police dog and his human partner who go undercover at a prestigious dog show to stop an animal smuggling activity.",
+      "source": "https://en.wikipedia.org/wiki/Show_Dogs",
+      "youtubeVideo": "hSPHUAszQr0",
+      "duration": 5429
+    },
+    {
+      "show": "A Turtle's Tale 2: Sammy's Escape from Paradise",
+      "rating": "PG",
+      "youtubeVideo": "xpCkCBoIrnA",
+      "duration": 5567
+    },
+    {
+      "show": "Charlotte's Web (1973)",
+      "rating": "G",
+      "description": "Like the book, it centers on a pig named Wilbur who befriends an intelligent spider named Charlotte who saves him from being slaughtered.",
+      "source": "https://en.wikipedia.org/wiki/Charlotte's_Web_(1973_film)",
+      "youtubeVideo": "TYwbcz91GKc",
+      "duration": 5658
+    },
+    {
+      "show": "Barnyard",
+      "rating": "PG",
+      "description": "It tells the story of Otis, a carefree Holstein bull, who learns the value of responsibility when he becomes the leader of his farm home's community after his adoptive father's death from a coyote attack.",
+      "source": "https://en.wikipedia.org/wiki/Barnyard_(film)",
+      "youtubeVideo": "LFHtHcIT_Rk",
+      "duration": 5376
+    },
+    {
+      "show": "The Addams Family",
+      "rating": "PG",
+      "description": "The film stars the voices of Oscar Isaac, Charlize Theron, Chloë Grace Moretz, Finn Wolfhard, Nick Kroll, Snoop Dogg, Bette Midler, and Allison Janney.",
+      "source": "https://en.wikipedia.org/wiki/The_Addams_Family_(2019_film)",
+      "youtubeVideo": "_Q9LPjwkBo8",
+      "duration": 5197
+    },
+    {
+      "show": "A Cowgirl's Story",
+      "rating": "PG",
+      "description": "A Cowgirl's Story is a 2017 American drama film written and directed by Timothy Armstrong and starring Bailee Madison, Chloe Lukasiak and Pat Boone.",
+      "source": "https://en.wikipedia.org/wiki/A_Cowgirl's_Story",
+      "youtubeVideo": "L8ZCG52CBF4",
+      "duration": 5900
+    },
+    {
+      "show": "The Angry Birds Movie",
+      "rating": "PG",
+      "description": "The film follows Red (Sudeikis), an outcast on an island of flightless birds, who suspects a newly arrived crew of green pigs, led by Leonard (Hader), of plotting an evil plan and attempts to stop them with the help of his newfound friends Chuck (Gad) and Bomb (McBride).",
+      "source": "https://en.wikipedia.org/wiki/The_Angry_Birds_Movie",
+      "youtubeVideo": "pPcBlomeED0",
+      "duration": 5833
+    },
+    {
+      "show": "Hotel Transylvania 3",
+      "rating": "PG",
+      "description": "Produced by Sony Pictures Animation, it is the third film in the Hotel Transylvania franchise.",
+      "source": "https://en.wikipedia.org/wiki/Hotel_Transylvania_3:_Summer_Vacation",
+      "youtubeVideo": "5jfoqkr19RE",
+      "duration": 5840
+    },
+    {
       "show": "Cloudy with a Chance of Meatballs 2",
       "rating": "PG",
       "description": "Cloudy with a Chance of Meatballs 2 is a 2013 American animated science fiction comedy film directed by Cody Cameron and Kris Pearn and written by Erica Rivinoja, John Francis Daley and Jonathan Goldstein.",
       "source": "https://en.wikipedia.org/wiki/Cloudy_with_a_Chance_of_Meatballs_2",
       "youtubeVideo": "_dmxlefoYvk",
       "duration": 5690
+    },
+    {
+      "show": "Bunks",
+      "rating": "TV-PG",
+      "description": "Bunks is a 2013 Canadian fantasy horror zombie comedy television film produced by Fresh TV and broadcast on the Canadian version of Disney XD on October 27, 2013.",
+      "source": "https://en.wikipedia.org/wiki/Bunks_(film)",
+      "youtubeVideo": "2EfFnK_r9ek",
+      "duration": 4676
+    },
+    {
+      "show": "The SpongeBob Movie: Sponge Out of Water",
+      "rating": "PG",
+      "description": "The live-action animated film stars the series' regular voice cast alongside Antonio Banderas in a live-action role and Matt Berry as a new character.",
+      "source": "https://en.wikipedia.org/wiki/The_SpongeBob_Movie:_Sponge_Out_of_Water",
+      "youtubeVideo": "Ub1JxQlPTHM",
+      "duration": 5557
+    },
+    {
+      "show": "Ainbo: Spirit of the Amazon",
+      "rating": "TV-Y7",
+      "description": "The plot follows an adventurous girl named Ainbo, who, along with her animal spirit guides, sets out to save her jungle paradise in the Amazon from loggers and miners.",
+      "source": "https://en.wikipedia.org/wiki/Ainbo:_Spirit_of_the_Amazon",
+      "youtubeVideo": "t27Vpk0W6uU",
+      "duration": 5064
+    },
+    {
+      "show": "Early Man",
+      "rating": "PG",
+      "description": "The film follows a tribe of primitive Stone Age valley dwellers who have to defend their land from bronze-equipped invaders in a football match.",
+      "source": "https://en.wikipedia.org/wiki/Early_Man_(film)",
+      "youtubeVideo": "wp3eV6uPz44",
+      "duration": 5319
+    },
+    {
+      "show": "The Addams Family 2",
+      "rating": "PG",
+      "description": "It tells the story of the Addams family as they go on a road trip.",
+      "source": "https://en.wikipedia.org/wiki/The_Addams_Family_2",
+      "youtubeVideo": "lJaFD0tFqno",
+      "duration": 5564
+    },
+    {
+      "show": "Dreambuilders",
+      "rating": "TV-G",
+      "description": "Dreambuilders (Danish: Drømmebyggerne) is a 2020 Danish animated fantasy comedy-drama film directed by Kim Hagen Jensen, from a screenplay by Søren Grinderslev Hansen.",
+      "source": "https://en.wikipedia.org/wiki/Dreambuilders",
+      "youtubeVideo": "1JLAFTkZmi8",
+      "duration": 4829
+    },
+    {
+      "show": "The Dog Who Saved Summer",
+      "rating": "PG",
+      "youtubeVideo": "j2UF4_znMOc",
+      "duration": 5351
+    },
+    {
+      "show": "Hook",
+      "rating": "PG",
+      "description": "It stars Robin Williams as Peter Banning / Peter Pan, Dustin Hoffman as Captain James Hook, Julia Roberts as Tinker Bell, Bob Hoskins as Mr. Smee, Maggie Smith as Granny Wendy and Charlie Korsmo as Jack Banning.",
+      "source": "https://en.wikipedia.org/wiki/Hook_(film)",
+      "youtubeVideo": "f2KD88Uhd0U",
+      "duration": 8506
+    },
+    {
+      "show": "The Queen's Corgi",
+      "rating": "PG",
+      "description": "Inspired by Queen Elizabeth II and her pet corgis, the story follows a corgi named Rex, who gets lost and tries to find his way home.",
+      "source": "https://en.wikipedia.org/wiki/The_Queen's_Corgi",
+      "youtubeVideo": "e0Y0KbNuAmU",
+      "duration": 5109
+    },
+    {
+      "show": "Passport To Paris",
+      "rating": "G",
+      "youtubeVideo": "nF2vfgRvWrU",
+      "duration": 5237
+    },
+    {
+      "show": "Labyrinth",
+      "rating": "PG",
+      "description": "A co-production between Henson Associates and Lucasfilm with George Lucas serving as executive producer, the film stars Jennifer Connelly as teenager Sarah and David Bowie as Jareth, and follows Sarah's journeys through a maze to save her baby brother from the Goblin King.",
+      "source": "https://en.wikipedia.org/wiki/Labyrinth_(1986_film)",
+      "youtubeVideo": "lL_Q0VtrTxU",
+      "duration": 6072
+    },
+    {
+      "show": "Max",
+      "rating": "PG",
+      "description": "The film stars Josh Wiggins, Thomas Haden Church, Robbie Amell, Lauren Graham, Luke Kleintank, and Jay Hernandez.",
+      "source": "https://en.wikipedia.org/wiki/Max_(2015_film)",
+      "youtubeVideo": "7ULG7TUsnC0",
+      "duration": 6656
+    },
+    {
+      "show": "Bebe's Kids",
+      "rating": "PG-13",
+      "description": "As the first animated film to feature an entirely African-American main cast, it co-stars Vanessa Bell Calloway, Marques Houston, Nell Carter and Tone Lōc.",
+      "source": "https://en.wikipedia.org/wiki/Bebe's_Kids",
+      "youtubeVideo": "YhhcZOxBZRs",
+      "duration": 4359
+    },
+    {
+      "show": "Spy Cat",
+      "rating": "PG",
+      "youtubeVideo": "_B2OyVfLIuQ",
+      "duration": 5098
+    },
+    {
+      "show": "Family Camp",
+      "rating": "PG",
+      "description": "The film stars Tommy Woodard, Eddie James, Leigh-Allyn Baker, Elias Kemuel, and Gigi Orsillo, and follows two polar-opposite families who are forced to camp together, the fathers' struggles to hold onto their families and marriages as they compete for the coveted camp trophy.",
+      "source": "https://en.wikipedia.org/wiki/Family_Camp",
+      "youtubeVideo": "O84HTIsY9V0",
+      "duration": 6686
+    },
+    {
+      "show": "Maya The Bee Movie",
+      "rating": "G",
+      "description": "It features the voices of Coco Jack Gillies, Kodi Smit-McPhee, Noah Taylor, Richard Roxburgh, Jacki Weaver, Justine Clarke, The Umbilical Brothers, and Miriam Margolyes.",
+      "source": "https://en.wikipedia.org/wiki/Maya_the_Bee_(film)",
+      "youtubeVideo": "OAvvJlpJ9Mc",
+      "duration": 5266
+    },
+    {
+      "show": "Casper",
+      "rating": "PG",
+      "description": "The film stars Christina Ricci, Bill Pullman, Cathy Moriarty, and Eric Idle, with the voices of Joe Nipote, Joe Alaskey, Brad Garrett, and introducing Malachi Pearson in his film debut as the voice of the title role.",
+      "source": "https://en.wikipedia.org/wiki/Casper_(film)",
+      "youtubeVideo": "Oqafbyf_L3w",
+      "duration": 6003
+    },
+    {
+      "show": "Popeye",
+      "rating": "PG",
+      "description": "Its story follows Popeye's adventures as he arrives in the town of Sweethaven.",
+      "source": "https://en.wikipedia.org/wiki/Popeye_(film)",
+      "youtubeVideo": "dVNdz4gUrR4",
+      "duration": 6840
+    },
+    {
+      "show": "The Nut Job (Spanish)",
+      "rating": "PG",
+      "youtubeVideo": "aj0wXm0LOGo",
+      "duration": 5135
+    },
+    {
+      "show": "Vampire Dog",
+      "rating": "G",
+      "description": "Vampire Dog is a 2012 Canadian family film directed by Geoff Anderson and starring Collin MacKechnie, Julia Sarah Stone, Amy Matysio, Ron Pederson and Jodi Sadowsky.",
+      "source": "https://en.wikipedia.org/wiki/Vampire_Dog",
+      "youtubeVideo": "y1sLDXz-orc",
+      "duration": 5467
+    },
+    {
+      "show": "The Zookeeper",
+      "rating": "PG",
+      "description": "A zookeeper is a worker in a zoo, responsible for the feeding and daily care of the animals.",
+      "source": "https://en.wikipedia.org/wiki/Zookeeper_(disambiguation)",
+      "youtubeVideo": "wnGujLthWxc",
+      "duration": 6113
+    },
+    {
+      "show": "Ozzy",
+      "rating": "TV-G",
+      "description": "The film stars Guillermo Romero, José Mota, Fernando Tejero, and Michelle Jenner.",
+      "source": "https://en.wikipedia.org/wiki/Ozzy_(film)",
+      "youtubeVideo": "QsflRjIbFHo",
+      "duration": 5463
+    },
+    {
+      "show": "It Takes Two",
+      "rating": "PG",
+      "description": "It Takes Two is a 1995 American romantic comedy film directed by Andy Tennant (in his feature directorial debut) and starring Kirstie Alley, Steve Guttenberg, Mary-Kate and Ashley Olsen, Philip Bosco, and Jane Sibbett.",
+      "source": "https://en.wikipedia.org/wiki/It_Takes_Two_(1995_film)",
+      "youtubeVideo": "fk5tfwLcCjQ",
+      "duration": 6054
+    },
+    {
+      "show": "Teenage Vampire",
+      "rating": "TV-PG",
+      "youtubeVideo": "19dTkkGP9h0",
+      "duration": 5556
+    },
+    {
+      "show": "The Adventures of the Wilderness Family",
+      "rating": "G",
+      "description": "The Adventures of the Wilderness Family (also known as The Wilderness Family) is a 1975 American family adventure drama film directed by Stewart Raffill and starring Robert Logan, George Buck Flower and Susan Damante-Shaw.",
+      "source": "https://en.wikipedia.org/wiki/The_Adventures_of_the_Wilderness_Family",
+      "youtubeVideo": "lR3ueMCnZr4",
+      "duration": 5941
+    },
+    {
+      "show": "House Arrest",
+      "rating": "PG",
+      "description": "It tells the story of two children who lock their parents in the basement upon their plans for a separation as the other children they know get involved by locking their respective problem parents in there as well.",
+      "source": "https://en.wikipedia.org/wiki/House_Arrest_(1996_film)",
+      "youtubeVideo": "yPGd1KQp2zg",
+      "duration": 6536
+    },
+    {
+      "show": "All Dogs Go to Heaven",
+      "rating": "G",
+      "description": "Set in New Orleans in 1939, it tells the story of Charlie B. Barkin, a German Shepherd mix who is murdered by his former friend, Carface Carruthers.",
+      "source": "https://en.wikipedia.org/wiki/All_Dogs_Go_to_Heaven",
+      "youtubeVideo": "Cv62MMIYcLw",
+      "duration": 5077
+    },
+    {
+      "show": "A Monster in Paris",
+      "rating": "PG",
+      "description": "It was produced by Luc Besson, written by Bergeron and Stéphane Kazandjian, and distributed by EuropaCorp Distribution, and it features the voices of Sean Lennon, Vanessa Paradis, Adam Goldberg, Danny Huston, Madeline Zima, Matthew Géczy, Jay Harrington, Catherine O'Hara, and Bob Balaban.",
+      "source": "https://en.wikipedia.org/wiki/A_Monster_in_Paris",
+      "youtubeVideo": "hd6odB5AEBs",
+      "duration": 5392
+    },
+    {
+      "show": "A Dog's Courage",
+      "rating": "TV-PG",
+      "youtubeVideo": "EwIVFEQlIRg",
+      "duration": 6121
+    },
+    {
+      "show": "From Time to Time",
+      "rating": "PG",
+      "youtubeVideo": "KyLSApQIvMY",
+      "duration": 5754
+    },
+    {
+      "show": "Pinocchio",
+      "rating": "PG-13",
+      "description": "Pinocchio was a passion project for Garrone, who drew the first storyboard of the story at the age of six.",
+      "source": "https://en.wikipedia.org/wiki/Pinocchio_(2019_film)",
+      "youtubeVideo": "a_uaXlEZq9E",
+      "duration": 7507
+    },
+    {
+      "show": "Charlotte's Web",
+      "rating": "G",
+      "description": "The film stars Dakota Fanning, Kevin Anderson, and Beau Bridges, and features the voices of Dominic Scott Kay, Julia Roberts, Steve Buscemi, John Cleese, Oprah Winfrey, Thomas Haden Church, André Benjamin, Cedric the Entertainer, Kathy Bates, Reba McEntire, Robert Redford, and Sam Shepard as the narrator.",
+      "source": "https://en.wikipedia.org/wiki/Charlotte's_Web_(2006_film)",
+      "youtubeVideo": "SPoV3TojK5A",
+      "duration": 5820
+    },
+    {
+      "show": "UglyDolls",
+      "rating": "PG",
+      "description": "It is based on the plush toys of the same name by David Horvath and Sun-Min Kim, and follows a group of them as they try to find owners in the \"Big World\" despite their flaws.",
+      "source": "https://en.wikipedia.org/wiki/UglyDolls",
+      "youtubeVideo": "ixbkzsNCgV8",
+      "duration": 5247
+    },
+    {
+      "show": "Rango",
+      "rating": "PG",
+      "description": "It follows the titular character, an anthropomorphic pet chameleon (Depp), as he ends up in the town of Dirt, an outpost in the Mojave Desert that is in desperate need of a new sheriff.",
+      "source": "https://en.wikipedia.org/wiki/Rango_(2011_film)",
+      "youtubeVideo": "OmUHzotFYHQ",
+      "duration": 6435
+    },
+    {
+      "show": "Monster House",
+      "rating": "PG",
+      "description": "The plot revolves around a suburban neighborhood being terrorized by a sentient haunted house during Halloween.",
+      "source": "https://en.wikipedia.org/wiki/Monster_House_(film)",
+      "youtubeVideo": "Z7gp3jAduw8",
+      "duration": 5438
     }
   ]
 }

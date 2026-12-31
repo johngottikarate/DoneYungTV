@@ -1,0 +1,66 @@
+{
+  "callsign": "DOCU",
+  "category": "movies",
+  "color": "#b4c46a",
+  "order": "sequential",
+  "episodes": [
+    {
+      "show": "Fasting: The Healer Within",
+      "rating": "TV-PG",
+      "youtubeVideo": "XL-_4_oLkBE",
+      "duration": 5215
+    },
+    {
+      "show": "Life in Outer Space",
+      "rating": "TV-G",
+      "youtubeVideo": "IcKVmcOahSM",
+      "duration": 6625
+    },
+    {
+      "show": "Inside Job",
+      "rating": "PG-13",
+      "description": "Inside Job is a 2010 American documentary film, directed by Charles Ferguson, about the 2008 financial crisis.",
+      "source": "https://en.wikipedia.org/wiki/Inside_Job_(2010_film)",
+      "youtubeVideo": "74TpQTzYw7s",
+      "duration": 6519
+    },
+    {
+      "show": "American Werewolves",
+      "rating": "TV-G",
+      "youtubeVideo": "r2mdGrwbFiE",
+      "duration": 4859
+    },
+    {
+      "show": "The Phenomenon",
+      "rating": "PG",
+      "youtubeVideo": "qSNfwLJiANQ",
+      "duration": 6011
+    },
+    {
+      "show": "A Crime on the Bayou",
+      "rating": "TV-PG",
+      "description": "It follows a young teenager challenging the most powerful white supremacist in 1960s Louisiana with the help of a young attorney.",
+      "source": "https://en.wikipedia.org/wiki/A_Crime_on_the_Bayou",
+      "youtubeVideo": "pl79eeAE8KM",
+      "duration": 5461
+    },
+    {
+      "show": "Twisters - The Real Story",
+      "rating": "TV-G",
+      "youtubeVideo": "X-Lps4h0ncw",
+      "duration": 3449
+    },
+    {
+      "show": "Atlantis: The Martian Legacy",
+      "rating": "TV-PG",
+      "youtubeVideo": "4LPweZ7H-VI",
+      "duration": 4529
+    },
+    {
+      "show": "Accidental Truth: UFO Revelations",
+      "rating": "TV-G",
+      "youtubeVideo": "y4Tp_Q_jyNI",
+      "duration": 5337
+    }
+  ]
+}

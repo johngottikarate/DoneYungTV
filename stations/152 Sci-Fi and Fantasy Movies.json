@@ -1,0 +1,266 @@
+{
+  "callsign": "SCIFI",
+  "category": "movies",
+  "color": "#35c9c0",
+  "order": "sequential",
+  "episodes": [
+    {
+      "show": "Dante's Peak",
+      "rating": "PG-13",
+      "description": "Dante's Peak is a 1997 American disaster action film starring Pierce Brosnan, Linda Hamilton, and Charles Hallahan.",
+      "source": "https://en.wikipedia.org/wiki/Dante's_Peak",
+      "youtubeVideo": "Ubwo64Q37Mk",
+      "duration": 6501
+    },
+    {
+      "show": "The King's Daughter",
+      "rating": "PG",
+      "description": "It stars Pierce Brosnan as King Louis XIV, Kaya Scodelario as Marie-Josèphe, and Benjamin Walker as Yves De La Croix.",
+      "source": "https://en.wikipedia.org/wiki/The_King's_Daughter_(2022_film)",
+      "youtubeVideo": "2HqI8qJRVuc",
+      "duration": 5896
+    },
+    {
+      "show": "The Darkest Hour",
+      "rating": "PG-13",
+      "description": "The film stars Emile Hirsch, Max Minghella, Olivia Thirlby, Rachael Taylor, and Joel Kinnaman as a group of people caught in an alien invasion.",
+      "source": "https://en.wikipedia.org/wiki/The_Darkest_Hour_(film)",
+      "youtubeVideo": "kxYWNbW8dzg",
+      "duration": 5338
+    },
+    {
+      "show": "Season of the Witch",
+      "rating": "PG-13",
+      "description": "Season of the Witch is a 2011 American supernatural action-adventure film directed by Dominic Sena, written by Bragi Schut, and starring Nicolas Cage and Ron Perlman.",
+      "source": "https://en.wikipedia.org/wiki/Season_of_the_Witch_(2011_film)",
+      "youtubeVideo": "fSXD8aq7c04",
+      "duration": 5693
+    },
+    {
+      "show": "After Earth",
+      "rating": "PG-13",
+      "description": "The film follows father and son, Cypher and Kitai Raige, who find themselves crash-landing on the abandoned Earth.",
+      "source": "https://en.wikipedia.org/wiki/After_Earth",
+      "youtubeVideo": "1GC_Z5YwVLI",
+      "duration": 6002
+    },
+    {
+      "show": "Godzilla vs. Mechagodzilla II",
+      "rating": "PG",
+      "description": "Godzilla vs. Mechagodzilla II, known in Japan as simply Godzilla vs. Mechagodzilla (ゴジラvsメカゴジラ, Gojira tai Mekagojira), is a 1993 Japanese kaiju film directed by Takao Okawara, with special effects by Kōichi Kawakita.",
+      "source": "https://en.wikipedia.org/wiki/Godzilla_vs._Mechagodzilla_II",
+      "youtubeVideo": "A9aDpWN9vNA",
+      "duration": 6476
+    },
+    {
+      "show": "The Andromeda Strain",
+      "rating": "G",
+      "description": "The film closely follows the original book's plot, with only a few changes.",
+      "source": "https://en.wikipedia.org/wiki/The_Andromeda_Strain_(film)",
+      "youtubeVideo": "cGWmYeX8YJk",
+      "duration": 7838
+    },
+    {
+      "show": "The Host",
+      "rating": "PG-13",
+      "description": "It tells the story of a young woman, Melanie, who is captured after the human race has been taken over by parasitic aliens called \"Souls\".",
+      "source": "https://en.wikipedia.org/wiki/The_Host_(2013_film)",
+      "youtubeVideo": "z0NVI2TWz6s",
+      "duration": 7519
+    },
+    {
+      "show": "Stargate",
+      "rating": "PG-13",
+      "description": "The plot centers on the \"Stargate\", an ancient ring-shaped device that creates a wormhole, enabling travel to a similar device elsewhere in the universe.",
+      "source": "https://en.wikipedia.org/wiki/Stargate_(film)",
+      "youtubeVideo": "lsuY5dYxOCs",
+      "duration": 7268
+    },
+    {
+      "show": "Gemini Man",
+      "rating": "PG-13",
+      "description": "The film follows a retiring Force Recon Marine scout sniper who is targeted by a much younger clone of himself while on the run from a corrupt private military company.",
+      "source": "https://en.wikipedia.org/wiki/Gemini_Man_(film)",
+      "youtubeVideo": "SHoh9cb9fT8",
+      "duration": 7072
+    },
+    {
+      "show": "Godzilla: Tokyo S.o.s.",
+      "rating": "PG",
+      "youtubeVideo": "Jts7dZyabJQ",
+      "duration": 5466
+    },
+    {
+      "show": "Terror Of Mechagodzilla",
+      "rating": "G",
+      "youtubeVideo": "4x3Vk1sElrE",
+      "duration": 5008
+    },
+    {
+      "show": "The Beastmaster",
+      "rating": "PG",
+      "description": "The Beastmaster is a 1982 sword and sorcery film directed by Don Coscarelli and starring Marc Singer, Tanya Roberts, John Amos and Rip Torn.",
+      "source": "https://en.wikipedia.org/wiki/The_Beastmaster",
+      "youtubeVideo": "Fg6JGN6R8a8",
+      "duration": 7118
+    },
+    {
+      "show": "A.X.L.",
+      "rating": "PG",
+      "description": "It tells the story of a teenage boy who encounters a robotic dog created from cutting edge military technology.",
+      "source": "https://en.wikipedia.org/wiki/A.X.L.",
+      "youtubeVideo": "dygYCbG-jNk",
+      "duration": 5918
+    },
+    {
+      "show": "Sinbad and the Eye of the Tiger",
+      "rating": "G",
+      "description": "The film stars Patrick Wayne, Taryn Power, Jane Seymour and Patrick Troughton.",
+      "source": "https://en.wikipedia.org/wiki/Sinbad_and_the_Eye_of_the_Tiger",
+      "youtubeVideo": "WgshvrleGvo",
+      "duration": 6779
+    },
+    {
+      "show": "Oblivion",
+      "rating": "PG-13",
+      "description": "Based on Kosinski's unpublished Radical Comics graphic novel of the same name, the film pays homage to 1970s sci-fi, and is a \"love story\" set in 2077 on a post-apocalyptic Earth desolated by an alien war.",
+      "source": "https://en.wikipedia.org/wiki/Oblivion_(2013_film)",
+      "youtubeVideo": "B_rgpR77Ee4",
+      "duration": 7476
+    },
+    {
+      "show": "Doomsday Prophecy",
+      "rating": "PG-13",
+      "youtubeVideo": "A9a3qcgQA3E",
+      "duration": 5538
+    },
+    {
+      "show": "UFO",
+      "rating": "PG-13",
+      "description": "The story focuses on college student Derek Echevaro's attempts to prove the existence of extraterrestrials with assistance from his mathematics professor, Dr. Hendricks.",
+      "source": "https://en.wikipedia.org/wiki/UFO_(2018_film)",
+      "youtubeVideo": "tIjtlGXeDyc",
+      "duration": 5307
+    },
+    {
+      "show": "The Golden Voyage of Sinbad",
+      "rating": "G",
+      "description": "The film follows the story of Captain Sinbad (Law) as he embarks on a dangerous quest to find the Fountain of Destiny after discovering a magical golden amulet.",
+      "source": "https://en.wikipedia.org/wiki/The_Golden_Voyage_of_Sinbad",
+      "youtubeVideo": "mnZMscRFOBs",
+      "duration": 6299
+    },
+    {
+      "show": "King Kong",
+      "rating": "PG",
+      "description": "It stars Jeff Bridges, Charles Grodin, and Jessica Lange, and features mechanical effects by Carlo Rambaldi and makeup effects by Rick Baker, who also portrayed King Kong.",
+      "source": "https://en.wikipedia.org/wiki/King_Kong_(1976_film)",
+      "youtubeVideo": "P9TDfprv5Do",
+      "duration": 8073
+    },
+    {
+      "show": "Tremors",
+      "rating": "PG-13",
+      "description": "Set in the fictional isolated desert town of Perfection, Nevada, it follows handymen Valentine \"Val\" McKee and Earl Bassett as they and the town's residents confront giant subterranean worms dubbed Graboids.",
+      "source": "https://en.wikipedia.org/wiki/Tremors_(1990_film)",
+      "youtubeVideo": "GHB9pqO5tCs",
+      "duration": 5768
+    },
+    {
+      "show": "Dragonslayer",
+      "rating": "PG",
+      "description": "The story is set in a fictional medieval kingdom where a young sorcerer encounters challenges as he hunts a dragon, Vermithrax Pejorative.",
+      "source": "https://en.wikipedia.org/wiki/Dragonslayer_(1981_film)",
+      "youtubeVideo": "YMSyais7qho",
+      "duration": 6570
+    },
+    {
+      "show": "Ella Enchanted",
+      "rating": "PG",
+      "description": "Starring Anne Hathaway and Hugh Dancy, the film is a satire of the fairy tale genre.",
+      "source": "https://en.wikipedia.org/wiki/Ella_Enchanted_(film)",
+      "youtubeVideo": "EjOkAjfOGns",
+      "duration": 5773
+    },
+    {
+      "show": "Invasion Of Astro-Monster",
+      "rating": "G",
+      "youtubeVideo": "Qj4L7EN7crw",
+      "duration": 5672
+    },
+    {
+      "show": "Bill & Ted Face the Music",
+      "rating": "PG-13",
+      "description": "Bill & Ted Face the Music is a 2020 American science fiction comedy film directed by Dean Parisot and written by Chris Matheson and Ed Solomon.",
+      "source": "https://en.wikipedia.org/wiki/Bill_%26_Ted_Face_the_Music",
+      "youtubeVideo": "uhcIHtrWSnE",
+      "duration": 5514
+    },
+    {
+      "show": "Runaway",
+      "rating": "PG-13",
+      "description": "Runaway is a 1984 American science-fiction action film written and directed by Michael Crichton, and starring Tom Selleck, Gene Simmons (in his film debut), Cynthia Rhodes and Kirstie Alley.",
+      "source": "https://en.wikipedia.org/wiki/Runaway_(1984_American_film)",
+      "youtubeVideo": "jJjl9PhbgDY",
+      "duration": 6009
+    },
+    {
+      "show": "War of the Worlds",
+      "rating": "PG-13",
+      "description": "It follows an American dock worker who must look after his estranged children as he struggles to protect and reunite them with their mother when extraterrestrials invade Earth and devastate cities with giant war machines.",
+      "source": "https://en.wikipedia.org/wiki/War_of_the_Worlds_(2005_film)",
+      "youtubeVideo": "PBcnZCa1dEk",
+      "duration": 6993
+    },
+    {
+      "show": "Epoch",
+      "rating": "PG-13",
+      "youtubeVideo": "J0daSW8vQ5Y",
+      "duration": 5824
+    },
+    {
+      "show": "The Core",
+      "rating": "PG-13",
+      "description": "The Core is a 2003 American science fiction disaster film directed by Jon Amiel with screenplay written by Cooper Layne and John Rogers and starring Aaron Eckhart, Hilary Swank, Delroy Lindo, Stanley Tucci, D. J. Qualls, Richard Jenkins, Tcheky Karyo, Bruce Greenwood, and Alfre Woodard.",
+      "source": "https://en.wikipedia.org/wiki/The_Core",
+      "youtubeVideo": "H_fcjMiR3Yg",
+      "duration": 8099
+    },
+    {
+      "show": "Arctic Blast",
+      "rating": "TV-PG",
+      "description": "The film depicts a life-threatening and cataclysmic mesospheric air breaching through the ozone layer, freezing the planet and threatening a worldwide ice age.",
+      "source": "https://en.wikipedia.org/wiki/Arctic_Blast",
+      "youtubeVideo": "c3cvRY377U8",
+      "duration": 5744
+    },
+    {
+      "show": "Godzilla Against Mechagodzilla",
+      "rating": "PG",
+      "youtubeVideo": "Fs7O72XzK20",
+      "duration": 5295
+    },
+    {
+      "show": "Altered",
+      "rating": "PG-13",
+      "youtubeVideo": "URH5hamNbcc",
+      "duration": 5101
+    },
+    {
+      "show": "Transformers: Age of Extinction",
+      "rating": "PG-13",
+      "description": "It stars Mark Wahlberg and Stanley Tucci, with Kelsey Grammer, Nicola Peltz, Jack Reynor, Sophia Myles, Bingbing Li, Titus Welliver, and T.J. Miller in supporting roles.",
+      "source": "https://en.wikipedia.org/wiki/Transformers:_Age_of_Extinction",
+      "youtubeVideo": "gjbrcTq0dpE",
+      "duration": 9907
+    },
+    {
+      "show": "Bill & Ted's Excellent Adventure",
+      "rating": "PG",
+      "description": "The film follows two metalhead slacker high school students, Bill (Winter) and Ted (Reeves), who travel through time to assemble historical figures for their high-school history presentation.",
+      "source": "https://en.wikipedia.org/wiki/Bill_%26_Ted's_Excellent_Adventure",
+      "youtubeVideo": "a72W8hP9QNE",
+      "duration": 5391
+    }
+  ]
+}
