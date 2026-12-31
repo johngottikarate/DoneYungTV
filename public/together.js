@@ -1,7 +1,7 @@
 // Watching together: who else is on, what they watch, and a chat.
 //
 // The TVs find each other through small files in our shared folder (lib/together.js), which can take
-// a minute. Those files carry a WebRTC offer and answer, and with that the two browsers connect
+// a minute. Between friends lib/meet.js does the same in a second. Those files carry a WebRTC offer and answer, and with that the two browsers connect
 // directly. From then on everything goes straight from one PC to the other. If a home network
 // doesn't allow that, messages keep going through the shared folder: slower, but they arrive.
 
@@ -59,6 +59,9 @@ export function createTogether({ state, friends, chat, changed, message, rename 
   const links = new Map(); // id -> our direct connection, or the attempt at one
   const heard = new Map(); // id -> { at, state } they last told us directly; state is null when they said goodbye
   const answered = new Map(); // id -> the newest offer we answered
+  const met = new Map(); //  id -> { page, at } from their newest quick message (lib/meet.js)
+  const calls = new Map(); // id -> { at, gap }: when we last said hello, and how long until we may again
+  let reachable = 0; //      since when quick messages can reach us
   const waiting = []; //     messages for whoever is not connected directly
   const got = new Set(); //  ids of messages we have shown
 
@@ -107,6 +110,7 @@ export function createTogether({ state, friends, chat, changed, message, rename 
   function drop(link) {
     if (links.get(link.id) === link) links.delete(link.id);
     if (link.open && heard.get(link.id)) heard.get(link.id).here = Date.now();
+    if (link.open && heard.get(link.id)?.state) { calls.delete(link.id); setTimeout(() => hello(link.id), 1000); } // not on purpose, so find them again
     link.open = false;
     setTimeout(() => link.pc.close(), 300); // lets a goodbye get through
     check();
@@ -115,7 +119,7 @@ export function createTogether({ state, friends, chat, changed, message, rename 
     const old = links.get(peer.id);
     if (old) drop(old);
     const pc = new RTCPeerConnection({ iceServers: HELPERS });
-    const link = { id: peer.id, page: peer.page, n, pc, dc: null, open: false, local: null, remote: null, since: Date.now() };
+    const link = { id: peer.id, page: peer.page, n, pc, dc: null, open: false, opened: 0, local: null, remote: null, since: Date.now() };
     links.set(peer.id, link);
     pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' && link.open) drop(link); };
     return link;
@@ -124,6 +128,8 @@ export function createTogether({ state, friends, chat, changed, message, rename 
     link.dc = dc;
     dc.onopen = () => {
       link.open = true;
+      link.opened = Date.now();
+      calls.delete(link.id);
       link.local = null;
       send(link, { state: state(), at: Date.now() });
       send(link, { profile: profile() }); // on its own, because an older version skips big messages
@@ -146,12 +152,16 @@ export function createTogether({ state, friends, chat, changed, message, rename 
   async function describe(link, description) {
     const { pc } = link;
     await pc.setLocalDescription(description);
-    await new Promise((done) => {
+    const found = (ms) => new Promise((done) => {
       const see = () => { if (pc.iceGatheringState === 'complete') done(); };
       pc.addEventListener('icegatheringstatechange', see);
-      setTimeout(done, 5000);
+      setTimeout(done, ms);
       see();
     });
+    await found(1200); // the useful addresses come first, and a slow one shouldn't keep a friend waiting
+    if (links.get(link.id) !== link) return;
+    introduce(link);
+    await found(4000); // the shared folder is slow anyway, so that gets all of them
     link.local = { type: pc.localDescription.type, sdp: pc.localDescription.sdp, n: link.n };
     poll();
   }
@@ -189,6 +199,42 @@ export function createTogether({ state, friends, chat, changed, message, rename 
     } else if (link?.remote) knock(link);
   }
 
+  // ---- finding each other quickly (lib/meet.js) ----
+
+  const quick = (id, more = {}) => fetch('/api/meet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ page, to: id, data: { page, at: Date.now(), ...more } }) }).catch(() => {});
+  /** Our half of the connection, for this visit of theirs. */
+  function introduce(link) {
+    const { type, sdp } = link.pc.localDescription ?? {};
+    if (!sdp || link.open) return;
+    const useful = sdp.split(/(?<=\n)/).filter((line) => !/^a=candidate:.* tcptype /.test(line)).join(''); // messages there are short
+    quick(link.id, { for: link.page, link: { type, sdp: useful, n: link.n } });
+  }
+  /** "I'm here." Whoever makes the offer then does. Less and less often, for a friend who doesn't answer. */
+  function hello(id) {
+    if (!state() || !reachable || !friends.is(id) || links.get(id)?.open) return;
+    const last = calls.get(id);
+    if (last && Date.now() - last.at < last.gap) return;
+    calls.set(id, { at: Date.now(), gap: last ? Math.min(last.gap * 2, 15 * 60e3) : 20e3 });
+    quick(id, { ask: true });
+  }
+  /** A quick message from a friend's TV. It comes from another PC, so nothing in it is taken for granted. */
+  async function meet({ from, data } = {}) {
+    if (!from) return void poll(); // we can be reached from now on
+    if (status !== 'on' || !state() || !friends.is(from)) return;
+    const { at, ask, link: l } = data ?? {};
+    const theirPage = text(data?.page, 60);
+    if (!theirPage || !Number.isFinite(at) || at <= met.get(from)?.at) return;
+    met.set(from, { page: theirPage, at });
+    let link = links.get(from);
+    if (link?.open && (link.page !== theirPage || (ask && Date.now() - link.opened > 10e3))) { heard.delete(from); drop(link); link = null; } // they lost us
+    if (link?.open) return;
+    const usable = data.for === page && l && ['offer', 'answer'].includes(l.type) && typeof l.sdp === 'string' && l.sdp.length < 20000 && Number.isFinite(l.n) ? { type: l.type, sdp: l.sdp, n: l.n } : null;
+    const again = link?.page === theirPage && link.pc.localDescription && (usable ? usable.type === 'offer' && usable.n === link.n : me < from && !link.remote);
+    if (again) return introduce(link); // they missed it
+    if (!usable && ask === true && me > from) quick(from); // they make the offer, and now know we're here
+    await connect({ id: from, page: theirPage, at, links: usable ? { [page]: usable } : {} }).catch(() => { const l2 = links.get(from); if (l2 && !l2.open) drop(l2); });
+  }
+
   // ---- the shared folder ----
 
   const post = (body) => fetch('/api/together', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
@@ -224,9 +270,14 @@ export function createTogether({ state, friends, chat, changed, message, rename 
       for (const peer of answer.peers ?? []) {
         files.set(peer.id, peer);
         if (peer.profile && friends.is(peer.id)) heardProfile(peer.id, peer.profile);
+        const seen = met.get(peer.id);
+        if (seen && seen.page !== peer.page && peer.at < seen.at) continue; // from before they opened the TV again
         connect(peer).catch(() => { const link = links.get(peer.id); if (link && !link.open) drop(link); });
       }
       check();
+      if (answer.meet && answer.meet !== reachable) { reachable = answer.meet; calls.clear(); for (const id of friends.ids()) hello(id); }
+      if (!answer.meet) reachable = 0;
+      for (const id of files.keys()) hello(id); // they're on, but not connected
       for (const peer of files.values()) if (Array.isArray(peer.notes)) for (const note of peer.notes.slice(-30)) receive(peer.id, note);
     } catch { /* our own server is restarting: try again in a moment */ } finally { polling = false; }
   }
@@ -240,6 +291,7 @@ export function createTogether({ state, friends, chat, changed, message, rename 
     others,
     everyone,
     people,
+    meet,
     /** Call when this TV's state changed. */
     tell() {
       const mine = state();

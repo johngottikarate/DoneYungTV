@@ -138,13 +138,20 @@ Built December 29, 2026. Press W, pick a username, and it's on. See what the oth
 - **The panel is small and closes** with W, Esc or its X. While it's closed, messages pop up at the bottom.
 - **What was tested:** two copies of the app on one PC, with a pretend Google Drive that took 15 seconds per file. They saw each other, connected in 51 seconds, and stayed in step on live channels and on Watch From Start. Nothing covered YouTube's player. Reactions and sounds were tried the same way, also muted, with Chat sounds off, and at 640x480.
 - **Tried between our two homes** on December 29, 2026, over the real Google Drive: we saw each other, joining worked, messages went both ways, and the PCs connected directly. Elijah's messages were slow at first and quick after that.
-- **Slow at the start is normal.** Until the panel says Connected, messages go through Google Drive. That starts over each time one of us reopens the app.
+- **Friends connect in about a second** (Chris asked for it, and both of you said yes to the service on December 30, 2026). Google Drive took a minute or more, each time one of us opened the TV. Now the TVs introduce themselves through **ntfy.sh**, a free public message service. It carries nothing but what the two PCs need to connect directly: no chat, no video. The chat is still in our own app.
+  - **Private:** `lib/meet.js`. Each PC makes its own key pair (`.cache/meet.pem`, never share it) and puts only the public half in its profile in the shared folder. Two friends' keys together give a secret only they have. So ntfy.sh sees internet addresses, times and scrambled text, but can't read it. Messages are sent with `cache=no`, which asks it not to store them.
+  - **Only between friends** who both said yes. Without friends it makes no connection to ntfy.sh at all, and offline mode turns it off.
+  - **Google Drive stays the backup.** Everything goes there too, so if ntfy.sh is down or blocked it works as before, only slower. The first time with this version also needs Drive once, to pass on the keys, and so does a new friend.
+  - **Sent by the server, not by the page.** ntfy.sh refuses messages from web pages because of abuse, and its docs say to send them from your own server. It allows 250 messages a day per home, and we stop at 20 a minute and 150 a day.
+  - **Nothing to install.** It's in `lib` and `public`, so an .exe for a friend has it, and an installed TV gets it with its next update.
+  - **Tested** with two copies on one PC, the real ntfy.sh, and a pretend Google Drive that took 45 seconds per file: connected within a second after starting both, and after reopening either one. A chat went both ways. With ntfy.sh switched off they still connected through the folder. **Not tried:** between our two homes.
 - **What wasn't tried:** exactly how long connecting takes, and how reactions and sounds come across.
 
 | Part | Where | Who |
 | --- | --- | --- |
 | Finding each other through the shared folder | `lib/together.js`, `/api/together` in `server.js` | Chris, done |
 | The direct connection | `public/together.js` | Chris, done |
+| Introducing friends' TVs in a second | `lib/meet.js`, `/api/meet` in `server.js` | Chris, done |
 | Who's watching, Join, and the chat panel | `public/app.js`, `public/index.html`, `public/style.css` | Chris, done |
 | A sound when a message comes in, with an off switch | `public/sounds.js` | Elijah, done and connected |
 | Quick reactions, like a laugh or a wow, on one key | `public/reactions.js`, `public/reactions.css` | Elijah, done and connected |
@@ -487,6 +494,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `public/screen.js`, `public/sizes.js` | Fits the TV to the screen: the list of sizes, 4:3 or filled, and room for a CRT's hidden edges |
 | `lib/startup.js`, `public/startup.js` | The startup checks, and the screen that shows them |
 | `lib/cloud.js` | Finds the shared Google Drive folder and reads it in the background |
+| `lib/meet.js` | Introduces two friends' TVs through ntfy.sh, so they connect in a second |
 | `lib/together.js`, `public/together.js` | Watching together: finding each other through the shared folder, then the direct connection |
 | `public/reactions.js`, `public/reactions.css`, `public/sounds.js` | Quick reactions and chat sounds |
 | `public/chat.js` | Who is in the chat with you: invites, asking to join, accept and decline |

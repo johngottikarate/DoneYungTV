@@ -20,6 +20,7 @@ export function connect(on) {
   });
   events.addEventListener('startup', (e) => on.startup(JSON.parse(e.data)));
   events.addEventListener('lineup', () => on.lineup());
+  events.addEventListener('meet', (e) => on.meet?.(JSON.parse(e.data)));
   events.addEventListener('error', () => {
     if (build) return; // it reconnects by itself
     events.close();

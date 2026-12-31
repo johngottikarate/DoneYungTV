@@ -13,6 +13,7 @@ import { createNet } from './lib/net.js';
 import { createStartup } from './lib/startup.js';
 import { createTogether } from './lib/together.js';
 import { createPeople } from './lib/people.js';
+import { createMeet } from './lib/meet.js';
 import { createSaved } from './lib/saved.js';
 import { GET_DRIVE, makeShows, openFolder, openInBrowser, readInstalled } from './lib/installed.js';
 import { folderOnce, shortcutOnce, showsOnce } from './lib/shortcut.js';
@@ -58,7 +59,8 @@ const live = createLiveCheck({ connected: net.probe });
 const links = createLinkCheck({ cacheFile: join(CACHE, 'links.json') });
 const cloud = createCloud({ cacheFile: join(CACHE, 'cloud.json'), ids: installed?.invite ? [basename(installed.invite)] : [], changed: () => tell('lineup', {}) });
 const together = createTogether({ idFile: join(CACHE, 'together.json'), folder: () => (isOffline() ? null : cloud.folder) });
-const people = createPeople({ myId: together.id, others: together.peers, folder: () => (isOffline() ? null : cloud.folder) });
+const meet = createMeet({ keyFile: join(CACHE, 'meet.pem'), myId: together.id, heard: (from, data) => tell('meet', { from, data }), ready: () => tell('meet', {}) });
+const people = createPeople({ myId: together.id, key: () => meet.key, others: together.peers, folder: () => (isOffline() ? null : cloud.folder) });
 const saved = createSaved(join(CACHE, 'saved.json'));
 process.on('exit', () => together.leave());
 const isOffline = () => settings.offline || net.online === false;
@@ -202,8 +204,12 @@ const ORDERS = {
   '/api/restart': restart,
   '/api/together': async (data) => {
     const answer = await together.exchange(data);
-    return answer.status === 'on' ? { ...answer, ...await people.update(data.state) } : answer;
+    if (answer.status !== 'on') { if (answer.status !== 'busy') meet.stop(); return answer; }
+    const found = await people.update(data.state);
+    if (together.speaks(data.page)) meet.update(people.meetable()); // not if it said goodbye while we looked
+    return { ...answer, ...found, meet: meet.open };
   },
+  '/api/meet': async ({ page, to, data }) => ({ sent: together.speaks(page) && !isOffline() && await meet.send(to, data) }),
   '/api/people/name': (data) => people.name(data),
   '/api/saved': ({ keep }) => (keep ? saved.keep(keep) : { saved: saved.read() }),
   '/api/gifs': (data) => findGifs(data.words, data.from),
@@ -213,7 +219,7 @@ async function order(req, res, path) {
   if (!['same-origin', undefined].includes(req.headers['sec-fetch-site']) || !/^application\/json/.test(req.headers['content-type'] ?? '')) return res.writeHead(403).end();
   let body = '';
   // The first carries messages, connection details and your profile. The second is all a browser can save.
-  const most = { '/api/together': 90000, '/api/saved': 6e6 }[path] ?? 1000;
+  const most = { '/api/together': 90000, '/api/meet': 30000, '/api/saved': 6e6 }[path] ?? 1000;
   req.setEncoding('utf8'); // keeps a letter whole when it arrives in two pieces
   for await (const part of req) { body += part; if (body.length > most) return res.writeHead(413).end(); }
   let data;

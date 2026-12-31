@@ -1772,6 +1772,7 @@ connect({
     setTimeout(() => { if (screen === 'startup') leaveStartup(); }, 1200); // time to read how it ended
   },
   lineup: () => { if (screen !== 'startup') loadLineup(); },
+  meet: (data) => together.meet(data),
   missing: leaveStartup,
 });
 for (const event of ['online', 'offline']) addEventListener(event, () => order('/api/check'));
