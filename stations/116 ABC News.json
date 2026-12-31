@@ -1,0 +1,11 @@
+{
+  "callsign": "ABC",
+  "category": "news",
+  "color": "#7aa7ff",
+  "episodes": [
+    {
+      "show": "ABC News Live",
+      "youtube": "KQhNZQ_Uag8"
+    }
+  ]
+}

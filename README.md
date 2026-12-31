@@ -175,7 +175,7 @@ media/
     The Last Rental.mp4
 ```
 
-Numbers 101 to 113 are taken by the channels we have now. With one of those, your videos join that channel.
+Numbers 101 to 118 are taken by the channels we have now. With one of those, your videos join that channel.
 
 New files show up within 30 seconds, without a restart. Show, season, episode and title come from the file name. Subfolders such as `Space Dogs/Season 1/S01E01.mp4` work too.
 

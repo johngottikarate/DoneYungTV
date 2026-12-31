@@ -346,6 +346,11 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 | 111 | Happy Tree Friends | TV series, episode 1 | An mp4 in the shared cloud | Yes, by Elijah |
 | 112 | Gospel | Our church channel: The Spirit of Truth (May 20, 1997) and The One Man Show (July 22, 1997), five parts | mp4s in the shared cloud | Yes, by both |
 | 113 | Village | Broad Street Live, a camera in the village of Greendale, Wisconsin | YouTube live stream | Yes, by both |
+| 114 | Total Drama | Total Drama Island, around the clock | YouTube live stream | Yes, by both |
+| 115 | Cartoon Network | Teen Titans Go!, Gumball, Regular Show and Adventure Time | YouTube live stream | Yes, by both |
+| 116 | ABC News | ABC News Live | YouTube live stream | Yes, by both |
+| 117 | Superman | Superman: The Animated Series | YouTube live stream | Yes, by both |
+| 118 | CNN Headlines | News around the clock | YouTube live stream | Yes, by both |
 | | | | | |
 
 **Removed on December 29, 2026:** the whole keep or drop list, at Chris's request, and Elijah agrees: no open source or public domain filler. That was channels 710 Open Movies, 720 Classic Cartoons, 730 Classic Movies and 740 Retro Reels. They were placeholders, not shows we picked. Please don't add them back without approval.
@@ -369,7 +374,7 @@ What works now, all described in the [README](README.md#add-a-station):
 
 - **A folder of mp4s** in `media/`, named like `201 Cartoons`.
 - **A file in `stations/`** that lists web links, named like `202 Movie Vault.json`. The README has an example to copy.
-- **A YouTube live stream**, also a file in `stations/`. See [the YouTube channels](#the-youtube-live-streams-102-to-110-and-113).
+- **A YouTube live stream**, also a file in `stations/`. See [the YouTube channels](#the-youtube-live-streams-102-to-110-and-113-to-118).
 
 Either way, the guide, schedule and episode list pick it up on their own.
 
@@ -445,9 +450,9 @@ One free Google Drive folder feeds channels to all our TVs, and it streams, so i
 
 ## Channels in the app now
 
-### The YouTube live streams: 102 to 110, and 113
+### The YouTube live streams: 102 to 110, and 113 to 118
 
-These aren't free to copy. They play in YouTube's own player, from channels that allow embedding. 102 to 110 were all playing in the app on December 29, 2026, and 113 on December 30. 104 dropped out twice that day for a few minutes. The second time the app had hidden it after a single bad check, which it no longer does.
+These aren't free to copy. They play in YouTube's own player, from channels that allow embedding. 102 to 110 were all playing in the app on December 29, 2026, and 113 to 118 on December 30. Chris gave the links for 114 to 118, and Elijah said yes in person. 104 dropped out twice that day for a few minutes. The second time the app had hidden it after a single bad check, which it no longer does.
 
 | Channel | Show | Streamed by |
 | --- | --- | --- |
@@ -461,12 +466,17 @@ These aren't free to copy. They play in YouTube's own player, from channels that
 | 109 | [The Magic School Bus](https://www.youtube.com/watch?v=eIIPSKzpQPc) | The Magic School Bus |
 | 110 | [Classic Cartoons](https://www.youtube.com/watch?v=fccqawtx-ig) | Cartoon Cartoons |
 | 113 | [Broad Street Live](https://www.youtube.com/watch?v=ADsY4BQWZOU) | Village of Greendale |
+| 114 | [Total Drama Island](https://www.youtube.com/watch?v=Q0zx1vpTghg) | Total Drama Official |
+| 115 | [Cartoon Network Marathon](https://www.youtube.com/watch?v=PGVGfnYKMns) | Cartoon Network UK |
+| 116 | [ABC News Live](https://www.youtube.com/watch?v=KQhNZQ_Uag8) | ABC News |
+| 117 | [Superman: The Animated Series](https://www.youtube.com/watch?v=VzdIBLlnH_M) | DC Kids |
+| 118 | [CNN Headlines](https://www.youtube.com/watch?v=GotlA1KKWoo) | CNN |
 
 - The Magic School Bus link Chris gave first (`vM_wJmr6Xy8`) ended in October 2024. 109 is the stream the same channel has on now.
 - Once while testing, 102 was hidden at startup while YouTube had it live, and it was back after a restart. The cause isn't known.
 
 - There's no episode schedule to read, so the guide shows the series name in two-hour blocks.
-- **The list of streams in Settings** has two columns, so it stays inside its box. With a lot more streams it scrolls.
+- **The list of streams in Settings** has two columns, so it stays inside its box. With a lot more streams it scrolls. On the startup screen the rows shrink to fit, and from 18 streams on it has two columns there too.
 - **Only add streams that are online.** Tune to the channel and watch the picture move first. YouTube can label a stream live while it's offline.
 - **Offline channels hide themselves.** The app checks every stream when it starts and about every 2 minutes while it's open. A channel disappears after two bad checks in a row, and returns when its stream is back. After the first bad one it checks again about 20 to 30 seconds later, so one slow answer from YouTube no longer hides a channel. A stream that is already off when the TV starts is hidden right away. If you're watching one that goes offline, the TV moves to the first channel.
 - If a stream ends for good, its channel stays hidden until someone puts the new video id in its file in `stations/`. The terminal says which channels are offline.
