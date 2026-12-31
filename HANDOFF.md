@@ -81,7 +81,7 @@ Elijah asked for a choice of looks, and Chris for Chrome (polished grey metal) a
 - **The screen sizes and CRT settings** are in Settings, under **Picture**. See [fitting a CRT](#fitting-a-crt-and-other-screens).
 - **The channels start at 101** (Chris asked for it). The YouTube channels moved from the 700s: 750 to 752 are now 102 to 104, and 755 to 760 are now 105 to 110. Happy Tree Friends moved from 754 to 111, by renaming its folder in the shared Drive. New channels go on the next free number. A folder of your own with one of these numbers shares that channel, so give it another number.
 - **Channels 710 to 740 are gone.** We only want shows we picked. See [which channels we want](#which-channels-do-we-want).
-- **Spider-Man is channel 101 now, and 753 is gone.** Chris removed 753 on December 29, 2026, because the shared cloud folder `101 Spiderman` has the same three episodes and plays on both TVs. It needs the internet, so it doesn't play in offline mode.
+- **Spider-Man is channel 101 now, and 753 is gone.** Chris removed 753 on December 29, 2026, because the shared cloud folder `101 Spiderman` has the same three episodes and plays on both TVs. It needs the internet, so it doesn't play in offline mode. On December 30 Chris replaced those three with a YouTube playlist of 17 episodes. The mp4s are still in the shared folder but don't play. Episode 4, Market Forces, is only there.
 - **The shared cloud works on Chris's PC.** The **Oldschool TV** folder is on the desktop, and channels 101 and 111 both played from it in the app on December 29, 2026.
 
 ## Fitting a CRT and other screens
@@ -333,7 +333,7 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 
 | Number | Name | What's on it | Where the videos come from | Approved? |
 | --- | --- | --- | --- | --- |
-| 101 | Spiderman | The Spectacular Spider-Man, season 1, episodes 1, 2 and 4 | mp4s in the shared cloud | Yes, by Chris |
+| 101 | Spiderman | The Spectacular Spider-Man, 17 episodes of seasons 1 and 2 in order | YouTube videos | Yes, by Chris |
 | 102 | Phineas and Ferb | Season 1, around the clock | YouTube live stream | Yes, by Chris |
 | 103 | Super Hero Squad | The Super Hero Squad Show | YouTube live stream | Yes, by Chris |
 | 104 | Gravity Falls | Season 1, around the clock | YouTube live stream | Yes, by Chris |
@@ -542,6 +542,8 @@ Chris asked for more than YouTube live streams and mp4s (December 30, 2026). The
 
 - **Ordinary YouTube videos** (`youtubeVideo` and `duration`) play on the guide's clock, like our own mp4s: you drop into the middle, and Watch From Start works. After the last video it starts again at the first (Chris asked for that, and there is a test for it). An ad makes yours run a little late, and the next program still starts on time.
 - **A whole playlist** becomes a channel with `npm run playlist -- "<link>" <number> "<name>"` (`tools/playlist.js`). It only saves the names, ids and lengths. New videos in the playlist aren't picked up by themselves.
+- **101 Spiderman** plays [a playlist Chris picked](https://www.youtube.com/playlist?list=PLsDWH6WgespCQS6SfKD2wRYX7Yq-o1AhZ). It looks like fans uploaded it, so episodes may disappear. To go back to the mp4s, delete `stations/101 Spiderman.json`.
+- **Taking the place of a shared folder:** `"replacesCloud": true` in a file in `stations/` leaves out the folder with the same number in the shared cloud. Without it, both play on that channel.
 - **Gone or blocked videos** are left out. `lib/links.js` asks YouTube's oEmbed address once a day per video.
 - **Twitch** (`twitch`) plays in Twitch's own player (`public/twitch.js`). It hides itself while it's offline, like the YouTube streams. Twitch wants at least 400x300 pixels and nothing on top, so it pauses in the guide and the other menus. With the long description open on a 640x480 screen it's a bit smaller than that.
 - **Watching together:** ordinary videos stay at the same moment like mp4s do. Twitch doesn't say where in the stream you are, so there it isn't in sync to the second.

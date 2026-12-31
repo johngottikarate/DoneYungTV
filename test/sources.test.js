@@ -27,6 +27,19 @@ test('a station can hold Twitch and ordinary YouTube videos, in the order of the
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
+test('a station can take the place of a folder in the shared cloud', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'tv-'));
+  try {
+    const cloud = { files: new Map(), warnings: [], stations: [101, 111].map((number) => ({ number, name: 'Cloud', episodes: [{ id: `c${number}`, show: 'Cloud', title: '', src: '/file/c' }] })) };
+    const lineup = async (info) => {
+      await writeFile(join(root, '101 List.json'), JSON.stringify({ ...toStation('List', [{ id: 'aaaaaaaaaaa', title: 'One', duration: 100 }]), ...info }));
+      return (await scanMedia(join(root, 'media'), root, [cloud])).stations.map((s) => [s.number, s.name, s.episodes.length]);
+    };
+    assert.deepEqual(await lineup({ replacesCloud: true }), [[101, 'List', 1], [111, 'Cloud', 1]]);
+    assert.deepEqual(await lineup({}), [[101, 'Cloud', 2], [111, 'Cloud', 1]]); // without it they join
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
 test('Twitch channels hide while they are offline, and being refused by one site leaves the other alone', async () => {
   assert.equal(readTwitch(`${TWITCH}{"isLiveBroadcast":true}`), true);
   assert.equal(readTwitch(TWITCH), false);

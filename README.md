@@ -237,7 +237,7 @@ A Twitch channel works the same way, with its name from the link: `{ "show": "Th
 }
 ```
 
-`"order": "sequential"` plays them in the order of the file. Leave it out to shuffle. After the last video it starts again at the first. For a whole playlist, this writes the file for you:
+`"order": "sequential"` plays them in the order of the file. Leave it out to shuffle. After the last video it starts again at the first. If the shared folder has a folder with the same number, its videos join in, unless you add `"replacesCloud": true`. For a whole playlist, this writes the file for you:
 
 ```
 npm run playlist -- "<playlist link>" 144 "Channel Name"
