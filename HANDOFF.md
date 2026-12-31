@@ -548,6 +548,7 @@ Chris asked for more than YouTube live streams and mp4s (December 30, 2026). The
 - **A whole playlist** becomes a channel with `npm run playlist -- "<link>" <number> "<name>"` (`tools/playlist.js`). It only saves the names, ids and lengths. New videos in the playlist aren't picked up by themselves.
 - **The movie channels, 145 to 148,** play YouTube's own "Free with ads" movies, and Mud, Knowing, The Next Three Days and Fair Game from Lionsgate Movies. All 13 were seen playing on December 30, 2026, from the United States.
   - The "Free with ads" ones are copy-protected. They play in Chrome, but not in every built-in test browser of an AI, where they give error 5.
+  - Ordinary YouTube videos are the other way around: they stay black or give error 5 in a Chrome that a script controls. To test, open a plain Chrome window, like the TV does.
   - Age-restricted movies only play on YouTube itself: error 150. The daily check doesn't notice that, so try a movie before adding it.
   - YouTube changes which movies are free, and other countries may have other ones. The channel skips one that stops working, and its time in the guide stays until someone takes it out of the file.
 - **101 Spiderman** plays [a playlist Chris picked](https://www.youtube.com/playlist?list=PLsDWH6WgespCQS6SfKD2wRYX7Yq-o1AhZ). It looks like fans uploaded it, so episodes may disappear. To go back to the mp4s, delete `stations/101 Spiderman.json`.
