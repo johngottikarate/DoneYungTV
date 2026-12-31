@@ -21,6 +21,7 @@ import { newer, update, version } from './lib/update.js';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const PUBLIC = join(HERE, 'public');
+const VERSION = JSON.parse(readFileSync(join(HERE, 'package.json'), 'utf8')).version ?? '';
 const installed = readInstalled(HERE); // set if this TV came as an .exe
 const MEDIA = process.env.MEDIA_DIR || installed?.shows || join(HERE, 'media');
 const STATIONS = join(HERE, 'stations');
@@ -129,7 +130,7 @@ function openPage(res) {
   res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });
   pages.add(res);
   if (!startup.state.steps.length) startup.start(); // the first page to open is what turns the TV on
-  res.write(`retry: 700\nevent: hello\ndata: ${JSON.stringify({ build: BUILD, startup: startup.state })}\n\n`);
+  res.write(`retry: 700\nevent: hello\ndata: ${JSON.stringify({ build: BUILD, version: VERSION, commit: running?.slice(0, 7) ?? '', startup: startup.state })}\n\n`);
   res.on('close', () => { pages.delete(res); leaveIfAlone(15000); });
 }
 let leaving;

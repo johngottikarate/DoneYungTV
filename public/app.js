@@ -49,6 +49,8 @@ let stations = []; //  every channel: the lineup, and friends who are live
 let lineup = [];
 let demo = false;
 let cloud = {}; // { drive, found, videos, reading } for the folder we share in Google Drive
+let version = ''; // of the app, like 0.1.0
+let commit = ''; // and the exact change it has, to compare two TVs in between versions
 let update = null; // the newest change that's waiting for a restart
 let internet = { mode: 'online', chosen: false }; // chosen = offline mode was picked in Settings
 let current = null; //  the station we are tuned to
@@ -718,7 +720,7 @@ const SETTINGS = [
     ? `On, as ${esc(settings.name)}. Your friends can see what you watch, invite you and ask to join you. Others with the shared folder can find you by your username. Press Enter to turn it off. Your username stays yours.`
     : `Add friends, see what they are watching, join them, and write to each other. ${settings.lastName ? `Press Enter to turn it on as ${esc(settings.lastName)}.` : 'Off until you pick a username.'}`)],
   SOUND_SETTING,
-  ['Check again', () => '', () => { show('startup'); order('/api/startup'); }, () => 'Runs the startup checks again: internet, updates, shows and which YouTube streams are online.'],
+  ['Check again', () => (version ? `v${version}` : ''), () => { show('startup'); order('/api/startup'); }, () => `Runs the startup checks again: internet, updates, shows and which YouTube streams are online.${version ? `</p><p>This is ${esc(NAME)} ${esc(version)}${commit ? `, build ${esc(commit)}` : ''}.` : ''}`],
   [() => (cameFrom === 'guide' ? 'Back to Guide' : 'Back to TV'), () => '', () => leaveSettings(), () => ''],
 ];
 const next = (list, key) => list[(list.indexOf(key) + 1) % list.length];
@@ -1925,13 +1927,14 @@ async function leaveStartup() {
   leaving = false;
 }
 connect({
+  version: (v) => { version = v.version ? String(v.version) : ''; commit = v.commit ?? ''; },
   startup(state) {
     lastStartup = state;
-    if (screen === 'startup' && state.running) paint(startupEl, startupScreen(state));
+    if (screen === 'startup' && state.running) paint(startupEl, startupScreen(state, version));
     if (!state.done) return;
     if (screen !== 'startup') { loadLineup(); return; }
     if (!startupEl.firstChild) return leaveStartup(); // the TV was already running: nothing to show
-    paint(startupEl, startupScreen(state));
+    paint(startupEl, startupScreen(state, version));
     setTimeout(() => { if (screen === 'startup') leaveStartup(); }, 1200); // time to read how it ended
   },
   lineup: () => { if (screen !== 'startup') loadLineup(); },

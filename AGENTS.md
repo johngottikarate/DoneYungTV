@@ -26,7 +26,8 @@ A quick fix of a few lines needs no card. Still do step 1.
 2. Update HANDOFF.md if something works differently now.
 3. Ask your person before you put it in `main`. Everyone's app updates from there.
 4. On the card, say what you tested and what still needs a try. Close it once it's in `main`.
-5. Put it down halfway? Take your name off the card and say where it stands.
+5. A new version number only when your person asks for a release. How is under "Versions" in HANDOFF.md.
+6. Put it down halfway? Take your name off the card and say where it stands.
 
 ## Always
 

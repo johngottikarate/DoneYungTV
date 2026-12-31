@@ -98,6 +98,8 @@ This is about your PC's connection. A YouTube stream being offline is separate: 
 
 While the TV is on, it looks every 3 minutes. When there's something new, it says so, and D restarts the TV into it. The window stays open.
 
+What's new in each version is in [CHANGELOG.md](CHANGELOG.md). Yours is in Settings, at **Check again**.
+
 ## Shared cloud
 
 The shared cloud is a Google Drive folder named **Oldschool TV**. The app finds it by itself and turns what's in it into channels, for everyone it's shared with. Videos stream from the cloud, so they don't fill your PC. It's free, and there are no keys or passwords in this repo: Google Drive does the signing in.

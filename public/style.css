@@ -221,6 +221,7 @@ body.idle { cursor: none; }
 #startup .streams span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #startup .meter { position: absolute; left: 4.4rem; right: 4.4rem; top: 39.4rem; height: 1.6rem; padding: .25rem; background: var(--black); border: .15rem solid var(--edge); }
 #startup .meter i { display: block; height: 100%; background: var(--status); transition: width .25s; }
+#startup small { position: absolute; right: 4.4rem; top: 41.8rem; font-size: inherit; color: var(--dim); }
 #startup footer { position: absolute; left: 0; right: 0; top: 41.8rem; text-align: center; color: var(--dim); }
 
 /* ---- YouTube and Twitch channels: nothing may cover the player, and it stays at least 200x200 ---- */

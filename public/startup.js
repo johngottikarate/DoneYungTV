@@ -16,6 +16,7 @@ export function connect(on) {
     const hello = JSON.parse(e.data);
     if (build && build !== hello.build) return location.reload(); // the server was updated
     build = hello.build;
+    on.version?.(hello);
     on.startup(hello.startup);
   });
   events.addEventListener('startup', (e) => on.startup(JSON.parse(e.data)));
@@ -30,7 +31,7 @@ export function connect(on) {
 
 export const order = (path, data = {}) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).catch(() => {});
 
-export function startupScreen({ steps, done, mode }) {
+export function startupScreen({ steps, done, mode }, version = '') {
   const finished = steps.filter((s) => ['ok', 'warn', 'skip'].includes(s.state)).length;
   const streams = steps.find((s) => s.id === 'streams')?.items ?? [];
   const busy = steps.find((s) => s.state === 'busy');
@@ -42,5 +43,6 @@ export function startupScreen({ steps, done, mode }) {
       ? streams.map((s) => `<div class="${s.state}"><i></i><span>${esc(s.name)}</span><em>${STREAM[s.state]}</em></div>`).join('')
       : `<p>${mode === 'offline' ? 'Not checked in offline mode.' : 'Waiting for the internet check.'}</p>`}</div>
     <div class="meter"><i style="width:${steps.length ? (finished / steps.length) * 100 : 0}%"></i></div>
-    <footer>${done ? '' : 'Press any key to skip to the guide'}</footer>`;
+    <footer>${done ? '' : 'Press any key to skip to the guide'}</footer>
+    <small>${version ? `v${esc(version)}` : ''}</small>`;
 }

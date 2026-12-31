@@ -347,6 +347,23 @@ We're updating this all the time, so what you saw last time may already be diffe
 - **It never overwrites your work.** If your changes clash with an update, it tells you and starts the version you have.
 - **It works both ways.** Once your change is on `main`, everyone else gets it with D or the next time they start, friends with the .exe too. Test before you put something there.
 
+## Versions
+
+Elijah wants releases with a version number, so we work towards a final build. All versions are on the [releases page](https://github.com/johngottikarate/DoneYungTV/releases), and what's in them is in [CHANGELOG.md](CHANGELOG.md).
+
+- **1.0.0 is the final build.** Until then it's 0.something. What has to be in 1.0.0 isn't decided yet: that's up to Chris and Elijah.
+- **The middle number goes up for new things** (0.1.0, then 0.2.0), **the last one for only fixes** (0.2.0, then 0.2.1).
+- **Nothing changes about updates.** Every TV still gets whatever is in `main` right away. A version is a point we give a number, when Elijah or Chris says it's time.
+- **Which one do I have?** Settings, **Check again**. The build behind it is the exact change, to compare two TVs in between versions.
+
+**Making a version**
+
+1. On your branch, put the new number in `package.json`, and at the top of `CHANGELOG.md` what's new since the last one, in plain words. `npm test` fails if the two don't say the same.
+2. Put it in `main`, after your person says yes, like any change.
+3. Run `npm run release`. It runs the tests, and puts the version and its text on GitHub. With `-- --check` it only looks if everything is ready.
+
+Never add the .exe for a friend to a release: the link to our shared folder is in it, and releases are public.
+
 ## Try it first
 
 1. Install [Node.js](https://nodejs.org) 20 or newer.
@@ -655,6 +672,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `lib/installed.js`, `lib/update-installed.js` | A TV that came as an .exe: its shows folder, its invite, and updates without git |
 | `lib/net.js` | Is this PC online? |
 | `lib/links.js` | Checks that web links to mp4s and YouTube videos still work |
+| `CHANGELOG.md`, `tools/release.js` | What's new in every version, and putting one on GitHub |
 | `tools/playlist.js` | Turns a YouTube playlist into a file in `stations/` |
 | `lib/update.js`, `lib/shortcut.js`, `lib/window.js` | Looks for and gets the newest version, adds the desktop shortcut, opens the app window the way you left it |
 | `lib/scan.js` | Turns station folders and `stations/` files into a lineup, and reads episode names |
