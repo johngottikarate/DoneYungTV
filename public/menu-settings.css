@@ -45,5 +45,6 @@
 
 /* Original: the green glow behind the ball. */
 :root:not([data-look="aero"]) #menu-settings {
-  background: radial-gradient(75% 95% at 50% 45%, #1a5209, var(--menu-deep) 45%, var(--menu-back) 85%);
+  --glow: color-mix(in srgb, var(--menu-mid) 22%, var(--menu-deep));
+  background: radial-gradient(75% 95% at 50% 45%, var(--glow), var(--menu-deep) 45%, var(--menu-back) 85%);
 }
