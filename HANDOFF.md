@@ -657,7 +657,7 @@ Chris asked for it (December 30, 2026): the TV should find out by itself what is
 - **Hidden** means on no channel and not in On Demand. The startup screen says how many. The files in `stations/` stay as they are, and each TV keeps its own list in `.cache/videos.json`. Delete that file to start over.
 - **Careful on purpose:** no answer hides nothing. When YouTube refuses us it stops for 15 minutes. When most videos seem to be gone at once it hides none, because then YouTube's answer has changed.
 - **The other programs move** when a movie leaves a channel, because the guide is worked out from the lengths. The answers are used 20 at a time for that reason, and a movie you're watching is never cut off by it. Two TVs can differ for a while, until both have checked. Watching together follows the other person's movie, so that isn't affected.
-- **Tested** with the real YouTube: SWEEP
+- **Tested** with the real YouTube on December 31, 2026: all 660 videos, in about 25 minutes with one restart in between, and YouTube never refused. All 386 movies, 140 fights and 112 Pokémon episodes stayed. Of five movies that do not play, put on a test channel, YouTube's address noticed one and the player noticed all five, each within a second. Not tried: a TV that stays on for days, and a TV in another country.
 
 ### On Demand
 
