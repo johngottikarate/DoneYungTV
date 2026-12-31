@@ -1,11 +1,35 @@
 /* The main menu: the ball fills the window (menu.js), with the name of the app in front of you under it. */
 
-/* Green on nearly black, like the old Xbox. It comes before any look, so these are the same in all of them. */
+/* The original look: green on nearly black, like the first Xbox. */
 :root {
-  --menu-deep: #071503;
-  --menu-mid: #3f9a12;
-  --menu-light: #a8f03c;
-  --menu-text: #eefbdc;
+  --menu-deep: #0b2a06;
+  --menu-mid: #4db312;
+  --menu-light: #c6f73f;
+  --menu-text: #f2ffdf;
+  --menu-halo: #061a02;
+  --menu-back: #020701;
+  --menu-pill: linear-gradient(180deg, #2c6a0dd9, #0b2a06e6 48%, #061a02e6 52%, #1d4d08d9);
+  --menu-pill-edge: #a4e532;
+  --menu-font: Bahnschrift, "Segoe UI", Tahoma, sans-serif;
+
+  /* our logo on the ball */
+  --menu-logo: #cdf09a;
+  --menu-logo-tv: #7fd21c;
+  --menu-logo-tv-light: #eaffb0;
+  --menu-logo-tv-dark: #2f7d06;
+}
+
+/* Frutiger Aero: the sky, grass and wallpapers of the TV itself, and glass. */
+:root[data-look="aero"] {
+  --menu-deep: #0b67ae;
+  --menu-mid: #55c4ee;
+  --menu-light: #ffffff;
+  --menu-text: #ffffff;
+  --menu-halo: #003a6680;
+  --menu-back: var(--swirl), var(--bg);
+  --menu-pill: var(--highlight);
+  --menu-pill-edge: var(--select-edge);
+  --menu-font: inherit;
 }
 
 #menu {
@@ -13,9 +37,20 @@
   z-index: 10;
   inset: 0;
   overflow: hidden;
-  background: var(--menu-deep);
+  background: var(--menu-back);
   color: var(--menu-text);
+  font-family: var(--menu-font);
   user-select: none;
+}
+
+/* The logo is green like the rest. In Frutiger Aero it has the colors it always has there. */
+:root:not([data-look="aero"]) #menu {
+  --edge: var(--menu-logo);
+  --select: var(--menu-logo-tv);
+  --select-edge: var(--menu-logo-tv-light);
+  --select-dark: var(--menu-logo-tv-dark);
+  --status: var(--menu-light);
+  --black: var(--menu-halo);
 }
 
 #menu canvas {
@@ -29,36 +64,35 @@
 
 #menu canvas.on-app { cursor: pointer; }
 #menu canvas:active { cursor: grabbing; }
+#menu .holder { position: absolute; visibility: hidden; }
 
 #menu footer {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 2.2rem;
+  bottom: 1.8rem;
   text-align: center;
   pointer-events: none;
   transition: opacity .25s;
 }
 
 #menu button {
-  pointer-events: auto;
-  font-size: 2.1rem;
-  font-weight: 600;
-  letter-spacing: .04em;
-  text-shadow: 0 0 1.2rem var(--menu-mid);
+  padding: .35rem 1.6rem .45rem;
+  border: .12rem solid var(--menu-pill-edge);
+  border-radius: 3rem;
+  background: var(--menu-pill);
+  color: var(--menu-text);
+  font-family: inherit;
+  text-shadow: 0 .08rem .25rem var(--menu-halo);
+  box-shadow: 0 .2rem 1.2rem var(--menu-halo), 0 0 .8rem var(--menu-mid);
 }
 
-#menu button:disabled { opacity: .5; cursor: default; }
-#menu p { color: var(--menu-light); }
-
-#menu small {
-  position: absolute;
-  right: 2.4rem;
-  bottom: 0;
-  font-size: 1.05rem;
-  opacity: .55;
-}
-
-#menu.opening footer { opacity: 0; }
+#menu .name { min-width: 17rem; font-size: 1.75rem; font-weight: 600; letter-spacing: .05em; pointer-events: auto; }
+#menu .name:disabled { opacity: .55; cursor: default; }
+#menu p { margin-top: .5rem; }
+#menu p, #menu small { text-shadow: 0 .08rem .25rem var(--menu-halo), 0 0 .6rem var(--menu-halo); }
+#menu .look { position: absolute; left: 2.2rem; bottom: 1.8rem; font-size: 1.1rem; }
+#menu small { position: absolute; right: 2.4rem; bottom: 2.3rem; font-size: 1.1rem; opacity: .8; pointer-events: none; }
+#menu.opening footer, #menu.opening .look, #menu.opening small { opacity: 0; }
 #menu.flat canvas { display: none; }
 #menu.flat footer { bottom: 40%; }

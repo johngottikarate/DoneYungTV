@@ -2,13 +2,14 @@
 // arrow keys, and pick the app in front of you. Nothing of an app runs until then.
 
 import { keyOf } from './keys.js';
+import { LOOKS, lookNow, showLook } from './look.js';
 import { APPS, SLIDES } from './menu-apps.js';
 import { createBall, turned } from './menu-ball.js';
 import { createDrawing, radiansPerDot, spotAt } from './menu-draw.js';
 import { drawStickers } from './menu-stickers.js';
 import { createOurWindow } from './our-window.js';
 import { setScreen } from './screen.js';
-import { settings } from './settings.js';
+import { save, settings } from './settings.js';
 
 const CLICK = 6; //       dots. Further than this and you're dragging
 const ON_SLIDE = 0.8; //  how close to the middle of a slide counts as on it: the cosine of the angle
@@ -16,8 +17,7 @@ const OPENS_IN = 0.85; // seconds, from picking an app until it's there
 const WHEEL = 5.2; //     radians a second, for one step of the wheel: enough for the next slide
 
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-const numbers = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const colorOf = (name) => numbers(css(name)).map((n) => (n / 255) ** 1.6); // light adds up differently than dots on a screen
+const colorOf = (name) => [1, 3, 5].map((i) => parseInt(css(name).slice(i, i + 2), 16) / 255);
 
 /** The server stops when nobody is there, and this tells it we are. A new version loads the page again. */
 function stayOn() {
@@ -32,7 +32,7 @@ function stayOn() {
 }
 
 export async function openMenu(el) {
-  const [canvas, name, about] = ['canvas', 'button', 'p'].map((tag) => el.querySelector(tag));
+  const [canvas, name, about, other] = ['canvas', '.name', 'p', '.look'].map((what) => el.querySelector(what));
   const fit = () => setScreen(document.getElementById('tv'), settings);
   const ourWindow = createOurWindow();
   const events = stayOn();
@@ -46,13 +46,25 @@ export async function openMenu(el) {
   fit();
   addEventListener('resize', fit);
   el.hidden = false;
-  const light = numbers(css('--menu-light')).join(' ');
-  const drawing = createDrawing(canvas, {
-    slides: SLIDES,
-    colors: { deep: colorOf('--menu-deep'), mid: colorOf('--menu-mid'), light: colorOf('--menu-light') },
-    picture: await drawStickers(APPS, SLIDES, { light, text: css('--menu-text') }),
+  const drawing = createDrawing(canvas, SLIDES);
+
+  /** The menu has the look you picked for the TV: Original is like the first Xbox. */
+  async function dress() {
+    showLook();
+    other.textContent = `Look: ${LOOKS[lookNow()]}`;
+    const colors = { deep: colorOf('--menu-deep'), mid: colorOf('--menu-mid'), light: colorOf('--menu-light') };
+    const picture = await drawStickers(APPS, SLIDES, el, { halo: css('--menu-halo'), line: css('--menu-light') });
+    const drawn = drawing?.wear(lookNow(), colors, picture);
+    el.classList.toggle('flat', !drawn); // no 3D on this PC: the name of the app is a button, and that's enough
+  }
+  other.addEventListener('click', () => {
+    const looks = Object.keys(LOOKS);
+    settings.look = looks[(looks.indexOf(lookNow()) + 1) % looks.length];
+    save();
+    dress();
+    other.blur(); // so Enter is for the app again
   });
-  el.classList.toggle('flat', !drawing); // no 3D on this PC: the name of the app is a button, and that's enough
+  await dress();
 
   // ---- opening an app ----
 

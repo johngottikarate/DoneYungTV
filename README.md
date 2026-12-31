@@ -8,9 +8,11 @@ It's a proof of concept that two friends build together, so it changes often.
 
 ## The main menu
 
-![The main menu](docs/menu.png)
+![The main menu in the original look](docs/menu.png)
 
-The first thing you see is a bubble with apps on it. DoneYungTV is the only one for now. The TV starts when you pick it, and Q brings you back to the menu.
+![The main menu in Frutiger Aero](docs/menu-aero.png)
+
+The first thing you see is a ball with apps on it. It has the same two looks as the TV, and the button at the bottom left switches both. DoneYungTV is the only one for now. The TV starts when you pick it, and Q brings you back to the menu.
 
 ## Run it
 

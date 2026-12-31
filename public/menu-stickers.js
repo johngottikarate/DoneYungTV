@@ -1,7 +1,12 @@
-// The pictures on the ball: one for each app, and a ring where there's no app yet. They're drawn once, on one big
-// canvas, three next to each other and two rows. menu-draw.js wraps them around the ball.
+// The pictures on the ball: the name of each app in the style of our logo, and a ring where there's no app yet. They're
+// drawn on one big canvas, three next to each other and two rows. menu-draw.js wraps them around the ball.
 
+import { logo } from './logo.js';
+import { pictureOf } from './logo-picture.js';
 import { TILE } from './menu-draw.js';
+
+const WIDE = TILE * 0.94;
+const ICON = TILE * 0.4;
 
 async function load(svg) {
   const image = new Image();
@@ -9,54 +14,58 @@ async function load(svg) {
   await image.decode();
   return image;
 }
+/** The name, with the colors our logo has inside `el`. */
+async function nameOf(name, el) {
+  const holder = document.createElement('div');
+  holder.className = 'holder';
+  holder.innerHTML = logo(name);
+  el.append(holder);
+  try {
+    return await pictureOf(holder.firstElementChild, Math.round(WIDE));
+  } finally {
+    holder.remove();
+  }
+}
 
-/** A plate of glass with the icon and the name of an app. */
-function app(g, image, name, { light, text }) {
-  g.beginPath();
-  g.roundRect(34, 34, 444, 444, 70);
-  const glass = g.createLinearGradient(0, 34, 0, 478);
-  glass.addColorStop(0, `rgb(${light} / .34)`);
-  glass.addColorStop(0.5, `rgb(${light} / .12)`);
-  glass.addColorStop(1, `rgb(${light} / .22)`);
-  g.fillStyle = glass;
-  g.fill();
-  g.lineWidth = 6;
-  g.strokeStyle = `rgb(${light} / .95)`;
-  g.stroke();
-  g.shadowColor = 'rgb(0 0 0 / .6)';
-  g.shadowBlur = 24;
-  g.drawImage(image, 116, 74, 280, 280);
-  g.font = '700 58px "Segoe UI", Tahoma, sans-serif';
-  g.textAlign = 'center';
-  g.fillStyle = text;
-  g.fillText(name, TILE / 2, 424, 400);
+/** In the middle of its place, with light or shade around it, so it reads on the ball. */
+function app(g, name, icon, { halo }) {
+  const high = name.height + (icon ? ICON : 0);
+  const top = (TILE - high) / 2;
+  g.shadowColor = halo;
+  for (const blur of [TILE * 0.1, TILE * 0.05, TILE * 0.015]) { // wide ones and a tight one
+    g.shadowBlur = blur;
+    if (icon) g.drawImage(icon, (TILE - ICON) / 2, top, ICON, ICON);
+    g.drawImage(name, (TILE - name.width) / 2, top + high - name.height);
+  }
 }
 /** A place for an app that isn't there yet. */
-function empty(g, { light }) {
-  g.strokeStyle = `rgb(${light} / .4)`;
-  g.lineWidth = 7;
+function empty(g, { line }) {
+  const quarter = Math.PI / 2;
+  g.strokeStyle = line;
+  g.fillStyle = line;
+  g.lineWidth = TILE * 0.012;
   for (let i = 0; i < 4; i++) {
     g.beginPath();
-    g.arc(TILE / 2, TILE / 2, 130, (i + 0.09) * Math.PI / 2, (i + 0.91) * Math.PI / 2);
+    g.arc(TILE / 2, TILE / 2, TILE * 0.2, (i + 0.09) * quarter, (i + 0.91) * quarter);
     g.stroke();
   }
-  g.fillStyle = `rgb(${light} / .06)`;
+  g.globalAlpha = 0.15;
   g.beginPath();
-  g.arc(TILE / 2, TILE / 2, 112, 0, 7);
+  g.arc(TILE / 2, TILE / 2, TILE * 0.17, 0, 7);
   g.fill();
 }
 
-/** `colors` are { light, text }: light as 'red green blue', text as any CSS color. */
-export async function drawStickers(apps, slides, colors) {
+/** `el` is where the logo gets its colors from. `colors` are { halo, line }, as CSS colors. */
+export async function drawStickers(apps, slides, el, colors) {
   const canvas = document.createElement('canvas');
   canvas.width = TILE * 3;
   canvas.height = TILE * 2;
   const g = canvas.getContext('2d');
-  const images = await Promise.all(apps.map(({ icon }) => load(icon).catch(() => document.createElement('canvas'))));
+  const pictures = await Promise.all(apps.map(({ name, icon }) => Promise.all([nameOf(name, el), icon && load(icon).catch(() => null)])));
   slides.forEach((_, i) => {
     g.save();
     g.translate((i % 3) * TILE, Math.floor(i / 3) * TILE);
-    if (apps[i]) app(g, images[i], apps[i].name, colors);
+    if (apps[i]) app(g, ...pictures[i], colors);
     else empty(g, colors);
     g.restore();
   });

@@ -1,12 +1,14 @@
-// Draws the main menu's ball with the graphics card (WebGL). What it looks like is in menu-shader.js, and how it moves
-// in menu-ball.js.
+// Draws the main menu's ball with the graphics card (WebGL). What it looks like is in menu-shader.js, menu-xbox.js and
+// menu-aero.js, and how it moves in menu-ball.js.
 
+import { AERO } from './menu-aero.js';
 import { turned } from './menu-ball.js';
-import { FRAGMENT, VERTEX } from './menu-shader.js';
+import { fragment, VERTEX } from './menu-shader.js';
+import { XBOX } from './menu-xbox.js';
 
 const EYE = 4.2; //  how far you are from the ball, if it's 1 from its middle to its skin
 const ZOOM = 0.62; // how big it is, next to half of the window's short side
-const TILE = 512; // dots for the picture of one slide
+export const TILE = 768; // dots for the picture of one slide
 const MOST_DOTS = 2.6e6; // more than this doesn't look better, and takes a lot of a small graphics card
 const TOO_SLOW = 24; // milliseconds for a picture. Over this it draws fewer dots
 
@@ -35,45 +37,42 @@ export function spotAt(x, y, { width, height }) {
 /** How far the front turns when the mouse moves one dot, in radians: the place you hold stays under it. */
 export const radiansPerDot = ({ width, height }) => (2 / Math.min(width, height)) * (EYE - 1) / (Math.sqrt(EYE * EYE - 1) * ZOOM);
 
-/**
- * `slides` are { out, up }, and `colors` are { deep, mid, light }, each as [red, green, blue] from 0 to 1.
- * `picture` is a canvas with all slides, three next to each other and two rows. Null if this PC can't do it.
- */
-export function createDrawing(canvas, { slides, colors, picture }) {
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
-  if (!gl) return null;
+const PLACES = ['size', 'time', 'eye', 'zoom', 'squeeze', 'unturn', 'bright', 'opening', 'slides', 'deep', 'mid', 'light'];
+
+/** Makes the graphics card ready to draw one look. */
+function build(gl, look) {
   const program = gl.createProgram();
-  for (const [kind, code] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
+  for (const [kind, code] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragment(look)]]) {
     const shader = gl.createShader(kind);
     gl.shaderSource(shader, code);
     gl.compileShader(shader);
     gl.attachShader(program, shader);
   }
+  gl.bindAttribLocation(program, 0, 'spot');
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     const why = gl.getAttachedShaders(program).map((shader) => gl.getShaderInfoLog(shader)).join('\n');
     console.error(`The menu can't be drawn: ${why || gl.getProgramInfoLog(program)}`);
     return null;
   }
-  gl.useProgram(program);
-  const at = (name) => gl.getUniformLocation(program, name);
-  const places = Object.fromEntries(['size', 'time', 'eye', 'zoom', 'squeeze', 'unturn', 'bright', 'opening'].map((n) => [n, at(n)]));
+  return { program, places: Object.fromEntries(PLACES.map((name) => [name, gl.getUniformLocation(program, name)])) };
+}
 
+/** Draws on this canvas, or null if this PC can't do it. `slides` are { out, up }. Call wear() before draw(). */
+export function createDrawing(canvas, slides) {
+  const gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' });
+  if (!gl) return null;
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); // one triangle over everything
   gl.enableVertexAttribArray(0);
-  gl.bindAttribLocation(program, 0, 'spot');
-  gl.vertexAttribPointer(gl.getAttribLocation(program, 'spot'), 2, gl.FLOAT, false, 0, 0);
-
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
-  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.uniformMatrix3fv(at('slides'), false, slides.flatMap(({ out, up }) => [...cross(up, out), ...up, ...out]));
-  for (const [name, color] of Object.entries(colors)) gl.uniform3fv(at(name), color);
+  const built = new Map();
+  let places = null;
 
   let sharp = 1; // goes down on a slow graphics card
   let slow = 0;
@@ -86,8 +85,25 @@ export function createDrawing(canvas, { slides, colors, picture }) {
   }
 
   return {
+    /**
+     * Puts a look on it: 'aero' or 'original'. `colors` are { deep, mid, light }, each as [red, green, blue] from 0 to 1,
+     * and `picture` is a canvas with all slides, three next to each other and two rows. False if it can't be drawn.
+     */
+    wear(look, colors, picture) {
+      if (!built.has(look)) built.set(look, build(gl, look === 'aero' ? AERO : XBOX));
+      const now = built.get(look);
+      if (!now) return false;
+      places = now.places;
+      gl.useProgram(now.program);
+      gl.uniformMatrix3fv(places.slides, false, slides.flatMap(({ out, up }) => [...cross(up, out), ...up, ...out]));
+      for (const [name, color] of Object.entries(colors)) gl.uniform3fv(places[name], color);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      return true;
+    },
     /** `bright` is how much each slide lights up, and `opening` goes from 0 to 1 while an app opens. */
     draw(ball, { time, bright, opening }) {
+      if (!places) return;
       fit();
       const back = [-ball.turn[0], -ball.turn[1], -ball.turn[2], ball.turn[3]];
       const unturn = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].flatMap((axis) => turned(back, axis));
@@ -112,4 +128,3 @@ export function createDrawing(canvas, { slides, colors, picture }) {
     stop() { gl.getExtension('WEBGL_lose_context')?.loseContext(); },
   };
 }
-export { TILE };
