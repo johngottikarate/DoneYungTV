@@ -41,6 +41,8 @@ $('logo').innerHTML = ourLogo();
 const saved = JSON.parse(localStorage.getItem('oldschool-tv') ?? '{}');
 const settings = { channel: null, volume: 0.7, sync: true, format: 'fit', scanlines: false, name: '', lastName: '', picture: '', photo: '', size: 'classic', look: 'original', wallpaper: '', colors: {}, shape: 'keep', edges: saved.size === 'crt' ? 'medium' : 'none', ...saved };
 const save = () => localStorage.setItem('oldschool-tv', JSON.stringify(settings));
+// Chrome was a look of its own before it became a color of the original look. Whoever had it keeps it.
+if (settings.look === 'chrome') Object.assign(settings, { look: 'original', colors: { ...settings.colors, original: { ...settings.colors?.chrome, main: 'chrome' } } });
 
 let stations = []; //  every channel: the lineup, and friends who are live
 let lineup = [];
@@ -687,11 +689,10 @@ let lastStartup = null;
 const invitation = () => (cloud.drive
   ? 'You\'re invited to our shared shows. Google Drive is on, so one thing is left.</p><p>1. Press Enter. The shared folder opens in your browser.</p><p>2. Does Google say you need access? Click Request access, and wait for the yes in your email.</p><p>3. Click the folder\'s name at the top, then Organize, Add shortcut, My Drive.</p><p>The shows then turn up here by themselves.'
   : 'You\'re invited to our shared shows. They come through Google Drive, which is free.</p><p>1. Press Enter. The Google Drive page opens in your browser. Install it, and sign in with your own Google account.</p><p>2. Come back here for the last step.</p><p>You can watch TV and add your own shows in the meantime.');
-const LOOKS = { original: 'Original', aero: 'Frutiger Aero', chrome: 'Chrome' }; // looks.css
+const LOOKS = { original: 'Original', aero: 'Frutiger Aero' }; // looks.css
 const ABOUT_LOOK = {
-  original: 'The original look, like satellite TV in the 2000s.',
+  original: 'The original look, like satellite TV in the 2000s. Under Background you can also make it Chrome: polished grey metal.',
   aero: 'Frutiger Aero: glass, bubbles, sky and grass, like computers around 2007. Bright, round and glossy.',
-  chrome: 'Chrome: polished grey metal with a hard shine.',
 };
 const lookNow = () => (Object.hasOwn(LOOKS, settings.look) ? settings.look : 'original');
 const SETTINGS = [
@@ -730,15 +731,19 @@ const PICTURE = [
 // ---- the look, and its colors ----
 const PART_NAMES = { main: 'Background', accent: 'Highlight' };
 const picksNow = () => ({ ...settings.colors?.[lookNow()] });
+/** Chrome is a background of the original look. It has its own textures and shapes too, so in looks.css it's written like a look. */
+const CHROME = { id: 'chrome', name: 'Chrome' };
+const styleNow = () => (lookNow() === 'original' && picksNow().main === CHROME.id ? 'chrome' : lookNow());
+const colorsFor = (part) => (part === 'main' && lookNow() === 'original' ? [...COLORS, CHROME] : COLORS);
 /** Frutiger Aero's own pictures. All real ones from 2007, by the studio Asadal: see wallpapers/CREDITS.md. Only the normal background has bubble mode. */
 const WALLPAPERS = { '': 'Bubbles', meadow: 'Meadow', plane: 'Paper Plane', river: 'River', sunflower: 'Sunflower', water: 'Water' };
 const wallpaperNow = () => (lookNow() === 'aero' && Object.hasOwn(WALLPAPERS, settings.wallpaper) ? settings.wallpaper : '');
 /** Puts the look, its wallpaper and bubble mode on the page. The colors are read from the page, so they come after. */
-function showLook() {
+function showLook(recolored = false) {
   const { dataset } = document.documentElement;
-  const want = { look: lookNow(), wallpaper: wallpaperNow(), bubbles: bubbles?.on ? 'on' : '' };
+  const want = { look: styleNow(), wallpaper: wallpaperNow(), bubbles: bubbles?.on ? 'on' : '' };
   if (bubbles?.on && !canBubble()) { bubbles.stop(); want.bubbles = ''; drawPopped(); }
-  if (Object.entries(want).every(([key, value]) => (dataset[key] ?? '') === value)) return;
+  if (!recolored && Object.entries(want).every(([key, value]) => (dataset[key] ?? '') === value)) return;
   for (const [key, value] of Object.entries(want)) if (value) dataset[key] = value; else delete dataset[key];
   colorTv();
 }
@@ -767,34 +772,38 @@ const partOf = (row) => (page === LOOK ? { Background: 'main', Highlight: 'accen
 let coloring = null; // { part, at, was } while you go through the colors. `at` past the last color is one of the sliders
 const SLIDERS = [['hue', 'Color', 360, 5], ['strong', 'Strength', 100, 5], ['bright', 'Brightness', 100, 5]];
 let lookColors = {}; // the look's own colors, as its CSS has them
+let plainColors = {}; // and without Chrome
 /** Puts the picked colors over the ones from the look. */
 function colorTv() {
   const { style } = document.documentElement;
   const names = [...Object.values(PARTS).flat(), '--on', '--on-shade'];
   for (const name of names) style.removeProperty(name);
-  const css = getComputedStyle(document.documentElement);
-  lookColors = Object.fromEntries(names.map((name) => [name, css.getPropertyValue(name).trim()]));
+  const read = () => { const css = getComputedStyle(document.documentElement); return Object.fromEntries(names.map((name) => [name, css.getPropertyValue(name).trim()])); };
+  plainColors = lookColors = read();
+  const { dataset } = document.documentElement;
+  if (dataset.look === 'chrome') { dataset.look = 'original'; plainColors = read(); dataset.look = 'chrome'; }
   for (const [name, value] of Object.entries(recolor(lookColors, picksNow()))) style.setProperty(name, value);
 }
 function pickColor(part, id) {
   const picks = picksNow();
   if (id) picks[part] = id; else delete picks[part];
   settings.colors = { ...settings.colors, [lookNow()]: picks };
-  colorTv();
+  showLook(true);
   save();
 }
 const swatches = new Map();
 /** What a color looks like in this look. One that goes from one color to another shows both ends. */
 function swatch(part, id) {
-  const key = `${lookNow()} ${part} ${id}`;
+  if (id === CHROME.id) return 'linear-gradient(180deg, #ffffff, #d5dade 46%, #a9b0b7 52%, #e2e6ea)';
+  const key = `${part === 'main' ? lookNow() : styleNow()} ${part} ${id}`;
   if (!swatches.has(key)) {
-    const c = recolor(lookColors, { [part]: id });
+    const c = recolor(part === 'main' ? plainColors : lookColors, { [part]: id });
     const { from, to } = colorOf(id);
     swatches.set(key, part === 'accent' ? c['--highlight'] : from === to ? `linear-gradient(135deg, ${c['--edge']}, ${c['--bg']} 45%)` : `linear-gradient(135deg, ${from}, ${to})`);
   }
   return swatches.get(key);
 }
-function openColors(part) { coloring = { part, at: Math.max(0, COLORS.findIndex((c) => c.id === picksNow()[part])), was: picksNow()[part] }; if (picksNow()[part]?.startsWith('own:')) coloring.at = COLORS.length; drawSettings(); }
+function openColors(part) { coloring = { part, at: Math.max(0, colorsFor(part).findIndex((c) => c.id === picksNow()[part])), was: picksNow()[part] }; if (picksNow()[part]?.startsWith('own:')) coloring.at = colorsFor(part).length; drawSettings(); }
 function closeColors(keep) { if (!keep) pickColor(coloring.part, coloring.was); coloring = null; drawSettings(); }
 function slide(part, i, to) {
   const now = slidersOf(picksNow()[part]);
@@ -808,17 +817,18 @@ function colorKey(key) {
   const { part, at } = coloring;
   if (key === 'select') return closeColors(true);
   if (key === 'exit') return closeColors(false);
-  const slider = at - COLORS.length;
+  const list = colorsFor(part); // Chrome is a row of its own under the others
+  const slider = at - list.length;
   const side = { left: -1, right: 1 }[key];
   if (slider >= 0 && side) return slide(part, slider, slidersOf(picksNow()[part])[SLIDERS[slider][0]] + side * SLIDERS[slider][3]);
   const up = { up: -1, down: 1, 'page-up': -COLUMNS, 'page-down': COLUMNS }[key];
   if (!side && !up) return;
   let to = at;
-  if (side) to = Math.max(0, Math.min(at + side, COLORS.length - 1));
-  else if (up < 0) to = slider > 0 ? at - 1 : slider === 0 ? COLORS.length - COLUMNS : at < COLUMNS ? at : at - COLUMNS;
-  else to = slider >= 0 ? Math.min(at + 1, COLORS.length + SLIDERS.length - 1) : at + COLUMNS < COLORS.length ? at + COLUMNS : COLORS.length;
+  if (side) to = Math.max(0, Math.min(at + side, list.length - 1));
+  else if (up < 0) to = slider > 0 ? at - 1 : slider === 0 ? (list.length > COLORS.length ? at - 1 : at - COLUMNS) : at < COLUMNS ? at : at - COLUMNS;
+  else to = slider >= 0 ? Math.min(at + 1, list.length + SLIDERS.length - 1) : at + COLUMNS < COLORS.length ? at + COLUMNS : at < COLORS.length ? COLORS.length : at + 1;
   coloring.at = to;
-  if (to < COLORS.length) pickColor(part, COLORS[to].id); // you see it on the whole TV right away
+  if (to < list.length) pickColor(part, list[to].id); // you see it on the whole TV right away
   drawSettings();
 }
 function surprise() {
@@ -837,13 +847,13 @@ settingsEl.addEventListener('pointerdown', (e) => {
   const bar = e.target.closest('[data-slide]');
   if (!bar || e.button) return;
   sliding = { part: bar.dataset.part, i: Number(bar.dataset.slide) };
-  if (coloring) coloring.at = COLORS.length + sliding.i;
+  if (coloring) coloring.at = colorsFor(coloring.part).length + sliding.i;
   tv.classList.add('dragging');
   slideTo(e);
 });
 addEventListener('pointermove', (e) => { if (sliding && screen === 'settings' && partOf(choice)) slideTo(e); });
 for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => { if (sliding) { sliding = null; tv.classList.remove('dragging'); } });
-const colorName = (part) => colorOf(picksNow()[part])?.name ?? 'Normal';
+const colorName = (part) => colorsFor(part).find((c) => c.id === picksNow()[part])?.name ?? colorOf(picksNow()[part])?.name ?? 'Normal';
 function colorsPanel(part) {
   const id = picksNow()[part];
   const now = slidersOf(id);
@@ -854,19 +864,24 @@ function colorsPanel(part) {
     [0, 50, 100].map((strong) => own({ strong })), [0, 50, 100].map((bright) => own({ bright })),
   ];
   return `<p class="pick">${esc(colorName(part))}${id ? '' : ' colors of this look'}</p>
-    <div class="colors">${COLORS.map((c, i) => `<button type="button" tabindex="-1" data-color="${c.id}" data-part="${part}" title="${c.name}" aria-label="${c.name}" class="${i === at ? 'on' : ''} ${c.id === id ? 'used' : ''}" style="--swatch: ${swatch(part, c.id)}"></button>`).join('')}</div>
-    ${SLIDERS.map(([key, label, max], i) => `<div class="slide ${at === COLORS.length + i ? 'on' : ''}"><b>${label}</b><div data-slide="${i}" data-part="${part}" style="--swatch: linear-gradient(90deg, ${tracks[i].join(', ')})"><i style="left: ${now[key] / max * 100}%"></i></div></div>`).join('')}
+    <div class="colors">${colorsFor(part).map((c, i) => `<button type="button" tabindex="-1" data-color="${c.id}" data-part="${part}" title="${c.name}" aria-label="${c.name}" class="${i === at ? 'on' : ''} ${c.id === id ? 'used' : ''}" style="--swatch: ${swatch(part, c.id)}">${c === CHROME ? c.name : ''}</button>`).join('')}</div>
+    ${SLIDERS.map(([key, label, max], i) => `<div class="slide ${at === colorsFor(part).length + i ? 'on' : ''}"><b>${label}</b><div data-slide="${i}" data-part="${part}" style="--swatch: linear-gradient(90deg, ${tracks[i].join(', ')})"><i style="left: ${now[key] / max * 100}%"></i></div></div>`).join('')}
     <p class="pick">${coloring ? 'Arrows to look, Enter to keep it, Esc to undo.' : 'Click a color, or press Enter to use the arrows.'}</p>`;
 }
 const LOOK = [
-  ['Look', () => LOOKS[lookNow()], () => { settings.look = next(Object.keys(LOOKS), lookNow()); applySettings(); save(); }, () => `${ABOUT_LOOK[lookNow()]}</p><p>Press Enter for the next look. Each look keeps its own colors, and it only changes your own TV.`],
-  ['Frutiger Aero', () => (lookNow() === 'aero' ? WALLPAPERS[wallpaperNow()] : ''), () => openSettings(AERO), () => 'Backgrounds for the Frutiger Aero look: the one with the bubbles, and wallpapers from 2007.</p><p>Press Enter to see them.'],
+  ['Look', () => LOOKS[lookNow()], () => { settings.look = next(Object.keys(LOOKS), lookNow()); applySettings(); fitLook(); save(); }, () => `${ABOUT_LOOK[lookNow()]}</p><p>Press Enter for the next look. Each look keeps its own colors, and it only changes your own TV.`],
   ['Background', () => colorName('main'), () => openColors('main'), () => ''],
   ['Highlight', () => colorName('accent'), () => openColors('accent'), () => ''],
   ['Surprise me', () => '', () => surprise(), () => `Two colors at random. Press Enter again for other ones.</p><p>Now: ${esc(colorName('main'))} with ${esc(colorName('accent'))}.`],
-  ['Normal colors', () => '', () => { settings.colors = { ...settings.colors, [lookNow()]: {} }; colorTv(); save(); }, () => `Puts back the colors ${LOOKS[lookNow()]} came with. Your other looks keep theirs.`],
+  ['Normal colors', () => '', () => { settings.colors = { ...settings.colors, [lookNow()]: {} }; showLook(true); save(); }, () => `Puts back the colors ${LOOKS[lookNow()]} came with. Your other looks keep theirs.`],
   ['Back to Settings', () => '', () => leaveSettings(), () => ''],
 ];
+/** What only Frutiger Aero has. It's on the Look page while that look is on. */
+const WALLPAPER_ROW = ['Wallpaper', () => WALLPAPERS[wallpaperNow()], () => openSettings(AERO), () => 'Backgrounds for Frutiger Aero: the one with the bubbles, and pictures from 2007.</p><p>Press Enter to see them.'];
+function fitLook() {
+  const there = LOOK.includes(WALLPAPER_ROW);
+  if (there !== (lookNow() === 'aero')) LOOK.splice(1, there ? 1 : 0, ...(there ? [] : [WALLPAPER_ROW]));
+}
 const AERO = [
   ...Object.entries(WALLPAPERS).map(([id, name]) => [name, () => (lookNow() === 'aero' && wallpaperNow() === id ? 'In use' : ''), () => { settings.look = 'aero'; settings.wallpaper = id; applySettings(); save(); }, () => (id
     ? `</p><img class="wallpaper" src="wallpapers/${id}.jpg" alt=""><p>A real picture from 2007 by the studio Asadal (CC BY 4.0). Press Enter to use it.`
@@ -876,8 +891,9 @@ const AERO = [
 let page = SETTINGS;
 let cameFrom = 'tv'; // the guide or the TV: where Settings was opened, and where it goes back to
 function openSettings(to = SETTINGS) {
+  fitLook();
   if (screen !== 'settings') cameFrom = screen === 'guide' ? 'guide' : 'tv';
-  const from = screen === 'settings' ? new Map([[LOOK, 'Look'], [PICTURE, 'Picture'], [AERO, 'Frutiger Aero']]).get(page) : null; // going back, you're on the row you came from
+  const from = screen === 'settings' ? new Map([[LOOK, 'Look'], [PICTURE, 'Picture'], [AERO, 'Wallpaper']]).get(page) : null; // going back, you're on the row you came from
   choice = to === AERO ? Object.keys(WALLPAPERS).indexOf(wallpaperNow()) : Math.max(0, to.findIndex(([label]) => label === from));
   page = to;
   coloring = null;
@@ -1722,7 +1738,7 @@ tv.addEventListener('click', (e) => {
   }
   if (hit('action')) { bannerIcon = Number(hit('action')); return ACTIONS[bannerIcon][2](); }
   if (hit('pick')) return watch(details.station, details.station.episodes[hit('pick')]);
-  if (hit('color')) { if (coloring) coloring.at = COLORS.findIndex((c) => c.id === hit('color')); pickColor(hit('part'), hit('color')); return drawSettings(); }
+  if (hit('color')) { if (coloring) coloring.at = colorsFor(hit('part')).findIndex((c) => c.id === hit('color')); pickColor(hit('part'), hit('color')); return drawSettings(); }
   if (hit('slide')) return; // see the pointer below
   if (hit('setting')) return changeSetting(Number(hit('setting')));
   if (hit('item')) return menuSelect(Number(hit('item')));

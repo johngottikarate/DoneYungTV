@@ -359,6 +359,8 @@ body.idle { cursor: none; }
 /* Settings, Look: every color is a button in the grid, and the sliders make one of your own. */
 #settings .colors { display: grid; grid-template-columns: repeat(11, 1fr); gap: .3rem; padding: 0 1rem; }
 #settings .colors button { height: 2.5rem; background: var(--swatch); border: .15rem solid var(--edge); }
+#settings .colors:has([data-color="chrome"]) button { height: 2.15rem; } /* a row more, in the same room */
+#settings .colors [data-color="chrome"] { grid-column: 1 / -1; font-size: 1.25rem; line-height: 1; font-weight: 700; color: var(--black); text-shadow: none; }
 #settings .colors .used { border-color: var(--text); box-shadow: 0 0 0 .1rem var(--text); }
 #settings .colors .on, #settings .colors button:hover { border-color: var(--text); box-shadow: 0 0 0 .15rem var(--black), 0 0 0 .35rem var(--text); position: relative; z-index: 1; }
 #settings .panel p.pick { margin: .4rem 1rem; white-space: nowrap; }

@@ -53,10 +53,12 @@ From Elijah: **the textures are shared, so it all stays one UI. When one gets up
 - **`npm test` checks this.** It fails if a new screen brings its own colors (`test/look.test.js`).
 - **Tidied up by Chris:** the see-through panel color is now `var(--panel-clear)`, and the orange highlight is `var(--highlight)` with `var(--select-edge)` around it. Every screen shares them, and Watch Together uses them too.
 
-### Looks: Original, Frutiger Aero and Chrome
+### Looks: Original and Frutiger Aero
 
 Elijah asked for a choice of looks, and Chris for Chrome (polished grey metal) and for picking your own colors. It's all on the **Look** page in Settings. Original is the default, and each person picks their own.
 
+- **Chrome is a color of Original now,** Elijah's wish: Look, **Background**, the bar under the other colors. Nothing about the metal itself changed, and it still takes any Highlight. Whoever had the Chrome look keeps it by itself. In `public/looks.css` it's still written like a look, because it has its own textures and shapes. `styleNow()` in `public/app.js` picks it.
+- **The Wallpaper row** is only there while the look is Frutiger Aero (`fitLook()`).
 - **A look is the shared colors with other values,** plus rounder or squarer shapes. It's all in `public/looks.css`. The original stays in `public/style.css`.
 - **Made a new screen?** Use the shared colors and the `cell` class, and it follows every look. Then try it in both.
 - **Added a shared color?** Give it a value in every look too, and put its name in `PARTS` in `public/colors.js`, so it changes along with a picked color. `npm test` fails if one is missing.
@@ -69,7 +71,7 @@ Elijah asked for a choice of looks, and Chris for Chrome (polished grey metal) a
 
 ### Frutiger Aero: bubble mode and wallpapers
 
-Elijah asked for this. It's in Settings, **Look**, **Frutiger Aero**, a page of its own.
+Elijah asked for this. Pick the Frutiger Aero look in Settings, **Look**, and a **Wallpaper** row appears. It opens a page of its own.
 
 - **Bubbles** is the normal background, the same as before. It's the only one with **bubble mode**: click our logo in any menu, and the bubbles come loose. Drag them, throw them, or click them to pop them. The TV counts how many. Click the logo again to stop. The logo lights up when the mouse is on it.
 - **How it feels** is at the top of `public/bubbles.js`. A bubble in your hand has the speed of your hand, so a shove knocks others away like a throw does, and two that touch never stick. They bounce off the edges of the whole screen, not of the 4:3 menus. A pop tears the skin open from where you click, and it turns into drops and a few tiny bubbles.

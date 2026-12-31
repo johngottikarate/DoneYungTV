@@ -118,7 +118,7 @@
 /* The banner over a show: a sheet of glass. */
 [data-look="aero"] #banner::before { background: var(--sheen), var(--panel); opacity: .93; }
 
-/* ---- Chrome: polished grey metal, with a hard shine through the middle ---- */
+/* ---- Chrome: polished grey metal, with a hard shine through the middle. You pick it as a Background of the original look ---- */
 :root[data-look="chrome"] {
   --bg: #5f666d;
   --panel: #23272b;
