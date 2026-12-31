@@ -11,10 +11,13 @@ export const SOUNDS = {
   pick: { original: 'Low Robotic', aero: 'Gateway' },
   hum: { original: 'Force Field', aero: 'Spacecraft' },
 };
-/** How loud each one plays. The files differ, and measured they come out equal like this, with the hum in the background. */
+/**
+ * How loud each one plays. The files differ, and measured they come out about equal like this, with the hum in the background.
+ * The hum of aero is nearly all deep bass, which most speakers hardly play, so it has to be higher.
+ */
 const LOUD = {
   original: { hum: 0.3, turn: 1, pick: 0.5 },
-  aero: { hum: 0.25, turn: 1.1, pick: 0.95 },
+  aero: { hum: 0.5, turn: 1.1, pick: 0.95 },
 };
 const SKIP = { 'aero-turn': 0.15 }; // seconds of silence at the start of the file
 const OVERLAP = 2.5; //  seconds. The hum starts again this long before its end, so you don't hear where it loops
