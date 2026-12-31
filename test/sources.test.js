@@ -54,10 +54,10 @@ test('Twitch channels hide while they are offline, and being refused by one site
   const all = [station(1, { twitch: 'on' }), station(2, { twitch: 'off' }), station(3, { youtube: 'on' }), station(4, { youtubeVideo: 'x' })];
   assert.deepEqual((await check.watchable(all)).map((s) => s.number), [1, 3, 4]);
   refuse = true;
-  time += 3600e3;
+  time += 3601e3; // too old to show, so it waits for the answers
   assert.deepEqual((await check.watchable(all)).map((s) => s.number), [1, 3, 4]);
   asked.length = 0;
-  time += 7 * 60e3; // still in Twitch's pause
+  time += 31 * 60e3; // still in Twitch's pause
   await check.recheck(all);
   assert.deepEqual(asked, ['www.youtube.com']);
 });

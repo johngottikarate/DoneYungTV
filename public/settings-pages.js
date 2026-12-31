@@ -13,7 +13,7 @@ import { EDGES, SHAPES, windowSize } from './screen.js';
 import { save, settings } from './settings.js';
 import { sizeOf } from './sizes.js';
 import { playSound, setSounds, soundsOn } from './sounds.js';
-import { order } from './startup.js';
+import { order, STREAM } from './startup.js';
 
 export const FORMATS = { fit: 'Original', fill: 'Zoom', stretch: 'Stretch' };
 
@@ -187,7 +187,7 @@ export function createPages(screen, { press, apply, loadLineup, shareState, open
       const streams = startup().checks?.steps.find((step) => step.id === 'streams')?.items ?? [];
       if (!streams.length || internet.mode !== 'online') return '';
       const list = streams.map(({ state, name }) =>
-        `<div class="${state}"><i></i><span>${esc(name)}</span><em>${state === 'on' ? 'Online' : 'Offline'}</em></div>`);
+        `<div class="${state}"><i></i><span>${esc(name)}</span><em>${STREAM[state]}</em></div>`);
       return `<div class="streams"><b>Live streams at the last check</b>${list.join('')}</div>`;
     },
   };

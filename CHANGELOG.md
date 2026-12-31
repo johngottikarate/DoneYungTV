@@ -4,6 +4,14 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ## Next
 
+### The TV finds out what still plays (December 31, 2026)
+
+You don't have to tell anyone anymore that a movie stopped working.
+
+- When the TV starts, it checks which live channels are on and which movies are gone, and hides those.
+- If a movie won't play while you watch, the TV hides it and starts something else.
+- What works again comes back by itself.
+
 ### Three small fixes (December 31, 2026)
 
 - T closes Settings where you opened it, so you're back in the guide if you came from there.

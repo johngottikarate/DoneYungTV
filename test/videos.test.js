@@ -3,14 +3,9 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createVideoCheck, readVideo } from '../lib/videos.js';
+import { createVideoCheck } from '../lib/videos.js';
 
-const page = (status, reason, more = '') => `<script>var x = {"playabilityStatus":{"status":"${status}"${reason ? `,"reason":"${reason}"` : ''}${more}},"y":1}`;
-const PAGES = {
-  plays: page('OK', '', ',"playableInEmbed":true'), noembed: page('OK', '', ',"playableInEmbed":false'), paid: page('UNPLAYABLE', 'This video requires payment to watch'),
-  age: page('LOGIN_REQUIRED', 'Sign in to confirm your age'), gone: page('ERROR', 'This video is unavailable'), robot: page('LOGIN_REQUIRED', 'Sign in to confirm you’re not a bot'),
-  hiccup: page('ERROR', 'An error occurred. Please try again later.'), nothing: '<html>', secret: page('LOGIN_REQUIRED', 'This is a private video. Please sign in'),
-};
+const STATUS = { plays: 200, gone: 404, private: 403, noembed: 401, busy: 500, slow: 429 };
 const station = (number, ...ids) => ({ number, name: `S${number}`, order: 'sequential', episodes: ids.map((id) => ({ id, show: id, youtubeVideo: id, duration: 600 })) });
 const names = (stations) => stations.map((s) => [s.number, s.episodes.map((e) => e.show)]);
 
@@ -20,20 +15,27 @@ async function make(t, answers, more = {}) {
   const it = { time: 1e12, asked: [], changes: 0 };
   it.create = () => createVideoCheck({
     cacheFile: join(dir, 'c', 'v.json'), gap: 0, log() {}, now: () => it.time, changed: () => { it.changes++; },
-    fetch: async (url) => { const id = new URL(url).searchParams.get('v'); it.asked.push(id); const a = answers[id] ?? id; return a === 429 ? { ok: false, status: 429 } : { ok: true, status: 200, text: async () => PAGES[a] ?? PAGES.plays }; },
+    fetch: async (url) => {
+      const id = url.split('watch?v=')[1];
+      it.asked.push(id);
+      const status = STATUS[answers[id] ?? 'plays'];
+      return { ok: status === 200, status };
+    },
     ...more,
   });
   it.check = it.create();
   return it;
 }
 
-test('reads from the page if a video plays here', () => {
-  const said = Object.fromEntries(Object.entries(PAGES).map(([k, html]) => [k, readVideo(html)]));
-  assert.deepEqual(said, { plays: true, noembed: false, paid: false, age: false, gone: false, robot: 'slow', hiccup: null, nothing: null, secret: false });
+test('knows what an answer of YouTube means', async (t) => {
+  const it = await make(t, { b: 'gone', c: 'private', d: 'noembed', e: 'busy' });
+  const all = [station(1, 'a', 'b', 'c', 'd', 'e', 'f', 'g')];
+  await it.check.rest(all);
+  assert.deepEqual(names(await it.check.working(all)), [[1, ['a', 'e', 'f', 'g']]]); // busy says nothing about the video
 });
 
 test('hides what stopped playing, remembers it, and brings it back', async (t) => {
-  const answers = { a: 'plays', b: 'paid', c: 'plays' };
+  const answers = { a: 'plays', b: 'noembed', c: 'plays' };
   const it = await make(t, answers);
   const all = [station(1, 'a', 'b'), station(2, 'c'), station(3)];
   await it.check.rest(all);
@@ -52,7 +54,7 @@ test('hides what stopped playing, remembers it, and brings it back', async (t) =
 });
 
 test('what is on now is checked first, when the TV starts', async (t) => {
-  const it = await make(t, { b: 'age' });
+  const it = await make(t, { b: 'private' });
   const all = [station(1, 'a', 'b', 'c'), station(2, 'd')];
   await it.check.first(all, (s) => s.episodes[1]);
   assert.deepEqual(it.asked, ['b']);
@@ -60,7 +62,7 @@ test('what is on now is checked first, when the TV starts', async (t) => {
 });
 
 test('stops asking when YouTube refuses, and hides nothing for it', async (t) => {
-  const answers = { a: 429 };
+  const answers = { a: 'slow' };
   const it = await make(t, answers);
   const all = [station(1, 'a', 'b', 'c')];
   it.time = (Date.UTC(2006, 3, 3) / 1000 + 1800 * 300000) * 1000; // 'a' begins right now
@@ -81,7 +83,7 @@ test('nearly everything gone at once is a mistake, so nothing is hidden', async 
   assert.equal((await it.check.hidden([station(1, ...ids)])).length, 0);
 });
 
-test('what the player refuses is hidden right away, also when its page looks fine', async (t) => {
+test('what the player refuses is hidden right away, also when YouTube says it\'s fine', async (t) => {
   const it = await make(t, {});
   const all = [station(1, 'a', 'b')];
   await it.check.failed('a');
@@ -97,7 +99,7 @@ test('what the player refuses is hidden right away, also when its page looks fin
 
 test('what is on soon is checked before the rest, and every 20 answers are kept', async (t) => {
   const ids = Array.from({ length: 60 }, (_, i) => `v${i}`);
-  const it = await make(t, { v41: 'paid' });
+  const it = await make(t, { v41: 'noembed' });
   const all = [station(1, ...ids)]; // ten minutes each, so 36 of them in six hours
   it.time = (Date.UTC(2006, 3, 3) / 1000 + 36000 * 15000 + 40 * 600) * 1000; // v40 begins right now
   let seen;

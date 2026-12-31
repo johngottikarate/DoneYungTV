@@ -15,7 +15,7 @@
 
 .streams .on i, #startup li.ok i { background: #4fc36b; }
 .streams .off i { background: #e2483d; }
-#startup li.warn i { background: var(--status); }
+.streams .unsure i, #startup li.warn i { background: var(--status); }
 
 #startup li.busy i, .streams .busy i {
   background: var(--select);

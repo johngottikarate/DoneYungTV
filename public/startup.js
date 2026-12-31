@@ -5,7 +5,7 @@ import { esc } from './html.js';
 import { post } from './post.js';
 
 const WORDS = { wait: '', busy: 'Checking', ok: 'OK', warn: 'Check', skip: 'Skipped' };
-const STREAM = { busy: 'Checking', on: 'Online', off: 'Offline' };
+export const STREAM = { busy: 'Checking', on: 'Online', off: 'Offline', unsure: 'No answer yet' };
 
 /**
  * Calls on.startup(state) for every change during startup, and on.lineup() when the internet

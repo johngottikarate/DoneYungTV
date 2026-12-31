@@ -34,19 +34,19 @@ test('hides offline channels, and brings them back', async () => {
   assert.equal(requests, 2); // and not asked again straight away
 
   pages.bbb = page('OK', true);
-  time += 3 * 60e3;
+  time += 11 * 60e3;
   await numbers(); // answers at once and checks in the background
   await settle();
   assert.deepEqual(await numbers(), [1, 2, 3, 4]);
 
   pages.aaa = '<html>unreadable</html>'; // keeps the last known state
-  time += 7 * 60e3;
+  time += 31 * 60e3;
   await numbers();
   await settle();
   assert.deepEqual(await numbers(), [1, 2, 3, 4]);
 
   online = false;
-  time += 60 * 60e3; // old news: waits for a fresh check
+  time += 61 * 60e3; // old news: waits for a fresh check
   assert.deepEqual(await numbers(), [1, 4]);
 });
 
@@ -68,15 +68,15 @@ test('a channel stays through one bad check, and hides after two in a row', asyn
 
   for (const bad of [null, page('LIVE_STREAM_OFFLINE', true)]) { // no answer, or "offline"
     answer = bad;
-    assert.equal(await shown(400), true, 'one bad check');
+    assert.equal(await shown(1810), true, 'one bad check');
     answer = page('OK', true);
     assert.equal(await shown(30), true, 'it was a hiccup');
     answer = bad;
-    assert.equal(await shown(400), true, 'the count started over');
+    assert.equal(await shown(1810), true, 'the count started over');
     assert.equal(await shown(10), true, 'not asked again yet');
     assert.equal(await shown(20), false, 'the second one in a row, 30 seconds later');
     answer = page('OK', true);
-    assert.equal(await shown(150), true, 'back again');
+    assert.equal(await shown(610), true, 'back again');
   }
   assert.deepEqual(logged.map((l) => /online/.test(l)), [true, false, true, false, true]);
 });
@@ -102,7 +102,7 @@ test('when YouTube refuses, every channel stays and we leave it alone for a whil
   assert.equal(await count(), 20);
   assert.equal(asked, before);
   refuse = false;
-  time += 10 * 60e3;
+  time += 55 * 60e3;
   await count();
   assert.equal(asked, before + 20, 'and then it looks again');
 });
@@ -119,5 +119,12 @@ test('asks for a few pages at a time', async () => {
   const fetch = async () => { most = Math.max(most, ++open); await new Promise((done) => setTimeout(done, 2)); open--; return { ok: true, status: 200, text: async () => page('OK', true) }; };
   const check = createLiveCheck({ fetch, log() {}, now: () => 0 });
   assert.equal((await check.watchable(Array.from({ length: 35 }, (_, i) => station(i + 1, { youtube: `v${i}` })))).length, 35);
-  assert.ok(most <= 6, `${most} at once`);
+  assert.ok(most <= 3, `${most} at once`);
+});
+
+test('says when it does not really know if a stream is on', async () => {
+  const seen = [];
+  const check = createLiveCheck({ fetch: async (url) => (url.includes('aaa') ? { ok: true, text: async () => page('OK', true) } : { ok: false, status: 429 }), log() {} });
+  await check.recheck([station(1, { youtube: 'aaa' }), station(2, { youtube: 'bbb' })], (...said) => seen.push(said));
+  assert.deepEqual(seen.sort(), [['1 Station 1', true, true], ['2 Station 2', true, false]]);
 });
