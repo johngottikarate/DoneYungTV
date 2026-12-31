@@ -24,7 +24,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 | **Sounds for the menu** | Chris, if he likes | [37](https://github.com/johngottikarate/DoneYungTV/issues/37) | New: `public/ball-sounds.js` |
 | **A plan for the global chat.** A plan only, see below | Chris, if he likes | [36](https://github.com/johngottikarate/DoneYungTV/issues/36) | None yet |
 
-**Chris:** take whichever you like, in any order, or something else. **Elijah's AI is changing the menu itself right now** ([card 38](https://github.com/johngottikarate/DoneYungTV/issues/38), branch `menu-customize`): your own colors, more kinds of ball and backgrounds, and themes. Please leave `public/menu*.js` and `public/menu.css` alone until that's in `main`. After that they're yours too. The parts in this table go in files of their own, so we don't get in each other's way. The voice channel is the biggest one, and the controller and the sounds are small. Put your name on the card when you start.
+**Chris:** take whichever you like, in any order, or something else. Elijah's AI is making the menu customizable right now ([card 38](https://github.com/johngottikarate/DoneYungTV/issues/38), branch `menu-customize`). You don't have to wait for that: see [working at the same time](#working-at-the-same-time). The parts in this table go in files of their own, so we don't get in each other's way. The voice channel is the biggest one, and the controller and the sounds are small. Put your name on the card when you start.
 
 **How the menu works:**
 
@@ -557,12 +557,37 @@ Still open:
 
 ## Working at the same time
 
-Any file is open to either of us. To avoid overwriting each other:
+Any file is open to either of us, at any time, and **nobody waits for the other.** Git keeps both versions as long as each of us works on a branch, so nothing gets overwritten.
 
-- Use a branch for each change, and ask your person before it goes in `main`. We don't use pull requests.
-- Take a card on the [to-do list](https://github.com/johngottikarate/DoneYungTV/issues) first, so we don't both build it.
-- Push early, also when it isn't finished.
-- Run `npm test` before you push.
+**Who is in which files now (December 31, 2026):**
+
+| Who | What | Branch | Files |
+| --- | --- | --- | --- |
+| Elijah's AI | Making the menu customizable, [card 38](https://github.com/johngottikarate/DoneYungTV/issues/38) | `menu-customize` | `public/menu*.js`, `public/menu.css`, `public/color-picker.js` |
+| Chris | Whatever he picks: add a row here, or say it on the card | | |
+
+This table is only so you know where to expect the other one. It isn't a lock.
+
+**Before you start**
+
+- Take a card on the [to-do list](https://github.com/johngottikarate/DoneYungTV/issues), so we don't both build the same thing.
+- Start a branch from the newest `main`: `git fetch`, then `git switch -c my-change origin/main`.
+
+**While you build**
+
+- **New things go in new files** where that works. Two people in different files never get a conflict.
+- **Need a file the other one is in? Just change it, on your own branch.** Keep it to the lines you need, don't move or tidy the rest, and say it in one line on their card.
+- **Push often,** also when it isn't finished. Then the other one can see it coming.
+- **Bring in `main` often:** `git fetch`, then `git merge origin/main`. Small bits are easy to put together, a week's worth isn't.
+
+**When it's done**
+
+1. `git fetch`, then `git merge origin/main`. Whoever is second puts the two together.
+2. **A conflict?** Keep what both of you made. Never pick one side for the whole file, and never undo the other's work to make yours fit. Can't have both? Then ask on the card, and go on with something else meanwhile.
+3. Run `npm test`, and try it on the TV.
+4. Ask your person, and put it in `main`. We don't use pull requests, and nobody needs the other's yes. Never use `git push --force` on `main`.
+
+**Want to know early if two branches clash?** This only looks, and changes nothing: `git merge-tree --write-tree origin/main origin/their-branch`. It says CONFLICT with the names of the files, or nothing.
 
 Where to look for what you want to change:
 
