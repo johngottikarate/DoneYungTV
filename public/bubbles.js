@@ -251,11 +251,16 @@ export function createBubbles(canvas, { area, popped = () => {} }) {
     s.drops = s.drops.filter((d) => d.wait > 0 || (d.left ?? 1) > 0);
   }
 
+  /** Out of sight it has no size, and then the edges would be in the wrong place. So it's shown first. */
+  function measure() {
+    canvas.hidden = false;
+    here = area();
+    canvas.hidden = !here;
+  }
   function draw(at) {
     frame = 0;
     if (!on) return;
-    here = area();
-    canvas.hidden = !here;
+    measure();
     if (!here) { if (held) letGo(); feel(); return; } // look() starts it again
     const seconds = last ? (at - last) / 1000 : 0;
     last = at;
@@ -335,13 +340,13 @@ export function createBubbles(canvas, { area, popped = () => {} }) {
     /** For the checks: where they are now. */
     get all() { return world.all; },
     start() {
-      here = area();
-      if (on || !here) return;
+      if (on) return;
+      measure();
+      if (!here) return;
       on = true;
       count = 0;
       bursts = [];
       world.start();
-      canvas.hidden = false;
       look();
     },
     stop() {

@@ -750,9 +750,7 @@ var bubbles = createBubbles($('bubbles'), { // var: the first screen shows befor
   area() {
     if (['tv', 'off', 'startup'].includes(screen)) return null;
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const box = tv.getBoundingClientRect();
     const all = $('bubbles').getBoundingClientRect();
-    if (!all.width) return { rem, w: box.width / rem, h: box.height / rem, wall: null };
     const p = $('picture').getBoundingClientRect();
     const edge = 0.3;
     return { rem, w: all.width / rem, h: all.height / rem, wall: { x: (p.left - all.left) / rem - edge, y: (p.top - all.top) / rem - edge, w: p.width / rem + edge * 2, h: p.height / rem + edge * 2 } };
