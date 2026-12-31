@@ -1,6 +1,8 @@
 // The idle screen of an old DVD player or DVR: our logo drifts over a black screen and bounces off
 // the edges. A click on the logo starts it in the Original look (app.js), any key or click ends it.
 
+import { pictureOf } from './logo-picture.js';
+
 const WIDE = 21; //   how wide the logo is, in rem. The menus are 64
 const SPEED = 7.5; // rem a second, sideways and up or down alike, so it always goes at 45 degrees
 const ROOM = 1.5; //  around the logo in its picture, in rem, for the light that comes off it
@@ -27,34 +29,6 @@ export function seen({ data, width, height }) {
     top = Math.min(top, y); bottom = y;
   }
   return right < 0 ? [0, 0, width, height] : [left, top, right - left + 1, bottom - top + 1];
-}
-
-const STYLES = [
-  'fill', 'stroke', 'stroke-width', 'stroke-linejoin', 'paint-order',
-  'font-family', 'font-size', 'font-weight', 'font-style', 'stop-color', 'stop-opacity',
-];
-/** The logo as a picture, with the colors it has on the page right now. */
-async function pictureOf(svg, width) {
-  const copy = svg.cloneNode(true);
-  const from = svg.querySelectorAll('*');
-  copy.querySelectorAll('*').forEach((el, i) => {
-    const css = getComputedStyle(from[i]);
-    for (const name of STYLES) el.style.setProperty(name, css.getPropertyValue(name));
-  });
-  const [, , w, h] = svg.getAttribute('viewBox').split(' ').map(Number);
-  const room = 10; // the outline and the star stick out of its box a little
-  copy.setAttribute('viewBox', `${-room} ${-room} ${w + room * 2} ${h + room * 2}`);
-  copy.setAttribute('width', width);
-  copy.setAttribute('height', Math.round((width * (h + room * 2)) / (w + room * 2)));
-  copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  const image = new Image();
-  image.src = `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`;
-  await image.decode();
-  const canvas = document.createElement('canvas');
-  canvas.width = image.width;
-  canvas.height = image.height;
-  canvas.getContext('2d').drawImage(image, 0, 0);
-  return canvas;
 }
 
 /**

@@ -9,7 +9,7 @@ export const settings = {
   volume: 0.7,
   menuVolume: 0.5,
   menuMuted: false,
-  menuSounds: '', // of which look. Empty is the look you have
+  menuSounds: {}, // { hum, turn, pick }: of which look. Left out is the look you have
   sync: true,
   format: 'fit',
   scanlines: false,

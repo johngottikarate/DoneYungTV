@@ -50,7 +50,7 @@
 [data-screen="tv"] #logo, [data-screen="off"] #logo { display: none; }
 #logo svg { display: block; height: 100%; overflow: visible; }
 
-#logo text {
+svg.logo text {
   font: italic 900 38px "Arial Black", Impact, sans-serif;
   stroke: var(--black);
   stroke-width: 5px;
@@ -58,16 +58,16 @@
   paint-order: stroke;
 }
 
-#logo .name { fill: url(#logo-name); }
-#logo .tv { fill: url(#logo-tv); }
-#logo .swoosh { fill: url(#logo-swoosh); }
-#logo .star { fill: var(--text); }
-#logo .light { stop-color: var(--text); }
-#logo .blue { stop-color: var(--edge); }
-#logo .yellow { stop-color: var(--status); }
-#logo .pale { stop-color: var(--select-edge); }
-#logo .orange { stop-color: var(--select); }
-#logo .dark { stop-color: var(--select-dark); }
+svg.logo .name { fill: url(#logo-name); }
+svg.logo .tv { fill: url(#logo-tv); }
+svg.logo .swoosh { fill: url(#logo-swoosh); }
+svg.logo .star { fill: var(--text); }
+svg.logo .light { stop-color: var(--text); }
+svg.logo .blue { stop-color: var(--edge); }
+svg.logo .yellow { stop-color: var(--status); }
+svg.logo .pale { stop-color: var(--select-edge); }
+svg.logo .orange { stop-color: var(--select); }
+svg.logo .dark { stop-color: var(--select-dark); }
 
 /*
  * The idle screen (saver.js): our logo on a tube that's on but shows black. The show is paused and hidden,

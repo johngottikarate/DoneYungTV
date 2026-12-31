@@ -24,14 +24,16 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 | **Sounds for the menu** | Chris, if he likes | [37](https://github.com/johngottikarate/DoneYungTV/issues/37) | New: `public/ball-sounds.js` |
 | **A plan for the global chat.** A plan only, see below | Chris, if he likes | [36](https://github.com/johngottikarate/DoneYungTV/issues/36) | None yet |
 
-**Chris:** take whichever you like, in any order, or something else. The menu is finished, and each of these goes in files of its own. The voice channel is the biggest one, and the controller and the sounds are small. Put your name on the card when you start.
+**Chris:** take whichever you like, in any order, or something else. The menu is in `main`, and it's yours too: change anything in it you like, how it looks, how it moves or what's on it. The parts in this table go in files of their own, so we don't get in each other's way. The voice channel is the biggest one, and the controller and the sounds are small. Put your name on the card when you start.
 
 **How the menu works:**
 
 - **`public/boot.js` opens the menu** (`public/menu.js`), and nothing of the TV is loaded until you pick it. The startup checks wait for that too: the menu opens `/api/events?menu`, which keeps the server on without starting them.
 - **How it moves is in `public/menu-ball.js`,** with no page and no drawing in it, so tests can try it (`test/menu.test.js`). It has six slides. You drag it, it spins on with friction, and then it's pulled to the slide it's heading for. Spinning flattens it, and a click pushes it in and makes it wobble. The numbers at the top are the ones to play with.
-- **What it looks like is in `public/menu-shader.js`,** a small program for the graphics card (WebGL). `public/menu-draw.js` runs it, and draws fewer dots if the PC can't keep up. No 3D on a PC? Then the name of the app is a button, and that's all.
-- **Its colors** are the `--menu-` ones at the top of `public/menu.css`. It's green in every look for now. Another color for it in one look goes in `public/looks.css`.
+- **It has two looks, and they follow the TV's look** (`settings.look`). Original is after the first Xbox: a ball of glowing green gas in a dark machine (`public/menu-xbox.js`). Frutiger Aero is a clear soap bubble (`public/menu-aero.js`), and behind it is the TV's own background (`--swirl`), so the sky and the wallpapers are always the same as in the guide. The button at the bottom left switches the menu and the TV together.
+- **The drawing is done by the graphics card** (WebGL). What both looks share is in `public/menu-shader.js`, and a look only brings its own `behind`, `inside`, `skin`, `shine` and `before`. `public/menu-draw.js` runs it, and draws fewer dots if the PC can't keep up. No 3D on a PC? Then the name of the app is a button, and that's all.
+- **Its colors** are the `--menu-` ones at the top of `public/menu.css`, once for each look.
+- **The name of an app is written like our logo** (`public/logo.js`), so a new app gets that by itself.
 - **An update while you watch** puts you back in the TV and not in the menu (`comeBack` in `public/menu-way.js`).
 - **NevolutionX was only an example** of the old Xbox menu. None of its code or pictures are in here.
 
@@ -41,6 +43,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 { id: 'voice', name: 'Voice', icon: '<svg ...>', open: () => import('./voice.js') }
 ```
 
+- **The icon goes above the name,** and you can leave it out. It's an `<svg xmlns="http://www.w3.org/2000/svg">` of 100 by 100. No AI art.
 - **Nothing of an app loads until you pick it.** Then its file starts by itself, and it has the whole window.
 - **The way back** loads the page again, so an app doesn't have to clean up after itself.
 - **Make your part work on its own first.** Then adding that line is all that's left.
@@ -56,7 +59,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 
 **In `main` today, so your TV gets it by itself:**
 
-- **The main menu:** a 3D bubble you spin, with DoneYungTV on it. See [the main menu](#the-main-menu-who-does-what).
+- **The main menu:** a 3D ball you spin, with DoneYungTV on it, in two looks: the first Xbox and Frutiger Aero. See [the main menu](#the-main-menu-who-does-what).
 - The new name, DoneYungTV, and our own logo at the top right of every menu.
 - **The TV finds out by itself what still plays.** Movies and videos that stop playing are hidden, and come back when they play again. See [What still plays](#what-still-plays).
 - **On Demand:** press B, or the button next to the genres. Pick a movie or show, and it starts from the beginning. See [On Demand](#on-demand).

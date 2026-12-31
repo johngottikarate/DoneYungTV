@@ -4,12 +4,10 @@
 // the text next to it. A row with a `part` has colors to pick there instead. `row` of a page is where you came
 // in, so going back puts you on it again.
 
-import { sample, soundsNow } from './ball-sounds.js';
 import { NAME } from './brand.js';
 import { esc } from './html.js';
 import { chooseOffline, cloud, internet } from './lineup.js';
 import { LOOKS, WALLPAPERS, colorName, isAero, lookNow, normalColors, surprise, wallpaperNow } from './look.js';
-import { menuWords, nextMenuLevel } from './menu-volume.js';
 import { toMenu } from './menu-way.js';
 import { show } from './open-screen.js';
 import { EDGES, SHAPES, windowSize } from './screen.js';
@@ -174,10 +172,13 @@ export function createPages(screen, { press, apply, loadLineup, shareState, open
       },
       togetherRow,
       {
-        label: 'Sounds',
-        value: () => '',
-        press: () => screen.open(sounds),
-        about: () => 'The sounds of the main menu and of the chat: how loud, which ones, and on or off.',
+        label: 'Chat sounds',
+        value: () => (soundsOn() ? 'On' : 'Off'),
+        press() {
+          setSounds(!soundsOn());
+          playSound('message');
+        },
+        about: () => 'A short sound when a message or a reaction comes in while you watch together.',
       },
       checkRow,
       {
@@ -305,50 +306,6 @@ export function createPages(screen, { press, apply, loadLineup, shareState, open
         about: () => aboutWallpaper(id),
       })),
       { label: 'Back to Look', press: screen.leave },
-    ],
-  };
-
-  const sounds = {
-    title: 'Sounds',
-    row: 'Sounds',
-    back: main,
-    header: () => `Main menu: ${LOOKS[soundsNow()]}`,
-    rows: [
-      {
-        label: 'Menu volume',
-        value: menuWords,
-        press() {
-          nextMenuLevel();
-          sample();
-        },
-        about: () => paragraphs(
-          'Each press is a bit louder, and after 100% the menu is silent.',
-          'The TV has its own volume. In the menu itself + and - do this too, and M turns it off.',
-        ),
-      },
-      {
-        label: 'Style',
-        value: () => LOOKS[settings.menuSounds] ?? 'Automatic',
-        press() {
-          settings.menuSounds = next(['', ...Object.keys(LOOKS)], settings.menuSounds);
-          save();
-          sample();
-        },
-        about: () => paragraphs(
-          'Each look has its own sounds for the main menu. Automatic goes with the look you have.',
-          'Do you like the other ones better? Pick them here, and keep your look.',
-        ),
-      },
-      {
-        label: 'Chat sounds',
-        value: () => (soundsOn() ? 'On' : 'Off'),
-        press() {
-          setSounds(!soundsOn());
-          playSound('message');
-        },
-        about: () => 'A short sound when a message or a reaction comes in while you watch together.',
-      },
-      { label: 'Back to Settings', press: screen.leave },
     ],
   };
 

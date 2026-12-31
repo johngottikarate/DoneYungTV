@@ -3,18 +3,19 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
 globalThis.localStorage = { getItem: () => null, setItem() {} };
-const { createPushes, soundsNow } = await import('../public/ball-sounds.js');
+const { SOUNDS, createPushes, soundNow } = await import('../public/ball-sounds.js');
 const { LOOKS } = await import('../public/look.js');
 const { settings } = await import('../public/settings.js');
-const { menuLevel, menuWords, muteMenu, nextMenuLevel, setMenuLevel } = await import('../public/menu-volume.js');
+const { menuLevel, menuVolumeKey, menuWords, muteMenu, setMenuLevel } = await import('../public/menu-volume.js');
 
 const FOLDER = new URL('../public/menu-sounds/', import.meta.url);
 
 test('every look has its three sounds, and each one is in the credits', () => {
   const credits = readFileSync(new URL('CREDITS.md', FOLDER), 'utf8');
   for (const look of Object.keys(LOOKS)) {
-    for (const name of ['hum', 'turn', 'pick']) {
+    for (const name of Object.keys(SOUNDS)) {
       const file = `${look}-${name}.mp3`;
+      assert.ok(SOUNDS[name][look], `${file} has no name to pick`);
       assert.ok(existsSync(new URL(file, FOLDER)), `${file} is missing`);
       assert.ok(credits.includes(file), `${file} is not in the credits`);
     }
@@ -39,16 +40,17 @@ test('the menu has its own volume, and off remembers how loud it was', () => {
   assert.equal(menuLevel(), 7);
   setMenuLevel(99);
   assert.equal(menuWords(), '100%');
-  const seen = Array.from({ length: 6 }, () => { nextMenuLevel(); return menuWords(); });
-  assert.deepEqual(seen, ['Off', '20%', '40%', '60%', '80%', '100%']);
+  menuVolumeKey('quieter');
+  assert.equal(menuWords(), '90%');
+  menuVolumeKey('mute');
+  assert.equal(menuWords(), 'Off');
+  assert.equal(menuVolumeKey('left'), false);
 });
 
-test('the sounds go with the look, unless you picked other ones', () => {
-  assert.equal(soundsNow(), 'original');
+test('each sound goes with the look, unless you picked another one', () => {
+  assert.equal(soundNow('turn'), 'original');
   settings.look = 'aero';
-  assert.equal(soundsNow(), 'aero');
-  settings.menuSounds = 'original';
-  assert.equal(soundsNow(), 'original');
-  settings.menuSounds = 'gone';
-  assert.equal(soundsNow(), 'aero');
+  assert.equal(soundNow('turn'), 'aero');
+  settings.menuSounds = { turn: 'original', hum: 'gone' };
+  assert.deepEqual(['turn', 'pick', 'hum'].map(soundNow), ['original', 'aero', 'aero']);
 });

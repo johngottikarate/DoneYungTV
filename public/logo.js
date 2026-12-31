@@ -8,7 +8,7 @@ export function logo(name = NAME) {
   const [, first, tv = ''] = name.match(/^(.+?)(TV)?$/i);
   const width = Math.round(name.length * 25 + 24); // the letters are fitted to this, so any font gives the same size
   const letters = `<tspan class="name">${esc(first)}</tspan><tspan class="tv">${esc(tv)}</tspan>`; // a space between them would show
-  return `<svg viewBox="0 0 ${width} 62" role="img" aria-label="${esc(name)}">
+  return `<svg class="logo" viewBox="0 0 ${width} 62" role="img" aria-label="${esc(name)}">
     <defs>
       <linearGradient id="logo-name" x2="0" y2="1">
         <stop offset=".3" class="light"/><stop offset="1" class="blue"/>

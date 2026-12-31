@@ -92,7 +92,7 @@
   border-radius: .7rem;
 }
 
-[data-look="aero"] #logo text { stroke-width: 4px; }
+[data-look="aero"] svg.logo text { stroke-width: 4px; }
 
 /* Rounder, and glass instead of flat boxes. In the guide a program that goes on past the edge has a
    round end there, where the original has a point. */

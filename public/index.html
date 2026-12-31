@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="profiles.css">
 <link rel="stylesheet" href="looks.css">
 <link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="menu-settings.css">
 </head>
 <body>
 <main id="tv" data-screen="startup">
@@ -67,8 +68,9 @@
 
 <section id="menu" aria-label="Main menu">
   <canvas></canvas>
-  <footer><button type="button"></button><p></p><small>Drag to spin</small></footer>
-  <div id="menu-volume"></div>
+  <footer><button type="button" class="name"></button></footer>
+  <button type="button" class="look" title="Change how the menu and the TV look"></button>
+  <small>Drag to spin</small>
 </section>
 
 <script type="module" src="boot.js"></script>

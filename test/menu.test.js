@@ -5,7 +5,9 @@ import { test } from 'node:test';
 import { APPS, SLIDES } from '../public/menu-apps.js';
 import { createBall, facing, turned } from '../public/menu-ball.js';
 import { radiansPerDot, spotAt } from '../public/menu-draw.js';
-import { FRAGMENT } from '../public/menu-shader.js';
+import { AERO } from '../public/menu-aero.js';
+import { fragment } from '../public/menu-shader.js';
+import { XBOX } from '../public/menu-xbox.js';
 
 const FRAME = 1 / 60;
 const wait = (ball, seconds) => { for (let t = 0; t < seconds; t += FRAME) ball.step(FRAME); };
@@ -106,15 +108,18 @@ test('ball: where you point at is on the ball, and what you hold stays under the
   assert.ok(Math.abs(Math.atan2(spot[0], spot[2]) - radiansPerDot(box) * 40) < 0.01);
 });
 
-test('apps: DoneYungTV is the only one, and every app has what the menu needs', () => {
-  assert.deepEqual(APPS.map((app) => app.name), ['DoneYungTV']);
-  assert.ok(APPS.length <= SLIDES.length);
+test('apps: DoneYungTV is in front, and every app has what the menu needs', () => {
+  assert.deepEqual(APPS.map((app) => app.name), ['DoneYungTV', 'Settings']);
+  assert.equal(new Set(APPS.map((app) => app.slide)).size, APPS.length, 'two apps in one place');
+  assert.ok(APPS.every(({ slide }) => SLIDES[slide]));
+  const ball = createBall(SLIDES);
+  assert.equal(APPS.find((app) => app.slide === ball.beside('up')).name, 'Settings');
   assert.equal(new Set(APPS.map((app) => app.id)).size, APPS.length);
   for (const { icon, open } of APPS) {
-    assert.match(icon, /^<svg xmlns=/);
+    if (icon) assert.match(icon, /^<svg xmlns=/);
     assert.equal(typeof open, 'function');
   }
-  assert.match(FRAGMENT, new RegExp(`slides\\[${SLIDES.length}\\]`)); // the drawing has room for just as many
+  assert.match(fragment(XBOX), new RegExp(`slides\\[${SLIDES.length}\\]`)); // the drawing has room for just as many
 });
 
 test('the TV is only loaded when it\'s picked', () => {
@@ -122,4 +127,10 @@ test('the TV is only loaded when it\'s picked', () => {
   assert.doesNotMatch(read('index.html'), /app\.js/);
   for (const file of ['boot.js', 'menu.js']) assert.doesNotMatch(read(file), /['"]\.\/app\.js/, file);
   assert.match(read('menu-apps.js'), /open: \(\) => import\('\.\/app\.js'\)/);
+});
+
+test('both looks of the menu have every part the drawing needs', () => {
+  for (const look of [XBOX, AERO]) {
+    for (const part of ['behind', 'inside', 'skin', 'shine', 'before']) assert.match(look, new RegExp(`^vec4 ${part}\\(`, 'm'));
+  }
 });

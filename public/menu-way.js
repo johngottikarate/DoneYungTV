@@ -3,6 +3,18 @@
 
 const KEY = 'oldschool-tv-open'; // only for this window, until the page has loaded again
 
+/** The server stops when nobody is there, and this tells it we are. A new version loads the page again. */
+export function stayOn() {
+  const events = new EventSource('/api/events?menu');
+  let build = null;
+  events.addEventListener('hello', (e) => {
+    const hello = JSON.parse(e.data);
+    if (build && build !== hello.build) location.reload();
+    build = hello.build;
+  });
+  return events;
+}
+
 /** Out of the app, back to the main menu. */
 export const toMenu = () => location.reload();
 
