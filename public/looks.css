@@ -61,11 +61,8 @@
 :root[data-look="aero"][data-wallpaper="sunflower"] { --swirl: url(wallpapers/sunflower.jpg) center / cover; }
 :root[data-look="aero"][data-wallpaper="water"] { --swirl: url(wallpapers/water.jpg) center / cover; }
 
-/* The logo is the button for bubble mode, in this look. */
-[data-look="aero"] #logo { pointer-events: auto; cursor: pointer; transform-origin: 100% 50%; transition: filter .15s, transform .15s; }
+/* The logo is the button for bubble mode, in this look. It stays lit while that's on. */
 [data-look="aero"][data-bubbles] #logo { filter: drop-shadow(0 0 .4rem var(--status)); }
-[data-look="aero"] #logo:hover { filter: brightness(1.15) drop-shadow(0 0 .3rem var(--text)) drop-shadow(0 0 .8rem var(--status)); transform: scale(1.05); }
-[data-look="aero"] #logo:active { transform: scale(.98); }
 
 [data-look="aero"] #tv { text-shadow: var(--shade); }
 [data-look="aero"][data-wallpaper] #tv { text-shadow: 0 .1rem .2rem var(--black), 0 0 .5rem var(--black), 0 0 .8rem var(--black); } /* a picture can be bright right behind a word */

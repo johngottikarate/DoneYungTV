@@ -19,6 +19,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - **15 movie channels by genre,** 145 to 159, with 386 free movies.
 - A choice of looks in Settings: Original or Frutiger Aero.
 - **Frutiger Aero has a page of its own:** five wallpapers from 2007, and bubbles you can pop when you click our logo. See [bubble mode and wallpapers](#frutiger-aero-bubble-mode-and-wallpapers).
+- **An idle screen in the Original look:** click our logo and it bounces around a black screen, like on an old DVD player. See [the idle screen](#original-the-idle-screen).
 - The window comes back the way you left it: size, place, maximized or full screen, also on a second screen.
 - An accent or emoji in a message no longer turns into odd signs now and then.
 - **No more gray window at the start.** On Elijah's PC the window stayed gray for about 6 seconds at every start. The TV was in a folder with a path of about 200 characters, and Chrome can't make its storage there. The window's storage now goes in a short place when that happens (`profileFolder` in `lib/window.js`). In a test with such a long folder, the startup screen was gone after about 3 seconds instead of 8.5.
@@ -68,6 +69,17 @@ Elijah asked for a choice of looks, and Chris for Chrome (polished grey metal) a
 - **More colors to pick?** Add them to `COLORS` in `public/colors.js`, in full rows of 11.
 - **Tested** at 1024x768 and 640x480: guide, banner, profile, friends, Settings and an empty chat panel, in all three looks but not every screen in each. Not tried: a real chat with messages in the new colors, and a real CRT.
 - **A third look:** add its name to `LOOKS` in `public/app.js` and its colors to `public/looks.css`.
+
+### Original: the idle screen
+
+Elijah asked for this. In the Original look, Chrome included, a click on our logo in any menu starts it: the logo bounces off the edges of a black screen. Any key or click ends it, and that key does nothing else. Only F also works: full screen.
+
+- **It's in `public/saver.js`.** The size and speed are at the top. It bounces where you see the logo end, not at its dark outline, and it always touches the wall.
+- **The logo keeps its own colors,** also the ones you picked. Like on an old tube, there are scanlines, a little light around the letters, and red and blue are a hair apart.
+- **The show pauses and its picture is hidden,** because nothing may cover YouTube's player. Afterwards a live channel goes on at live, and an episode you picked goes on where it stopped.
+- **Messages and invites** still show on top of it. J, N and D answer them right away.
+- **It doesn't start by itself,** only with a click on the logo.
+- **Tested** in real Chrome, 1920x1080 and 1024x768: a YouTube stream, a YouTube episode, a video file, and Chrome colors. Not tried: Twitch, a friend's live stream, during Watch Together, and a real CRT.
 
 ### Frutiger Aero: bubble mode and wallpapers
 
@@ -656,6 +668,7 @@ One suggestion we haven't talked about: keep the real DirecTV and network logos 
 | `public/style.css` | The original look, and the colors every look shares |
 | `public/looks.css` | The other looks: Frutiger Aero and Chrome |
 | `public/colors.js` | Your own colors on any look: the list to pick from, and the recoloring |
+| `public/saver.js` | The idle screen: our logo bouncing off the edges |
 | `public/bubbles.js` | Bubble mode: how the bubbles move, and dragging and popping them |
 | `public/wallpapers/` | The Frutiger Aero wallpapers, and who made them |
 | `public/logo.js` | Our logo, drawn from the app's name |

@@ -22,6 +22,7 @@ import { createProfileScreen } from './profile-screen.js';
 import { createReactions, readReaction } from './reactions.js';
 import { SOUND_SETTING, playSound } from './sounds.js';
 import { createBubbles } from './bubbles.js';
+import { createSaver } from './saver.js';
 import { createGifs, gifPicture, readGif } from './gifs.js';
 import { connect, order, startupScreen } from './startup.js';
 import { COLORS, COLUMNS, PARTS, colorOf, ownColor, recolor, slidersOf } from './colors.js';
@@ -168,12 +169,12 @@ const isLiveStream = (e) => Boolean(e?.youtube || e?.twitch || e?.live);
 const cramped = () => parseFloat(getComputedStyle(document.documentElement).fontSize) < 14.28;
 function fitYouTube() {
   const streaming = inPlayer(playing?.episode);
-  const tooSmall = streaming && (screen === 'startup' || (screen !== 'tv' && (playing.episode.twitch || cramped())));
+  const tooSmall = streaming && (saver?.on || screen === 'startup' || (screen !== 'tv' && (playing.episode.twitch || cramped())));
   tv.classList.toggle('streaming', streaming);
   tv.classList.toggle('too-small', tooSmall);
   if (streaming) { if (tooSmall) web.pause(); else web.resume(); }
 }
-addEventListener('resize', () => { setScreen(tv, settings); fitYouTube(); if (screen === 'settings') drawSettings(); });
+addEventListener('resize', () => { setScreen(tv, settings); fitYouTube(); saver.fit(); if (screen === 'settings') drawSettings(); });
 /**
  * Keeps the size and place of our own window, so the TV opens the way you left it (lib/window.js).
  * There's no event for moving a window, so it looks every second.
@@ -297,6 +298,7 @@ function showLive(from, stream) {
 let silenced = false;
 let soundOnAt = -Infinity;
 function startVideo() {
+  if (saver.on) return; // it starts when that ends
   video.play().catch((err) => {
     if (err.name !== 'NotAllowedError') return;
     if (video.muted) return toast('Press any key to start the picture', 6000);
@@ -318,7 +320,7 @@ addEventListener('keydown', (e) => { if (!['Escape', 'Shift', 'Control', 'Alt', 
 addEventListener('click', allowSound, true);
 
 const playerEvents = (site) => ({
-  ready() { clearTimeout(picture.searching); setNotice(null); },
+  ready() { clearTimeout(picture.searching); setNotice(null); if (saver.on) web.pause(); },
   blocked() { // same rule as for videos: start silent, and add the sound at the first key or click
     if (video.muted) return toast('Press any key to start the picture', 6000);
     silenced = video.muted = true;
@@ -691,7 +693,7 @@ const invitation = () => (cloud.drive
   : 'You\'re invited to our shared shows. They come through Google Drive, which is free.</p><p>1. Press Enter. The Google Drive page opens in your browser. Install it, and sign in with your own Google account.</p><p>2. Come back here for the last step.</p><p>You can watch TV and add your own shows in the meantime.');
 const LOOKS = { original: 'Original', aero: 'Frutiger Aero' }; // looks.css
 const ABOUT_LOOK = {
-  original: 'The original look, like satellite TV in the 2000s. Under Background you can also make it Chrome: polished grey metal.',
+  original: 'The original look, like satellite TV in the 2000s. Under Background you can also make it Chrome: polished grey metal.</p><p>Click the logo for the idle screen.',
   aero: 'Frutiger Aero: glass, bubbles, sky and grass, like computers around 2007. Bright, round and glossy.',
 };
 const lookNow = () => (Object.hasOwn(LOOKS, settings.look) ? settings.look : 'original');
@@ -768,6 +770,41 @@ function bubbleMode() {
   showLook();
   drawPopped();
 }
+
+// ---- the idle screen: a click on the logo in the Original look (saver.js) ----
+var saver = createSaver($('saver'), () => $('logo').querySelector('svg')); // var: see bubbles
+let savedAt = 0;
+function startSaver() {
+  document.activeElement?.blur?.();
+  savedAt = now();
+  saver.start();
+  tv.classList.add('saving');
+  fitYouTube(); // pauses it
+  video.pause();
+}
+/** Back to where you were. What's live goes on at live, and your own episode where it stopped. */
+function stopSaver() {
+  const away = now() - savedAt;
+  saver.stop();
+  tv.classList.remove('saving');
+  if (inPlayer(playing?.episode) && (playing.live || playing.joined) && away > 5) {
+    web.stop();
+    if (playing.live) playLive(); else play(playing, false, true);
+  } else {
+    fitYouTube();
+    if (video.srcObject || video.getAttribute('src')) startVideo();
+  }
+}
+const logoClick = () => (canBubble() ? bubbleMode() : startSaver());
+addEventListener('keydown', (e) => { // capture: the key that ends it does nothing else
+  if (!saver.on || e.ctrlKey || e.metaKey || e.altKey || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const key = KEYS[e.key.toLowerCase()];
+  if (key === 'fullscreen') return fullScreen(); // it only gets bigger
+  stopSaver();
+  if (!toastEl.hidden && ['join', 'decline', 'update'].includes(key)) press(key); // what the message asked for
+}, true);
 const partOf = (row) => (page === LOOK ? { Background: 'main', Highlight: 'accent' }[page[row][0]] : null);
 let coloring = null; // { part, at, was } while you go through the colors. `at` past the last color is one of the sliders
 const SLIDERS = [['hue', 'Color', 360, 5], ['strong', 'Strength', 100, 5], ['bright', 'Brightness', 100, 5]];
@@ -1725,7 +1762,8 @@ tv.addEventListener('click', (e) => {
   if (screen === 'off') return power();
   if (screen === 'startup') return leaveStartup();
   if (e.target.id === 'bubbles') return; // bubbles.js
-  if (e.target.closest('#logo')) return bubbleMode();
+  if (saver.on) { stopSaver(); if (!e.target.closest('#toast')) return; }
+  if (e.target.closest('#logo')) return logoClick();
   if (e.target.closest('#profile') && !e.target.closest('.icons')) return; // it takes its own clicks
   const hit = (name) => e.target.closest(`[data-${name}]`)?.getAttribute(`data-${name}`);
   if (e.target.closest('#volume')) return hit('mute') ? press('mute') : undefined;
@@ -1781,7 +1819,7 @@ guideEl.addEventListener('contextmenu', (e) => {
   if (guide.airing) openDetails(guide.station, guide.airing);
 });
 tv.addEventListener('wheel', (e) => {
-  if (!e.deltaY) return;
+  if (!e.deltaY || saver.on) return;
   if (screen === 'guide' && guide.menu === null) guideMove(0, Math.sign(e.deltaY));
   if (screen === 'ondemand') onDemand.wheel(e.target, Math.sign(e.deltaY));
   if (screen === 'details' && details.pick != null) pickMove(Math.sign(e.deltaY));
@@ -1800,7 +1838,7 @@ awake();
 // ---- the clock that runs it all --------------------------------------------
 
 function tick() {
-  if (screen === 'off' || !current) return;
+  if (screen === 'off' || !current || saver.on) return;
   if (playing?.live && now() >= playing.end && !(playing.episode.youtubeVideo && mayFinish(youtube.spot()?.left, now() - playing.end))) playLive();
   // Catch up after the computer slept or the stream stalled.
   if (!video.srcObject && (playing?.live || playing?.joined) && !sync.leads && video.readyState > 2 && !video.seeking && !video.ended) {

@@ -57,7 +57,7 @@ Each line on the startup screen is a real check. Press any key to skip ahead to 
 
 ### Looks
 
-Press T for Settings and open **Look**. **Original** is the satellite TV look, and what you get until you pick something else. **Frutiger Aero** is bright, round and glossy. It only changes your own TV.
+Press T for Settings and open **Look**. **Original** is the satellite TV look, and what you get until you pick something else. Click the logo at the top right of a menu and it bounces around a black screen, like on an old DVD player. Any key or click brings you back. **Frutiger Aero** is bright, round and glossy. It only changes your own TV.
 
 With Frutiger Aero on, there's a **Wallpaper** row with five wallpapers: real pictures from 2007 by the studio Asadal ([credits](public/wallpapers/CREDITS.md)). On any of them, or on the normal background with the bubbles, click the logo at the top right of a menu and bubbles float around: drag them, throw them, or click them to pop them. Click the logo again to stop.
 

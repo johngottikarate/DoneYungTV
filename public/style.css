@@ -98,7 +98,9 @@ body.idle { cursor: none; }
 #settings .wallpaper { display: block; width: calc(100% - 2rem); height: 20rem; margin: 1rem 1rem 0; object-fit: cover; border: .15rem solid var(--edge); }
 
 /* ---- our logo (logo.js), in the strip above every menu. Never over a show: nothing may cover YouTube's player ---- */
-#logo { position: absolute; z-index: 2; right: 4.4rem; top: .5rem; height: 3.1rem; pointer-events: none; }
+#logo { position: absolute; z-index: 2; right: 4.4rem; top: .5rem; height: 3.1rem; cursor: pointer; transform-origin: 100% 50%; transition: filter .15s, transform .15s; } /* a button: the idle screen, or bubbles in Frutiger Aero */
+#logo:hover { filter: brightness(1.15) drop-shadow(0 0 .3rem var(--text)) drop-shadow(0 0 .8rem var(--status)); transform: scale(1.05); }
+#logo:active { transform: scale(.98); }
 [data-screen="tv"] #logo, [data-screen="off"] #logo { display: none; }
 #logo svg { display: block; height: 100%; overflow: visible; }
 #logo text { font: italic 900 38px "Arial Black", Impact, sans-serif; stroke: var(--black); stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
@@ -369,6 +371,12 @@ body.idle { cursor: none; }
 #settings .slide b { width: 8rem; font-weight: 500; }
 #settings .slide div { flex: 1; position: relative; height: 1.5rem; background: var(--swatch); border: .15rem solid var(--edge); cursor: pointer; }
 #settings .slide i { position: absolute; top: -.35rem; bottom: -.35rem; width: .8rem; margin-left: -.4rem; background: var(--text); border: .15rem solid var(--black); pointer-events: none; }
+/* ---- the idle screen (saver.js): our logo on a tube that's on but shows black. The show is paused and hidden, because nothing may cover YouTube's player ---- */
+#saver { position: absolute; z-index: 7; inset: calc(var(--y) * -1) calc(var(--x) * -1); overflow: hidden; cursor: none; background: color-mix(in srgb, var(--black) 45%, black); }
+#saver canvas { position: absolute; left: 0; top: 0; will-change: transform; }
+#saver::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, transparent 0 .11rem, var(--black) .15rem .2rem), radial-gradient(75% 75% at 50% 50%, transparent 70%, var(--black) 110%); opacity: .4; }
+.saving #picture { visibility: hidden; }
+.saving #toast { z-index: 8; }
 #scanlines { position: absolute; z-index: 8; inset: calc(var(--y) * -1) calc(var(--x) * -1); pointer-events: none; background: repeating-linear-gradient(180deg, #0000 0 .13rem, #00000052 .13rem .2rem), radial-gradient(120% 120% at 50% 50%, #0000 62%, #0008); }
 #power { display: none; position: absolute; z-index: 9; inset: calc(var(--y) * -1) calc(var(--x) * -1); background: #000; }
 [data-screen="off"] #power { display: grid; place-content: center; gap: .6rem; }
