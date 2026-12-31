@@ -69,6 +69,9 @@
 
 [data-look="aero"] #tv { text-shadow: var(--shade); }
 [data-look="aero"][data-wallpaper] #tv { text-shadow: 0 .1rem .2rem var(--black), 0 0 .5rem var(--black), 0 0 .8rem var(--black); } /* a picture can be bright right behind a word */
+[data-look="aero"][data-wallpaper] #tv .mode:not(:empty) { width: fit-content; margin: 0 auto; padding: 0 1.2rem; color: var(--text); background: var(--panel-clear); border-radius: 1rem; }
+[data-look="aero"][data-wallpaper] #guide .times { isolation: isolate; }
+[data-look="aero"][data-wallpaper] #guide .times::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--panel-clear); border-radius: .7rem; }
 [data-look="aero"] #logo text { stroke-width: 4px; }
 
 /* Rounder, and glass instead of flat boxes. In the guide a program that goes on past the edge has a
