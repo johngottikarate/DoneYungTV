@@ -32,7 +32,7 @@ function stayOn() {
 }
 
 export async function openMenu(el) {
-  const [canvas, name, about, other] = ['canvas', '.name', 'p', '.look'].map((what) => el.querySelector(what));
+  const [canvas, name, other] = ['canvas', '.name', '.look'].map((what) => el.querySelector(what));
   const fit = () => setScreen(document.getElementById('tv'), settings);
   const ourWindow = createOurWindow();
   const events = stayOn();
@@ -165,7 +165,6 @@ export async function openMenu(el) {
     shown = slide;
     name.textContent = APPS[slide]?.name ?? 'Empty';
     name.disabled = !APPS[slide];
-    about.textContent = APPS[slide] ? 'Press Enter or click to start' : 'Room for something new';
   }
   let next = requestAnimationFrame(draw);
 }
