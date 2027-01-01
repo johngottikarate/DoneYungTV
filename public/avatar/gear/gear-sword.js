@@ -5,7 +5,7 @@ import { finish, glass, light, metal } from './gear-matter.js';
 import { blade, grip } from './gear-blade.js';
 import { put } from './gear-drips.js';
 
-export function nocturne(G, c) {
+function nocturne(G, c) {
   const k = c.size, L = 0.84 * k, y0 = 0.088, steel = finish(c, 'main', { lit: 1 }), warm = metal('second', 0.4, { aged: 2 }),
     pale = metal('second', 0.3, { aged: 2 }), slit = 0.125, worn = { crease: 30, extra: (i) => [1, 0, i % 2 ? 0 : 1, 1] };
   // stage 1: a slim blade of steel with a channel
@@ -217,3 +217,5 @@ export function nocturne(G, c) {
       }, drips: { from: point, wide: [0, last[1] - 0.003, last[2]], others: ends, arms: arms.map((a) => a.pts[9]), amount: c.drip,
         size: 0.0068 } };
 }
+
+export { nocturne };

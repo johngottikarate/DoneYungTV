@@ -4,6 +4,13 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ## Next
 
+### Gothic clothes for your avatar (January 1, 2027)
+
+Open Avatar on the ball, then Gear. There's a long coat, a cape with a hood, a skirt with a corset, buckle boots, and gloves of lace or leather.
+
+- They move along when your avatar walks, dances or turns.
+- Pick the cloth, pattern, length and colors, or let them match your menu.
+
 ### Make yourself in 3D (January 1, 2027)
 
 Press Left on the ball for Avatar. Make a person who looks like you, or like nobody else, and they stand on your profile.

@@ -17,7 +17,17 @@ const usual = ({ main, second, glow, power = 0.6, finish, size = [0.8, 1.2], fin
 const style = pick('style', 'Style', 'bright', 'bright,gothic');
 const piece = (id, name, slot, idea, common, own = []) => ({ id, name, slot, idea, choices: [...own, ...usual(common)] });
 
-export const GEAR = [
+const FABRIC = pick('fabric', 'Cloth', 'wool', 'wool,velvet,leather,satin'),
+  PATTERN = pick('pattern', 'Pattern', 'plain', 'plain,damask:Old leaves,stripes:Fine stripes'),
+  TRIM = pick('trim', 'Edges', 'line', 'line:With a line,none:Plain');
+const sewn = (id, name, slot, idea, { main, second, glow, fabric = 'wool', pattern = 'plain'
+    }, own, cloths = null) => ({ id, name, slot, idea, choices: [...own,
+  ...(cloths ? cloths.length ? [{ ...FABRIC, value: fabric, options: FABRIC.options.filter((o) => cloths.includes(o.id)) }] : [] :
+      [{ ...FABRIC, value: fabric }, { ...PATTERN, value: pattern }]), TRIM,
+  { key: 'match', label: 'Match my theme', type: 'switch', value: false
+    }, color('main', 'Main color', main), color('second', 'Second color', second), color('glow', 'Lining', glow)] });
+
+const GEAR = [
   piece('nocturne', 'Nocturne', 'hand',
       'Black steel from a cathedral with a window for a heart. Dark violet pours out of it, sets like stained glass and tears like a cape.',
       { main: '#34343c', second: '#55545c', glow: '#a516e6', power: 0.6, finish: 'brushed', finishes: 'chrome,brushed,painted,matte' },
@@ -58,6 +68,24 @@ export const GEAR = [
   piece('mask', 'Half Mask', 'face', 'A mask that follows your own face, with light around the eyes.',
       { main: '#15181b', second: '#dfe5ea', glow: '#58ffb0', power: 0.5, finish: 'painted', finishes: 'chrome,brushed,painted,matte',
         size: null }, [pick('shape', 'Shape', 'bandit', 'bandit,cat')]),
+  sewn('coat', 'Night Coat', 'over', 'A long coat with a high collar, close at the waist and heavy with folds below it.',
+      { main: '#201e26', second: '#8d8b96', glow: '#4a1030'
+        }, [pick('front', 'Front', 'closed', 'closed,open'), range('length', 'Length', 0.8), range('wide', 'How wide', 0.5),
+          range('collar', 'Collar', 0.6),
+        pick('shoulder', 'Shoulders', 'plain', 'plain,puff:Full'), { key: 'buttons', label: 'Buttons', type: 'switch', value: true }]),
+  sewn('cape', 'Raven Cape', 'over', 'A cape with a hood. It lies on the shoulders, falls behind the arms and swings when you turn.',
+      { main: '#1b1a20', second: '#8d8b96', glow: '#5a1236'
+        }, [pick('hood', 'Hood', 'down', 'down,up,none:High collar'), range('length', 'Length', 0.95), range('wide', 'How wide', 0.5)]),
+  sewn('skirt', 'Cathedral Skirt', 'legs', 'A skirt to the floor with many folds, and a corset laced at the back.',
+      { main: '#1d1a22', second: '#8d8b96', glow: '#3a0d2a', fabric: 'velvet', pattern: 'plain'
+        }, [range('length', 'Length', 1), range('wide', 'How wide', 0.5), range('lace', 'How tight', 0.6)]),
+  sewn('boots', 'Buckle Boots', 'feet', 'Tall boots with straps, buckles and a low heel.',
+      { main: '#1c1a1e', second: '#a3a1ab', glow: '#2a1018', fabric: 'leather'
+        }, [range('length', 'How high', 0.7), range('buckles', 'Buckles', 4, 0, 4, 1)], ['leather', 'velvet']),
+  sewn('gloves', 'Night Gloves', 'hands', 'Gloves of black lace, or of thin leather.',
+      { main: '#131116', second: '#a3a1ab', glow: '#131116', fabric: 'leather'
+        }, [pick('kind', 'Kind', 'lace', 'lace,leather'), pick('fingers', 'Fingers', 'full', 'full,short:Open tips'),
+          range('length', 'Length', 0.5)], []),
   piece('bubbles', 'Bubbles', 'effect', 'Bubbles rise around you, like our bubble mode.',
       { main: '#d8fff4', second: '#ffffff', glow: '#7dff3a', power: 0.3 }, [range('many', 'How many', 0.6)]),
   piece('aurora', 'Aurora', 'effect', 'Curtains of northern light behind you.',
@@ -72,20 +100,22 @@ export const GEAR = [
   piece('charge', 'Charge', 'effect', 'Light that burns along whatever you hold, or around your fist.',
       { main: '#7dff3a', second: '#ffffff', glow: '#7dff3a', power: 0.7, size: null }),
 ];
-export const byId = new Map(GEAR.map((g) => [g.id, g]));
-export const defaultsOf = (id) => Object.fromEntries(byId.get(id).choices.map((c) => [c.key, c.value]));
+const byId = new Map(GEAR.map((g) => [g.id, g]));
+const defaultsOf = (id) => Object.fromEntries(byId.get(id).choices.map((c) => [c.key, c.value]));
 /** Only choices that exist, within their limits. Safe with whatever somebody else's profile says. */
-export function choicesOf(id, given = {}) { const out = { ...defaultsOf(id), ...(given?.style === 'gothic' ? GOTHIC[id] : null) };
+function choicesOf(id, given = {}) { const out = { ...defaultsOf(id), ...(given?.style === 'gothic' ? GOTHIC[id] : null) };
     for (const c of byId.get(id).choices) { const v = given?.[c.key]; if (v === undefined) continue;
   if (c.type === 'color' ? /^#[0-9a-f]{6}$/i.test(v) : c.type === 'switch' ? typeof v === 'boolean' : c.type === 'pick' ?
       c.options.some((o) => o.id === v) : Number.isFinite(v)) out[c.key] = c.type === 'range' ? clamp(v, c.low, c.high) : v; } return out; }
 /** Like "Surprise me" in Look: everything at random, colors from the list the app has. */
-export const surprise = (id, colors, rnd = Math.random) => Object.fromEntries(byId.get(id).choices.map((c) => [c.key,
+const surprise = (id, colors, rnd = Math.random) => Object.fromEntries(byId.get(id).choices.map((c) => [c.key,
         c.type === 'switch' ? false : c.type === 'color' ? colors[Math.floor(rnd() * colors.length)] : c.type === 'pick' ?
         c.options[Math.floor(rnd() * c.options.length)].id : c.low + Math.round(rnd() * (c.high - c.low) / c.step) * c.step]));
 /** The theme that is on. get(name) gives a shared color, like getComputedStyle(document.documentElement).getPropertyValue. */
-export function themeOf(get) { const first = (n, other) => /#[0-9a-f]{6}/i.exec(get(n) ?? '')?.[0] ?? other;
+function themeOf(get) { const first = (n, other) => /#[0-9a-f]{6}/i.exec(get(n) ?? '')?.[0] ?? other;
     return { main: first('--bg', '#003a78'), second: first('--edge', '#5f8fc4'), glow: first('--select', '#c47512') }; }
-export const colorsOf = (built, theme) => (paint) => paint[0] === '#' ? paint : built.choices.match &&
+const colorsOf = (built, theme) => (paint) => paint[0] === '#' ? paint : built.choices.match &&
   theme ? theme[paint] : built.choices[paint];
 export { GOTHIC };
+
+export { GEAR, byId, choicesOf, colorsOf, defaultsOf, surprise, themeOf };

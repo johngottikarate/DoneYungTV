@@ -78,7 +78,7 @@ export function drawing(gl, files, changed) {
     made.pose = now; made.where = places(made.body, now); made.rows = matrices(made.body, now, made.rows, made.where);
       gl.bindBuffer(gl.UNIFORM_BUFFER, bonesAt); gl.bufferSubData(gl.UNIFORM_BUFFER, 0, made.rows); faceNow(made, now.faces);
     for (const it of wares) it.surge = now.surge ?? 0; const ground = PLACE.slice(); ground[13] = made.low;
-      gearing.step(wares, dt, (b) => b ? frame(made.body, now, b, made.where) : ground, made.low);
+      gearing.step(wares, dt, (b) => b ? frame(made.body, now, b, made.where) : ground, made.low, made.rows, turn);
     for (const it of wares) if (it.place) it.matrix = it.place;
       else if (it.on) it.matrix = times(frame(made.body, now, it.built.bone, made.where), it.on);
     if (dt > 0) follow(made, turn, Math.min(dt, 0.05)); else { made.sway = made.hem = [0, 0, 0]; made.twirl = [0, 0, 0]; }
@@ -139,7 +139,7 @@ export function drawing(gl, files, changed) {
         gl.uniform1f(prog.depth.u('cutout'), hair || p.name === 'lashes' ? 0.5 : p.name === 'cloth' ? 0.4 : 0);
         gl.uniform1f(prog.depth.u('strands'), hair ? 1 : 0); swing(prog.depth, p); texture(0, hair ? strip : p.on[0]); see(p, true); }
     if (wares.length) { gl.useProgram(prog.gear.g); gl.uniformMatrix4fv(prog.gear.u('cam'), false, L);
-        gearing.shadow(scene, wares, prog.gear); } gl.disable(gl.POLYGON_OFFSET_FILL); }
+        gearing.shadow(scene, wares, prog.gear, L); } gl.disable(gl.POLYGON_OFFSET_FILL); }
 
     // the room, and everything you can't see through
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
@@ -188,6 +188,23 @@ export function drawing(gl, files, changed) {
         if (old) for (const p of made.parts) p.on = old.parts.find((q) => q.name === p.name && q.index === p.index &&
           q.mesh === p.mesh)?.on?.slice(); },
     moved(made, parts) { for (const p of parts) { refill(p.gl.P, p.P); if (!p.off) refill(p.gl.N, p.N); } made.fresh = true; },
+    /** Leaves out the triangles that are under something worn. hides(x, y, z, bone, name) says which points those are. */
+    conceal(made, list) {
+      for (const p of made.parts) {
+        if (!p.gl || !/skin|cloth/.test(p.name)) continue;
+        const I = p.fine.I, n = p.P.length / 3; let few = I;
+        if (list.length) {
+          const gone = new Uint8Array(n);
+          for (let i = 0; i < n; i++) {
+            let b = 0; for (let k = 1; k < 8; k++) if (p.W[i * 8 + k] > p.W[i * 8 + b]) b = k;
+            const o = i * 3; gone[i] = list.some((f) => f(p.P[o], p.P[o + 1], p.P[o + 2], p.J[i * 8 + b], p.name)) ? 1 : 0;
+          }
+          few = I.filter((_, i) => { const t = i - i % 3; return !(gone[I[t]] && gone[I[t + 1]] && gone[I[t + 2]]); });
+        } else if (I.length === p.gl.count) continue;
+        gl.bindVertexArray(p.gl.vao); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, few, gl.STATIC_DRAW); gl.bindVertexArray(null);
+        p.gl.count = few.length;
+      }
+    },
     /** Hair pressed down under something on the head. */
     hair(p, P, X) { refill(p.gl.P, P); refill(p.gl.X, X); },
     unload(it) { for (const p of it.parts) gl.deleteVertexArray(p.vao); },

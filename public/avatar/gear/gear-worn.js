@@ -6,7 +6,7 @@ import { batWings } from './gear-gothic.js';
 import { faceOf, skullOf } from './gear-fit.js';
 import { put } from './gear-drips.js';
 
-export const FACE = {
+const FACE = {
   shades(G, c, body) {
     const J = body.joints.head, E = body.joints['eye.L'], fz = faceOf(body), S = skullOf(body), silver = metal('second', 0.08),
       lens = glass('main', { dense: 0.5, dark: c.dark, bend: 0.006 }), put = (p) => plus(p, J, -1),
@@ -90,7 +90,7 @@ export const FACE = {
   },
 };
 
-export const BACK = {
+const BACK = {
   wings(G, c, body) {
     const J = body.joints.spine01, k = c.size, b = body.back,
       zs = (x, y) => b.z[clamp(Math.round((y - b.y) / b.step), 0, b.h - 1) * b.w + clamp(Math.round((x - b.x) / b.step), 0, b.w - 1)],
@@ -171,3 +171,5 @@ export const BACK = {
     return { bone: 'spine01', weight: 3 };
   },
 };
+
+export { BACK, FACE };

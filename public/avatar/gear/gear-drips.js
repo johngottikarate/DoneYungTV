@@ -1,9 +1,9 @@
 // The drops that fall from the sword.
 import { clamp, mix, random, soft } from './gear-kit.js';
 
-export const put = (m, p) => [0, 1, 2].map((k) => m[k] * p[0] + m[4 + k] * p[1] + m[8 + k] * p[2] + m[12 + k]);
+const put = (m, p) => [0, 1, 2].map((k) => m[k] * p[0] + m[4 + k] * p[1] + m[8 + k] * p[2] + m[12 + k]);
 /** The drops of one piece. Everything happens in the person's own space, so they fall straight down whatever the hand does. */
-export class Drips {
+class Drips {
   constructor(d) { Object.assign(this, { d, list: [], rnd: random(3), next: new Map() }); }
   step(dt, m, low, wild) { const { d, rnd } = this, two = soft(0.15, 0.5, wild), tip = d.from.map((v, i) => mix(v, d.wide[i], two)),
       from = [[tip, 1.6], ...d.others.map((p) => [p, 0.55]),
@@ -38,3 +38,5 @@ export class Drips {
       this.list.forEach((q, i) => o.set([...(q.p ?? [0, -9, 0]), q.burst !== undefined ? 2 + q.burst : q.at === null ? 1 : 0, q.L,
             q.now ?? q.r, q.neck ?? 0, q.r * 0.4 * soft(1.2, 2.2, q.L / q.r)], i * 8)); return o; }
 }
+
+export { Drips, put };

@@ -6,7 +6,7 @@ const plus = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k
   dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (v) => { const l = hypot(...v) || 1; return v.map((x) => x / l); };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const count = (n, f) => Array.from({ length: n }, (_, i) => f(i, n > 1 ? i / (n - 1) : 0));
-export function random(seed) { let a = seed >>> 0;
+function random(seed) { let a = seed >>> 0;
     return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 /** A number that follows a list of [where, value], smoothly. */
@@ -14,7 +14,7 @@ const along = (table) => (x) => { if (x <= table[0][0]) return table[0][1];
     for (let i = 1; i < table.length; i++) if (x <= table[i][0]) { const [a, b] = [table[i - 1], table[i]], t = (x - a[0]) / (b[0] - a[0]);
       return mix(a[1], b[1], t * t * (3 - 2 * t)); } return table.at(-1)[1]; };
 /** n points on a smooth curve through the given ones. */
-export function curve(pts, n, closed = false) {
+function curve(pts, n, closed = false) {
     const m = pts.length, get = (i) => closed ? pts[(i + m) % m] : pts[clamp(i, 0, m - 1)], spans = closed ? m : m - 1;
   return count(n, (i) => { const g = closed ? i / n * spans : i / (n - 1) * spans, k = min(Math.floor(g), spans - 1), t = g - k,
         [a, b, c, d] = [get(k - 1), get(k), get(k + 1), get(k + 2)];
@@ -25,14 +25,14 @@ const block = (w, h, r, k = 3) => [[1, 1, 0], [-1, 1, 1], [-1, -1, 2],
     [1, -1, 3]].flatMap(([x, y, q]) => count(k, (i, t) => { const a = (q + t) * PI / 2;
         return [x * (w / 2 - r) + cos(a) * r, y * (h / 2 - r) + sin(a) * r]; }));
 /** Rounds the corners of a profile off, so edges catch light like real ones. */
-export function bevel(profile, r = 0.001) { return profile.flatMap((p, i) => { const a = profile[i - 1], b = profile[i + 1];
+function bevel(profile, r = 0.001) { return profile.flatMap((p, i) => { const a = profile[i - 1], b = profile[i + 1];
         if (!a || !b || p[0] < 1e-6) return [p]; const u = [a[0] - p[0], a[1] - p[1]], v = [b[0] - p[0], b[1] - p[1]], lu = hypot(...u),
         lv = hypot(...v); if (!lu || !lv || (u[0] * v[0] + u[1] * v[1]) / lu / lv < -0.9) return [p];
         const k = min(r, lu * 0.45, lv * 0.45); return [[p[0] + u[0] / lu * k, p[1] + u[1] / lu * k],
           [p[0] + v[0] / lv * k, p[1] + v[1] / lv * k]]; }); }
 
 /** Rows of points, skinned. loop: every row runs around. ends: close the first and last row. */
-export function loft(rows, { loop = true, ends = loop, ring = false, uv = null } = {}) {
+function loft(rows, { loop = true, ends = loop, ring = false, uv = null } = {}) {
   const p = [], f = [], u = [], n = rows[0].length, m = rows.length, wide = loop ? n : n - 1;
     rows.forEach((r, j) => r.forEach((q, i) => { p.push(q); u.push(uv ? uv(i, j, n, m) : [i / (loop ? n : n - 1), j / (m - 1)]); }));
   for (let j = 0; j < (ring ? m : m - 1); j++) for (let i = 0; i < wide; i++) {
@@ -47,7 +47,7 @@ export function loft(rows, { loop = true, ends = loop, ring = false, uv = null }
 const lathe = (profile, n = 16, o = {}) => loft(profile.map(([r, y]) => count(n,
         (i) => [cos(i / n * 2 * PI) * r, y, sin(i / n * 2 * PI) * r])), o);
 /** A shape pulled along a path. section(t) gives [side, up] points, `up` says which way up starts. */
-export function sweep(path, section, { up = [0, 1, 0], ring = false, ends = true, fixed = false } = {}) {
+function sweep(path, section, { up = [0, 1, 0], ring = false, ends = true, fixed = false } = {}) {
   const n = path.length, tan = path.map((_, i) => unit(plus(path[ring ? (i + 1) % n : min(i + 1, n - 1)],
           path[ring ? (i - 1 + n) % n : max(i - 1, 0)], -1))); let u = up;
   return loft(path.map((q, i) => { const t = tan[i]; if (fixed) u = typeof up === 'function' ? up(i) : up; u = unit(plus(u, t, -dot(u, t)));
@@ -65,7 +65,7 @@ const turned = (x, y, z) => { const [a, b, c] = [x, y, z].map((d) => d * PI / 18
 const moved = (x, y, z, turn = null, k = 1) => (p) => plus([x, y, z], turn ? turn(p) : p, k);
 
 /** Collects solids by what they're made of, and turns them into triangles for the graphics card. */
-export function gather() {
+function gather() {
   const by = new Map(), one = (mat, more) => { const k = JSON.stringify([mat, more]);
       if (!by.has(k)) by.set(k, { mat, ...more, P: [], N: [], U: [], X: [], I: [] }); return by.get(k); };
   return {
@@ -103,7 +103,7 @@ export function gather() {
   };
 }
 /** The skin of a distance field: how far(x, y, z) is to the surface. Everything in it melts together, like liquid does. (surface nets) */
-export function skinOf(far, low, high, step) {
+function skinOf(far, low, high, step) {
   const n = [0, 1, 2].map((k) => Math.ceil((high[k] - low[k]) / step[k]) + 1), [a, b] = n, v = new Float32Array(n[0] * n[1] * n[2]),
     at = (i, j, k) => i + a * (j + b * k), p = [], f = [], cell = new Int32Array(v.length).fill(-1);
   for (let k = 0; k < n[2]; k++) for (let j = 0; j < n[1]; j++) for (let i = 0; i < n[0];
@@ -125,7 +125,5 @@ export function skinOf(far, low, high, step) {
 const slope = (far, [x, y, z], e = 0.0006) => unit([far(x + e, y, z) - far(x - e, y, z), far(x, y + e, z) - far(x, y - e, z),
       far(x, y, z + e) - far(x, y, z - e)]);
 
-export {
-  clamp, plus, cross, count, along, circle, block, lathe, tube, ball, hoop, turned, moved, slope, sin, cos, min, max,
-  abs, PI, hypot, atan2, sqrt, sign, dot, mix, soft, unit,
-};
+export { PI, abs, along, atan2, ball, bevel, block, circle, clamp, cos, count, cross, curve, dot, gather, hoop, hypot, lathe, loft, max,
+    min, mix, moved, plus, random, sign, sin, skinOf, slope, soft, sqrt, sweep, tube, turned, unit };

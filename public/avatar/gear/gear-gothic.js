@@ -6,7 +6,7 @@ import {
 import { metal, black, light, glass } from './gear-matter.js';
 
 /** What changes when somebody picks the gothic style. Their own choices still win. */
-export const GOTHIC = {
+const GOTHIC = {
   knight: { main: '#3a3a43', second: '#120a1c', glow: '#a516e6', power: 0.7, visor: 'bars', crest: 'spine' },
   crown: { main: '#2c2b33', second: '#4a4854', glow: '#a516e6', power: 0.8 },
   wings: { main: '#4a1470', second: '#45434e', glow: '#a516e6', power: 0.6 },
@@ -27,7 +27,7 @@ const FINGERS = [
   [[0.38, 0.12], [0.49, -0.08], [0.50, -0.34]], [[0.29, 0.06], [0.31, -0.14], [0.26, -0.38]],
 ];
 
-export function batWings(G, c, { put, root: [x0, y0, z0] }) {
+function batWings(G, c, { put, root: [x0, y0, z0] }) {
   const k = c.size, bone = black('second'), skin = glass('main', { dense: 0.95, bend: 0.006, bubbles: 0.6, dark: 0.25, sheet: 1 });
   const ribs = [...FINGERS.map((f) => [WRIST, ...f]), HIP].map((f) => curve(f.map(([x, y]) => [x, y, 0]), 15));
   for (const s of [-1, 1]) {
@@ -65,7 +65,7 @@ export function batWings(G, c, { put, root: [x0, y0, z0] }) {
 
 // ---- a crown of thorns --------------------------------------------------------------------------
 /** on(az, out) is a point on the band around the head, out(az) the way away from it. */
-export function thornCrown(G, c, { put, on, away }) {
+function thornCrown(G, c, { put, on, away }) {
   const k = c.size, wood = black('main'), rnd = random(11), strands = 3;
   const way = (q) => (az) => {
     const a = az * (4 + q) + q * 2.1;
@@ -100,7 +100,7 @@ export function thornCrown(G, c, { put, on, away }) {
 
 // ---- the black helmet ---------------------------------------------------------------------------
 /** Bars like the gate of a castle in front of the face, under a pointed brow. shell(az, y, k) is a point on the helmet. */
-export function gate(G, c, { put, shell, gap, brow, low }) {
+function gate(G, c, { put, shell, gap, brow, low }) {
   const bar = black('main'), n = 7, eyes = brow - 0.046;
   for (let i = 0; i < n; i++) {
     const u = i / (n - 1) * 2 - 1, az = u * 0.56, top = eyes + 0.014 * (1 - abs(u));
@@ -124,7 +124,7 @@ export function gate(G, c, { put, shell, gap, brow, low }) {
 }
 
 /** Spikes over the top of the helmet, like a backbone, and two fins on the sides. */
-export function spine(G, c, { put, shell, top, front, rear }) {
+function spine(G, c, { put, shell, top, front, rear }) {
   const steel = black('main');
   const ridge = (a) => { const q = cos(a) > 0 ? front : rear, r = 1 / ((sin(a) / top) ** 2.05 + (abs(cos(a)) / q) ** 2.05) ** (1 / 2.05);
       return [0, sin(a) * r, cos(a) * r]; };
@@ -144,7 +144,7 @@ export function spine(G, c, { put, shell, top, front, rear }) {
 
 // ---- bats ---------------------------------------------------------------------------------------
 /** A small bat, looking along +z. gear-draw.js lets it fly: x tells how far out on the wing a point is. */
-export function bat(G, k, id) {
+function bat(G, k, id) {
   const fur = { kind: 'bat', paint: 'second', rough: 0.6
     }, mine = (crease = 60) => ({ crease, extra: (i, p) => [1, id, clamp(abs(p[0]) / k), k] });
   G.add(fur, lathe([[0, -0.30], [0.085, -0.16], [0.12, 0.05], [0.09, 0.20], [0.10, 0.28], [0.06, 0.37], [0, 0.41]], 6),
@@ -160,3 +160,5 @@ export function bat(G, k, id) {
         mine());
   }
 }
+
+export { GOTHIC, bat, batWings, gate, spine, thornCrown };

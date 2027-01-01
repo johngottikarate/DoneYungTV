@@ -6,7 +6,7 @@ import { blade, grip } from './gear-blade.js';
 import { nocturne } from './gear-sword.js';
 import { put } from './gear-drips.js';
 
-export const HAND = {
+const HAND = {
   nocturne,
   bubble(G, c) {
     const k = c.size, L = 0.76 * k, y0 = 0.084,
@@ -143,3 +143,5 @@ export const HAND = {
     return { weight: 4.5, reach: { from: [0, neck, 0], to: [0, mid + H / 2, 0], r: 0.14 * k } };
   },
 };
+
+export { HAND };

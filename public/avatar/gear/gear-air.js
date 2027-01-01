@@ -4,7 +4,7 @@ import { bat } from './gear-gothic.js';
 
 const quad = (X) => ({ P: [[-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0]], X: [X, X, X, X], I: [[0, 1, 2], [0, 2, 3]] }),
   air = (G, mat, { P, X, I }) => G.raw(mat, { P, X, I, N: P.map(() => [0, 0, 1]), T: [], Q: [] });
-export const EFFECT = {
+const EFFECT = {
   bubbles(G, c) { const rnd = random(8); for (let i = 0; i < 18 + c.many * 62; i++) air(G, { kind: 'bubbles', paint: 'main'
         }, quad([rnd(), rnd(), rnd(), rnd() ** 2.4 * c.size])); },
   aurora(G, c) { for (let l = 0; l < 3; l++) { const n = 48, m = 5, P = [], X = [], I = [];
@@ -48,3 +48,5 @@ export const EFFECT = {
         G.raw({ kind: 'sparks', paint: 'main' }, { ...q, N: q.P.map(() => o), T: [], Q: [] }); }
       return { bone: held?.bone ?? 'wrist.R', at: held?.at, turn: held?.turn }; },
 };
+
+export { EFFECT };

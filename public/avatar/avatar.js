@@ -76,6 +76,7 @@ export function avatar(canvas, { files = new URL('./files/', import.meta.url).hr
   function arm(fresh = false) {
     if (!made) return; const now = wear(wares, wanted, made.body, paint); wares = now.list; stale = true;
     life.hold(now.held ? 'R' : null, now.long); const hair = made.parts.find((p) => p.name === 'hair' && !p.still);
+    if (fresh || now.changed) paint.conceal(made, wares.map((it) => it.built.hides).filter(Boolean));
     if (hair && (fresh || now.changed)) paint.hair(hair, ...flatten(hair, wares, made.body));
   }
 

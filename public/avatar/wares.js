@@ -1,7 +1,9 @@
 // What somebody wears and holds. Only what gets another shape is built again: a color or a glow is just painted over.
 import { build, press, themeOf, colorsOf, choicesOf } from './gear/gear.js';
 
-const PAINT = ['match', 'main', 'second', 'glow', 'wild', 'drip']; // these never change a shape (pack/paint-only.mjs checks that)
+const PAINT = ['match', 'main', 'second', 'glow', 'wild', 'drip', 'trim']; // these never change a shape (pack/paint-only.mjs checks that)
+// the flames need to know what is in the hand, and a coat or a cape what is under it
+const ORDER = (g) => ({ charge: 9, coat: 2, cape: 3 })[g.id] ?? 0;
 const shapeOf = (id, c) => id + JSON.stringify(Object.entries(c).filter(([k]) => !PAINT.includes(k)).map(([k, v]) => k === 'power' ? v > 0 :
       v));
 
@@ -29,16 +31,17 @@ const longOf = (parts) => {
 export function wear(old, wanted, body, paint) {
   const theme = themeOf((n) => getComputedStyle(document.documentElement).getPropertyValue(n)), list = [], left = new Set(old);
   let held = null, built = 0; const wishes = wanted.map((g) => typeof g === 'string' ? { id: g } : g);
-  for (const g of wishes.sort((a, b) => (a.id === 'charge') - (b.id === 'charge'))) { // the flames need to know what is in the hand
+  for (const g of wishes.sort((a, b) => ORDER(a) - ORDER(b))) { // the flames need to know what is in the hand
     try {
-      const choices = choicesOf(g.id, g.choices ?? {}), shape = shapeOf(g.id, choices) + (g.id === 'charge' ? held?.shape : '');
+      const choices = choicesOf(g.id, g.choices ?? {}), shape = shapeOf(g.id, choices) + (g.id === 'charge' ? held?.shape : ORDER(g) ?
+        list.filter((q) => q.built.worn).map((q) => q.shape).join() : '');
       let it = old.find((q) => left.has(q) && q.shape === shape && q.body === body);
       if (it) {
         left.delete(it); it.built.choices = choices; it.color = colorsOf(it.built, theme);
         if (it.drips && 'drip' in choices) it.drips.d.amount = choices.drip;
       } else {
-        const b = build(g.id, choices, body, held?.built); it = paint.gearing.load(b, theme); built++;
-        Object.assign(it, { shape, body, long: longOf(b.parts), corners: b.slot === 'effect' ? [] : cornersOf(b.parts),
+        const b = build(g.id, choices, body, held?.built, list.map((q) => q.built)); it = paint.gearing.load(b, theme); built++;
+        Object.assign(it, { shape, body, long: longOf(b.parts), corners: b.slot === 'effect' || b.worn ? [] : cornersOf(b.parts),
           more: g.id === 'nocturne' ? 0.12 : g.id === 'wings' ? 0.06 : 0.02 }); // what moves sticks out more
       }
       list.push(it); if (it.built.slot === 'hand') held = it;

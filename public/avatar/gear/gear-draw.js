@@ -5,26 +5,32 @@
 //   paint.shadow / solid / clear(scene, items)      in that order: into the shadow map, with the person, and after the hair
 import { clamp, soft } from './gear-kit.js';
 import { colorsOf } from './gear-list.js';
-import { AIR, AIRY, CLEAR, DROP, PAINT, VERTEX } from './gear-shaders.js';
+import { AIR, AIRY, CLEAR, DROP, NOTHING, PAINT, VERTEX, WORN } from './gear-shaders.js';
 import { Drips } from './gear-drips.js';
+import { Drape, MOST } from './gear-drape.js';
 
 const AIRS = { bubbles: 0, aurora: 1, ring: 2, flame: 3, sparks: 4, mist: 5, embers: 6 };
-const KIND = { fill: 8, fish: 1, bat: 6, metal: 0, paint: 1, leather: 2, light: 4, screen: 5, matte: 6, liquid: 8, glass: 3, wave: 9
+const KIND = { fill: 8, fish: 1, bat: 6, metal: 0, paint: 1, leather: 2, light: 4, screen: 5, matte: 6, liquid: 8, glass: 3, wave: 9,
+    cloth: 10
   }, SHOW = ['bars', 'aurora', 'static', 'smile'];
+const WEAVE = { wool: 0, velvet: 1, leather: 2, satin: 3, lace: 4 }, PATTERN = { plain: 0, damask: 1, stripes: 2
+  }, STILL = new Float32Array(MOST * 4);
+const layer = (it) => it.built.slot === 'legs' ? 0 : it.built.id === 'coat' ? 1 : 2;
 const linear = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
-export const times = (a, b) => { const o = new Float32Array(16);
+const times = (a, b) => { const o = new Float32Array(16);
     for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + i] * b[j * 4 + k];
       o[j * 4 + i] = s; } return o; };
 /** Light can't be dark: a dark color keeps its hue and gets bright enough to shine. */
 const lively = (c) => { const top = Math.max(...c, 1e-4), k = Math.max(1, 0.55 / top); return c.map((v) => v * k); };
 /** From a piece to its bone: turned around x, then y, then z, and moved. */
-export function hang({ at = [0, 0, 0], turn = [0, 0, 0] }) {
+function hang({ at = [0, 0, 0], turn = [0, 0, 0] }) {
     const [a, b, c] = turn.map((d) => d * Math.PI / 180),
     [ca, sa, cb, sb, cc, sc] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b), Math.cos(c), Math.sin(c)];
     return new Float32Array([cc * cb, sc * cb, -sb, 0, cc * sb * sa - sc * ca, sc * sb * sa + cc * ca, cb * sa, 0, cc * sb * ca + sc * sa,
         sc * sb * ca - cc * sa, cb * ca, 0, ...at, 1]); }
-export function painter(gl, { common, make }) {
-  const paint = make(VERTEX, common + PAINT), clear = make(VERTEX, common + CLEAR), drop = make(DROP, common + CLEAR),
+function painter(gl, { common, make }) {
+  const paint = make(VERTEX, common + PAINT), worn = make(WORN, common + PAINT), under = make(WORN, NOTHING),
+    clear = make(VERTEX, common + CLEAR), drop = make(DROP, common + CLEAR),
     airy = make(AIR, AIRY), fills = (d, t = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(t, b);
       gl.bufferData(t, d, gl.STATIC_DRAW); return b; }, behind = gl.createTexture(); let seen = '';
   const one = (() => { const P = [], I = [], n = 14, m = 13;
@@ -45,15 +51,20 @@ export function painter(gl, { common, make }) {
       gl.uniform1i(g.u('mode'), mat.kind === 'liquid' ? 1 : mat.kind === 'wave' ? 2 : mat.kind === 'fish' ? 3 : mat.kind === 'bat' ? 4 : 0);
       gl.uniform3fv(g.u('tone'), linear(it.color(mat.paint))); gl.uniform1f(g.u('rough'), mat.rough ?? 0.3);
       gl.uniform1i(g.u('show'), Math.max(0, SHOW.indexOf(mat.show))); gl.uniform1f(g.u('halo'), 0); gl.uniform1f(g.u('fade'), 1);
+    if (mat.kind === 'cloth') { gl.uniform3fv(g.u('second'), linear(it.color('second')));
+        gl.uniform3fv(g.u('lining'), linear(it.color('glow')));
+        gl.uniform4f(g.u('weave'), WEAVE[mat.fabric] ?? 0, PATTERN[mat.pattern] ?? 0, it.built.choices.trim === 'none' ? 0 : 1, 0); }
     gl.uniform4f(g.u('look'), ...(mat.kind === 'metal' ? [mat.brushed ?? 0, mat.aged ?? 0, mat.lit ?? 0, 0] : mat.kind === 'leather' ?
           [mat.wrap ?? 0, 0, 0, 0] : mat.kind === 'fill' ? [0, 1, 0, 0] : mat.kind === 'glass' ?
           [mat.dense ?? 0.3, mat.bend ?? 0.03, mat.bubbles ?? 0, mat.dark ?? 0] : [mat.core ?? mat.wood ?? 0, 0, 0, 0])); }
   const see = (p) => { gl.bindVertexArray(p.vao); gl.drawElements(gl.TRIANGLES, p.count, gl.UNSIGNED_INT, 0);
     }, isClear = (p) => p.mat.kind === 'glass' || p.mat.kind === 'wave', isAir = (p) => p.mat.kind in AIRS;
   const each = (scene, items, g, f) => { scene.use(g); gl.uniform1f(g.u('time'), scene.time);
-      for (const it of items) { const spin = times(scene.spin, it.matrix); start(g, scene, it, spin);
+      for (const it of items) { if (!!it.built.worn !== (g === worn)) continue; const spin = times(scene.spin, it.matrix);
+          start(g, scene, it, spin); if (it.built.worn) { hung(g, it); gl.uniform1f(g.u('ahead'), it.built.ahead ?? 0.035); }
         for (const p of it.parts) { if (isAir(p)) continue;
           if (p.sway) gl.uniformMatrix4fv(g.u('spin'), false, times(spin, beat(p.sway, scene.time))); f(p, it); } } };
+  const hung = (g, it) => { gl.uniform4fv(g.u('off'), it.drape?.off ?? STILL); gl.uniform4fv(g.u('turn'), it.drape?.turn ?? STILL); };
   /** A wing that opens and closes slowly, around its own root. */
   const beat = ({ at, side, deg, hz, late }, time) => {
       const a = side * deg * Math.PI / 180 * (Math.sin((time * hz - late) * 6.283) + 0.25 * Math.sin((time * hz - late) * 12.566)),
@@ -68,21 +79,39 @@ export function painter(gl, { common, make }) {
         see(p); } };
   return {
     load(built, theme) { const it = { built, color: colorsOf(built, theme), surge: 0, matrix: hang({}),
-          drips: built.drips && new Drips(built.drips) };
+          drips: built.drips && new Drips(built.drips), drape: built.net && new Drape(built.net) };
         it.parts = built.parts.map((q) => { const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
-            [['P', 3], ['N', 3], ['U', 2], ['X', 4], ['T', 3],
+            if (built.worn) { [['P', 3, 0], ['N', 3, 1], ['U', 2, 2], ['X', 4, 3], ['J', 4, 4], ['W', 4, 5], ['D', 8, 6],
+                  ['E', 8, 8]].forEach(([k, n, i]) => { fills(q[k]);
+                for (let a = 0; a < n; a += 4) { const j = i + a / 4; gl.enableVertexAttribArray(j);
+                    if (k === 'J' || k === 'D') gl.vertexAttribIPointer(j, 4, gl.UNSIGNED_BYTE, n, a);
+                    else gl.vertexAttribPointer(j, Math.min(n, 4), gl.FLOAT, false, n * 4, a * 4); } });
+            } else [['P', 3], ['N', 3], ['U', 2], ['X', 4], ['T', 3],
               ['Q', 3]].forEach(([k, n], i) => { if (!q[k]) return; fills(q[k]); gl.enableVertexAttribArray(i);
                 gl.vertexAttribPointer(i, n, gl.FLOAT, false, 0, 0); }); fills(q.I, gl.ELEMENT_ARRAY_BUFFER); gl.bindVertexArray(null);
             return { ...q, vao, count: q.I.length }; }); it.parts.sort((a, b) => (b.mat.kind === 'wave') - (a.mat.kind === 'wave'));
         return it; },
-    step(items, dt, frame, low) { for (const it of items) { it.matrix = times(frame(it.built.bone), hang(it.built));
+    /** rows: 12 numbers for every bone, for what is worn. */
+    // the skirt first, then the coat, then the cape: each lies over the one before
+    step(items, dt, frame, low, rows = null, turn = 0) { let under = null;
+        if (rows) for (const it of items.filter((q) => q.drape).sort((a, b) => layer(a) - layer(b))) {
+          it.drape.step(dt, rows, low, under, turn);
+            under = it.drape; }
+        for (const it of items) { if (it.built.worn) { continue; } it.matrix = times(frame(it.built.bone), hang(it.built));
           it.fall = it.matrix[5] > 0.15 ? -1 : 1; if (it.drips) it.drips.step(Math.min(dt, 0.05), it.matrix, low, wildOf(it)); } },
     /** Into the shadow map. `depth` is the person's own shader for that. */
-    shadow(scene, items, depth) { for (const it of items) { gl.uniformMatrix4fv(depth.u('spin'), false, times(scene.spin, it.matrix));
+    shadow(scene, items, depth, sun = null) { const l = items.filter((it) => it.built.worn);
+        if (l.length && sun) { gl.useProgram(under.g); gl.uniformMatrix4fv(under.u('cam'), false, sun);
+          gl.uniformMatrix4fv(under.u('spin'), false, scene.spin);
+          for (const it of l) { hung(under, it); for (const p of it.parts) see(p); } gl.useProgram(depth.g); }
+        for (const it of items) { if (it.built.worn) continue; gl.uniformMatrix4fv(depth.u('spin'), false, times(scene.spin, it.matrix));
           for (const p of it.parts) if (!isClear(p) && !isAir(p) && p.mat.kind !== 'light' && p.mat.kind !== 'liquid' &&
             p.mat.kind !== 'fish' && p.mat.kind !== 'bat' && !p.sway) see(p); } },
     solid(scene, items) { gl.disable(gl.CULL_FACE);
-        each(scene, items, paint, (p, it) => { if (isClear(p)) return; stuff(paint, it, p.mat); see(p); }); },
+        for (const g of [paint, worn]) if (items.some((it) => !!it.built.worn === (g === worn))) each(scene, items, g,
+            (p, it) => { if (isClear(p)) return; stuff(g, it, p.mat); const lace = p.mat.fabric === 'lace';
+              if (lace) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); } see(p);
+            if (lace) gl.disable(gl.BLEND); }); },
     clear(scene, items) { const { x, y, w, h } = scene,
         all = items.filter((it) => it.parts.some((p) => isClear(p) || p.mat.kind === 'light' || isAir(p)) || it.drips);
         if (!all.length) return;
@@ -114,3 +143,5 @@ export function painter(gl, { common, make }) {
         gl.activeTexture(gl.TEXTURE0); gl.bindVertexArray(null); },
   };
 }
+
+export { hang, painter, times };

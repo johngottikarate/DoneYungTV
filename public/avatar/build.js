@@ -7,6 +7,7 @@ import { tree, openness } from './rays.js';
 import { skullOf, bodyOf, grow, STYLES } from './hair.js';
 import { beard } from './beard.js';
 import { measure } from './measure.js';
+import { measureCloth } from './gear/gear-measure.js';
 
 const B = Object.fromEntries(BONES.map((n, i) => [n, i]));
 const TRUNK = new Set(['root', 'spine05', 'spine04', 'spine03', 'spine02', 'spine01', 'pelvis.L', 'pelvis.R', 'upperleg01.L',
@@ -200,6 +201,10 @@ export async function full(kit, r, { rays = 24 } = {}) {
   const own = r.beard?.style ? time('beard', () => beardOn(skin, r.beard)) : null; if (own) parts.push(own);
   facts.skull = skull.c; facts.line = Float32Array.from({ length: 37 }, (_, i) => skull.line(i * 5));
   Object.assign(body, time('measure', () => measure(body.joints, skull, skinHit, all)));
+  body.cloth = time('sew', () => {
+    const [J, W] = pick(hang(kit, 'body'), whole.from);
+    return measureCloth(body.joints, { P: bare.P, N: bare.N, I: whole.I, J, W }, skinHit, all, BONES);
+  });
   return { ...facts, parts, took };
 }
 

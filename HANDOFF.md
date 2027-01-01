@@ -167,8 +167,8 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - **Tests:** `test/avatar.test.js` tries every choice, every piece of gear and the codes.
 - **Tested:** the whole screen with mouse and arrow keys, in Original and Frutiger Aero, in a wide and a 4:3 window. Two TVs on one PC that see each other's avatar, about 5 seconds after a change.
 - **Not tested:** a slow graphics card, two homes, and a CRT.
-- **What we know isn't right yet:** the blade is flat violet when you see it from its edge, wings can go through arms, and long hair shows through the glass tanks. Only long trousers so far.
-- **Being made now:** a long gothic coat, a cape, a skirt, boots and gloves. They come in a later update, and go in files of their own in `public/avatar/gear/`.
+- **What we know isn't right yet:** the blade is flat violet when you see it from its edge, wings can go through arms, and long hair shows through the glass tanks. In wild moves a leg can come through the coat, and the cape and coat can fold sharply. A coat, skirt, boots, gloves and the big sword together are heavy to draw: about 25,000 triangles.
+- **Worn clothes** (the gothic coat, cape, skirt, boots and gloves) are gear too, in slots of their own: `gear-coat.js`, `gear-cape.js`, `gear-skirt.js`, `gear-boots.js` and `gear-cloth.js`. They're sewn from the measures of the body (`gear-measure.js`), and what moves falls by itself (`gear-drape.js`). What's under them isn't drawn: `conceal` in `draw.js`.
 
 ## Where Elijah is at (December 31, 2026)
 

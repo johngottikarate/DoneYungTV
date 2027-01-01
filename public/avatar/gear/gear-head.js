@@ -6,7 +6,7 @@ import { gate, spine, thornCrown } from './gear-gothic.js';
 import { aerial, faceOf, most, skullOf } from './gear-fit.js';
 import { put } from './gear-drips.js';
 
-export const HEAD = {
+const HEAD = {
   dome(G, c, body) {
     const J = body.joints.neck01, S = skullOf(body), C = [0, S.c[1] - 0.014, S.c[2] + 0.014], off = plus(S.c, C, -1),
       R = (most(S.pts.filter((q) => q.el > -0.9), (q) => hypot(...plus(q.p, off))) + 0.02) * c.size, r = max(0.108, R * 0.66),
@@ -158,3 +158,5 @@ export const HEAD = {
     return { bone: 'head', weight: 0.3, cover: { kind: 'phones', z: ez, y: ey, x: ex } };
   },
 };
+
+export { HEAD };
