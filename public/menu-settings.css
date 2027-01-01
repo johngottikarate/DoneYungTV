@@ -33,7 +33,13 @@
   text-shadow: 0 .08rem .25rem var(--menu-halo);
 }
 
-#menu-settings button.on { background: var(--menu-pill); box-shadow: 0 0 1.2rem var(--menu-mid); }
+/* The one you're on is like the button under the ball: see menu-button.css. */
+#menu-settings button.on {
+  border-color: transparent;
+  background: var(--button);
+  box-shadow: var(--button-shadow);
+  text-shadow: var(--button-ink);
+}
 #menu-settings strong { flex: 1; font-weight: 600; }
 #menu-settings em { display: flex; align-items: center; justify-content: center; gap: 1rem; width: 25rem; font-style: normal; }
 #menu-settings b { width: 3rem; line-height: 3.6rem; font-size: 2rem; text-align: center; color: var(--menu-light); }

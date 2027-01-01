@@ -10,6 +10,7 @@ Go to Settings on the ball and pick Customize, next to Sound. Or press T. You se
 
 - Eight kinds of ball: glowing gas, a soap bubble, a marble, liquid metal, lava, ice, lightning and a disco ball.
 - Eleven backgrounds: a machine, a tunnel, space, a neon grid, waves, the one of your TV, and five wallpapers.
+- The button under the ball is made of the same stuff as the ball: metal, lava, ice, little mirrors and so on.
 - Two colors of your own, from the same colors as the TV or with the sliders.
 - Rings around the ball, and sparks, bubbles or snow in the air.
 - How big the ball is, and how it feels when you spin it: light, heavy, slippery, or like jelly.

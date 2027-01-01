@@ -148,3 +148,11 @@ test('every ball and background has the parts the drawing needs', () => {
   }
   for (const [name, code] of Object.entries(BACKS)) assert.match(code, /^vec4 behind\(vec2 p, vec3 ray\)/m, name);
 });
+
+test('the button under the ball is made of the same stuff, for every kind of ball', () => {
+  const css = readFileSync(new URL('../public/menu-button.css', import.meta.url), 'utf8');
+  for (const name of Object.keys(BALLS)) {
+    const own = css.match(new RegExp(`:root\\[data-ball="${name}"\\] \\{([\\s\\S]*?)\\n\\}`))?.[1] ?? '';
+    for (const part of ['--face', '--rim', '--button-shadow']) assert.ok(own.includes(`${part}:`), `${name} has no ${part}`);
+  }
+});

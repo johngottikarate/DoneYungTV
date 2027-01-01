@@ -68,6 +68,7 @@ export async function openMenu(el, { customizing = false } = {}) {
     const { ball: kind, back, rings, air, feel, logo } = styleNow();
     color();
     Object.assign(el.dataset, { back, logo });
+    page.dataset.ball = kind; // the button is made of the same: see menu-button.css
     ball.feel = feel;
     const colors = { deep: colorOf('--menu-deep'), mid: colorOf('--menu-mid'), light: colorOf('--menu-light') };
     const drawn = { ball: kind, back: DRAWN.includes(back) ? back : 'page', colors, rings: RINGS[rings], air: AIR[air] };

@@ -1,0 +1,145 @@
+/*
+ * The button with the name of the app, under the ball of the main menu. It's made of the same stuff as the ball, in the
+ * same colors, and so is the row you're on in Settings (menu-settings.css). Every kind of ball in menu-balls.js has its
+ * own here: the face, the rim around it, and how it glows. A new ball without one gets the plain glossy button.
+ */
+
+:root {
+  --ink: color-mix(in srgb, var(--menu-deep) 32%, #000000);
+  --film: linear-gradient(100deg, #ff9ad5, #ffe38a 18%, #8dffc0 36%, #7fd4ff 54%, #c3a1ff 72%, #ff9ad5 88%, #ffe9a8);
+  --gloss: linear-gradient(180deg, #ffffff80, #ffffff1f 42%, #ffffff00 46%);
+
+  --face: var(--menu-pill);
+  --rim: linear-gradient(180deg, var(--menu-pill-edge), var(--menu-pill-edge));
+  --button-shadow: 0 .2rem 1.2rem var(--menu-halo), 0 0 .8rem var(--menu-mid);
+}
+
+/* These use the ones above, so they're on everything that can be such a button. */
+#menu button.name, #menu-settings button {
+  --button: var(--face), var(--rim) border-box;
+  --button-ink:
+    .07em 0 .05em var(--ink), -.07em 0 .05em var(--ink), 0 .07em .05em var(--ink), 0 -.07em .05em var(--ink),
+    0 .1em .3em var(--ink);
+}
+
+#menu button.name {
+  position: relative;
+  padding: .3rem 2.2rem .45rem 2rem;
+  border-color: transparent;
+  background: var(--button);
+  box-shadow: var(--button-shadow);
+  font-family: "Arial Black", "Segoe UI Black", Arial, sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 1.6rem;
+  letter-spacing: .01em;
+  text-shadow: var(--button-ink);
+}
+
+/* Gas: light moving in something dark. */
+:root[data-ball="gas"] {
+  --face:
+    var(--gloss) padding-box,
+    radial-gradient(38% 95% at 27% 85%, color-mix(in srgb, var(--menu-mid) 85%, transparent), transparent) padding-box,
+    radial-gradient(30% 80% at 70% 25%, color-mix(in srgb, var(--menu-light) 50%, transparent), transparent) padding-box,
+    radial-gradient(22% 70% at 90% 90%, color-mix(in srgb, var(--menu-mid) 70%, transparent), transparent) padding-box,
+    linear-gradient(var(--ink), var(--menu-deep)) padding-box;
+  --rim: linear-gradient(180deg, var(--menu-light), var(--menu-mid));
+  --button-shadow: 0 0 1.3rem var(--menu-mid), inset 0 0 .8rem var(--menu-mid);
+}
+
+/* Soap bubble: hardly there, with the colors of the film at the edge. */
+:root[data-ball="soap"] {
+  --face:
+    var(--gloss) padding-box,
+    linear-gradient(transparent, color-mix(in srgb, var(--menu-deep) 45%, transparent)) padding-box,
+    var(--film) padding-box;
+  --rim: var(--film);
+  --button-shadow: 0 .2rem 1.1rem var(--menu-halo), inset 0 0 .7rem var(--menu-white);
+}
+
+/* Marble: clear glass with ribbons of color in it. */
+:root[data-ball="marble"] {
+  --face:
+    var(--gloss) padding-box,
+    linear-gradient(104deg, transparent 14%, var(--menu-mid) 24%, var(--menu-light) 29%, transparent 37%) padding-box,
+    linear-gradient(74deg, transparent 52%, var(--menu-light) 62%, var(--menu-mid) 68%, transparent 80%) padding-box,
+    linear-gradient(color-mix(in srgb, var(--ink) 75%, transparent), color-mix(in srgb, var(--menu-deep) 85%, transparent)) padding-box;
+  --rim: linear-gradient(160deg, var(--menu-white), var(--menu-mid) 45%, var(--menu-light));
+  --button-shadow: 0 .25rem 1.2rem var(--menu-halo), inset 0 0 .7rem var(--menu-light);
+}
+
+/* Liquid metal: a bright sky, a dark horizon, and the ground in it. */
+:root[data-ball="chrome"] {
+  --face:
+    linear-gradient(177deg,
+      var(--menu-white), color-mix(in srgb, var(--menu-light) 80%, var(--menu-mid)) 16%, var(--menu-mid) 40%,
+      var(--ink) 49%, var(--ink) 62%, color-mix(in srgb, var(--menu-mid) 65%, var(--ink)) 90%, var(--menu-light)) padding-box;
+  --rim: linear-gradient(180deg, var(--menu-white), var(--menu-mid) 35%, var(--ink) 55%, var(--menu-light));
+  --button-shadow: 0 .3rem 1rem var(--ink), 0 0 .9rem var(--menu-mid);
+}
+
+/* Lava: dark rock, and it glows in the cracks. Every crack is a piece of a big circle. */
+:root[data-ball="lava"] {
+  --crack: color-mix(in srgb, var(--menu-light) 70%, var(--menu-white));
+  --hot: color-mix(in srgb, var(--menu-mid) 80%, transparent);
+  --face:
+    radial-gradient(circle at 0% -60%, transparent 4.28rem, var(--hot) 4.50rem, var(--crack) 4.60rem,
+      var(--hot) 4.70rem, transparent 4.92rem) padding-box,
+    radial-gradient(circle at 22% 230%, transparent 4.78rem, var(--hot) 5.00rem, var(--crack) 5.10rem,
+      var(--hot) 5.20rem, transparent 5.42rem) padding-box,
+    radial-gradient(circle at 47% -120%, transparent 4.88rem, var(--hot) 5.10rem, var(--crack) 5.20rem,
+      var(--hot) 5.30rem, transparent 5.52rem) padding-box,
+    radial-gradient(circle at 72% 210%, transparent 4.68rem, var(--hot) 4.90rem, var(--crack) 5.00rem,
+      var(--hot) 5.10rem, transparent 5.32rem) padding-box,
+    radial-gradient(circle at 100% -70%, transparent 4.38rem, var(--hot) 4.60rem, var(--crack) 4.70rem,
+      var(--hot) 4.80rem, transparent 5.02rem) padding-box,
+    linear-gradient(var(--ink), color-mix(in srgb, var(--menu-mid) 22%, var(--ink))) padding-box;
+  --rim: linear-gradient(100deg, var(--crack), var(--menu-mid) 30%, var(--crack) 55%, var(--menu-mid) 80%, var(--crack));
+  --button-shadow: 0 0 1.5rem var(--menu-mid), inset 0 0 .9rem var(--menu-mid);
+}
+
+/* Ice: pale, with scratches in it, and frost at the edge. */
+:root[data-ball="ice"] {
+  --frost: color-mix(in srgb, var(--menu-white) 85%, transparent);
+  --cold: color-mix(in srgb, var(--menu-deep) 55%, var(--menu-mid));
+  --face:
+    linear-gradient(112deg, transparent 12%, var(--frost) 12.6%, transparent 14.5%) padding-box,
+    linear-gradient(62deg, transparent 27%, var(--frost) 27.4%, transparent 30%) padding-box,
+    linear-gradient(128deg, transparent 45%, var(--frost) 45.3%, transparent 46.5%) padding-box,
+    linear-gradient(70deg, transparent 68%, var(--frost) 68.5%, transparent 71%) padding-box,
+    linear-gradient(118deg, transparent 84%, var(--frost) 84.6%, transparent 86%) padding-box,
+    radial-gradient(35% 90% at 30% 70%, color-mix(in srgb, var(--cold) 75%, transparent), transparent) padding-box,
+    radial-gradient(40% 90% at 72% 40%, color-mix(in srgb, var(--cold) 85%, transparent), transparent) padding-box,
+    linear-gradient(180deg, var(--menu-light), var(--menu-mid) 55%, var(--menu-light)) padding-box;
+  --rim: linear-gradient(180deg, var(--menu-white), var(--menu-light));
+  --button-shadow: 0 0 1.2rem var(--menu-light), inset 0 0 .8rem var(--menu-white);
+}
+
+/* Lightning: dark glass, and it lights up from the middle and at the edge. */
+:root[data-ball="electric"] {
+  --bolt: color-mix(in srgb, var(--menu-light) 60%, var(--menu-white));
+  --face:
+    var(--gloss) padding-box,
+    linear-gradient(97deg, transparent 8%, var(--bolt) 8.5%, transparent 9.6%) padding-box,
+    linear-gradient(80deg, transparent 90%, var(--bolt) 90.5%, transparent 91.6%) padding-box,
+    radial-gradient(50% 110% at 50% 50%, color-mix(in srgb, var(--menu-mid) 75%, transparent), transparent) padding-box,
+    linear-gradient(var(--ink), var(--menu-deep)) padding-box;
+  --rim: linear-gradient(90deg, var(--bolt), var(--menu-mid) 25%, var(--bolt) 50%, var(--menu-mid) 75%, var(--bolt));
+  --button-shadow: 0 0 1.4rem var(--menu-mid), inset 0 0 1rem var(--menu-light);
+}
+
+/* Disco ball: little mirrors, and every one of them shows something else. */
+:root[data-ball="disco"] {
+  --gap: color-mix(in srgb, var(--ink) 90%, transparent);
+  --face:
+    repeating-linear-gradient(90deg, var(--gap) 0 .1rem, transparent .1rem .8rem) padding-box,
+    repeating-linear-gradient(180deg, var(--gap) 0 .1rem, transparent .1rem .7rem) padding-box,
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--menu-white) 75%, transparent) 0 .8rem, transparent .8rem 4rem,
+      color-mix(in srgb, var(--ink) 55%, transparent) 4rem 5.6rem, transparent 5.6rem 7.2rem) 0 0 / 100% 1.4rem padding-box,
+    repeating-linear-gradient(90deg, transparent 0 1.6rem, color-mix(in srgb, var(--menu-light) 80%, transparent) 1.6rem 2.4rem,
+      transparent 2.4rem 5.6rem) 0 .7rem / 100% 2.1rem padding-box,
+    linear-gradient(100deg, var(--menu-mid), var(--menu-deep) 35%, var(--menu-mid) 60%, var(--menu-deep)) padding-box;
+  --rim: linear-gradient(100deg, var(--menu-light), var(--menu-mid) 40%, var(--menu-white) 60%, var(--menu-mid));
+  --button-shadow: 0 0 1.3rem var(--menu-mid), 0 .2rem .8rem var(--ink);
+}

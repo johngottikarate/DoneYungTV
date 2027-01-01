@@ -39,6 +39,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 
 - **Every choice, theme and code** is in `public/menu-style.js`, and the panel is `public/menu-customize.js`. The colors are the TV's own color screen (`color-picker.js`).
 - **Another ball:** write its `inside`, `skin` and `shine` in `menu-balls.js`, and put its name in `CHOICES.ball`. It's in the panel then, and works with every color and background.
+- **The button under the ball** is made of the same stuff as the ball: every kind has its own face in `public/menu-button.css`. The row you're on in Settings uses it too, so they always match.
 - **Another background:** write its `behind` in `menu-backs.js`, and put its name in `CHOICES.back` and in `DRAWN` in `menu.js`. A picture is a line in `menu.css` instead. Only real, freely licensed pictures.
 - **Another theme** is one line in `THEMES`. **Another feel** is one line in `FEELS` in `menu-ball.js`.
 - **A share code** is all ten choices on one line, in the order of `KEYS`. Add a new choice at the end and take a new mark instead of `DYT1`, so old codes don't come out wrong.
@@ -851,7 +852,7 @@ Elijah asked for a cleanup. **The TV works and looks the same as before.** What 
 | `public/our-state.js`, `public/friend-state.js`, `public/friend-news.js`, `public/friend-words.js` | What our TV tells friends, checking what theirs tells, and how we say it |
 | `public/friends-tab.js`, `public/username.js`, `public/profile-tab.js`, `public/profile-editor.js` | Connects the Friends screen and the profile, your username, and writing a review |
 | `public/volume.js`, `public/first-sound.js`, `public/toast.js`, `public/updates.js` | The volume bar, sound after the first click, messages at the bottom, and the one about an update |
-| `public/menu*.js`, `public/menu.css`, `public/menu-stickers.js` | The main menu with the bubble, and the names on it. See [the main menu](#the-main-menu-who-does-what) |
+| `public/menu*.js`, `public/menu.css`, `public/menu-button.css`, `public/menu-stickers.js` | The main menu with the bubble, and the names on it. See [the main menu](#the-main-menu-who-does-what) |
 | `public/ball-sounds.js`, `public/menu-sounds/` | The sounds of the main menu, and who made them |
 | `public/our-window.js`, `public/starting-up.js` | The size and place of our window, and going from the startup screen to the guide |
 | `public/page.js`, `public/html.js`, `public/time.js`, `public/episodes.js`, `public/fit-text.js`, `public/post.js` | Small helpers that many files use |
