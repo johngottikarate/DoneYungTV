@@ -14,6 +14,7 @@ export const settings = {
   menuPace: 'normal',
   menuMight: 'normal',
   menuSong: null,
+  menuDancer: '', // who dances on the bubble, by name. Empty is the first one: see menu-dancer.js
   menuSounds: {}, // { hum, turn, pick }: of which look. Left out is the look you have
   sync: true,
   format: 'fit',

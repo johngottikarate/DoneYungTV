@@ -1,7 +1,9 @@
-// The panel on the main menu where you pick how the ball dances, and to which song. It dances while this is open, so you
-// see what you pick. What there is to pick is in menu-dance.js, and the songs are in menu-song.js.
+// The panel on the main menu where you pick how the ball dances, to which song, and who's on top after a hard spin. It dances
+// while this is open, so you see what you pick. What there is to pick is in menu-dance.js, the songs are in menu-song.js, and
+// the dancers in menu-dancer.js.
 
 import { MIGHTS, MOVES, PACES } from './menu-dance.js';
+import { allDancers, cutOut, dancerAt, screenOf, seenIn } from './menu-dancer.js';
 import { createPanel } from './menu-panel.js';
 import { pickSong, setLater, sharedSongs, songNow, useShared } from './menu-song.js';
 import { save, settings } from './settings.js';
@@ -11,11 +13,30 @@ const LATER = [
   [-0.25, 'Earlier'], [-0.125, 'A bit earlier'], [0, 'On the beat'], [0.125, 'A bit later'], [0.25, 'Later'], [0.5, 'In between'],
 ];
 const NORMAL = { menuMoves: 'spin', menuPace: 'normal', menuMight: 'normal' };
+const FIRST = /^dancer$/i; // the one who was here before you could pick is a file called Dancer
 const MINE = ''; // the song you picked on your own PC has no name in the shared folder
 
-/** `follow()` starts or stops the dance, and `closed()` is called when the panel goes. */
-export function createDancePanel(el, { follow, closed }) {
+/** Shows only the part of a picture where the dancer is, with some room to move, and without a green screen. */
+function comeCloser(img) {
+  const [width, height] = [img.naturalWidth, img.naturalHeight];
+  const pen = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d');
+  pen.drawImage(img, 0, 0);
+  const dots = pen.getImageData(0, 0, width, height);
+  const screen = screenOf(dots);
+  if (screen) cutOut(dots, screen);
+  img.classList.toggle('green-screen', Boolean(screen)); // see menu.css
+  const box = seenIn(dots);
+  if (!box) return;
+  const room = (box[3] - box[1]) * 0.12;
+  const [left, top, right, bottom] = [box[0], box[1], width - box[2], height - box[3]].map((side) => Math.max(0, side - room));
+  img.style.objectViewBox = `inset(${top}px ${right}px ${bottom}px ${left}px)`;
+  if (height < 64) img.style.imageRendering = 'pixelated';
+}
+
+/** `follow()` starts or stops the dance, `change()` gets another dancer, and `closed()` is called when the panel goes. */
+export function createDancePanel(el, { follow, change: changeDancer, closed }) {
   let shared = []; //    the songs in the shared folder
+  let dancers = []; //   the names of who's in there, the first one first
   let busy = false; //   one is being fetched
 
   const choice = (key, label, about, all) => ({
@@ -45,11 +66,35 @@ export function createDancePanel(el, { follow, closed }) {
     return [...mine, ...shared.map((name) => ({ id: name, name: name.replace(/\.\w+$/, ''), on: now?.shared === name }))];
   };
 
+  const dancerNow = () => dancers.find((name) => name === settings.menuDancer) ?? dancers[0];
+  async function pickDancer(name) {
+    const before = settings.menuDancer;
+    if (name === dancerNow()) return;
+    settings.menuDancer = name;
+    save();
+    if (await changeDancer() || settings.menuDancer !== name) return;
+    settings.menuDancer = before; // the picture is broken
+    save();
+    panel.say(`${name} can't be shown.`);
+    if (panel.isOpen()) panel.draw();
+  }
+  el.addEventListener('load', (e) => comeCloser(e.target), true);
+
   const panel = createPanel(el, {
     title: 'Dance',
     closed,
     all: [
       choice('menuMoves', 'Moves', 'Bass shakes with the low sounds. Mix it up does all of them, one after the other.', MOVES),
+      {
+        label: 'Dancer',
+        about: 'Who comes out when you spin the ball as hard as you can.',
+        pictures: true,
+        isThere: () => dancers.length > 0,
+        list: () => dancers.map((name) => ({
+          id: name, name: FIRST.test(name) ? 'Original' : name, on: name === dancerNow(), picture: dancerAt(name),
+        })),
+        pick: pickDancer,
+      },
       {
         label: 'Song',
         about: 'A song in the shared folder is here for everyone.',
@@ -84,6 +129,7 @@ export function createDancePanel(el, { follow, closed }) {
       panel.open();
       follow();
       sharedSongs().then((names) => { shared = names; if (panel.isOpen()) panel.draw(); });
+      allDancers().then((names) => { dancers = names; if (panel.isOpen()) panel.draw(); });
     },
   };
 }

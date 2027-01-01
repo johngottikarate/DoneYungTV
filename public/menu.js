@@ -41,7 +41,7 @@ export async function openMenu(el, { panel } = {}) {
   const events = stayOn();
   const ball = createBall(SLIDES);
   const dance = createDance();
-  const dancer = createDancer(el.querySelector('.dancer'));
+  const dancer = createDancer(el.querySelector('.dancer'), () => settings.menuDancer);
   const bright = SLIDES.map(() => 0);
   let hand = null; //    where you hold the ball: { x, y, at, moved }
   let opening = 0; //    since when an app is opening
@@ -125,7 +125,7 @@ export async function openMenu(el, { panel } = {}) {
     follow();
   }
 
-  const dances = createDancePanel(el.querySelector('.dance'), { follow, closed: follow });
+  const dances = createDancePanel(el.querySelector('.dance'), { follow, change: dancer.change, closed: follow });
   const customize = createCustomize(el.querySelector('.customize'), {
     changed(what) {
       dress();

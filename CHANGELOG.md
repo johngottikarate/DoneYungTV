@@ -4,6 +4,13 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ## Next
 
+### Pick who dances on the bubble (December 31, 2026)
+
+Go to Settings on the ball, then Dance, then Dancer. There are six now: the one you know, a baby shark, a disco girl, a parrot, a pixel frog and a white 3D guy.
+
+- They still only come out the hard way. Is someone out already? Then they change right away.
+- Want to add one? Put a GIF in the folder Dancers of the shared folder, and everyone can pick it. A green screen is fine.
+
 ### More on Spiderman, Happy Tree Friends and Gospel (December 31, 2026)
 
 - **111 Happy Tree Friends** has 131 episodes now, in order: the short ones, and the whole TV series. It had one.
