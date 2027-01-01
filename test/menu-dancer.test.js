@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { dancer } from '../lib/dancer.js';
+import { dancer, dancers } from '../lib/dancer.js';
 import { edgeOf, spotAt } from '../public/menu-draw.js';
 import { createDancer, cutOut, pictureAt, screenOf, seenIn } from '../public/menu-dancer.js';
 
@@ -23,6 +23,8 @@ test('dancer: the green screen goes, the dancer stays, and an edge loses its gre
   assert.ok(a > 40 && a < 230, `${a} is a bit of both`);
   assert.ok(g <= Math.max(r, b), 'no green line around the dancer');
   assert.deepEqual(seenIn(dots), [0, 0, 3, 2]);
+  assert.deepEqual(seenIn(dotsOf(3, [0, 0, 0, 0], pink, [0, 0, 0, 0])), [1, 0, 2, 1]);
+  assert.equal(seenIn(dotsOf(1, [0, 0, 0, 0])), null);
 });
 
 test('dancer: a picture without a green screen stays as it is', () => {
@@ -56,6 +58,7 @@ test('dancer: without a picture nobody comes, whatever the clock does', async ()
   globalThis.fetch = async () => ({ ok: true, status: 204 });
   const nobody = createDancer(canvas);
   assert.equal(await nobody.come(), false);
+  assert.equal(await nobody.change(), false);
   for (const seconds of [-0.02, 0.02, 0]) {
     nobody.step(seconds, null);
     nobody.draw(edgeOf({ shape: [0, 0, 0, 0, 0, 0] }, 0.62), 0.62);
@@ -74,12 +77,36 @@ test('dancer: everyone with the shared folder has the picture, also without inte
   assert.equal(await dancer(shared, kept), null);
   await writeFile(join(shared, 'Songs', 'Dancer.GIF'), 'first');
   assert.equal(await readFile(await dancer(shared, kept), 'utf8'), 'first');
-  assert.equal(await dancer(null, kept), join(kept, 'dancer.gif'));
-  assert.equal(await dancer(join(dir, 'gone'), kept), join(kept, 'dancer.gif'), 'the folder is away for a moment');
+  assert.equal(await dancer(null, kept), join(kept, 'Dancer.GIF'));
+  assert.equal(await dancer(join(dir, 'gone'), kept), join(kept, 'Dancer.GIF'), 'the folder is away for a moment');
   await writeFile(join(shared, 'dancer.png'), 'another');
   assert.equal(await readFile(await dancer(shared, kept), 'utf8'), 'another');
   assert.deepEqual(await readdir(kept), ['dancer.png']);
   await rm(join(shared, 'dancer.png'));
   await rm(join(shared, 'Songs'), { recursive: true });
   assert.equal(await dancer(shared, kept), null, 'taken out of the shared folder');
+});
+
+test('dancers: everyone in the folder Dancers, and a name that is gone gives the first one', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'dancers-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const [shared, kept] = [join(dir, 'shared'), join(dir, '.cache', 'dancer')];
+  const read = async (name, folder = shared) => readFile(await dancer(folder, kept, name), 'utf8');
+  await mkdir(join(shared, 'Dancers'), { recursive: true });
+  const put = (name, text) => writeFile(join(shared, name), text);
+  await Promise.all([put('Dancers/Parrot.gif', 'parrot'), put('Dancers/Baby shark.gif', 'shark'), put('Dancers/desktop.ini', ''),
+    put('Dancers/.hidden.gif', 'x'), put('holiday.png', 'not a dancer')]);
+  assert.deepEqual(await dancers(shared, kept), ['Baby shark', 'Parrot']);
+  await put('Dancer.png', 'original');
+  assert.deepEqual(await dancers(shared, kept), ['Dancer', 'Baby shark', 'Parrot'], 'the first one stays first');
+  assert.equal(await read(''), 'original');
+  const same = await Promise.all(['Parrot', 'parrot', 'Parrot'].map((name) => read(name)));
+  assert.deepEqual(same, ['parrot', 'parrot', 'parrot'], 'also when it is asked for three times at once');
+  assert.equal(await read('../holiday'), 'original');
+  assert.deepEqual(await dancers(null, kept), ['Dancer', 'Parrot'], 'without internet, the ones you have seen');
+  assert.equal(await read('Parrot', null), 'parrot');
+  assert.equal(await read('Baby shark', null), 'original');
+  await rm(join(shared, 'Dancers', 'Parrot.gif'));
+  assert.equal(await read('Parrot'), 'original');
+  assert.deepEqual(await readdir(kept), ['Dancer.png']);
 });

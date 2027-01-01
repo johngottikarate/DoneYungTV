@@ -3,7 +3,8 @@
 // pick for the one you're on.
 //
 // A row is { label, about, value, isThere } with one of these:
-// - list() and pick(id): things to pick from, as { id, name, on, drop }. `wide` gives each its own line, for long names
+// - list() and pick(id): things to pick from, as { id, name, on, drop, picture }. `wide` gives each its own line, for long
+//   names, and `picture` is the address of one to show above the name
 // - press(): does something
 // - part: a color, see color-picker.js
 
@@ -82,12 +83,13 @@ export function createPanel(el, { title, all, under = () => null, colors = () =>
     const other = under(row, text);
     if (other != null) return other;
     if (!row.list) return text;
-    const chips = row.list().map(({ name, on, drop: nr }, i) => {
-      const chip = button(`data-pick="${i}" class="chip ${on ? 'on' : ''}"`, esc(name));
+    const chips = row.list().map(({ name, on, drop: nr, picture }, i) => {
+      const above = picture ? `<img src="${esc(picture)}" alt="" draggable="false">` : '';
+      const chip = button(`data-pick="${i}" class="chip ${on ? 'on' : ''}"`, `${above}${esc(name)}`);
       const gone = `data-drop="${nr}" class="chip" title="Remove ${esc(name)}"`;
       return nr === undefined ? chip : `<span>${chip}${button(gone, '×')}</span>`;
     });
-    const kind = row.wide ? 'wide' : chips.length === 3 ? 'three' : '';
+    const kind = row.pictures ? 'pictures' : row.wide ? 'wide' : chips.length === 3 ? 'three' : '';
     return `${text}<div class="chips ${kind}">${chips.join('')}</div>`;
   }
   function draw() {

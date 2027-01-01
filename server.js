@@ -17,7 +17,7 @@ import { createPeople } from './lib/people.js';
 import { createMeet } from './lib/meet.js';
 import { createSaved } from './lib/saved.js';
 import { GET_DRIVE, makeShows, openFolder, openInBrowser, readInstalled } from './lib/installed.js';
-import { dancer } from './lib/dancer.js';
+import { dancer, dancers } from './lib/dancer.js';
 import { folderOnce, shortcutOnce, showsOnce } from './lib/shortcut.js';
 import { readLetters } from './lib/patch-notes.js';
 import { keepSong, sharedSongs } from './lib/song.js';
@@ -31,6 +31,7 @@ const MEDIA = process.env.MEDIA_DIR || installed?.shows || join(HERE, 'media');
 const STATIONS = join(HERE, 'stations');
 const CACHE = join(HERE, '.cache');
 const SONG = join(CACHE, 'song'); // for the main menu: see lib/song.js
+const DANCERS = join(CACHE, 'dancer'); // and lib/dancer.js
 let port = Number(process.env.PORT || 4206);
 const HOST = process.env.HOST || '127.0.0.1'; // HOST=0.0.0.0 opens it to your home network
 
@@ -345,8 +346,12 @@ const server = createServer(async (req, res) => {
       return res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body);
     }
     if (path === '/api/dancer') {
-      const file = await dancer(await shared(), join(CACHE, 'dancer'));
+      const file = await dancer(await shared(), DANCERS, searchParams.get('name') ?? '');
       return file ? await sendFile(req, res, file) : res.writeHead(204).end(); // it's fine to have none
+    }
+    if (path === '/api/dancers') {
+      const body = JSON.stringify(await dancers(await shared(), DANCERS));
+      return res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body);
     }
     if (path === '/api/mail') {
       const body = JSON.stringify(await readLetters(HERE));

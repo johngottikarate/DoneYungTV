@@ -1,14 +1,17 @@
-// The secret of the main menu. Spin the ball hard, and someone climbs out on top and dances: the picture called Dancer in
-// the shared folder (lib/dancer.js). Is there none? Then nobody comes. A green screen behind them is taken out here, so you
-// see the menu through it.
+// The secret of the main menu. Spin the ball hard, and someone climbs out on top and dances: one of the pictures in the
+// shared folder (lib/dancer.js). You pick who in the Dance panel. Is there none? Then nobody comes. A green screen behind
+// them is taken out here, so you see the menu through it.
 
 const TALLEST = 360; //  dots. They're small on the screen, so more is a waste
-const MOST = 240; //     pictures in one GIF
+const MOST = 400; //     pictures in one GIF
+const TINY = 64; //      dots. Less than this from top to bottom is pixel art, and that keeps its sharp edges
 const GREEN = 90; //     this much greener than red and blue is a green screen, out of 255
 const EDGE = [0.12, 0.8]; // less green than this is the dancer, and more is the screen. Between them it's a bit of both
 
 const TALL = 0.52; //    next to half of the ball
+const WIDE = 0.56; //    the same, for who is wider than tall
 const BEHIND = 0.11; //  the part of them that's behind the ball, so you don't see where the picture ends
+const FEET = 0.04; //    the same, if you see all of them: then they stand on it
 const CLIMBS = 0.45; // seconds, to get on top of the ball, or back behind it
 const ROOM = 0.9; //     of the room above the ball, the most they take
 
@@ -34,16 +37,22 @@ export function cutOut({ data }, screen) {
   }
 }
 
-/** Where there's something to see, as [left, top, right, bottom], together with the `box` you already had. */
-export function seenIn({ data, width }, box = [Infinity, Infinity, 0, 0]) {
-  let [left, top, right, bottom] = box;
-  for (let i = 3; i < data.length; i += 4) {
-    if (data[i] < 40) continue;
-    const [x, y] = [((i - 3) / 4) % width, Math.floor((i - 3) / 4 / width)];
-    [left, top, right, bottom] = [Math.min(left, x), Math.min(top, y), Math.max(right, x + 1), Math.max(bottom, y + 1)];
+/** Where there's something to see, as [left, top, right, bottom]. Null if it's empty. */
+export function seenIn({ data, width }) {
+  let [left, top, right, bottom] = [width, Infinity, 0, 0];
+  for (let i = 3, x = 0, y = 0; i < data.length; i += 4) {
+    if (data[i] >= 40) {
+      if (x < left) left = x;
+      if (x >= right) right = x + 1;
+      if (y < top) top = y;
+      bottom = y + 1;
+    }
+    if (++x === width) [x, y] = [0, y + 1];
   }
-  return [left, top, right, bottom];
+  return right ? [left, top, right, bottom] : null;
 }
+/** Around both of these. */
+const around = (a, b) => (a && b ? a.map((v, i) => (i < 2 ? Math.min : Math.max)(v, b[i])) : a ?? b);
 
 /**
  * Which picture to show. `longs` is how many seconds each one takes. With a song, a round takes a whole number of beats, as
@@ -77,32 +86,48 @@ async function* picturesIn(blob) {
   decoder.close();
 }
 
-/** The dancer, without the green screen and the empty space around it. Null if there is none. */
-async function getDancer() {
-  const file = await fetch('/api/dancer');
+/** Where the picture of this one is. */
+export const dancerAt = (name) => `/api/dancer?name=${encodeURIComponent(name)}`;
+/** The names of everyone who can dance, the one you get without picking first. */
+export const allDancers = () => fetch('/api/dancers').then((res) => res.json()).catch(() => []);
+
+const forget = (dancer) => dancer?.pictures.forEach(({ dots }) => dots.close());
+/**
+ * The dancer, without the green screen and the empty space around it. Null if there is none. Of every picture only the part
+ * with something in it is kept, because a long GIF takes a lot of memory. It stops halfway when `still()` says no.
+ */
+async function getDancer(name, still) {
+  const file = await fetch(dancerAt(name));
   if (!file.ok || file.status === 204) return null;
   const [pictures, longs] = [[], []];
-  let [box, screen] = [undefined, undefined];
+  const canvas = document.createElement('canvas');
+  const pen = canvas.getContext('2d', { willReadFrequently: true });
+  let box = null;
+  let screen;
   for await (const { picture, long } of picturesIn(await file.blob())) {
     const [wide, high] = [picture.displayWidth ?? picture.width, picture.displayHeight ?? picture.height];
     const scale = Math.min(1, TALLEST / high);
-    const canvas = Object.assign(document.createElement('canvas'), { width: Math.ceil(wide * scale), height: Math.ceil(high * scale) });
-    const pen = canvas.getContext('2d', { willReadFrequently: true });
+    Object.assign(canvas, { width: Math.ceil(wide * scale), height: Math.ceil(high * scale) }); // this empties it too
     pen.drawImage(picture, 0, 0, canvas.width, canvas.height);
     picture.close();
     const dots = pen.getImageData(0, 0, canvas.width, canvas.height);
     screen ??= { color: screenOf(dots) };
     if (screen.color) cutOut(dots, screen.color);
-    pen.putImageData(dots, 0, 0);
-    box = seenIn(dots, box);
-    pictures.push(canvas);
+    const seen = seenIn(dots);
+    box = around(box, seen);
+    const [left, top, right, bottom] = seen ?? [0, 0, 1, 1]; // an empty one can't be 0 dots big
+    pictures.push({ left, top, dots: await createImageBitmap(dots, left, top, right - left, bottom - top) });
     longs.push(long);
+    if (!still()) break;
   }
-  return box?.[2] ? { pictures, longs, box } : null;
+  const dancer = { pictures, longs, box, behind: box?.[3] < canvas.height - 1 ? FEET : BEHIND };
+  if (box && still()) return dancer;
+  forget(dancer);
+  return null;
 }
 
-/** Draws them on this canvas, which moves along with the ball. */
-export function createDancer(canvas) {
+/** Draws them on this canvas, which moves along with the ball. `who()` is the name of the one you picked. */
+export function createDancer(canvas, who = () => '') {
   const pen = canvas.getContext('2d');
   let dancer = null;
   let shown = 0;
@@ -111,9 +136,22 @@ export function createDancer(canvas) {
   let risen = 0; //    how far on the way: 0 is behind the ball, and 1 on top
   let place = null; // in the window: { left, top, wide, high }
 
-  const load = () => getDancer().then((one) => { dancer = one; })
-    .catch((err) => console.warn('The dancer can\'t be shown:', err)) // the ball dances alone
-    .finally(() => { loading = null; });
+  let asked = 0;
+  /** Gets the one you picked. Is there something wrong with that picture? Then it stays who it was, and you get false. */
+  async function load() {
+    const nr = ++asked;
+    const still = () => nr === asked;
+    const one = await getDancer(who(), still).catch((err) => { console.warn('The dancer can\'t be shown:', err); return null; });
+    if (!still()) { // you picked another one meanwhile
+      forget(one);
+      return true;
+    }
+    if (one) {
+      forget(dancer);
+      dancer = one;
+    }
+    return Boolean(one);
+  }
   let loading = load();
 
   return {
@@ -125,6 +163,8 @@ export function createDancer(canvas) {
       out = Boolean(dancer);
       return out;
     },
+    /** You picked another one. Who's out there now dances on until the new one is here. False if that one can't be shown. */
+    change: () => (loading = load()),
     /** They go back behind it. */
     go() { out = false; },
     /** `beats` is null when there's no song: then it dances at its own speed. `calm` is for who doesn't want much to move. */
@@ -143,10 +183,12 @@ export function createDancer(canvas) {
       const [across, lean, up] = edge.stretch.map((n) => n * half);
       const middle = clientHeight / 2 - edge.middle * half;
       const room = (clientHeight / 2 - zoom * half) * ROOM; // above the ball
-      const high = Math.min(TALL * zoom * half, room / (1 - BEHIND));
-      const wide = high * ((right - left) / (bottom - top));
+      const { behind } = dancer;
+      const shape = (right - left) / (bottom - top);
+      const high = Math.min(TALL * zoom * half, (WIDE * zoom * half) / shape, room / (1 - behind));
+      const wide = high * shape;
       const ground = middle - (across * up - lean * lean) / Math.hypot(across, lean); // the top of the ball
-      place = { left: (clientWidth - wide) / 2, top: ground - high * (1 - BEHIND) * jump(risen), wide, high };
+      place = { left: (clientWidth - wide) / 2, top: ground - high * (1 - behind) * jump(risen), wide, high };
 
       const dots = devicePixelRatio;
       const [width, height] = [Math.ceil(wide * dots), Math.ceil(high * dots)];
@@ -154,8 +196,11 @@ export function createDancer(canvas) {
       Object.assign(canvas.style, { width: `${wide}px`, height: `${high}px`, transform: `translate(${place.left}px, ${place.top}px)` });
       pen.setTransform(1, 0, 0, 1, 0, 0);
       pen.clearRect(0, 0, width, height);
+      pen.imageSmoothingEnabled = bottom - top >= TINY;
       pen.imageSmoothingQuality = 'high';
-      pen.drawImage(dancer.pictures[shown], left, top, right - left, bottom - top, 0, 0, width, height);
+      const { dots: picture, ...from } = dancer.pictures[shown];
+      const scale = height / (bottom - top);
+      pen.drawImage(picture, (from.left - left) * scale, (from.top - top) * scale, picture.width * scale, picture.height * scale);
       // What's behind the ball goes.
       pen.setTransform(across * dots, -lean * dots, -lean * dots, up * dots, width / 2, (middle - place.top) * dots);
       pen.globalCompositeOperation = 'destination-out';
