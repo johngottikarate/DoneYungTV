@@ -4,6 +4,17 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ## Next
 
+### Make yourself in 3D (January 1, 2027)
+
+Press Left on the ball for Avatar. Make a person who looks like you, or like nobody else, and they stand on your profile.
+
+- **Start from one of 11 people,** or click Surprise me. Then change the body, face, hair, make-up and clothes with sliders and colors.
+- **Gear:** swords, helmets, a crown, masks, wings and effects around you. Nocturne is a gothic sword that drips purple. Every piece has its own colors, glow and size, and it can match your menu.
+- **18 moves:** wave, dance, laugh like a villain, sit on a bubble, and more. Pick the one they say hello with.
+- Drag to turn them around, and scroll to come closer. Turn them too fast and they get dizzy.
+- **Your friends see them on your profile,** and you see theirs. Everyone needs this update first.
+- Use your avatar's face as your picture, keep up to 8 of them, or send a friend the code of one.
+
 ### A chat for everyone, and your profile, on the bubble (December 31, 2026)
 
 Press Right on the ball for Chat, and Down for your profile. The TV doesn't have to be on.

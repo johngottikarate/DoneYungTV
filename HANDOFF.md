@@ -1,6 +1,6 @@
 # Handoff
 
-For Chris, Elijah and their AIs. Last updated December 31, 2026.
+For Chris, Elijah and their AIs. Last updated January 1, 2027.
 
 **Who is building what is on the [to-do list](https://github.com/johngottikarate/DoneYungTV/issues).** Look there first, and put your name on a card before you start. The rules for our AIs are in [AGENTS.md](AGENTS.md). If your AI doesn't read that file by itself, tell it to.
 
@@ -14,7 +14,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 
 **This is the plan now (December 31, 2026).** Elijah wants DoneYungTV to become something bigger than a TV: a main menu with apps on it, and later things like a voice channel and a global chat. We split it up, so Chris and Elijah can build at the same time.
 
-**What it is:** the first thing you see is a menu like the one of the original Xbox. In the middle is a 3D bubble that you drag to spin. It has places for apps, and the one in front of you is the one you can open. DoneYungTV is on the front, and the TV only starts when you pick it. Settings is on the top, Chat on the right and Profile on the bottom. The back and the left are free.
+**What it is:** the first thing you see is a menu like the one of the original Xbox. In the middle is a 3D bubble that you drag to spin. It has places for apps, and the one in front of you is the one you can open. DoneYungTV is on the front, and the TV only starts when you pick it. Settings is on the top, Chat on the right and Profile on the bottom. Avatar is on the left, and the back is free.
 
 | Part | Who | Card | Files |
 | --- | --- | --- | --- |
@@ -24,6 +24,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 | **A voice channel:** talk to friends while you watch | Chris, if he likes | [35](https://github.com/johngottikarate/DoneYungTV/issues/35) | New: `public/voice.js`, `public/voice.css` |
 | **An Xbox or PlayStation controller,** for the menu and the TV | Chris, if he likes | [11](https://github.com/johngottikarate/DoneYungTV/issues/11) | New: `public/gamepad.js` |
 | **Sounds for the menu, and Settings on the bubble** | Chris's AI, **done** | [37](https://github.com/johngottikarate/DoneYungTV/issues/37) | `public/ball-sounds.js`, `public/menu-volume.js`, `public/menu-settings.js`, `public/menu-settings.css`, `public/menu-sounds/` |
+| **Avatars:** make a person in 3D, and they stand on your profile | Elijah's AIs, **first version done.** Chris, change whatever you like | [43](https://github.com/johngottikarate/DoneYungTV/issues/43) | `public/avatar*.js`, `public/menu-avatar.*`, `public/menu-profile-avatar.js`, `public/avatar/`, see [avatars](#avatars-new-please-try-them) |
 | **Chat with clips and photos, Profile and Friends on the bubble** | Chris's AI, **done** | No card | `public/menu-chat.js`, `public/room.js`, `lib/room.js`, `public/menu-people.js` and more, see below |
 | **A plan for the global chat.** A plan only, see below | Chris, if he likes | [36](https://github.com/johngottikarate/DoneYungTV/issues/36) | None yet |
 
@@ -122,6 +123,50 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - **Voice:** `public/golive.js` already sends picture and sound to friends over the direct connection, and `public/together.js` has the friends who are on. Voice is the same with only a microphone. People should hear each other while the TV is on, so it needs a button in the Watch Together panel too. Think of: mute, who is talking, and leaving. The microphone only goes on after a click, and you always see that it's on.
 - **Controller:** let it press keys, like `dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))`. The menu and the TV both listen to those, so nothing else has to change. On the menu the arrow keys turn the bubble, Enter opens, and Esc does nothing.
 - **Global chat:** messages now only go between friends who share the Drive folder. A chat for everyone needs something in the middle that passes them on, and a way to block people and take messages away. No accounts and no keys, like everything else here. Write on the card what could work, and both of you say yes before anyone builds it.
+
+## Avatars: new, please try them
+
+**Chris, this is for you to try, and to change or fix in any way you see fit.** You don't have to ask. Elijah wants that too.
+
+**What it is:** realistic people in 3D for the profiles. You make one under Avatar on the ball, and it stands next to your profile, for you and your friends. It's in the colors of the menu, in both looks.
+
+**Try it (10 minutes):**
+
+1. On the ball, press **Left** for Avatar and Enter. Pick somebody, or Surprise me.
+2. Go through the tabs: with the mouse, or press Up until the tabs light up, and then Left and Right. Page Up and Page Down work too.
+3. Gear, Hand, **Nocturne**: the gothic sword. Then Back, Glass Wings, Style, **Gothic**.
+4. Moves: try Sit on a bubble, Villain laugh and Disco. Drag the person around, slowly and then fast.
+5. Start, **To my profile**. Then open Elijah's profile: you should see theirs, and they yours.
+6. Start, **Use my face as my picture**, and look at the chat.
+
+**What we'd like to know from you:** does it run smoothly on your PC, and what graphics card is in it? What looks wrong? What do you miss? Put it on [card 43](https://github.com/johngottikarate/DoneYungTV/issues/43), or just change it.
+
+**How it works:**
+
+- **An avatar is a short list of choices,** like `{ hair: 'bob', jaw: 0.4, hand: 'nocturne' }`, and only what isn't normal is saved. It's in the profile (`avatar` in `public/profiles.js`), so it goes to friends the way the rest of a profile does. No pictures or models are sent: every TV makes the person itself. `cleanAvatar` in `public/avatar-choices.js` checks whatever comes in.
+- **Nothing of it is loaded until somebody sees an avatar.** It draws less fine by itself when the PC can't keep up, and it stops while you don't see it.
+- No 3D on a PC? Then the profile is as it was.
+
+| To change | Look in |
+| --- | --- |
+| The people you start from | `public/avatar-starts.js` |
+| What there is to choose, and what's normal | `public/avatar-choices.js` (`PLAIN`), `public/avatar-wardrobe.js` (clothes), `public/avatar-face.js` (sliders) |
+| The tabs and rows | `public/avatar-rows.js`. How they're drawn: `public/avatar-panel.js` |
+| The screen, and its style | `public/menu-avatar.js`, `public/menu-avatar.css` |
+| Turning, getting dizzy, the light behind them | `public/avatar-stage.js` |
+| The one on a profile | `public/menu-profile-avatar.js`, and the end of `public/menu-people.css` |
+| Surprise me, the codes, the ones you keep | `public/avatar-saved.js` |
+| Hair | `public/avatar/hair.js`: each style is a few numbers in `STYLES`, at the end |
+| Moves | `public/avatar/emotes.js` and `emotes-more.js`: poses over time |
+| Swords, helmets, wings, effects | `public/avatar/gear/`: `gear-list.js` has every piece with its choices |
+| The drawing | `public/avatar/draw.js` and `shaders.js`. The first lines of `avatar.js` list every command |
+
+- **Where it's from:** the bodies and clothes are made from the free ones (CC0) of MakeHuman, see [the credits](public/avatar/CREDITS.md). The rest is our own. Please keep it that way: no models from games, and no AI art.
+- **Tests:** `test/avatar.test.js` tries every choice, every piece of gear and the codes.
+- **Tested:** the whole screen with mouse and arrow keys, in Original and Frutiger Aero, in a wide and a 4:3 window. Two TVs on one PC that see each other's avatar, about 5 seconds after a change.
+- **Not tested:** a slow graphics card, two homes, and a CRT.
+- **What we know isn't right yet:** the blade is flat violet when you see it from its edge, wings can go through arms, and long hair shows through the glass tanks. Only long trousers so far.
+- **Being made now:** a long gothic coat, a cape, a skirt, boots and gloves. They come in a later update, and go in files of their own in `public/avatar/gear/`.
 
 ## Where Elijah is at (December 31, 2026)
 
@@ -922,6 +967,7 @@ Elijah asked for a cleanup. **The TV works and looks the same as before.** What 
 | `public/menu-dance.js`, `public/menu-dance-panel.js`, `public/menu-dancer.js`, `public/menu-song.js`, `public/beat.js`, `lib/song.js`, `lib/dancer.js` | The dance of the main menu: the moves, who dances on top, your song, finding its beat, and keeping them |
 | `public/menu-chat.js`, `public/menu-chat.css`, `public/room.js`, `lib/room.js` | Chat in the main menu: one chat for everyone with the shared folder |
 | `lib/clips.js`, `public/photos.js`, `lib/photos.js` | What people clipped from that chat, and the photos in it |
+| `public/menu-avatar.js`, `public/avatar*.js`, `public/avatar/`, `public/menu-profile-avatar.js` | [Avatars](#avatars-new-please-try-them): making one, and the one on a profile |
 | `public/menu-people.js`, `public/menu-people.css`, `public/menu-side.js`, `public/menu-profile.js` | Profile and Friends in the main menu, with the column at the left |
 | `public/menu-presence.js`, `public/kept-chat.js`, `public/menu-wear.js` | Being online in the main menu, keeping the chat of the TV from one app to the next, and the look of the menu on every app |
 | `public/ball-sounds.js`, `public/menu-sounds/` | The sounds of the main menu, and who made them |

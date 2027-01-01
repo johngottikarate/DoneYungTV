@@ -1,7 +1,7 @@
 // Picking a color for the background or the highlight, on the Look page of Settings and in the main menu: the colors in
 // rows of 11, Chrome alone in a bar under them, and three sliders for a color of your own.
 
-import { COLORS, COLUMNS, colorOf, ownColor, slidersOf } from './colors.js';
+import { COLUMNS, colorOf, ownColor, slidersOf } from './colors.js';
 import { button, esc } from './html.js';
 import { CHROME, colorName, colorsFor, pickColor, picksNow, swatch } from './look.js';
 import { $ } from './page.js';
@@ -15,15 +15,16 @@ const SLIDERS = [
 /** Where an arrow key takes you. The spots are numbered: first `count` colors, then the sliders. */
 export function nextSpot(at, key, count) {
   const slider = at - count; // 0 and up when you're on one
+  const inRows = count - count % COLUMNS; // without Chrome
   if (key === 'left') return Math.max(at - 1, 0);
   if (key === 'right') return Math.min(at + 1, count - 1);
   if (key === 'up' || key === 'page-up') {
     if (slider > 0) return at - 1;
-    if (slider === 0) return count > COLORS.length ? at - 1 : at - COLUMNS; // to Chrome, or to the last row
+    if (slider === 0) return count > inRows ? at - 1 : at - COLUMNS; // to Chrome, or to the last row
     return at < COLUMNS ? at : at - COLUMNS;
   }
   if (slider >= 0) return Math.min(at + 1, count + SLIDERS.length - 1);
-  return at < COLORS.length ? Math.min(at + COLUMNS, COLORS.length) : at + 1;
+  return at < inRows ? Math.min(at + COLUMNS, inRows) : at + 1;
 }
 
 const TV = { colorName, colorsFor, pickColor, picksNow, swatch };

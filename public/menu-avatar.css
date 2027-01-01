@@ -1,0 +1,238 @@
+/* Making your avatar (menu-avatar.js), in the colors of the menu: see the top of menu.css. */
+
+#menu-avatar {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  gap: 1.2rem;
+  padding: 1.6rem;
+  background: var(--menu-back);
+  color: var(--menu-text);
+  font-family: var(--menu-font);
+  user-select: none;
+}
+:root:not([data-look="aero"]) #menu-avatar {
+  --around: color-mix(in srgb, var(--menu-mid) 22%, var(--menu-deep));
+  background: radial-gradient(75% 95% at 35% 45%, var(--around), var(--menu-deep) 45%, var(--menu-back) 85%);
+}
+
+/* ---- the stage, like a window of glass ---- */
+
+#menu-avatar .stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border: .12rem solid var(--menu-pill-edge);
+  border-radius: 1.6rem;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--menu-mid) 45%, var(--menu-deep)), var(--menu-deep));
+  box-shadow: 0 .3rem 1.6rem var(--menu-halo), 0 0 1rem color-mix(in srgb, var(--menu-mid) 45%, transparent);
+}
+#menu-avatar canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; cursor: grab; touch-action: none; }
+#menu-avatar canvas:active { cursor: grabbing; }
+#menu-avatar .ready canvas { opacity: 1; }
+#menu-avatar .stage::after { /* light on the glass */
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 70%;
+  background: radial-gradient(90% 75% at 12% 0, color-mix(in srgb, var(--menu-white) 17%, transparent), transparent 70%);
+  pointer-events: none;
+}
+#menu-avatar .wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  font-size: 1.3rem;
+  transition: opacity .4s;
+  pointer-events: none;
+}
+#menu-avatar .ready .wait { opacity: 0; }
+#menu-avatar .wait i { /* a bubble */
+  width: 5rem;
+  height: 5rem;
+  border: .1rem solid var(--menu-pill-edge);
+  border-radius: 50%;
+  background: var(--gloss), radial-gradient(circle at 50% 120%, var(--menu-light), transparent 60%);
+  animation: avatar-wait 1.6s ease-in-out infinite alternate;
+}
+#menu-avatar .ready .wait i { animation: none; }
+@keyframes avatar-wait { from { transform: translateY(.7rem) scale(.94); } to { transform: translateY(-.7rem) scale(1.04); } }
+#menu-avatar .views { position: absolute; z-index: 1; top: 1rem; right: 1rem; display: flex; gap: .4rem; }
+
+/* ---- the panel ---- */
+
+#menu-avatar aside {
+  display: flex;
+  flex-direction: column;
+  width: 29rem;
+  flex: none;
+  padding: .8rem .9rem;
+  border: .12rem solid var(--menu-pill-edge);
+  border-radius: 1.6rem;
+  background: var(--menu-glass);
+  color: var(--menu-white);
+  font-size: 1.15rem;
+}
+#menu-avatar :is(aside, .views) button:not([data-color]) {
+  border: .1rem solid transparent;
+  border-radius: .7rem;
+  background: color-mix(in srgb, var(--menu-pill-edge) 13%, transparent);
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.3;
+}
+#menu-avatar .views button:not([data-color]) {
+  padding: .1rem .9rem .2rem;
+  border-radius: 1.2rem;
+  background: var(--menu-glass);
+  font-size: 1.05rem;
+}
+#menu-avatar :is(aside, .views) button:not([data-color]):hover { border-color: var(--menu-pill-edge); }
+#menu-avatar :is(aside, .views) button.on:not([data-color]), #menu-avatar .row.on {
+  background: var(--menu-pill);
+  border-color: var(--menu-pill-edge);
+}
+/* Where the arrow keys are, when they're up here. */
+#menu-avatar [data-level="tabs"] nav:first-child button.on:not([data-color]),
+#menu-avatar [data-level="parts"] nav.parts button.on:not([data-color]) { box-shadow: 0 0 .8rem var(--menu-light); }
+#menu-avatar [data-level="tabs"] .row.on, #menu-avatar [data-level="parts"] .row.on { border-color: transparent; }
+#menu-avatar nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem; margin-bottom: .5rem; }
+#menu-avatar nav button { padding: .2rem 0 .3rem; }
+#menu-avatar nav.parts { grid-template-columns: repeat(5, auto); gap: .2rem; }
+#menu-avatar nav.parts[hidden] { display: none; }
+#menu-avatar nav.parts button { padding: .05rem .2rem .15rem; font-size: .98rem; white-space: nowrap; }
+
+#menu-avatar .rows { flex: 1 1 auto; min-height: 9rem; overflow: hidden auto; scrollbar-width: none; }
+#menu-avatar .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 2.1rem;
+  margin-bottom: .22rem;
+  padding: 0 .7rem;
+  border: .1rem solid transparent;
+  border-radius: .7rem;
+  background: color-mix(in srgb, var(--menu-pill-edge) 13%, transparent);
+}
+#menu-avatar .row span { white-space: nowrap; }
+#menu-avatar .row em {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: .5rem;
+  overflow: hidden;
+  font-style: normal;
+  white-space: nowrap;
+  opacity: .85;
+}
+#menu-avatar .row em i {
+  width: 2rem;
+  height: 1rem;
+  border: .08rem solid var(--menu-white);
+  border-radius: .5rem;
+  background: var(--swatch);
+}
+
+/* A slider: what it is, and a line with a drop of glass on it. */
+#menu-avatar .range { gap: .5rem; padding-left: 0; }
+#menu-avatar .range > button:not([data-color]) {
+  flex: none;
+  width: 8.6rem;
+  height: 100%;
+  padding: 0 0 0 .6rem;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  text-align: left;
+  white-space: nowrap;
+}
+#menu-avatar .range.plain > button:not([data-color]) { width: 12.6rem; }
+#menu-avatar .range small {
+  flex: none;
+  width: 3.6rem;
+  overflow: hidden;
+  font-size: .88rem;
+  text-align: right;
+  white-space: nowrap;
+  opacity: .8;
+}
+#menu-avatar .range small:last-child { text-align: left; }
+#menu-avatar .range small:empty { width: 0; margin-left: -.5rem; }
+#menu-avatar [data-range] { position: relative; flex: 1; margin: 0 .45rem; align-self: stretch; cursor: pointer; }
+#menu-avatar [data-range]::before, #menu-avatar [data-range] u {
+  content: "";
+  position: absolute;
+  top: calc(50% - .22rem);
+  left: 0;
+  width: 100%;
+  height: .44rem;
+  border-radius: .22rem;
+  background: color-mix(in srgb, var(--menu-white) 22%, transparent);
+}
+#menu-avatar [data-range] u { background: var(--menu-light); }
+#menu-avatar [data-range].both::after { /* the middle */
+  content: "";
+  position: absolute;
+  top: calc(50% - .5rem);
+  left: calc(50% - .04rem);
+  width: .08rem;
+  height: 1rem;
+  background: color-mix(in srgb, var(--menu-white) 55%, transparent);
+}
+#menu-avatar [data-range] i {
+  position: absolute;
+  z-index: 1;
+  top: calc(50% - .6rem);
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-left: -.6rem;
+  border: .1rem solid var(--menu-white);
+  border-radius: 50%;
+  background: var(--gloss), var(--menu-mid);
+  box-shadow: 0 .1rem .3rem var(--menu-halo);
+}
+
+/* ---- what there is to pick ---- */
+
+#menu-avatar .options { flex: none; margin-top: .4rem; padding-top: .5rem; border-top: .08rem solid var(--menu-pill-edge); }
+#menu-avatar .options:empty { display: none; }
+#menu-avatar .options p { margin: 0 .3rem .4rem; font-size: 1.05rem; line-height: 1.25; }
+#menu-avatar .options:has([data-clear]) > p:last-of-type { display: none; } /* you know how it works by then */
+#menu-avatar .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .28rem; }
+#menu-avatar .chips > span { display: flex; gap: .2rem; }
+#menu-avatar aside .chips > span .chip + .chip { width: 2rem; flex: none; }
+#menu-avatar aside button.chip {
+  width: 100%;
+  padding: .08rem .2rem .18rem;
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--menu-pill-edge) 45%, transparent);
+  font-size: 1.02rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#menu-avatar .colors { gap: .25rem; padding: 0; margin-bottom: .5rem; }
+#menu-avatar .colors button { height: 1.5rem; border-width: .08rem; border-radius: .45rem; }
+#menu-avatar .colors button:nth-child(-n + 11) { margin-bottom: .3rem; } /* the ones people really have */
+#menu-avatar .slide { margin: 0; padding: .1rem .2rem; gap: .4rem; border-width: .08rem; border-radius: .5rem; }
+#menu-avatar .slide b { width: 6.4rem; font-size: 1.05rem; }
+#menu-avatar .slide div { height: 1.1rem; border-width: .08rem; border-radius: .55rem; }
+#menu-avatar .slide i { width: .7rem; margin-left: -.35rem; border-width: .1rem; border-radius: .35rem; }
+#menu-avatar .code {
+  width: 100%;
+  padding: .4rem .6rem;
+  border: .1rem solid var(--menu-pill-edge);
+  border-radius: .7rem;
+  background: var(--menu-row);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  user-select: text;
+}

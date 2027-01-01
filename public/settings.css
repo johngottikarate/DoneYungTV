@@ -83,22 +83,22 @@
 #settings .streams span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Settings, Look, and the main menu: every color is a button in the grid, and the sliders make one of your own. */
-:is(#settings, #menu) .colors {
+:is(#settings, #menu, #menu-avatar) .colors {
   display: grid;
   grid-template-columns: repeat(11, 1fr);
   gap: .3rem;
   padding: 0 1rem;
 }
 
-:is(#settings, #menu) .colors button {
+:is(#settings, #menu, #menu-avatar) .colors button {
   height: 2.5rem;
   background: var(--swatch);
   border: .15rem solid var(--edge);
 }
 
-:is(#settings, #menu) .colors:has([data-color="chrome"]) button { height: 2.15rem; } /* a row more, in the same room */
+:is(#settings, #menu, #menu-avatar) .colors:has([data-color="chrome"]) button { height: 2.15rem; } /* a row more, in the same room */
 
-:is(#settings, #menu) .colors [data-color="chrome"] {
+:is(#settings, #menu, #menu-avatar) .colors [data-color="chrome"] {
   grid-column: 1 / -1;
   font-size: 1.25rem;
   line-height: 1;
@@ -107,9 +107,9 @@
   text-shadow: none;
 }
 
-:is(#settings, #menu) .colors .used { border-color: var(--text); box-shadow: 0 0 0 .1rem var(--text); }
+:is(#settings, #menu, #menu-avatar) .colors .used { border-color: var(--text); box-shadow: 0 0 0 .1rem var(--text); }
 
-:is(#settings, #menu) .colors .on, :is(#settings, #menu) .colors button:hover {
+:is(#settings, #menu, #menu-avatar) .colors .on, :is(#settings, #menu, #menu-avatar) .colors button:hover {
   border-color: var(--text);
   box-shadow: 0 0 0 .15rem var(--black), 0 0 0 .35rem var(--text);
   position: relative;
@@ -118,7 +118,7 @@
 
 #settings .panel p.pick { margin: .4rem 1rem; white-space: nowrap; }
 
-:is(#settings, #menu) .slide {
+:is(#settings, #menu, #menu-avatar) .slide {
   display: flex;
   align-items: center;
   gap: .8rem;
@@ -127,10 +127,10 @@
   border: .15rem solid transparent;
 }
 
-:is(#settings, #menu) .slide.on { border-color: var(--text); background: var(--panel); }
-:is(#settings, #menu) .slide b { width: 8rem; font-weight: 500; }
+:is(#settings, #menu, #menu-avatar) .slide.on { border-color: var(--text); background: var(--panel); }
+:is(#settings, #menu, #menu-avatar) .slide b { width: 8rem; font-weight: 500; }
 
-:is(#settings, #menu) .slide div {
+:is(#settings, #menu, #menu-avatar) .slide div {
   flex: 1;
   position: relative;
   height: 1.5rem;
@@ -139,7 +139,7 @@
   cursor: pointer;
 }
 
-:is(#settings, #menu) .slide i {
+:is(#settings, #menu, #menu-avatar) .slide i {
   position: absolute;
   top: -.35rem;
   bottom: -.35rem;

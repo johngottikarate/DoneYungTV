@@ -91,7 +91,7 @@ test('every change is newer, also when the clock was set back', () => {
 });
 
 test('a profile from another PC is checked', () => {
-  for (const bad of [null, 5, 'x', [], { watched: 'x', reviews: {}, about: 5 }]) assert.deepEqual(cleanProfile(bad), { at: 0, about: '', banner: '', hidden: false, favorites: [], watched: [], reviews: [] });
+  for (const bad of [null, 5, 'x', [], { watched: 'x', reviews: {}, about: 5 }]) assert.deepEqual(cleanProfile(bad), { at: 0, about: '', banner: '', avatar: null, hidden: false, favorites: [], watched: [], reviews: [] });
   const p = cleanProfile({ at: 5, watched: [null, { show: 'A', times: -1, at: 'x', extra: 1 }], reviews: [{ show: 'A', stars: 99, text: 'x'.repeat(9999) }, { show: 'B', stars: '5' }] });
   assert.deepEqual(p.watched, [{ show: 'A', title: '', part: '', station: '', at: 0, times: 1 }]);
   assert.deepEqual(p.reviews.map((r) => [r.show, r.stars, r.text.length]), [['A', 10, MAX_REVIEW]]);

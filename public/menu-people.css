@@ -203,6 +203,59 @@ body:has(#tv.in-menu) { background: var(--menu-back); }
 #tv.in-menu #profile .using b { font-size: 1.4rem; }
 #tv.in-menu #profile .using p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.15rem; }
 
+/* ---- their avatar, next to it (menu-profile-avatar.js) ---- */
+
+#tv.in-menu :is(.side, #profile, #friends) { transition: translate .3s; }
+
+#tv.in-menu #avatar {
+  position: absolute;
+  left: 46.2rem;
+  top: 3.4rem;
+  width: 13.4rem;
+  height: 41.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  overflow: hidden;
+  background: var(--menu-row);
+  border-radius: 1.2rem;
+}
+
+#tv.in-menu #avatar[hidden] { display: none; }
+#tv.in-menu #avatar.empty { justify-content: center; }
+#avatar canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
+#avatar canvas { cursor: grab; touch-action: none; }
+#avatar canvas:active { cursor: grabbing; }
+#avatar.ready canvas { opacity: 1; }
+#avatar .wait { position: absolute; inset: 45% 0 auto; transition: opacity .3s; }
+#avatar.ready .wait { opacity: 0; }
+#avatar.empty canvas { display: none; }
+#avatar.ready p { pointer-events: none; }
+#avatar p { padding: 0 1rem; font-size: 1.3rem; line-height: 1.35; text-align: center; color: var(--dim); }
+
+#tv.in-menu #avatar:not(.empty) .make { align-self: flex-end; } /* beside the head */
+
+#tv.in-menu #avatar .make {
+  position: relative;
+  padding: .35rem 1.4rem;
+  background: var(--menu-pill);
+  border: .1rem solid var(--menu-pill-edge);
+  border-radius: .8rem;
+  text-shadow: var(--on-shade);
+}
+
+#tv.in-menu #avatar .make:hover { box-shadow: 0 0 .8rem var(--menu-mid); }
+#tv.in-menu.with-avatar #profile :is(header, .panel) { width: 23.8rem; }
+
+/* A wide window has room: everything moves over for a big one. */
+@media (min-aspect-ratio: 3/2) {
+  #tv.in-menu.with-avatar :is(.side, #profile) { translate: -11.9rem; }
+  #tv.in-menu.with-avatar #profile :is(header, .panel) { width: 38rem; }
+  #tv.in-menu #avatar { left: 48.5rem; width: 23rem; }
+}
+
 /* ---- the friends: each on one line, with what they're doing under their name ---- */
 
 #tv.in-menu #friends::before {

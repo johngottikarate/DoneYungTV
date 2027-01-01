@@ -17,6 +17,7 @@ import { comeBack, stayOn, toMenu } from './menu-way.js';
 import { wearMenu } from './menu-wear.js';
 import { runInMenu, screen, show } from './open-screen.js';
 import { $ } from './page.js';
+import { createProfileAvatar } from './menu-profile-avatar.js';
 import { createProfileScreen } from './profile-screen.js';
 import { friendsWith } from './profile-tab.js';
 import { createRoom } from './room.js';
@@ -83,6 +84,10 @@ function start(first) {
     toast,
     look: profileLook,
   });
+  const avatar = createProfileAvatar(tv, {
+    who: () => (screen === 'profile' ? profileScreen.shown() : null),
+    avatarOf: (id) => (id === 'me' ? profile.get() : copies.get(id))?.avatar,
+  });
   const side = createSide(column, {
     together,
     people: () => friendsWith(together.others()),
@@ -93,6 +98,7 @@ function start(first) {
   function draw() {
     if (screen === 'friends') friendsTab.draw();
     if (screen === 'profile') profileScreen.refresh();
+    avatar.draw();
     tv.classList.toggle('no-name', !settings.name);
     side.draw();
   }

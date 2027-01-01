@@ -138,7 +138,7 @@ test('ball: where you point at is on the ball, and what you hold stays under the
 });
 
 test('apps: DoneYungTV is in front, and every app has what the menu needs', () => {
-  assert.deepEqual(APPS.map((app) => app.name), ['DoneYungTV', 'Chat', 'Profile', 'Friends', 'Settings']);
+  assert.deepEqual(APPS.map((app) => app.name), ['DoneYungTV', 'Chat', 'Avatar', 'Profile', 'Friends', 'Settings']);
   const onBall = APPS.filter(({ slide }) => slide !== undefined); // Friends isn't on it
   assert.equal(new Set(onBall.map((app) => app.slide)).size, onBall.length, 'two apps in one place');
   assert.ok(onBall.every(({ slide }) => SLIDES[slide]));

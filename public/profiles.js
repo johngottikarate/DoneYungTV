@@ -4,6 +4,7 @@
 // and keep the last one, so they can also look while your TV is off. Nobody else gets it.
 // The screen that shows them is profile-screen.js.
 
+import { cleanAvatar, packed } from './avatar-choices.js';
 import { isPhoto } from './pictures.js';
 
 export const MAX_ABOUT = 160;
@@ -45,6 +46,7 @@ export function cleanProfile(p) {
     at: time(p?.at),
     about: text(p?.about, MAX_ABOUT),
     banner: isPhoto(p?.banner, BANNER.max) ? p.banner : '', // the picture behind your name
+    avatar: p?.avatar ? packed(cleanAvatar(p.avatar) ?? {}) : null, // the person you made: see avatar-choices.js
     hidden: p?.hidden === true, // they don't share what they watched
     favorites: list(p?.favorites).slice(0, FAVORITES).map(cleanFavorite).filter((f) => f.show),
     watched: list(p?.watched).slice(0, WATCHED).map(cleanWatched).filter((w) => w.show),
@@ -102,6 +104,7 @@ export function createProfile({ load, save, now = Date.now }) {
     },
     describe(words) { data.about = text(words.trim(), MAX_ABOUT); keep(); },
     decorate(banner) { data.banner = isPhoto(banner, BANNER.max) ? banner : ''; keep(); },
+    dress(avatar) { data.avatar = avatar; keep(); },
     share(on) { data.hidden = !on; keep(); },
     /** The copy for friends. With a lot of reviews, the oldest stay home. */
     told() {

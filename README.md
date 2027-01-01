@@ -18,6 +18,8 @@ The menu has the same two looks as the TV, and you can make it your own: another
 
 ![A few ways the main menu can look](docs/menu-themes.jpg)
 
+**Avatar** is on the left of the ball: make yourself in 3D, with gear and moves, and your friends see you on your profile ([credits](public/avatar/CREDITS.md)).
+
 Settings is on the top of the ball: press Up, or drag the ball down. **Customize** is there, and T opens it right away. Under **Sound** you choose how loud the menu is and which sounds it makes ([credits](public/menu-sounds/CREDITS.md)). In the menu, + and - change that too, and M turns the sounds off.
 
 **Chat and Profile are on the ball too.** Press Right for Chat: one chat for everyone with the [shared folder](#shared-cloud), with GIFs and photos. It clears after 3 days. Point at something and click **Clip** to keep it forever in **Clips**, where everyone sees it. Press Down for your profile, the same one as on the TV, with your friends and what they're using right now next to it. Press A to add, accept and remove friends.

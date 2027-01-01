@@ -120,7 +120,7 @@ export function slidersOf(id) {
     const [hue, strong, bright] = own.slice(1).map(Number);
     return { hue: hue % 360, strong: clamp(strong, 0, 100), bright: clamp(bright, 0, 100) };
   }
-  const { l, c, h } = toLch(colorOf(id)?.from ?? '#1f7bff');
+  const { l, c, h } = toLch(colorOf(id)?.from ?? (/^#[0-9a-f]{6}$/i.test(id ?? '') ? id : '#1f7bff'));
   const five = (n) => clamp(Math.round(n / 5) * 5, 0, 100);
   return { hue: Math.round(h / 5) * 5 % 360, strong: five(c / 0.0025), bright: five((l - 0.25) / 0.007) };
 }
