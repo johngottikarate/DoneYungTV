@@ -111,12 +111,17 @@ export function createDancer(canvas) {
   let risen = 0; //    how far on the way: 0 is behind the ball, and 1 on top
   let place = null; // in the window: { left, top, wide, high }
 
-  getDancer().then((one) => { dancer = one; }).catch((err) => console.warn('The dancer can\'t be shown:', err)); // the ball dances alone
+  const load = () => getDancer().then((one) => { dancer = one; })
+    .catch((err) => console.warn('The dancer can\'t be shown:', err)) // the ball dances alone
+    .finally(() => { loading = null; });
+  let loading = load();
 
   return {
     get isOut() { return out; },
-    /** They climb on top of the ball. False if there's nobody to do that. */
-    come() {
+    /** They climb on top of the ball. Not here yet? Then we look again: the shared folder may have them by now. False if not. */
+    async come() {
+      if (!dancer) await loading;
+      if (!dancer) await (loading = load());
       out = Boolean(dancer);
       return out;
     },

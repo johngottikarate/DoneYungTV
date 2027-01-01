@@ -92,28 +92,33 @@ export async function openMenu(el, { customizing = false } = {}) {
   // ---- dancing ----
 
   let party = false; //  you started it with a hard spin. That's for now, and Dance in Settings is for always
+  let coming = false; // someone is being fetched
   let slowed = true;
   let getting = null; // a song from the shared folder, if you have none yet
   /** Plays the song and dances to it, or stops. */
   async function follow() {
-    if (!(party || settings.menuDance) || !songNow()) stopSong();
+    if (!(party || settings.menuAlways) || !songNow()) stopSong();
     else if (await playSong()) return makeRoom(true);
     if (!opening) makeRoom(false);
   }
   /** You spun it very hard. Someone climbs out on top, and the ball dances too if there's a song. */
   async function secret() {
-    if (dancer.isOut || opening) return;
-    const someone = dancer.come();
-    if (!someone && (party || settings.menuDance)) return enough(); // nobody to click, so another hard spin stops it
+    if (dancer.isOut || opening || coming) return;
+    coming = true;
+    const someone = await dancer.come(); // first, so the ball never starts without them
+    coming = false;
+    if (opening) return;
+    if (!someone && (party || settings.menuAlways)) return enough(); // nobody to click, so another hard spin stops it
     party = true;
     await getting;
+    await getSong(); // the shared folder may have one by now
     if (!opening) follow();
   }
   /** You clicked the dancer: that was enough dancing. */
   function enough() {
     dancer.go();
     party = false;
-    settings.menuDance = false;
+    settings.menuAlways = false;
     save();
     follow();
   }

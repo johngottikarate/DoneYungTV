@@ -39,7 +39,7 @@ function soundRow(name, label) {
 
 /** You hear the song here too, in place of the hum. */
 async function follow() {
-  if (!settings.menuDance || !songNow()) stopSong();
+  if (!settings.menuAlways || !songNow()) stopSong();
   else if (await playSong()) return makeRoom(true);
   makeRoom(false);
 }
@@ -56,7 +56,7 @@ async function chooseSong() {
 /** There's another song now, or `answer` says why not. You hear it right away. */
 function newSong(answer) {
   problem = answer;
-  if (!answer) settings.menuDance = true;
+  if (!answer) settings.menuAlways = true;
   save();
   follow();
   draw();
@@ -106,8 +106,8 @@ const PAGES = {
       { label: 'Pick a song on this PC', press: chooseSong },
       {
         label: 'Dance to it',
-        value: () => (settings.menuDance && songNow() ? 'On' : 'Off'),
-        change: () => (songNow() ? setDance('menuDance', !settings.menuDance) : chooseSong()),
+        value: () => (settings.menuAlways && songNow() ? 'On' : 'Off'),
+        change: () => (songNow() ? setDance('menuAlways', !settings.menuAlways) : chooseSong()),
       },
       {
         label: 'Moves',

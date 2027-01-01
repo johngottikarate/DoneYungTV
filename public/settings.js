@@ -9,7 +9,7 @@ export const settings = {
   volume: 0.7,
   menuVolume: 0.5,
   menuMuted: false,
-  menuDance: false, // the bubble dances to menuSong: see menu-song.js
+  menuAlways: false, // the bubble always dances to menuSong: see menu-song.js
   menuMoves: 'spin',
   menuSong: null,
   menuSounds: {}, // { hum, turn, pick }: of which look. Left out is the look you have
@@ -28,6 +28,9 @@ export const settings = {
   edges: saved.size === 'crt' ? 'medium' : 'none',
   ...saved,
 };
+
+// A hard spin of the ball used to leave this on, and then the ball danced alone from the start.
+delete settings.menuDance;
 
 export const save = () => localStorage.setItem(KEY, JSON.stringify(settings));
 

@@ -51,11 +51,11 @@ test('dancer: stands on the edge of the ball, also while it is squashed', () => 
   assert.ok(flat > top + 200 && flat < 420, `${flat} is about the middle of the ball`);
 });
 
-test('dancer: without a picture nobody comes, whatever the clock does', () => {
+test('dancer: without a picture nobody comes, whatever the clock does', async () => {
   const canvas = { getContext: () => ({}) };
   globalThis.fetch = async () => ({ ok: true, status: 204 });
   const nobody = createDancer(canvas);
-  assert.equal(nobody.come(), false);
+  assert.equal(await nobody.come(), false);
   for (const seconds of [-0.02, 0.02, 0]) {
     nobody.step(seconds, null);
     nobody.draw(edgeOf({ shape: [0, 0, 0, 0, 0, 0] }, 0.62), 0.62);
