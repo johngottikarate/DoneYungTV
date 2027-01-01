@@ -4,6 +4,12 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ## Next
 
+### A secret in the main menu (December 31, 2026)
+
+Someone is hiding behind the bubble. A hint: they like it when it goes really fast.
+
+And the bubble spins much better. It keeps the speed of your hand when you let go, glides longer, and the wheel turns it smoothly. A soft swipe still goes to the next app.
+
 ### The bubble dances (December 31, 2026)
 
 Press B in the main menu, and the ball squashes and spins to the beat of a song. B again stops it.

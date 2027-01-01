@@ -69,6 +69,33 @@ test('ball: a short quick swing gets you to the next slide, in every direction',
   assert.deepEqual([[-4, 0], [4, 0], [0, 4], [0, -4]].map(to), [1, 3, 4, 5]);
 });
 
+test('ball: it keeps the speed of your hand, also after a very short swing, and a key is not a swing', () => {
+  for (const seconds of [0.05, 0.3]) {
+    const ball = createBall(SLIDES);
+    swing(ball, 10, 0, seconds);
+    assert.ok(Math.abs(ball.swung - 10) < 0.5, `${ball.swung} after ${seconds}`);
+  }
+  const ball = createBall(SLIDES);
+  ball.turnTo(1);
+  wait(ball, 0.15);
+  assert.ok(ball.speed > 2);
+  assert.equal(ball.swung, 0);
+});
+
+test('ball: the wheel speeds it up smoothly, and one step is the next slide', () => {
+  for (const feel of ['normal', 'light', 'jelly']) { // the heavy and slippery ones roll on
+    const ball = createBall(SLIDES);
+    ball.feel = feel;
+    ball.push(-3.8, 0);
+    ball.step(FRAME);
+    assert.ok(ball.speed > 0.2 && ball.speed < 2.5, 'not all at once');
+    wait(ball, 0.2);
+    assert.ok(ball.speed > 2.5);
+    wait(ball, 4);
+    assert.equal(ball.slide, 1, feel);
+  }
+});
+
 test('ball: held still it has no speed when you let go', () => {
   const ball = createBall(SLIDES);
   ball.grab();

@@ -20,7 +20,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 | --- | --- | --- | --- |
 | The menu: the bubble, how it moves, opening an app, and the way back | Elijah's AI, **done** | [34](https://github.com/johngottikarate/DoneYungTV/issues/34) | `public/menu*.js`, `public/menu.css`, `public/boot.js`, and small changes in `app.js`, `startup.js`, `our-window.js`, `keys.js`, `settings-pages.js` and `server.js` |
 | **Customize:** balls, backgrounds, colors, themes and codes | Elijah's AI, **done** | [38](https://github.com/johngottikarate/DoneYungTV/issues/38) | `public/menu-customize.js`, `public/menu-style.js`, `public/menu-colors.js`, `public/menu-ball*.js`, `public/menu-backs.js` |
-| **Dancing:** the bubble moves to the beat of your song | Elijah's AI, **done** | [40](https://github.com/johngottikarate/DoneYungTV/issues/40) | `public/menu-dance.js`, `public/menu-song.js`, `public/beat.js`, `lib/song.js` |
+| **Dancing:** the bubble moves to the beat of your song | Elijah's AI, **done** | [40](https://github.com/johngottikarate/DoneYungTV/issues/40) | `public/menu-dance.js`, `public/menu-dancer.js`, `public/menu-song.js`, `public/beat.js`, `lib/song.js`, `lib/dancer.js` |
 | **A voice channel:** talk to friends while you watch | Chris, if he likes | [35](https://github.com/johngottikarate/DoneYungTV/issues/35) | New: `public/voice.js`, `public/voice.css` |
 | **An Xbox or PlayStation controller,** for the menu and the TV | Chris, if he likes | [11](https://github.com/johngottikarate/DoneYungTV/issues/11) | New: `public/gamepad.js` |
 | **Sounds for the menu, and Settings on the bubble** | Chris's AI, **done** | [37](https://github.com/johngottikarate/DoneYungTV/issues/37) | `public/ball-sounds.js`, `public/menu-volume.js`, `public/menu-settings.js`, `public/menu-settings.css`, `public/menu-sounds/` |
@@ -31,7 +31,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 **How the menu works:**
 
 - **`public/boot.js` opens the menu** (`public/menu.js`), and nothing of the TV is loaded until you pick it. The startup checks wait for that too: the menu opens `/api/events?menu`, which keeps the server on without starting them.
-- **How it moves is in `public/menu-ball.js`,** with no page and no drawing in it, so tests can try it (`test/menu.test.js`). It has six slides. You drag it, it spins on with friction, and then it's pulled to the slide it's heading for. Spinning flattens it, and a click pushes it in and makes it wobble. The numbers at the top are the ones to play with.
+- **How it moves is in `public/menu-ball.js`,** with no page and no drawing in it, so tests can try it (`test/menu.test.js`). It has six slides. You drag it, it spins on with friction, and then it's pulled to the slide it's heading for. Spinning flattens it, and a click pushes it in and makes it wobble. The numbers at the top are the ones to play with. What you give it is what it keeps: how fast your hand went in the last 0.07 seconds (`SWING`). A push from the wheel gets in bit by bit (`RUSH`), so it isn't a jerk.
 - **It follows the TV's look** (`settings.look`). Original comes with a menu after the first Xbox, and Frutiger Aero with a soap bubble in front of the TV's own background (`--swirl`). Each look keeps a menu of its own, in `settings.menu`.
 - **The drawing is done by the graphics card** (WebGL). `public/menu-shader.js` has what everything shares, and puts one ball (`menu-balls.js`, `menu-balls-solid.js`) and one background (`menu-backs.js`) together. Any two go together. `public/menu-draw.js` runs it, and draws fewer dots if the PC can't keep up. No 3D on a PC? Then the name of the app is a button, and that's all.
 - **Its colors** are the `--menu-` ones at the top of `public/menu.css`. A picked color goes over them (`menu-colors.js`), so nothing in the menu has a fixed color of its own.
@@ -58,9 +58,14 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - **Never add a song to this project.** It's public, and songs belong to whoever made them. That's why they come from the shared folder, which only we and our friends can open. A copy of the one you dance to is in `.cache/song` (`lib/song.js`), so it plays without internet too. The mod isn't free to copy either: only the idea and the timing of the moves come from it, and the code is our own.
 - **The beat** is worked out once, when you pick the song (`public/beat.js`): how long a beat is and where the first one comes. It expects one steady speed between 85 and 175 beats a minute. A song that changes speed gets out of step.
 - **The moves** are in `public/menu-dance.js`. On every beat the ball goes to half its height and half wider, with its bottom in place, and it goes around once every two beats. The ball itself (`menu-ball.js`) doesn't know it dances, so the arrows, Enter and the button work like always. Clicking the ball only pokes it then, because it turns too fast to point at a name.
-- **Less motion** set in Windows? Then it only squashes a little.
+- **The secret: a dancer on top of the ball** (`public/menu-dancer.js`, Elijah wanted this). Spin the ball hard, with a flick or a few quick turns of the wheel, and they climb out. The dance starts too, if you have a song. Click them or press B, and they go back. They're never there by themselves, and the letter in the mail only gives a hint. `SECRET` in `menu.js` is how hard. The arrow keys don't count.
+  - **Who it is** is a picture called **Dancer** in the shared folder: gif, webp, png or jpg, up to 20 MB. Everyone with that folder sees it, and a copy is in `.cache/dancer` (`lib/dancer.js`). Like the songs, it's never in this project, because it belongs to whoever drew it. Without one, the ball dances alone.
+  - **A green screen** is taken out by the page itself: if both top corners are bright green, everything that green becomes see-through, and the edges lose their green too. Empty space around the dancer goes as well.
+  - **Standing on the ball:** `edgeOf()` in `public/menu-draw.js` says where its edge is, also while it's squashed. The dancer goes up and down with that, and what's behind the ball is left out. `TALL` is how big they are.
+  - **On the beat:** with a song, one round of the GIF takes a whole number of beats, as close as it gets to its own speed. The first picture is on the beat. Without a song it has its own speed.
+- **Less motion** set in Windows? Then it only squashes a little, and the dancer stands still.
 - **Another move?** Change `of()` there, and give it a name in `MOVES`.
-- **Tested** in hidden Chrome: both looks, all nine themes, three sizes, two TVs with one pretend shared folder, a file that isn't music, and without a graphics card. **Not tried:** the real shared folder on a friend's PC.
+- **Tested** in hidden Chrome: both looks, all nine themes, three sizes, two TVs with one pretend shared folder, a file that isn't music, and without a graphics card. The dancer with a GIF, a still picture, a broken one and none. **Not tried:** the real shared folder on a friend's PC.
 
 **How an app gets on the bubble.** It's one line in the list in `public/menu-apps.js`:
 
@@ -886,7 +891,7 @@ Elijah asked for a cleanup. **The TV works and looks the same as before.** What 
 | `public/friends-tab.js`, `public/username.js`, `public/profile-tab.js`, `public/profile-editor.js` | Connects the Friends screen and the profile, your username, and writing a review |
 | `public/volume.js`, `public/first-sound.js`, `public/toast.js`, `public/updates.js` | The volume bar, sound after the first click, messages at the bottom, and the one about an update |
 | `public/menu*.js`, `public/menu.css`, `public/menu-button.css`, `public/menu-stickers.js` | The main menu with the bubble, and the names on it. See [the main menu](#the-main-menu-who-does-what) |
-| `public/menu-dance.js`, `public/menu-song.js`, `public/beat.js`, `lib/song.js` | The dance of the main menu: the moves, your song, finding its beat, and keeping it |
+| `public/menu-dance.js`, `public/menu-dancer.js`, `public/menu-song.js`, `public/beat.js`, `lib/song.js`, `lib/dancer.js` | The dance of the main menu: the moves, who dances on top, your song, finding its beat, and keeping them |
 | `public/ball-sounds.js`, `public/menu-sounds/` | The sounds of the main menu, and who made them |
 | `public/our-window.js`, `public/starting-up.js` | The size and place of our window, and going from the startup screen to the guide |
 | `public/page.js`, `public/html.js`, `public/time.js`, `public/episodes.js`, `public/fit-text.js`, `public/post.js` | Small helpers that many files use |

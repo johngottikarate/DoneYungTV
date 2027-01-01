@@ -17,6 +17,7 @@ import { createPeople } from './lib/people.js';
 import { createMeet } from './lib/meet.js';
 import { createSaved } from './lib/saved.js';
 import { GET_DRIVE, makeShows, openFolder, openInBrowser, readInstalled } from './lib/installed.js';
+import { dancer } from './lib/dancer.js';
 import { folderOnce, shortcutOnce, showsOnce } from './lib/shortcut.js';
 import { readLetters } from './lib/patch-notes.js';
 import { keepSong, sharedSongs } from './lib/song.js';
@@ -284,12 +285,13 @@ async function order(req, res, path) {
   else res.writeHead(204).end();
 }
 
-/** What's in the shared folder to dance to. The main menu asks before the TV is on, so the folder may not be found yet. */
-async function songs() {
-  if (isOffline()) return new Map();
+/** The shared folder, or null. The main menu asks for songs before the TV is on, so the folder may not be found yet. */
+async function shared() {
+  if (isOffline()) return null;
   if (!cloud.folder) await cloud.scan();
-  return sharedSongs(cloud.folder);
+  return cloud.folder;
 }
+const songs = async () => sharedSongs(await shared());
 
 /** Sends a file, honouring Range so the browser can jump into the middle of an episode. */
 async function sendFile(req, res, path) {
@@ -341,6 +343,10 @@ const server = createServer(async (req, res) => {
     if (path === '/api/songs') {
       const body = JSON.stringify([...(await songs()).keys()]);
       return res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body);
+    }
+    if (path === '/api/dancer') {
+      const file = await dancer(await shared(), join(CACHE, 'dancer'));
+      return file ? await sendFile(req, res, file) : res.writeHead(204).end(); // it's fine to have none
     }
     if (path === '/api/mail') {
       const body = JSON.stringify(await readLetters(HERE));

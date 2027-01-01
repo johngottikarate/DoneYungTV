@@ -9,7 +9,8 @@ import { createBall, turned } from './menu-ball.js';
 import { menuColors, NAMES } from './menu-colors.js';
 import { createCustomize } from './menu-customize.js';
 import { createDance } from './menu-dance.js';
-import { createDrawing, radiansPerDot, spotAt } from './menu-draw.js';
+import { createDancer } from './menu-dancer.js';
+import { createDrawing, edgeOf, nearer, radiansPerDot, spotAt } from './menu-draw.js';
 import { beatsNow, getSong, pickSong, playSong, songNow, stopSong } from './menu-song.js';
 import { drawStickers } from './menu-stickers.js';
 import { AIR, MOTION, RINGS, SIZES, styleNow } from './menu-style.js';
@@ -23,7 +24,8 @@ import { itFailed, tvWorks } from './works.js';
 const CLICK = 6; //       dots. Further than this and you're dragging
 const ON_SLIDE = 0.8; //  how close to the middle of a slide counts as on it: the cosine of the angle
 const OPENS_IN = 0.85; // seconds, from picking an app until it's there
-const WHEEL = 5.2; //     radians a second, for one step of the wheel: enough for the next slide
+const SECRET = 8.5; //   radians a second. Spin it faster than this and someone comes out
+const WHEEL = 3.8; //     radians a second, for one step of the wheel: enough for the next slide
 
 const DRAWN = ['machine', 'tunnel', 'space', 'grid', 'waves']; // the other backgrounds are the page's: see menu.css
 
@@ -39,6 +41,7 @@ export async function openMenu(el, { customizing = false } = {}) {
   const events = stayOn();
   const ball = createBall(SLIDES);
   const dance = createDance();
+  const dancer = createDancer(el.querySelector('.dancer'));
   const bright = SLIDES.map(() => 0);
   let hand = null; //    where you hold the ball: { x, y, at, moved }
   let opening = 0; //    since when an app is opening
@@ -94,6 +97,7 @@ export async function openMenu(el, { customizing = false } = {}) {
     else if (await playSong()) return makeRoom(true);
     if (!opening) makeRoom(false);
   }
+  let slowed = true;
   let getting = null; // a song from the shared folder, if you have none yet
   /** B turns it on and off. Without any song you pick one on this PC. */
   async function boogie() {
@@ -104,8 +108,19 @@ export async function openMenu(el, { customizing = false } = {}) {
       settings.menuDance = false;
     }
     settings.menuDance = !settings.menuDance;
+    if (!settings.menuDance) dancer.go();
     save();
     follow();
+  }
+  /** You spun it hard. Someone climbs out on top, and the ball starts to dance too if there's a song. */
+  function secret() {
+    if (dancer.isOut || opening || !dancer.come()) return;
+    if (songNow() && !settings.menuDance) boogie();
+  }
+  /** You clicked the dancer: that was enough dancing. */
+  function enough() {
+    dancer.go();
+    if (settings.menuDance) boogie();
   }
 
   const customize = createCustomize(panel, {
@@ -159,7 +174,9 @@ export async function openMenu(el, { customizing = false } = {}) {
     const spot = spotAt(x, y, box(), zoom);
     return spot ? SLIDES.findIndex(({ out }) => turned(ball.turn, out).reduce((sum, v, i) => sum + v * spot[i], 0) > ON_SLIDE) : -1;
   }
+  const onDancer = (x, y) => dancer.isAt(x, y, dance.on) && (dance.on || !spotAt(x, y, box(), zoom));
   function click(x, y) {
+    if (onDancer(x, y)) return enough();
     const spot = spotAt(x, y, box(), zoom);
     if (!spot) return;
     pick();
@@ -177,8 +194,11 @@ export async function openMenu(el, { customizing = false } = {}) {
   });
   canvas.addEventListener('pointermove', (e) => {
     if (!hand) {
-      const slide = slideAt(e.clientX, e.clientY);
-      canvas.classList.toggle('on-app', slide === ball.slide && Boolean(ON_BALL[slide]));
+      const [x, y] = [e.clientX, e.clientY];
+      const slide = slideAt(x, y);
+      const dances = onDancer(x, y);
+      canvas.classList.toggle('on-app', dances || (slide === ball.slide && Boolean(ON_BALL[slide])));
+      canvas.title = dances ? 'Stop' : '';
       return;
     }
     const [right, down] = [e.clientX - hand.x, e.clientY - hand.y];
@@ -198,7 +218,10 @@ export async function openMenu(el, { customizing = false } = {}) {
   }
   canvas.addEventListener('pointerup', letGo);
   canvas.addEventListener('pointercancel', letGo);
-  canvas.addEventListener('wheel', (e) => { if (e.deltaY && !opening) ball.push(-Math.sign(e.deltaY) * WHEEL, 0); }, { passive: true });
+  canvas.addEventListener('wheel', (e) => {
+    const steps = e.deltaMode ? e.deltaY : e.deltaY / 100; // a touchpad sends many small ones
+    if (!opening) ball.push(-Math.max(-1, Math.min(1, steps)) * WHEEL, 0);
+  }, { passive: true });
   name.addEventListener('click', () => open(ON_BALL[ball.slide]));
 
   // ---- the keyboard ----
@@ -229,7 +252,11 @@ export async function openMenu(el, { customizing = false } = {}) {
     before = at;
     ball.step(seconds);
     turn(ball.speed);
-    dance.step(seconds, opening ? null : beatsNow(), { length: songNow()?.length, calm: still.matches });
+    if (ball.swung > SECRET && slowed) secret();
+    slowed = ball.swung < SECRET; // one spin, one time: if you send them away, they wait for the next one
+    const beats = opening ? null : beatsNow();
+    const how = { length: songNow()?.length, calm: still.matches };
+    dance.step(seconds, beats, how);
     const { slide } = ball;
     SLIDES.forEach((_, i) => { bright[i] += ((i === slide && ball.isThere ? 1 : 0) - bright[i]) * Math.min(1, seconds * 8); });
     const { size, motion } = styleNow();
@@ -238,6 +265,8 @@ export async function openMenu(el, { customizing = false } = {}) {
     const seen = dance.on ? dance.of(ball) : ball;
     const near = opening ? Math.min(1, (at - opening) / 1000 / OPENS_IN) : 0;
     drawing?.draw(seen, { time, zoom, bright, opening: near });
+    dancer.step(seconds, beats, how);
+    dancer.draw(edgeOf(seen, zoom * nearer(near)), zoom);
     if (shown === slide) return;
     shown = slide;
     name.textContent = ON_BALL[slide]?.name ?? 'Empty';

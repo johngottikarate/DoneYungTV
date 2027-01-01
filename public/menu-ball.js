@@ -4,7 +4,9 @@
 //
 // Turns are quaternions [x, y, z, w], and a slide is { out, up }: where it is on the ball, and which way is up there.
 
-const FASTEST = 18; // radians a second
+const FASTEST = 22; // radians a second
+const SWING = 0.07; // seconds. How fast your hand went at the end is measured over this long
+const RUSH = 24; //    how quickly a push gets in: a bit at a time, so it speeds up smoothly
 const AHEAD = 0.28; //  seconds. It goes to the slide that's in front by then, so a short swing gets you to the next one
 const STEP = 1 / 240;
 
@@ -13,16 +15,17 @@ const STEP = 1 / 240;
  * - friction: how quickly it slows down by itself
  * - pull: how hard the nearest slide pulls to the front
  * - settle: slower than the first, in radians a second, the slide has it. Faster than the second it spins freely
+ * - push: how much harder a push is, if the slide would hold it back too much
  * - damp: 1 stops right on the slide, and less swings past it first
  * - wobble: how fast it wobbles, in radians a second, and tired: how quickly that dies out
  * - flatten: how much spinning flattens it, and most: how flat it can get
  */
 export const FEELS = {
-  normal: { friction: 0.7, pull: 30, settle: [1.4, 4], damp: 0.63, wobble: 13, tired: 2.3, flatten: 0.0011, most: 0.16 },
-  light: { friction: 1.5, pull: 62, settle: [2.4, 6.5], damp: 0.8, wobble: 19, tired: 4, flatten: 0.0008, most: 0.12 },
-  heavy: { friction: 0.42, pull: 11, settle: [1, 2.6], damp: 0.85, wobble: 8, tired: 3, flatten: 0.0004, most: 0.06 },
+  normal: { friction: 0.42, pull: 24, settle: [1.5, 4.8], damp: 0.63, wobble: 13, tired: 2.3, flatten: 0.0011, most: 0.16 },
+  light: { friction: 0.95, pull: 52, settle: [2.2, 6], push: 1.35, damp: 0.8, wobble: 19, tired: 4, flatten: 0.0008, most: 0.12 },
+  heavy: { friction: 0.3, pull: 11, settle: [1, 2.6], damp: 0.85, wobble: 8, tired: 3, flatten: 0.0004, most: 0.06 },
   slippery: { friction: 0.14, pull: 18, settle: [0.7, 1.9], damp: 0.42, wobble: 13, tired: 2.3, flatten: 0.0011, most: 0.16 },
-  jelly: { friction: 0.8, pull: 26, settle: [1.4, 4], damp: 0.4, wobble: 10, tired: 1, flatten: 0.0045, most: 0.27 },
+  jelly: { friction: 0.6, pull: 24, settle: [1.4, 4.4], damp: 0.5, wobble: 10, tired: 1, flatten: 0.0045, most: 0.27 },
 };
 
 const add = (a, b, times = 1) => a.map((v, i) => v + b[i] * times);
@@ -85,6 +88,9 @@ export function createBall(slides) {
   let q = fronts[0];
   let spin = [0, 0, 0]; // radians a second, around each axis
   let held = false;
+  let swing = []; //       the last bits of your hand's way: [down, right, seconds]
+  let still = 0; //        how long it didn't move, in seconds
+  let rush = [0, 0, 0]; // what's left of a push
   let wanted = null; //    the slide we're going to, if you picked one. Otherwise it's the nearest
   let shape = [0, 0, 0, 0, 0, 0];
   let shapeSpeed = [0, 0, 0, 0, 0, 0];
@@ -100,10 +106,15 @@ export function createBall(slides) {
   /** Turns it towards a slide, harder as it goes slower. */
   function settle(dt) {
     const [slow, fast] = feel.settle;
-    const grip = wanted == null ? clamp((fast - size(spin)) / (fast - slow), 0, 1) : 1;
+    const grip = wanted == null ? clamp((fast - size(spin) - size(rush)) / (fast - slow), 0, 1) : 1;
     const to = vectorOf(turnBy(fronts[wanted ?? nearest()], back(q)));
     const drag = feel.friction + grip * Math.sqrt(feel.pull) * 2 * feel.damp;
     spin = spin.map((s, i) => (s + to[i] * feel.pull * grip * dt) * Math.exp(-drag * dt));
+  }
+  /** Never faster than FASTEST. */
+  function slower() {
+    const speed = size(spin);
+    if (speed > FASTEST) spin = spin.map((s) => (s / speed) * FASTEST);
   }
   function wobble(dt) {
     const speed = size(spin);
@@ -117,6 +128,8 @@ export function createBall(slides) {
     get shape() { return shape; },
     get speed() { return size(spin); },
     get held() { return held; },
+    /** How fast it spins because you swung it: 0 while you hold it, and when a key turns it. */
+    get swung() { return held || wanted != null ? 0 : size(spin); },
     /** One of FEELS. */
     set feel(name) { feel = FEELS[name] ?? FEELS.normal; },
     /** The slide in front of you, or on its way there. */
@@ -127,24 +140,27 @@ export function createBall(slides) {
     grab() {
       held = true;
       wanted = null;
-      spin = [0, 0, 0];
+      [spin, rush, swing, still] = [[0, 0, 0], [0, 0, 0], [], 0];
     },
     /** You pulled the front of it this many radians to the right and down, in `seconds`. */
     drag(right, down, seconds) {
       const by = [down, right, 0];
       q = unit(turnBy(turn(by), q));
-      const much = Math.min(1, seconds / 0.05); // the last bit counts most
-      spin = spin.map((s, i) => s + (by[i] / Math.max(seconds, 1e-3) - s) * much);
+      swing.push([down, right, seconds]);
+      still = 0;
+      const long = () => swing.reduce((sum, [, , s]) => sum + s, 0);
+      while (swing.length > 1 && long() - swing[0][2] >= SWING) swing.shift();
+      const all = Math.max(long(), 1 / 120);
+      spin = [0, 1, 2].map((i) => (i < 2 ? swing.reduce((sum, bit) => sum + bit[i], 0) / all : 0));
     },
     release() {
       held = false;
-      const speed = size(spin);
-      if (speed > FASTEST) spin = spin.map((s) => (s / speed) * FASTEST);
+      slower();
     },
     /** A push without holding it, like from the mouse wheel. */
     push(right, down) {
       wanted = null;
-      spin = add(spin, [down, right, 0]);
+      rush = add(rush, [down, right, 0], feel.push);
     },
     /** A finger pokes it at `spot`, a direction from its middle. */
     poke(spot, much = 1) { shapeSpeed = add(shapeSpeed, along(unit(spot), -2.2 * much)); },
@@ -165,8 +181,14 @@ export function createBall(slides) {
     step(seconds) {
       rest = Math.min(rest + seconds, 0.1); // after a pause it goes on where it was
       for (; rest >= STEP; rest -= STEP) {
-        if (held) spin = spin.map((s) => s * Math.exp(-14 * STEP)); // you hold it still: then it has no speed when you let go
-        else {
+        if (held) {
+          still += STEP;
+          if (still > SWING / 2) spin = spin.map((s) => s * Math.exp(-30 * STEP)); // then it has no speed when you let go
+        } else {
+          const now = 1 - Math.exp(-RUSH * STEP);
+          spin = add(spin, rush, now);
+          rush = rush.map((r) => r * (1 - now));
+          slower();
           settle(STEP);
           q = unit(turnBy(turn(spin.map((s) => s * STEP)), q));
         }

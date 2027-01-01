@@ -37,10 +37,20 @@ export function spotAt(x, y, { width, height }, zoom) {
   const t = -b - Math.sqrt(d);
   return [ray[0] * t, ray[1] * t, EYE + ray[2] * t];
 }
+/**
+ * The edge of the ball as you see it, next to half of the window's short side: how far its middle is above the middle of
+ * the window, and how a circle is stretched to get that edge: [across, lean, up].
+ */
+export function edgeOf({ shape: [xx, yy, , xy], sink = 0 }, zoom) {
+  return { middle: -sink * zoom * (Math.sqrt(EYE * EYE - 1) / EYE), stretch: [(1 + xx) * zoom, xy * zoom, (1 + yy) * zoom] };
+}
 /** How far the front turns when the mouse moves one dot, in radians: the place you hold stays under it. */
 export function radiansPerDot({ width, height }, zoom) {
   return (2 / Math.min(width, height)) * (EYE - 1) / (Math.sqrt(EYE * EYE - 1) * zoom);
 }
+
+/** The ball comes to you while an app opens, from 0 to 1. This is how much bigger that makes it. */
+export const nearer = (opening) => 1 + 5 * opening ** 3;
 
 const PLACES = [
   'size', 'time', 'eye', 'zoom', 'squeeze', 'sink', 'unturn', 'bright', 'opening', 'slides', 'deep', 'mid', 'light', 'rings', 'air',
@@ -127,11 +137,10 @@ export function createDrawing(canvas, slides) {
       fit();
       const back = [-ball.turn[0], -ball.turn[1], -ball.turn[2], ball.turn[3]];
       const unturn = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].flatMap((axis) => turned(back, axis));
-      const near = opening ** 3;
       gl.uniform2f(places.size, canvas.width, canvas.height);
       gl.uniform1f(places.time, time);
       gl.uniform1f(places.eye, EYE);
-      gl.uniform1f(places.zoom, zoom * (1 + near * 5));
+      gl.uniform1f(places.zoom, zoom * nearer(opening));
       gl.uniform1f(places.opening, opening);
       gl.uniform1f(places.sink, ball.sink ?? 0);
       gl.uniformMatrix3fv(places.squeeze, false, undo(ball.shape));
