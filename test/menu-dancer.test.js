@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { dancer } from '../lib/dancer.js';
 import { edgeOf, spotAt } from '../public/menu-draw.js';
-import { cutOut, pictureAt, screenOf, seenIn } from '../public/menu-dancer.js';
+import { createDancer, cutOut, pictureAt, screenOf, seenIn } from '../public/menu-dancer.js';
 
 const SCREEN = [0, 254, 68];
 const dotsOf = (width, ...dots) => ({ width, data: Uint8ClampedArray.from(dots.flatMap((dot) => [...dot, 255].slice(0, 4))) });
@@ -49,6 +49,19 @@ test('dancer: stands on the edge of the ball, also while it is squashed', () => 
   assert.equal(spotAt(500, top - 1, box, 0.62), null, 'just above it is not');
   const flat = topOf([0.5, -0.5, 0, 0, 0, 0], 0.5);
   assert.ok(flat > top + 200 && flat < 420, `${flat} is about the middle of the ball`);
+});
+
+test('dancer: without a picture nobody comes, whatever the clock does', () => {
+  const canvas = { getContext: () => ({}) };
+  globalThis.fetch = async () => ({ ok: true, status: 204 });
+  const nobody = createDancer(canvas);
+  assert.equal(nobody.come(), false);
+  for (const seconds of [-0.02, 0.02, 0]) {
+    nobody.step(seconds, null);
+    nobody.draw(edgeOf({ shape: [0, 0, 0, 0, 0, 0] }, 0.62), 0.62);
+    assert.ok(canvas.hidden);
+  }
+  assert.equal(nobody.isAt(1, 1, true), false);
 });
 
 test('dancer: everyone with the shared folder has the picture, also without internet', async (t) => {

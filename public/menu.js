@@ -247,7 +247,7 @@ export async function openMenu(el, { customizing = false } = {}) {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   function draw(at) {
     next = requestAnimationFrame(draw);
-    const seconds = Math.min((at - before) / 1000, 0.1);
+    const seconds = Math.max(0, Math.min((at - before) / 1000, 0.1)); // the first picture can be from before we started
     drawing?.took(at - before);
     before = at;
     ball.step(seconds);
@@ -267,6 +267,7 @@ export async function openMenu(el, { customizing = false } = {}) {
     drawing?.draw(seen, { time, zoom, bright, opening: near });
     dancer.step(seconds, beats, how);
     dancer.draw(edgeOf(seen, zoom * nearer(near)), zoom);
+    if (near === 1) cancelAnimationFrame(next); // it's all black now. A slow PC needs its power to load the app
     if (shown === slide) return;
     shown = slide;
     name.textContent = ON_BALL[slide]?.name ?? 'Empty';

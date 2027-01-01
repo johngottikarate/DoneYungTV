@@ -13,6 +13,11 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PICTURES = join(ROOT, 'dist', 'try');
 const KEYS = { ArrowUp: 38, Enter: 13 };
+/** For when something doesn't come: what is there, and the last files that were loaded. */
+const STATE = `JSON.stringify({
+  works: window.tvWorks, screen: document.querySelector('#tv')?.dataset.screen, menu: document.querySelector('#menu')?.className,
+  seconds: performance.now() / 1000, files: performance.getEntriesByType('resource').slice(-6).map((one) => one.name.split('/').pop()),
+})`;
 const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
 /**
@@ -69,7 +74,12 @@ async function connect(port, url) {
 async function useIt(page) {
   const name = () => page.see("document.querySelector('#menu .name')?.textContent");
   const step = async (what, check) => {
-    try { await until(what, check); } finally { await page.picture(what.replaceAll(' ', '-')); }
+    try {
+      await until(what, check);
+    } catch (err) {
+      err.message += `\nWhat the page says: ${await page.see(STATE)}\n${page.errors.join('\n')}`;
+      throw err;
+    } finally { await page.picture(what.replaceAll(' ', '-')); }
     if (page.errors.length) throw new Error(`An error in the page: ${page.errors.join('\n')}`);
     console.log(`Fine: ${what}`);
   };
@@ -113,7 +123,7 @@ let problem = null;
 try {
   const page = await connect(chrome, `http://localhost:${port}`);
   await useIt(page);
-  await page.see('window.close()');
+  page.see('window.close()'); // it may be gone before it answers, so don't wait for that
 } catch (err) { problem = err; }
 // Chrome is not our child, so closing the window above is what ends it. This is for when that didn't work out.
 if (problem) await fetch(`http://127.0.0.1:${chrome}/json/version`).then((res) => res.json()).then(({ webSocketDebuggerUrl }) => {

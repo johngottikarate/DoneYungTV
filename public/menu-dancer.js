@@ -130,8 +130,8 @@ export function createDancer(canvas) {
     },
     /** `edge` is from edgeOf() in menu-draw.js, and `zoom` is how big the ball is when it does nothing. */
     draw(edge, zoom) {
-      canvas.hidden = !risen;
-      if (!risen) return;
+      canvas.hidden = !risen || !dancer;
+      if (canvas.hidden) return;
       const [left, top, right, bottom] = dancer.box;
       const { clientWidth, clientHeight } = canvas.parentElement;
       const half = Math.min(clientWidth, clientHeight) / 2;
