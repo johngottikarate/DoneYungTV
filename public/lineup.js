@@ -38,6 +38,11 @@ export async function readLineup() {
   return { switched };
 }
 
+/** For the main menu, which has no channels: is there internet? The server finds the shared folder too while it looks. */
+export async function readInternet() {
+  try { internet = await (await fetch('/api/internet')).json(); } catch { /* it stays as it was */ }
+}
+
 /** Puts the channels of whoever is live after the others. True if that changed something. */
 export function addStreams(streams) {
   const next = [...lineup, ...streams];

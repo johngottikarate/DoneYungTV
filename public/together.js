@@ -8,6 +8,7 @@
 
 import { cleanState, text } from './friend-state.js';
 import { createMessages } from './chat-messages.js';
+import { moving } from './menu-way.js';
 import { MAX_PHOTO, isPhoto, readPicture } from './pictures.js';
 import { post } from './post.js';
 import { MAX_PROFILE } from './profiles.js';
@@ -29,16 +30,18 @@ const LINGER = 90e3; //      a dropped connection may be a hiccup, so don't call
  * `heardLive(id, data)` gets what a friend's TV says about a stream, unchecked, and `tellLive(id, data)` answers.
  * `named(name)` is called when it was changed in another window on this PC.
  * `heardBeat(id, beat)` gets what a friend's sync.js says, unchecked.
+ * `leaving()` is called right before this app stops, while the chat and the friends are still there.
  */
 export function createTogether({
   state, friends, chat, changed, message,
   rename = () => {}, named = () => {}, profile = () => null,
-  heardProfile = () => {}, heardLive = () => {}, heardBeat = () => {},
+  heardProfile = () => {}, heardLive = () => {}, heardBeat = () => {}, leaving = () => {},
 }) {
   const page = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`; // this visit to the page
   let me = null; //          this PC's id
   let status = 'off'; //     off, busy (another window has it), no-folder, or on
   let polling = false;
+  let ended = false; //      another app on this page took over
   let told = '';
   const files = new Map(); // id -> what the shared folder says about them
   const links = new Map(); // id -> our direct connection, or the attempt at one
@@ -60,7 +63,7 @@ export function createTogether({
     const p = { id, direct, at: (newest === file ? file : last).at, ...cleanState(newest, me) };
     if (friends.is(id)) return p;
     const picture = isPhoto(p.picture) ? '' : p.picture;
-    return { ...p, picture, chat: null, ask: null, answer: null, following: null, watching: null, live: null };
+    return { ...p, picture, chat: null, ask: null, answer: null, following: null, watching: null, live: null, app: null, since: null };
   }).filter(Boolean);
   const others = () => everyone().filter((p) => friends.is(p.id));
   let profiles = []; // of everyone else with a username, whether their TV is on or not
@@ -79,6 +82,7 @@ export function createTogether({
     return [...all.values()];
   }
   function check() {
+    if (ended) return;
     const news = JSON.stringify([status, people()]);
     if (news !== told) {
       told = news;
@@ -236,7 +240,7 @@ export function createTogether({
   }
   /** "I'm here." Whoever makes the offer then does. Less and less often, for a friend who doesn't answer. */
   function hello(id) {
-    if (!state() || !reachable || !friends.is(id) || links.get(id)?.open) return;
+    if (ended || !state() || !reachable || !friends.is(id) || links.get(id)?.open) return;
     const last = calls.get(id);
     if (last && Date.now() - last.at < last.gap) return;
     calls.set(id, { at: Date.now(), gap: last ? Math.min(last.gap * 2, 15 * 60e3) : 20e3 });
@@ -274,13 +278,14 @@ export function createTogether({
 
   // ---- the shared folder ----
 
+  /** Says goodbye, unless we only go to another app. */
   function stop() {
     if (status === 'off') return;
     status = 'off';
     const goodbye = new Blob([JSON.stringify({ page, state: null })], { type: 'application/json' });
     navigator.sendBeacon('/api/together', goodbye);
     for (const link of [...links.values()]) {
-      if (link.open) send(link, { state: null, at: Date.now() });
+      if (link.open && !moving && !ended) send(link, { state: null, at: Date.now() });
       drop(link);
     }
     files.clear();
@@ -290,7 +295,7 @@ export function createTogether({
     check();
   }
   async function poll() {
-    if (polling) return;
+    if (polling || ended) return;
     const mine = state();
     if (!mine) return stop();
     polling = true;
@@ -299,7 +304,7 @@ export function createTogether({
       const offers = Object.fromEntries([...links.values()].filter((link) => link.local).map((link) => [link.page, link.local]));
       const news = { ...mine, profile: profile(), page, links: offers, notes: messages.waiting };
       const answer = await post('/api/together', { page, state: news }).then((res) => res.json());
-      if (state()) hearFolder(answer, mine);
+      if (state() && !ended) hearFolder(answer, mine);
     } catch { /* our own server is restarting: try again in a moment */ } finally { polling = false; }
   }
   /** What the folder says about us and the others. `mine` is our state from when we asked. */
@@ -332,8 +337,12 @@ export function createTogether({
     }
   }
 
-  setInterval(poll, POLL);
-  addEventListener('pagehide', stop);
+  function leave() {
+    leaving();
+    stop();
+  }
+  const timer = setInterval(poll, POLL);
+  addEventListener('pagehide', leave);
 
   return {
     get me() { return me; },
@@ -362,6 +371,13 @@ export function createTogether({
     beat(id, beat) {
       const link = links.get(id);
       if (link?.open) send(link, { beat });
+    },
+    /** Another app on this page goes on from here (kept-chat.js). */
+    end() {
+      ended = true;
+      clearInterval(timer);
+      removeEventListener('pagehide', leave);
+      leave();
     },
     say: messages.say,
     unsay: messages.unsay,

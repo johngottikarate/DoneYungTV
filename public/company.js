@@ -8,7 +8,8 @@ import { createFriendRow } from './friend-row.js';
 import { readGif } from './gifs.js';
 import { createInSync } from './in-sync.js';
 import { createLiveChannels } from './live-channels.js';
-import { screen } from './open-screen.js';
+import { chatScreen, inMenu, screen } from './open-screen.js';
+import { keepChat, takeChat } from './kept-chat.js';
 import { createOurState } from './our-state.js';
 import { $ } from './page.js';
 import { createReactions, readReaction } from './reactions.js';
@@ -36,9 +37,14 @@ const TOO_LATE = 2 * 60e3; // a reaction to something of two minutes ago doesn't
  *   profileChanged()     we heard something new about a friend's profile
  */
 export function createCompany({ video, player, goLive, tv }) {
-  const chat = createChat({ me: () => together.me });
+  const kept = takeChat(); // from the app you were in before
+  const chat = createChat({ me: () => together.me, kept: kept.chat });
   const members = () => together.others().filter(chat.isIn);
-  const chime = (sound = 'message') => playSound(sound, { volume: settings.volume, muted: video.muted });
+  /** As loud as the TV, or in the main menu as loud as the menu. */
+  function chime(sound = 'message') {
+    const menu = { volume: settings.menuVolume, muted: settings.menuMuted };
+    playSound(sound, inMenu() ? menu : { volume: settings.volume, muted: video.muted });
+  }
   const drawPanel = () => panel.draw();
 
   const username = createUsername({ share: () => together.tell(), drawPanel, drawFriends: tv.drawFriends });
@@ -54,6 +60,7 @@ export function createCompany({ video, player, goLive, tv }) {
     changed: othersChanged,
     named: username.given,
     rename: username.lost,
+    leaving: () => keepChat({ chat, notes: panel.notes(), people: together.others() }),
   });
   const reactions = createReactions($('tv'), { send: (words) => together.say(words), ready: () => members().length > 0 });
   const watchAlong = createWatchAlong({ together, isIn: chat.isIn, tune: tv.tune, join: tv.join, changed: drawPanel });
@@ -74,6 +81,7 @@ export function createCompany({ video, player, goLive, tv }) {
     main: () => chatActions.main(),
     username: (text) => username.ask(text, true),
     opened: tv.makeRoom,
+    notes: kept.notes,
   });
   const liveChannels = createLiveChannels({
     together,
@@ -84,7 +92,7 @@ export function createCompany({ video, player, goLive, tv }) {
     carryOn: tv.carryOn,
   });
   const chatActions = createChatActions({ together, chat, members, watchAlong, liveChannels, panel, changed: weDidSomething });
-  const tellNews = createFriendNews({ together, chat, members, watchAlong, liveChannels, note: panel.note, chime });
+  const tellNews = createFriendNews({ together, chat, members, watchAlong, liveChannels, note: panel.note, chime, known: kept.seen });
   const whoLine = createWhoLine({ together, chat, members, isWith: watchAlong.isWith });
 
   function drawAll() {
@@ -103,20 +111,22 @@ export function createCompany({ video, player, goLive, tv }) {
     const reaction = reactions.incoming(note);
     chime(reaction ? 'reaction' : 'message');
     if (reaction) return; // it's on the screen, so it needs no line in the chat
-    if (!panel.isOpen() || screen !== 'tv') {
+    if (!panel.isOpen() || screen !== chatScreen) {
       const text = readGif(note.text) ? `${note.name} sent a GIF. Press W to see it` : `${note.name}: ${note.text}`;
       popUp = { id: note.id, from: note.from, text };
       toast(text, 6000);
     }
     panel.add(note);
   }
+  let wasOn = false; // until we've been on, off only means that we're starting
   /** There's news from the other TVs. */
   function othersChanged() {
     const news = friends.hear(together.people());
-    if (together.status === 'off') { // our own TV went off
+    if (together.status === 'off' && wasOn) { // our own TV went off
       chat.leave();
       watchAlong.end();
     }
+    wasOn = together.status !== 'off';
     copies.only(friends.ids());
     goLive.only(friends.ids());
     liveChannels.update();

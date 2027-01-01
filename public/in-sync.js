@@ -46,7 +46,7 @@ export function createInSync({ members, leader, send, player, changed }) {
     /** True while a video keeps step with theirs, so the clock doesn't need to do that. */
     get leads() { return sync.leads; },
     /** How it goes with someone in the chat, for under their name. */
-    line: (p) => (p.watching?.channel === current?.number ? LINES[sync.status(p.id)] : undefined),
+    line: (p) => (p.watching && p.watching.channel === current?.number ? LINES[sync.status(p.id)] : undefined),
     /** The K key, and the button in the chat. */
     toggle() {
       settings.sync = sync.on = !settings.sync;

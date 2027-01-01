@@ -104,3 +104,33 @@ test('three in one chat, and an invite takes you out of the old one', () => {
   assert.deepEqual(sync().a, ['left b']);
   assert.deepEqual([a.id, b.id === c.id], [null, true]);
 });
+
+test('your chat goes along to the next app, and nobody hears you left', () => {
+  const { a, b, clock, tvs, see, sync } = setup('a', 'b');
+  a.invite(see('a', 'b'));
+  sync();
+  b.accept(see('b', 'a'));
+  sync();
+  const { id } = a;
+  const kept = JSON.parse(JSON.stringify({ ...a.keep(), members: ['b'] }));
+  tvs.a.chat = createChat({ me: () => 'a', kept, now: () => clock.now });
+  assert.deepEqual(tvs.a.chat.hear([]), [], 'still connecting');
+  assert.equal(tvs.a.chat.id, id);
+  assert.deepEqual(sync(), { a: [], b: [] });
+  assert.deepEqual([tvs.a.chat.id, b.id], [id, id]);
+  clock.now += 61e3;
+  tvs.b.on = false;
+  assert.deepEqual(sync().a, ['off b']);
+  assert.equal(tvs.a.chat.id, null, 'and it ends like always');
+});
+
+test('an invite is still open in the next app', () => {
+  const { a, b, clock, tvs, see, sync } = setup('a', 'b');
+  a.invite(see('a', 'b'));
+  sync();
+  tvs.a.chat = createChat({ me: () => 'a', kept: a.keep(), now: () => clock.now });
+  tvs.a.chat.hear([]);
+  assert.deepEqual(sync(), { a: [], b: [] }, 'not asked again');
+  b.accept(see('b', 'a'));
+  assert.deepEqual(sync().a, ['came b']);
+});

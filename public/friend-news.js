@@ -1,6 +1,7 @@
 // Tells you what your friends are up to: who turned on the TV, went live, joined your chat, or wants to be friends.
 
 import { ASKS, isQuestion, place } from './friend-words.js';
+import { inMenu } from './open-screen.js';
 import { askToast, askedBy, hideToast, toast } from './toast.js';
 
 const CHAT_NEWS = {
@@ -12,15 +13,20 @@ const CHAT_NEWS = {
   off: (name) => `${name} turned off the TV`,
 };
 
-/** `note(text)` adds a line to the chat, and `chime()` makes the sound of a message. */
-export function createFriendNews({ together, chat, members, watchAlong, liveChannels, note, chime }) {
+/**
+ * `note(text)` adds a line to the chat, and `chime()` makes the sound of a message. `known` are the friends you already
+ * know are on, from the app you were in before.
+ */
+export function createFriendNews({ together, chat, members, watchAlong, liveChannels, note, chime, known = [] }) {
   const announced = new Set(); // the streams we told about
-  let seen = new Map(); //        id -> how that person was the last time we looked
+  let seen = new Map(known.map((p) => [p.id, p])); // id -> how that person was the last time we looked
+  const back = Date.now() + 30e3; // until then, who isn't there yet is still connecting
 
   function tellLive() {
     for (const p of liveChannels.friends()) {
       if (announced.has(p.live)) continue;
       announced.add(p.live);
+      if (inMenu()) continue; // you can only watch it on the TV
       setTimeout(() => toast(`${p.name} is live. Press J to watch`, 9000)); // after the other news about them
       chime();
     }
@@ -85,6 +91,7 @@ export function createFriendNews({ together, chat, members, watchAlong, liveChan
     tellChat();
     watchAlong.checkMembers(members());
     tellFriends(news, people);
-    seen = new Map(people.map((p) => [p.id, p]));
+    const before = Date.now() < back ? seen : [];
+    seen = new Map([...before, ...people.map((p) => [p.id, p])]);
   };
 }

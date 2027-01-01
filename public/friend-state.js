@@ -1,6 +1,7 @@
 // What a friend's TV says about itself, checked before we use it. It comes from another PC, so nothing in it
 // is taken for granted.
 
+import { USING } from './friend-words.js';
 import { readPicture } from './pictures.js';
 
 export const text = (value, max) => (typeof value === 'string' ? value.slice(0, max) : '');
@@ -24,6 +25,8 @@ export function cleanState(state, me) {
     answer: answer && { at: answer.at, yes: answer.yes === true },
     following: text(state?.following, 40) || null,
     watching: cleanWatching(state?.watching),
+    app: Object.hasOwn(USING, text(state?.app, 20)) ? state.app : state?.watching ? 'tv' : null, // what they're using
+    since: Number.isFinite(state?.since) && state.since > 0 ? state.since : null, //                  and since when
   };
 }
 

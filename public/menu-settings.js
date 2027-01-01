@@ -127,7 +127,10 @@ addEventListener('keydown', (e) => {
 const fit = () => setScreen(document.getElementById('tv'), settings);
 addEventListener('resize', fit);
 fit();
-stayOn();
+const events = stayOn();
+import('./menu-presence.js').then(({ createPresence }) => { // you're on for your friends here too
+  createPresence({ app: 'settings', events, open: comeBack });
+});
 draw();
 document.body.append(el);
 hum(true); // so you hear what you change

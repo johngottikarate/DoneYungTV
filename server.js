@@ -352,6 +352,11 @@ const server = createServer(async (req, res) => {
       const body = JSON.stringify(await readLetters(HERE));
       return res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body);
     }
+    if (path === '/api/internet') {
+      await shared();
+      const body = JSON.stringify({ mode: isOffline() ? 'offline' : 'online', chosen: settings.offline });
+      return res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body);
+    }
     if (path === '/api/lineup') {
       const body = JSON.stringify(await lineup());
       return res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body);

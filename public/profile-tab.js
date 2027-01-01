@@ -10,6 +10,15 @@ import { copies, friends, profile } from './saved-people.js';
 import { settings } from './settings.js';
 import { toast } from './toast.js';
 
+/** Your friends, with what they're up to if they're on: `others` is from together.js. */
+export function friendsWith(others) {
+  const now = (id) => others.find((p) => p.id === id);
+  return friends.list().filter((f) => f.friend).map((f) => {
+    const { watching, app, since: started } = now(f.id) ?? {};
+    return { ...f, on: Boolean(now(f.id)), watching, app, started };
+  });
+}
+
 const BACK_TO = ['guide', 'details', 'friends', 'ondemand', 'mail'];
 
 /**
@@ -28,11 +37,10 @@ export function createProfileTab(el, { company, player, icons, backTo, inFrontOf
     showing: () => playing?.episode.show ?? null,
     icons,
     friends() {
-      const watching = (id) => together.others().find((p) => p.id === id)?.watching;
-      return friends.list().filter((f) => f.friend).map((f) => ({ ...f, watching: watching(f.id) }));
+      return friendsWith(together.others());
     },
     changed: () => together.tellProfile(),
-    pickPicture: panel.pickPicture,
+    pickPicture: () => panel.pickPicture(),
     close: leave,
     toast,
   });

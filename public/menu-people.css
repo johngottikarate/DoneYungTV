@@ -1,0 +1,176 @@
+/*
+ * Chat, Profile and Friends of the main menu (menu-people.js). They're the screens of the TV, in the colors of the menu:
+ * see the top of menu.css.
+ */
+
+body:has(#tv.in-menu) { background: var(--menu-back); }
+
+#tv.in-menu, body:has(:is(#menu, #menu-settings)) #toast {
+  --bg: var(--menu-deep);
+  --panel: var(--menu-row);
+  --panel-clear: var(--menu-row);
+  --cell: var(--menu-row);
+  --edge: color-mix(in srgb, var(--menu-pill-edge) 55%, transparent);
+  --black: color-mix(in srgb, var(--menu-halo) 70%, transparent);
+  --name-block: var(--menu-row);
+  --text: var(--menu-text);
+  --dim: color-mix(in srgb, var(--menu-text) 72%, transparent);
+  --status: var(--menu-light);
+  --on: var(--menu-text);
+  --on-shade: 0 .08rem .25rem var(--menu-halo);
+  --highlight: var(--menu-pill);
+  --select-edge: var(--menu-pill-edge);
+  --button: var(--menu-row);
+  --button-edge: var(--edge);
+  --button-text: var(--menu-text);
+  --swirl: none;
+}
+
+#tv.in-menu {
+  overflow: visible;
+  background: none;
+  color: var(--menu-text);
+  font-family: var(--menu-font);
+}
+
+/* One line around a cell is enough here: these colors are see-through. */
+#tv.in-menu .cell { background: var(--panel-clear); }
+#tv.in-menu .cell::before { background: none; }
+#tv.in-menu .cell.on, #tv.in-menu button.cell:hover { background: var(--highlight); }
+#tv.in-menu .cell.on::before, #tv.in-menu button.cell:hover::before { background: none; }
+#tv.in-menu :is(#picture, #logo, .mode) { display: none; }
+#tv.in-menu :is(#toast, #reactions) { bottom: 7.4rem; background: var(--menu-pill); text-shadow: var(--on-shade); }
+
+/* ---- the row at the bottom ---- */
+
+#tv.in-menu .icons:empty { display: none; }
+
+#tv.in-menu .ways {
+  position: absolute;
+  left: 4.4rem;
+  right: 4.4rem;
+  top: 42.4rem;
+  gap: .7rem;
+}
+
+#tv.in-menu .ways button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .7rem;
+  width: auto;
+  height: 3.2rem;
+  padding: 0 1rem;
+  border: .12rem solid var(--menu-pill-edge);
+  border-radius: 1.6rem;
+  text-shadow: var(--on-shade);
+}
+
+#tv.in-menu .ways button:is(.on, :hover) { background: var(--menu-pill); box-shadow: 0 0 1rem var(--menu-mid); }
+#tv.in-menu .ways svg { flex: none; width: 1.9rem; height: 1.9rem; }
+
+/* ---- the chat: who is on at the left, and what they say at the right ---- */
+
+#tv.in-menu #together { display: none; }
+
+#tv.in-menu[data-screen="chat"] #together {
+  inset: 3.4rem 4.4rem 7rem;
+  width: auto;
+  padding: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / 18rem minmax(0, 1fr);
+  gap: .8rem 1.2rem;
+  font-size: 1.4rem;
+  background: none;
+  border: 0;
+}
+
+#tv.in-menu #who { grid-area: 1 / 1 / 3 / 2; max-height: none; padding: 1rem; background: var(--menu-row); border-radius: 1.2rem; }
+#tv.in-menu #log { grid-area: 1 / 2; padding: 1rem 1.3rem; border-radius: 1.2rem; }
+#tv.in-menu #say { grid-area: 2 / 2; flex-wrap: nowrap; }
+#tv.in-menu #say input { flex: 1; height: 3.2rem; padding: 0 1rem; border-radius: 1.6rem; }
+#tv.in-menu #say button { flex: none; padding: 0 1.4rem; border-radius: 1.6rem; }
+#tv.in-menu #pics { grid-area: 1 / 2 / 3 / 3; padding: 1rem; background: var(--menu-row); border-radius: 1.2rem; }
+#tv.in-menu #pics .faces { grid-template-columns: repeat(6, 1fr); }
+
+/* The GIFs take the lower part of the chat. */
+#tv.in-menu #gifs { grid-area: 1 / 2; align-self: end; height: 68%; padding: 1rem; border: 0; border-radius: 1.2rem; }
+#tv.in-menu #gifs { background: linear-gradient(var(--menu-row), var(--menu-row)), var(--menu-deep); }
+#tv.in-menu #gifs .found { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 7rem; }
+
+#tv.in-menu #log:empty { visibility: visible; display: grid; place-items: center; }
+#tv.in-menu #log:empty::before { content: attr(data-hint); max-width: 24rem; text-align: center; color: var(--dim); }
+#tv.in-menu #log .gif { max-height: 16rem; }
+#tv.in-menu #log .face { width: 2.3rem; height: 2.3rem; }
+#tv.in-menu #together .small { font-size: 1.15rem; }
+#tv.in-menu #together h2 { background: none; font-size: 1.7rem; }
+#tv.in-menu #together h2 .face { width: 3rem; height: 3rem; }
+#tv.in-menu #together h3 { background: none; font-size: 1.2rem; }
+#tv.in-menu #together .friend { height: 3.3rem; }
+#tv.in-menu #together .friend .face { width: 2.7rem; height: 2.7rem; }
+#tv.in-menu #together .friend-name b { font-size: 1.3rem; }
+#tv.in-menu #together .friend-name small { font-size: 1.05rem; }
+#tv.in-menu #together .tile { width: 3.3rem; }
+
+/* ---- the profile and the friends: there's no small picture, so they start at the left ---- */
+
+#tv.in-menu #profile ol { top: 4rem; }
+#tv.in-menu #profile .panel { height: 28.6rem; }
+#tv.in-menu #friends .status, #tv.in-menu #friends .about { left: 4.4rem; width: 55.2rem; }
+#tv.in-menu #friends .list { height: 21rem; }
+#tv.in-menu #friends form:not([hidden]) ~ .list { height: 17.4rem; }
+
+/* Original: the same green glow as in Settings. */
+:root:not([data-look="aero"]) body:has(#tv.in-menu) {
+  --glow: color-mix(in srgb, var(--menu-mid) 22%, var(--menu-deep));
+  background: radial-gradient(75% 95% at 50% 45%, var(--glow), var(--menu-deep) 45%, var(--menu-back) 85%);
+}
+
+/* ---- a friend's profile: what they're using right now ---- */
+
+#tv.in-menu #profile li { height: 4.1rem; }
+#tv.in-menu #profile li .cell { height: 3.8rem; }
+#tv.in-menu #profile li .cell span:not(.face) { display: block; min-width: 0; }
+#tv.in-menu #profile li small { display: block; color: inherit; opacity: .8; }
+
+/* The dot on the picture of whoever is on. */
+#tv.in-menu #profile li .face { width: 2.8rem; height: 2.8rem; }
+#tv.in-menu #profile .is-on .face { border-color: var(--status); box-shadow: 0 0 .5rem var(--status); }
+
+#tv.in-menu #profile .using {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin: .6rem .6rem .4rem;
+  padding: .8rem 1rem;
+  background: var(--panel-clear);
+  border: .12rem solid var(--edge);
+  border-radius: 1rem;
+}
+
+#tv.in-menu #profile .using.off { color: var(--dim); }
+#tv.in-menu #profile .using i {
+  flex: none;
+  width: 4.6rem;
+  height: 4.6rem;
+  padding: .8rem;
+  background: var(--menu-pill);
+  border-radius: 1rem;
+}
+#tv.in-menu #profile .using svg { display: block; width: 100%; height: 100%; }
+#tv.in-menu #profile .using div { flex: 1; min-width: 0; }
+#tv.in-menu #profile .using small { display: block; color: var(--status); }
+#tv.in-menu #profile .using b { font-size: 1.6rem; }
+#tv.in-menu #profile .using p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.2rem; }
+#tv.in-menu #profile .using .cell { flex: none; width: auto; height: 3rem; padding: 0 1.2rem; border-radius: 1.5rem; }
+
+/* A message or an invite, while you're on the ball or in Settings. */
+body:has(:is(#menu, #menu-settings)) #toast {
+  z-index: 20;
+  bottom: 8rem;
+  color: var(--menu-text);
+  background: var(--menu-pill);
+  border-color: var(--menu-pill-edge);
+  font-family: var(--menu-font);
+}

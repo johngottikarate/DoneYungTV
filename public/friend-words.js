@@ -1,5 +1,12 @@
 // What friends watch and what they ask, in words. `watching` is what their TV tells about that (friend-state.js).
 
+import { NAME } from './brand.js';
+
+/** The apps on the ball, for what a friend is using right now. */
+export const USING = { tv: NAME, chat: 'Chat', profile: 'Profile', friends: 'Friends', settings: 'Settings', menu: 'the main menu' };
+/** "In Chat", for a friend who is on but watches nothing. An older version doesn't say what it is. */
+export const usingNow = ({ app }) => (app ? `In ${USING[app]}` : 'Online');
+
 export const ASKS = { invite: 'invites you to chat', join: 'wants to join you' };
 /** `status` is what chat.status() says about someone. */
 export const isQuestion = (status) => Object.hasOwn(ASKS, status);

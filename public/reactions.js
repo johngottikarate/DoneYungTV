@@ -5,6 +5,7 @@
 // get across, directly or through the shared folder.
 
 import { button } from './html.js';
+import { chatScreen } from './open-screen.js';
 
 const LINES = 'fill="none" stroke="#3a2500" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
 const HEAD = '<circle cx="12" cy="12" r="10" fill="#ffd23f" stroke="#a86a00" stroke-width="1"/>';
@@ -87,11 +88,11 @@ export function createReactions(tv, { send, ready = () => true }) {
     close,
     /** Takes a key the way press() in app.js names them. True if it was for us. */
     press(key) {
-      if (open && tv.dataset.screen !== 'tv') close(); // a click took us to a menu
+      if (open && tv.dataset.screen !== chatScreen) close(); // a click took us to a menu
       if (key === 'react') {
         if (held) return true;
         if (open) choose(pick);
-        else if (tv.dataset.screen === 'tv' && ready()) {
+        else if (tv.dataset.screen === chatScreen && ready()) {
           open = true;
           draw();
         }

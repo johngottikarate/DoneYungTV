@@ -7,8 +7,10 @@
 //
 // It only draws and handles keys. Who is a friend is up to friends.js, and usernames to lib/people.js.
 import { howLong } from './friends.js';
+import { usingNow } from './friend-words.js';
 import { button, esc } from './html.js';
 import { MAX_NAME, findPeople, readName } from './names.js';
+import { inMenu } from './open-screen.js';
 import { paint } from './page.js';
 import { pictureOf } from './pictures.js';
 import { clock, now, weekday } from './time.js';
@@ -56,7 +58,7 @@ export function createPeopleScreen(el, tv) {
   function doing(p) {
     const asking = p.on && ASKING[tv.chat(p)];
     if (asking) return asking;
-    if (!p.watching) return p.on ? 'Online' : 'TV is off';
+    if (!p.watching) return p.on ? usingNow(p) : 'TV is off';
     const where = tv.with(p) ? 'Watching with you' : tv.where(p);
     return p.watching.show ? `${where}: ${p.watching.show}` : where;
   }
@@ -65,7 +67,7 @@ export function createPeopleScreen(el, tv) {
     switch (tv.chat(p)) {
       case 'in': {
         const following = tv.following(p.id);
-        const watch = p.watching && (following || !tv.with(p));
+        const watch = !inMenu() && p.watching && (following || !tv.with(p));
         return [...(watch ? [choice('chat-watch', following ? 'Stop' : 'Watch')] : []), choice('message', 'Message')];
       }
       case 'asked': return [choice('chat-take-back', 'Take back')];

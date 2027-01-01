@@ -3,7 +3,7 @@
 
 import { hum, makeRoom, newSounds, pick, turn } from './ball-sounds.js';
 import { keyOf } from './keys.js';
-import { ON_BALL, SLIDES } from './menu-apps.js';
+import { APPS, ON_BALL, SLIDES } from './menu-apps.js';
 import { createBall, turned } from './menu-ball.js';
 import { menuColors, NAMES } from './menu-colors.js';
 import { createCustomize } from './menu-customize.js';
@@ -141,6 +141,15 @@ export async function openMenu(el, { panel } = {}) {
   follow();
   getting.then(() => { if (dances.isOpen()) { dances.draw(); follow(); } }); // the first song came in
 
+  // ---- your friends ----
+
+  /** You're on for them in the menu too. It's nothing to wait for, and without it the menu works as well. */
+  let presence = null;
+  const openById = (id) => open(APPS.find((app) => app.id === id));
+  import('./menu-presence.js').then(({ createPresence }) => {
+    if (!opening) presence = createPresence({ app: 'menu', events, open: openById });
+  });
+
   // ---- opening an app ----
 
   async function open(app) {
@@ -151,6 +160,7 @@ export async function openMenu(el, { panel } = {}) {
     hand = null;
     hum(false);
     stopSong();
+    presence?.end();
     el.classList.add('opening');
     ball.poke([0, 0, 1], 1.5);
     await new Promise((done) => { setTimeout(done, OPENS_IN * 1000); });
@@ -242,7 +252,7 @@ export async function openMenu(el, { panel } = {}) {
     else if (pressed === 'settings') customize.open();
     else if (['left', 'right', 'up', 'down'].includes(pressed)) ball.turnTo(ball.beside(pressed));
     else if (pressed === 'select') { if (!e.repeat) open(ON_BALL[ball.slide]); }
-    else return;
+    else if (e.repeat || opening || !presence?.press(pressed)) return;
     e.preventDefault();
   }
   addEventListener('keydown', key);

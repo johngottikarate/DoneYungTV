@@ -39,7 +39,7 @@ export function createFriendsTab(el, { company, icons, openProfile, openGuide })
       panel.focus();
     },
     name: username.ask,
-    picture: panel.pickPicture,
+    picture: () => panel.pickPicture(),
     back: leave,
   });
 

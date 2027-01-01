@@ -138,11 +138,13 @@ test('ball: where you point at is on the ball, and what you hold stays under the
 });
 
 test('apps: DoneYungTV is in front, and every app has what the menu needs', () => {
-  assert.deepEqual(APPS.map((app) => app.name), ['DoneYungTV', 'Settings']);
-  assert.equal(new Set(APPS.map((app) => app.slide)).size, APPS.length, 'two apps in one place');
-  assert.ok(APPS.every(({ slide }) => SLIDES[slide]));
+  assert.deepEqual(APPS.map((app) => app.name), ['DoneYungTV', 'Chat', 'Profile', 'Friends', 'Settings']);
+  const onBall = APPS.filter(({ slide }) => slide !== undefined); // Friends isn't on it
+  assert.equal(new Set(onBall.map((app) => app.slide)).size, onBall.length, 'two apps in one place');
+  assert.ok(onBall.every(({ slide }) => SLIDES[slide]));
   const ball = createBall(SLIDES);
-  assert.equal(APPS.find((app) => app.slide === ball.beside('up')).name, 'Settings');
+  const beside = (way) => APPS.find((app) => app.slide === ball.beside(way))?.name;
+  assert.deepEqual(['up', 'right', 'down'].map(beside), ['Settings', 'Chat', 'Profile']);
   assert.equal(new Set(APPS.map((app) => app.id)).size, APPS.length);
   for (const { icon, open } of APPS) {
     if (icon) assert.match(icon, /^<svg xmlns=/);

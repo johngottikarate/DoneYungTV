@@ -15,12 +15,19 @@ export function stayOn() {
   return events;
 }
 
+/** True while we go from one app to another. Then our friends don't get a goodbye: we're back in a moment. */
+export let moving = false;
+
 /** Out of the app, back to the main menu. */
-export const toMenu = () => location.reload();
+export function toMenu() {
+  moving = true;
+  location.reload();
+}
 
 /** Loads the page again and opens the same app, for an update. */
 export function comeBack(app = 'tv') {
   try { sessionStorage.setItem(KEY, app); } catch { /* no storage: then it's the menu */ }
+  moving = true;
   location.reload();
 }
 /** The app that asked for that, or null. Only once. */

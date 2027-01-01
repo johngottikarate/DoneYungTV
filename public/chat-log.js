@@ -9,11 +9,11 @@ import { pictureOf } from './pictures.js';
 const SHOWN = 60;
 
 /** One line of the chat, see createChatLog. `picture` is of whoever wrote it. */
-export function chatLine({ id, info, mine, gone, name, text }, picture) {
+export function chatLine({ id, info, mine, old, gone, name, text }, picture) {
   if (info) return `<p class="info">${esc(text)}</p>`;
   const who = `${pictureOf(picture, name)}<b>${esc(name)}</b>`;
   if (gone) return `<p class="gone">${who} deleted a message</p>`;
-  const remove = mine ? button(`data-delete="${esc(id)}" title="Delete this message for everyone"`, 'Delete') : '';
+  const remove = mine && !old ? button(`data-delete="${esc(id)}" title="Delete this message for everyone"`, 'Delete') : '';
   return `<p class="${mine ? 'mine' : ''}">${who} ${gifPicture(text) ?? esc(text)}${remove}</p>`;
 }
 
@@ -25,9 +25,13 @@ export function forget(notes, { id, from, mine, name }) {
   else notes[i] = line;
 }
 
-/** `picture(note)` is the picture of whoever wrote it, and `remove(id)` deletes a message of ours on the other TVs. */
-export function createChatLog(el, { picture, remove }) {
-  const notes = []; //    { id, from, name, text }, `mine` for yours, `gone` if deleted, or `info` for a line that nobody typed
+/**
+ * `picture(note)` is the picture of whoever wrote it, and `remove(id)` deletes a message of ours on the other TVs.
+ * `kept` are the lines from the app you were in before.
+ */
+export function createChatLog(el, { picture, remove, kept = [] }) {
+  const notes = [...kept]; // { id, from, name, text }, `mine` for yours, `gone` if deleted, or `info` for a line that nobody typed.
+  //                         `old` ones are from another app, where we can't delete them from anymore
   let drawn = 0; //       how many there were the last time
   let atEnd = true; //    you see the newest, so it stays that way when something is added
 
@@ -37,6 +41,8 @@ export function createChatLog(el, { picture, remove }) {
 
   return {
     add(note) { notes.push(note); },
+    /** For the next app. */
+    keep: () => notes.slice(-SHOWN).map((note) => ({ ...note, old: true })),
     forget: (note) => forget(notes, note),
     draw() {
       const before = el.painted;

@@ -8,7 +8,7 @@ import { button, esc } from './html.js';
 import { internet } from './lineup.js';
 import { MAX_TEXT } from './chat-messages.js';
 import { MAX_NAME } from './names.js';
-import { screen, show } from './open-screen.js';
+import { chatScreen, inMenu, screen, show } from './open-screen.js';
 import { $, paint } from './page.js';
 import { createPictures, pictureOf, readPicture } from './pictures.js';
 import { friends } from './saved-people.js';
@@ -20,13 +20,17 @@ const PICK_A_NAME = [
   "For that they learn each other's internet address, with help from a Google server.",
 ].join(' ');
 
+/** In the empty chat of the main menu. */
+const SAY_HI = 'Say hi. GIF looks for GIFs, and R sends a quick reaction.';
+const NOBODY_YET = 'Your chat comes here once someone is in it with you.';
+
 const heading = (text, does = '') => `<h3><span>${text}</span>${does}</h3>`;
 
 function title() {
   const face = pictureOf(settings.picture, settings.name);
   const you = button('class="me" data-picture="yes" title="Change your picture" aria-label="Change your picture"', face);
   const close = button('data-close="yes" title="Close (W)" aria-label="Close"', '&times;');
-  return `<h2>${settings.name ? you : ''}<span>Watch Together</span>${close}</h2>`;
+  return `<h2>${settings.name ? you : ''}<span>${inMenu() ? 'Chat' : 'Watch Together'}</span>${close}</h2>`;
 }
 
 function syncHeading() {
@@ -38,17 +42,19 @@ function syncHeading() {
 /**
  * `main()` is what the J key does (chat-actions.js), and `friendRow` draws one friend (friend-row.js).
  * `username(text)` takes a username: { name } or { problem }. `opened()` is called before the panel shows.
+ * `notes` are the lines that were already in the chat.
  */
-export function createTogetherPanel(el, { together, chat, members, goLive, friendRow, main, username, opened }) {
+export function createTogetherPanel(el, { together, chat, members, goLive, friendRow, main, username, opened, notes = [] }) {
   const [who, form, words, gif] = ['who', 'say', 'words', 'gif'].map($);
-  const log = createChatLog($('log'), { picture: pictureFor, remove: together.unsay });
+  const log = createChatLog($('log'), { picture: pictureFor, remove: together.unsay, kept: notes });
   let nameProblem = ''; //    why the username you typed here didn't work
   let rowOpen = null; //      id of the friend whose row is open
+  let picked = null; //       what to do once you're done with the pictures
 
   // ---- drawing it ----
 
   function screenHeading() {
-    if (!friends.ids().length) return '';
+    if (!friends.ids().length || inMenu()) return '';
     if (!goLive.id) return heading('Your screen', button('data-live="key" title="Go live (L)"', 'Go live'));
     const stop = button('data-live="stop" title="Stop streaming (L)"', 'Stop');
     return heading(`Live: ${goLive.viewers().length} watching`, stop);
@@ -59,7 +65,7 @@ export function createTogetherPanel(el, { together, chat, members, goLive, frien
       return internet.mode === 'offline' ? 'This needs the internet.' : 'This needs the shared folder. See Settings, Shared cloud.';
     }
     return friends.ids().length
-      ? 'None of your friends are watching right now.'
+      ? `None of your friends are ${inMenu() ? 'on' : 'watching'} right now.`
       : 'You have no friends here yet. Press A for the Friends tab.';
   }
   function peopleOn() {
@@ -71,7 +77,7 @@ export function createTogetherPanel(el, { together, chat, members, goLive, frien
     const rows = (list) => list.map((p) => friendRow(p, { main: doThis, open: rowOpen === p.id })).join('');
     const leave = button('data-chat="leave" title="Leave the chat"', 'Leave');
     return [
-      inChat.length ? heading('In your chat', leave) + rows(inChat) + syncHeading() : '',
+      inChat.length ? heading('In your chat', leave) + rows(inChat) + (inMenu() ? '' : syncHeading()) : '',
       online.length ? heading(`Online (${online.length})`) + rows(online) : '',
       people.length ? '' : `<p class="small">${whyNobody()}</p>`,
     ].join('');
@@ -86,6 +92,7 @@ export function createTogetherPanel(el, { together, chat, members, goLive, frien
     const pickName = `<p>Pick a username</p><p class="small" role="status">${esc(nameProblem)}</p><p class="small">${PICK_A_NAME}</p>`;
     paint(who, title() + (name ? screenHeading() + peopleOn() : pickName));
     log.draw();
+    $('log').dataset.hint = members().length ? SAY_HI : NOBODY_YET;
     words.placeholder = name ? 'Message' : 'Username';
     words.maxLength = name ? MAX_TEXT : MAX_NAME;
     gif.hidden = !name;
@@ -95,7 +102,7 @@ export function createTogetherPanel(el, { together, chat, members, goLive, frien
   // ---- open and closed ----
 
   function open() {
-    if (screen !== 'tv') show('tv');
+    if (screen !== chatScreen) show(chatScreen);
     opened();
     el.hidden = false;
     $('tv').classList.add('chatting');
@@ -148,6 +155,9 @@ export function createTogetherPanel(el, { together, chat, members, goLive, frien
       if (isOpen) gifs.close();
       el.classList.toggle('picking', isOpen);
       draw();
+      if (isOpen) return;
+      picked?.();
+      picked = null;
     },
   });
 
@@ -157,7 +167,7 @@ export function createTogetherPanel(el, { together, chat, members, goLive, frien
     close,
     isOpen: () => !el.hidden,
     /** The W key: also from another screen. */
-    toggle() { if (el.hidden || screen !== 'tv') open(); else close(); },
+    toggle() { if (el.hidden || screen !== chatScreen) open(); else close(); },
     /** A message from a friend, or one they deleted. */
     add(note) {
       if (note.gone) log.forget(note);
@@ -170,6 +180,8 @@ export function createTogetherPanel(el, { together, chat, members, goLive, frien
       draw();
       words.focus();
     },
+    /** For the next app. */
+    notes: log.keep,
     /** A line in the chat that nobody typed. */
     note(text) { log.add({ info: true, text }); },
     focus: () => words.focus(),
@@ -185,10 +197,12 @@ export function createTogetherPanel(el, { together, chat, members, goLive, frien
       draw();
     },
     togglePictures: () => pictures.toggle(),
-    /** From another screen: your picture, or a username first if you have none. */
-    pickPicture() {
+    /** From another screen: your picture, or a username first if you have none. `after()` is called when you're done. */
+    pickPicture(after) {
       open();
-      if (settings.name) pictures.open();
+      if (!settings.name) return;
+      picked = after;
+      pictures.open();
     },
   };
 }
