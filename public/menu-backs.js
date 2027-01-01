@@ -2,7 +2,7 @@
 // it, behind(), that gives the color of a place in the window. "p" is that place: 0, 0 is the middle and 1 the short side.
 // All of it is worked out here, so there's no picture in it from anywhere. menu-shader.js puts it together with a ball.
 
-/** The page itself: the TV's background or a wallpaper. Only with light around the ball, so it stands out on any of them. */
+/** The page itself: the classic background or a wallpaper. Only with light around the ball, so it stands out on any of them. */
 const page = `
 vec4 behind(vec2 p, vec3 ray) {
   float off = max(offBall(p), 0.);

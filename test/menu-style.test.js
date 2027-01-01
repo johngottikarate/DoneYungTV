@@ -15,7 +15,7 @@ const style = await import('../public/menu-style.js');
 const css = readFileSync(new URL('../public/menu.css', import.meta.url), 'utf8');
 const script = readFileSync(new URL('../public/menu.js', import.meta.url), 'utf8');
 
-beforeEach(() => { settings.look = 'original'; delete settings.menu; });
+beforeEach(() => { settings.look = 'original'; settings.wallpaper = ''; delete settings.menu; });
 
 test('menu: everything you can pick can be drawn', () => {
   assert.deepEqual(Object.keys(style.CHOICES.ball).sort(), Object.keys(BALLS).sort());
@@ -31,9 +31,12 @@ test('menu: everything you can pick can be drawn', () => {
 test('menu: each look has a menu of its own, and remembers it', () => {
   style.wear({ ball: 'lava' });
   settings.look = 'aero';
+  assert.equal(style.styleNow().ball, 'lava', 'the look of the TV changes nothing here');
+  style.setMenuLook('aero');
   assert.equal(style.styleNow().ball, 'soap');
   style.wear({ ball: 'ice', main: 'mint' });
-  settings.look = 'original';
+  style.setMenuLook('original');
+  assert.equal(settings.look, 'aero', 'and the other way around');
   assert.equal(style.styleNow().ball, 'lava');
   assert.equal(JSON.parse(kept['oldschool-tv']).menu.aero.main, 'mint');
   style.wearNormal();
@@ -107,4 +110,19 @@ test('menu: with every color, white text reads on the buttons, and the dark menu
     assert.ok(toLch(out['--menu-light']).l > 0.75, id);
     assert.ok(!Object.keys(menuColors(base, { main: '', accent: id })).includes('--menu-deep'));
   }
+});
+
+test('menu: it starts with the background of the TV it used to follow, and keeps that one', async () => {
+  const start = async (old) => {
+    kept['oldschool-tv'] = JSON.stringify(old);
+    return (await import(`../public/settings.js?${Math.random()}`)).settings;
+  };
+  const river = (await start({ look: 'aero', wallpaper: 'river', menu: { aero: { ball: 'ice', back: 'tv' } } })).menu;
+  assert.deepEqual(river, { look: 'aero', aero: { ball: 'ice', back: 'river' } });
+  assert.equal((await start({ look: 'aero', wallpaper: 'plane', menu: { aero: { back: 'space' } } })).menu.aero.back, 'space');
+  assert.deepEqual((await start({ look: 'original', wallpaper: 'plane' })).menu, { look: 'original' });
+  assert.deepEqual((await start({ look: 'aero', wallpaper: 'water', menu: river })).menu, river, 'another one on the TV');
+  settings.menu = { look: 'aero', aero: { back: 'tv', ball: 'ice' } };
+  assert.equal(style.styleNow().back, 'classic');
+  assert.equal(style.fromCode(style.codeOf(style.NORMAL.aero).replace('classic', 'tv')).back, 'classic', 'a code from before');
 });

@@ -7,9 +7,9 @@
 import { SOUNDS, hear, hum, makeRoom, newSounds, soundNow } from './ball-sounds.js';
 import { esc } from './html.js';
 import { keyOf } from './keys.js';
-import { lookNow } from './look.js';
 import { MOVES } from './menu-dance.js';
 import { getSong, pickSong, playSong, sharedSongs, songNow, stopSong, useShared } from './menu-song.js';
+import { menuLook } from './menu-style.js';
 import { BARS, menuLevel, menuVolumeKey, menuWords, setMenuLevel } from './menu-volume.js';
 import { comeBack, stayOn, toMenu } from './menu-way.js';
 import { setScreen } from './screen.js';
@@ -26,20 +26,22 @@ function soundRow(name, label) {
   const now = () => Math.max(0, choices.indexOf(settings.menuSounds?.[name] ?? ''));
   return {
     label,
-    value: () => (now() ? SOUNDS[name][choices[now()]] : `Automatic: ${SOUNDS[name][lookNow()]}`),
+    value: () => (now() ? SOUNDS[name][choices[now()]] : `Automatic: ${SOUNDS[name][menuLook()]}`),
     async change(step) {
       const to = choices[(now() + step + choices.length) % choices.length];
       settings.menuSounds = { ...settings.menuSounds, [name]: to };
       save();
       await newSounds();
-      if (soundNow(name) === (to || lookNow())) hear(name);
+      if (soundNow(name) === (to || menuLook())) hear(name);
     },
   };
 }
 
+const TRY = 8000; // milliseconds. You hear a song this long when you pick it, and that doesn't turn the dance on
+let trying = 0;
 /** You hear the song here too, in place of the hum. */
 async function follow() {
-  if (!settings.menuAlways || !songNow()) stopSong();
+  if (!(trying || settings.menuAlways) || !songNow()) stopSong();
   else if (await playSong()) return makeRoom(true);
   makeRoom(false);
 }
@@ -52,12 +54,21 @@ let problem = ''; // with the song you picked
 async function chooseSong() {
   const answer = await pickSong();
   if (answer !== null) newSong(answer);
+  return answer === '';
+}
+async function switchDance() {
+  const on = !settings.menuAlways;
+  if (on && !songNow() && !await chooseSong()) return;
+  clearTimeout(trying);
+  trying = 0;
+  setDance('menuAlways', on);
+  draw();
 }
 /** There's another song now, or `answer` says why not. You hear it right away. */
 function newSong(answer) {
   problem = answer;
-  if (!answer) settings.menuAlways = true;
-  save();
+  clearTimeout(trying);
+  trying = answer ? 0 : setTimeout(() => { trying = 0; follow(); }, TRY);
   follow();
   draw();
 }
@@ -97,7 +108,7 @@ const PAGES = {
       soundRow('hum', 'Background'),
       { label: 'Back', open: 'main' },
     ],
-    about: () => 'These are only for the main menu. Automatic goes with the look you have.',
+    about: () => 'These are only for the main menu. Automatic goes with the look of the menu.',
   },
   dance: {
     title: 'Dance',
@@ -107,7 +118,7 @@ const PAGES = {
       {
         label: 'Dance to it',
         value: () => (settings.menuAlways && songNow() ? 'On' : 'Off'),
-        change: () => (songNow() ? setDance('menuAlways', !settings.menuAlways) : chooseSong()),
+        change: switchDance,
       },
       {
         label: 'Moves',
@@ -116,7 +127,8 @@ const PAGES = {
       },
       { label: 'Back', open: 'main' },
     ],
-    about: () => problem || 'Songs in the shared folder are here by themselves. With Dance to it on, the ball always dances.',
+    about: () => problem || 'Songs in the shared folder are here by themselves. '
+      + 'With Dance to it on, the ball always dances, until you click it.',
   },
 };
 

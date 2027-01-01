@@ -2,7 +2,7 @@
 // Every look has its own three, in menu-sounds/, and in the menu's Settings you can pick another one for each.
 // Who made them is in the credits there.
 
-import { lookNow } from './look.js';
+import { menuLook } from './menu-style.js';
 import { settings } from './settings.js';
 
 /** What there is to pick from. A new sound: its name here, how loud below, the file in menu-sounds/, and a credit. */
@@ -53,7 +53,7 @@ const pushed = createPushes();
 /** Which one you hear: the one you picked, or else the one of the look. */
 export function soundNow(name) {
   const picked = settings.menuSounds?.[name];
-  return Object.hasOwn(SOUNDS[name], picked ?? '') ? picked : lookNow();
+  return Object.hasOwn(SOUNDS[name], picked ?? '') ? picked : menuLook();
 }
 const keyOf = (name) => `${soundNow(name)}-${name}`;
 const fileOf = (name) => files[keyOf(name)];

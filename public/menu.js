@@ -3,7 +3,6 @@
 
 import { hum, makeRoom, newSounds, pick, turn } from './ball-sounds.js';
 import { keyOf } from './keys.js';
-import { showLook } from './look.js';
 import { ON_BALL, SLIDES } from './menu-apps.js';
 import { createBall, turned } from './menu-ball.js';
 import { menuColors, NAMES } from './menu-colors.js';
@@ -13,7 +12,7 @@ import { createDancer } from './menu-dancer.js';
 import { createDrawing, edgeOf, nearer, radiansPerDot, spotAt } from './menu-draw.js';
 import { beatsNow, getSong, playSong, songNow, stopSong } from './menu-song.js';
 import { drawStickers } from './menu-stickers.js';
-import { AIR, MOTION, RINGS, SIZES, styleNow } from './menu-style.js';
+import { AIR, MOTION, RINGS, menuLook, SIZES, styleNow } from './menu-style.js';
 import { menuVolumeKey, menuWords } from './menu-volume.js';
 import { stayOn } from './menu-way.js';
 import { createOurWindow } from './our-window.js';
@@ -59,7 +58,7 @@ export async function openMenu(el, { customizing = false } = {}) {
   /** Your own colors go over the ones of the look, and those are only there to read without yours. */
   function color() {
     for (const one of NAMES) page.style.removeProperty(one);
-    showLook();
+    page.dataset.look = menuLook(); // the TV puts on its own when it opens: see look.js
     const own = menuColors(Object.fromEntries(NAMES.map((one) => [one, css(one)])), styleNow());
     for (const [one, value] of Object.entries(own)) page.style.setProperty(one, value);
   }
@@ -114,7 +113,7 @@ export async function openMenu(el, { customizing = false } = {}) {
     await getSong(); // the shared folder may have one by now
     if (!opening) follow();
   }
-  /** You clicked the dancer: that was enough dancing. */
+  /** You clicked the dancer, or the ball while it dances: that was enough. */
   function enough() {
     dancer.go();
     party = false;
@@ -181,7 +180,7 @@ export async function openMenu(el, { customizing = false } = {}) {
     if (!spot) return;
     pick();
     ball.poke(spot);
-    if (dance.on) return; // it turns too fast to point at something
+    if (party || settings.menuAlways) return enough(); // it turns too fast to point at something, and this way it always stops
     const slide = slideAt(x, y);
     if (slide < 0) return;
     if (slide === ball.slide && ON_BALL[slide]) return open(ON_BALL[slide]);
@@ -196,7 +195,7 @@ export async function openMenu(el, { customizing = false } = {}) {
     if (!hand) {
       const [x, y] = [e.clientX, e.clientY];
       const slide = slideAt(x, y);
-      const dances = onDancer(x, y);
+      const dances = onDancer(x, y) || (dance.on && Boolean(spotAt(x, y, box(), zoom)));
       canvas.classList.toggle('on-app', dances || (slide === ball.slide && Boolean(ON_BALL[slide])));
       canvas.title = dances ? 'Stop' : '';
       return;

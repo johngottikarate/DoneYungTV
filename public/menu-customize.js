@@ -5,9 +5,10 @@
 import { createColorPicker } from './color-picker.js';
 import { COLORS, colorOf } from './colors.js';
 import { button, esc } from './html.js';
-import { LOOKS, lookNow } from './look.js';
+import { LOOKS } from './look.js';
 import {
-  CHOICES, codeOf, dropSaved, fromCode, MOST_SAVED, saved, saveThis, styleNow, surprise, themeNow, themes, wear, wearNormal,
+  CHOICES, codeOf, dropSaved, fromCode, menuLook, MOST_SAVED, saved, saveThis, setMenuLook, styleNow, surprise, themeNow, themes,
+  wear, wearNormal,
 } from './menu-style.js';
 import { save, settings } from './settings.js';
 
@@ -57,9 +58,9 @@ export function createCustomize(el, { changed }) {
     },
     {
       label: 'Look',
-      about: 'This one is for the TV too. Each look keeps a menu of its own.',
-      list: () => Object.entries(LOOKS).map(([id, name]) => ({ id, name, on: lookNow() === id })),
-      pick(id) { settings.look = id; save(); changed('look'); },
+      about: 'Only for the menu: the TV has its own. Each look remembers what you pick here.',
+      list: () => Object.entries(LOOKS).map(([id, name]) => ({ id, name, on: menuLook() === id })),
+      pick(id) { setMenuLook(id); changed('look'); },
     },
     choice('ball', 'Ball', 'What it\'s made of.'),
     choice('back', 'Background', 'What\'s behind it.'),

@@ -39,3 +39,11 @@ if (settings.look === 'chrome') {
   settings.look = 'original';
   settings.colors = { ...settings.colors, original: { ...settings.colors?.chrome, main: 'chrome' } };
 }
+
+// The main menu has a look and a background of its own. It used to have the TV's, so it starts with those.
+if (!settings.menu?.look) {
+  const { look, wallpaper, menu } = settings;
+  settings.menu = { ...menu, look };
+  const followed = (menu?.aero?.back ?? 'tv') === 'tv';
+  if (look === 'aero' && wallpaper && followed) settings.menu.aero = { ...menu?.aero, back: wallpaper };
+}

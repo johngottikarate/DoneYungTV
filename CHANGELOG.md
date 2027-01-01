@@ -4,6 +4,12 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ## Next
 
+### The menu has a background of its own (December 31, 2026)
+
+- Another look or background in DoneYungTV doesn't change the main menu any more. The menu has its own: go to Settings on the ball, then Customize.
+- While the ball dances, a click on it stops it.
+- Picking another song lets you hear it, and doesn't turn on the dance any more.
+
 ### A secret in the main menu (December 31, 2026)
 
 Someone is hiding behind the bubble. A hint: they like it when it goes really, really fast.
@@ -53,7 +59,7 @@ The main menu makes sounds now, like something from a spaceship.
 
 DoneYungTV has a main menu now, like the one of the original Xbox. It's the first thing you see.
 
-- It has two looks, the same as the TV. Original is a glowing green ball in a dark machine. Frutiger Aero is a soap bubble in front of your own background. You switch the menu and the TV together, under Customize in Settings.
+- It has two looks. Original is a glowing green ball in a dark machine. Frutiger Aero is a soap bubble in front of the sky. You switch it under Customize in Settings.
 - The ball in the middle is 3D. Drag it to spin it, or give it a good swing. The arrow keys and the mouse wheel turn it too.
 - Click DoneYungTV, or press Enter, to start the TV. It only starts when you pick it.
 - Press Q to go back to the menu. There's also a button for it in the guide, on the right, and a line in Settings.

@@ -1,5 +1,5 @@
 // How the TV looks: the look itself, the colors you picked for it, and the wallpaper.
-// What a look is made of is in looks.css. How a picked color goes into it is in colors.js.
+// The main menu has its own: see menu-style.js. What a look is made of is in looks.css. How a picked color goes into it is in colors.js.
 
 import { COLORS, PARTS, colorOf, recolor } from './colors.js';
 import { save, settings } from './settings.js';
@@ -36,6 +36,7 @@ export function colorName(part) {
 
 // ---- putting it on the page ----
 
+let worn = false; //    is the TV's look on the page yet? Before that it's the menu's
 let bubbling = false; // are the bubbles loose? Then they're not in the background
 let lookColors = {}; // the look's own colors, as its CSS has them
 let plainColors = {}; // and without Chrome
@@ -44,7 +45,8 @@ let plainColors = {}; // and without Chrome
 export function showLook(recolored = false) {
   const { dataset } = document.documentElement;
   const want = { look: styleNow(), wallpaper: wallpaperNow(), bubbles: bubbling ? 'on' : '' };
-  if (!recolored && Object.entries(want).every(([key, value]) => (dataset[key] ?? '') === value)) return;
+  if (worn && !recolored && Object.entries(want).every(([key, value]) => (dataset[key] ?? '') === value)) return;
+  worn = true;
   for (const [key, value] of Object.entries(want)) {
     if (value) dataset[key] = value;
     else delete dataset[key];

@@ -26,7 +26,7 @@
   --menu-glass: color-mix(in srgb, var(--menu-halo) 82%, transparent);
 }
 
-/* Frutiger Aero: the sky, grass and wallpapers of the TV itself, and glass. */
+/* Frutiger Aero: sky, grass and glass. */
 :root[data-look="aero"] {
   --menu-deep: #0b67ae;
   --menu-mid: #55c4ee;
@@ -57,14 +57,14 @@
 }
 
 /* The page's own backgrounds. The others are drawn with the ball. */
-#menu[data-back="tv"] { background: var(--swirl), var(--bg); }
+#menu[data-back="classic"] { background: var(--swirl), var(--bg); }
 #menu[data-back="meadow"] { background: url(wallpapers/meadow.jpg) center / cover; }
 #menu[data-back="plane"] { background: url(wallpapers/plane.jpg) center / cover; }
 #menu[data-back="river"] { background: url(wallpapers/river.jpg) center / cover; }
 #menu[data-back="sunflower"] { background: url(wallpapers/sunflower.jpg) center / cover; }
 #menu[data-back="water"] { background: url(wallpapers/water.jpg) center / cover; }
 
-/* The name on the ball is our logo (logo.js) in these colors. With "TV colors" it has the ones it has on the TV. */
+/* The name on the ball is our logo (logo.js) in these colors. With "Classic" it has the ones the look came with. */
 #menu[data-logo="menu"] .holder {
   --text: var(--menu-white);
   --edge: var(--menu-logo);

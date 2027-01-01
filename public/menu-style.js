@@ -1,8 +1,8 @@
-// How you made the main menu yours: every choice there is, the ready-made themes, and the ones you saved. Each look of the
-// TV has a menu of its own. Nothing here touches the page, so tests can try all of it.
+// How you made the main menu yours: every choice there is, the ready-made themes, and the ones you saved. The menu has its own
+// look and background, apart from the TV's, and remembers the rest for each look. Nothing here touches the page, so tests can try it.
 
 import { COLORS, colorOf } from './colors.js';
-import { WALLPAPERS } from './look.js';
+import { LOOKS, WALLPAPERS } from './look.js';
 import { save, settings } from './settings.js';
 
 const { '': _, ...pictures } = WALLPAPERS;
@@ -13,14 +13,14 @@ export const CHOICES = {
     lava: 'Lava', ice: 'Ice', electric: 'Lightning', disco: 'Disco ball',
   },
   back: {
-    machine: 'Machine', tunnel: 'Tunnel', space: 'Space', grid: 'Neon grid', waves: 'Waves', tv: 'Same as the TV', ...pictures,
+    machine: 'Machine', tunnel: 'Tunnel', space: 'Space', grid: 'Neon grid', waves: 'Waves', classic: 'Classic', ...pictures,
   },
   rings: { none: 'None', one: 'One', two: 'Two', five: 'Five' },
   air: { none: 'Nothing', sparks: 'Sparks', bubbles: 'Bubbles', snow: 'Snow' },
   size: { small: 'Small', normal: 'Normal', large: 'Large' },
   feel: { normal: 'Normal', light: 'Light', heavy: 'Heavy', slippery: 'Slippery', jelly: 'Jelly' },
   motion: { still: 'Still', calm: 'Calm', normal: 'Normal', wild: 'Wild' },
-  logo: { menu: 'Menu colors', tv: 'TV colors', white: 'White' },
+  logo: { menu: 'Menu colors', tv: 'Classic', white: 'White' },
 };
 export const RINGS = { none: 0, one: 1, two: 2, five: 5 };
 export const AIR = { none: 0, sparks: 1, bubbles: 2, snow: 3 };
@@ -31,7 +31,7 @@ const PLAIN = { main: '', accent: '', rings: 'none', air: 'none', size: 'normal'
 /** What each look comes with. */
 export const NORMAL = {
   original: { ...PLAIN, ball: 'gas', back: 'machine', rings: 'two' },
-  aero: { ...PLAIN, ball: 'soap', back: 'tv' },
+  aero: { ...PLAIN, ball: 'soap', back: 'classic' },
 };
 /** Ready-made ones. What a theme doesn't say is as in PLAIN. */
 export const THEMES = [
@@ -55,23 +55,30 @@ const isRight = (key, value) => (CHOICES[key] ? Object.hasOwn(CHOICES[key], valu
 export const whole = (style, look) => Object.fromEntries(
   KEYS.map((key) => [key, isRight(key, style?.[key]) ? style[key] : NORMAL[look][key]]),
 );
+/** A background that was called something else, in a menu or a code from before. */
+const renamed = (style) => (style?.back === 'tv' ? { ...style, back: 'classic' } : style);
 export const isSame = (a, b) => KEYS.every((key) => a[key] === b[key]);
 
 // ---- the one you have now ----
 
-const lookOf = () => (settings.look === 'aero' ? 'aero' : 'original');
-export const styleNow = () => whole(settings.menu?.[lookOf()], lookOf());
-/** Puts on a whole style, or only the parts in it. */
-export function wear(style) {
-  settings.menu = { ...settings.menu, [lookOf()]: whole({ ...styleNow(), ...style }, lookOf()) };
+/** The look of the menu. The TV has its own: see look.js. */
+export const menuLook = () => (Object.hasOwn(LOOKS, settings.menu?.look ?? '') ? settings.menu.look : 'original');
+export function setMenuLook(look) {
+  settings.menu = { ...settings.menu, look };
   save();
 }
-export const wearNormal = () => wear(NORMAL[lookOf()]);
+export const styleNow = () => whole(renamed(settings.menu?.[menuLook()]), menuLook());
+/** Puts on a whole style, or only the parts in it. */
+export function wear(style) {
+  settings.menu = { ...settings.menu, [menuLook()]: whole({ ...styleNow(), ...style }, menuLook()) };
+  save();
+}
+export const wearNormal = () => wear(NORMAL[menuLook()]);
 
 const anyOf = (list) => list[Math.floor(Math.random() * list.length)];
 /** Something else for everything you see. The size, the feel and the motion stay as you like them. */
 export function surprise() {
-  const any = (key) => anyOf(Object.keys(CHOICES[key]).filter((id) => id !== 'tv'));
+  const any = (key) => anyOf(Object.keys(CHOICES[key]).filter((id) => id !== 'classic'));
   const style = Object.fromEntries(['ball', 'back', 'rings', 'air'].map((key) => [key, any(key)]));
   wear({ ...style, main: anyOf(COLORS).id, accent: anyOf(COLORS).id, logo: 'menu' });
 }
@@ -80,9 +87,9 @@ export function surprise() {
 
 /** The ones you saved, as { name, style }. */
 export const saved = () => (Array.isArray(settings.menu?.mine) ? settings.menu.mine : [])
-  .map((style, i) => ({ name: `Mine ${i + 1}`, style: whole(style, 'original'), mine: i }));
+  .map((style, i) => ({ name: `Mine ${i + 1}`, style: whole(renamed(style), 'original'), mine: i }));
 /** Everything you can put on in one go: what the look comes with, the ready-made ones, and yours. */
-export const themes = () => [{ name: 'Normal', style: NORMAL[lookOf()] }, ...THEMES, ...saved()];
+export const themes = () => [{ name: 'Normal', style: NORMAL[menuLook()] }, ...THEMES, ...saved()];
 export const themeNow = () => themes().find(({ style }) => isSame(style, styleNow()));
 
 /** Keeps the one you have now. False if there's no room, or you have it already. */
@@ -107,6 +114,6 @@ export const codeOf = (style) => MARK + KEYS.map((key) => style[key] || '-').joi
 export function fromCode(text) {
   const parts = String(text).trim().match(/^DYT1:([\w:,.-]{10,200})$/)?.[1].split('.');
   if (parts?.length !== KEYS.length) return null;
-  const style = Object.fromEntries(KEYS.map((key, i) => [key, parts[i] === '-' ? '' : parts[i]]));
+  const style = renamed(Object.fromEntries(KEYS.map((key, i) => [key, parts[i] === '-' ? '' : parts[i]])));
   return KEYS.every((key) => isRight(key, style[key])) ? style : null;
 }

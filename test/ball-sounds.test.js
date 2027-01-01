@@ -50,6 +50,8 @@ test('the menu has its own volume, and off remembers how loud it was', () => {
 test('each sound goes with the look, unless you picked another one', () => {
   assert.equal(soundNow('turn'), 'original');
   settings.look = 'aero';
+  assert.equal(soundNow('turn'), 'original', 'the TV has a look of its own');
+  settings.menu = { look: 'aero' };
   assert.equal(soundNow('turn'), 'aero');
   settings.menuSounds = { turn: 'original', hum: 'gone' };
   assert.deepEqual(['turn', 'pick', 'hum'].map(soundNow), ['original', 'aero', 'aero']);
