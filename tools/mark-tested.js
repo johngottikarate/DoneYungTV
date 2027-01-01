@@ -5,8 +5,9 @@
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { NAME } from '../public/brand.js';
 
-const [NAME, EMAIL] = ['DoneYungTV', 'noreply@users.noreply.github.com'];
+const EMAIL = 'noreply@users.noreply.github.com';
 const WHO = { GIT_AUTHOR_NAME: NAME, GIT_AUTHOR_EMAIL: EMAIL, GIT_COMMITTER_NAME: NAME, GIT_COMMITTER_EMAIL: EMAIL };
 
 /** False if TVs already get this version, or a newer one. */
