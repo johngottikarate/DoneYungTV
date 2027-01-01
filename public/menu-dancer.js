@@ -132,7 +132,8 @@ export function createDancer(canvas, who = () => '') {
   let dancer = null;
   let shown = 0;
   let time = 0;
-  let out = false; //  on top of the ball, or on the way there
+  let out = false; //  someone spun hard, so they stay on top of the ball
+  let there = false; // they're on top, or on the way there
   let risen = 0; //    how far on the way: 0 is behind the ball, and 1 on top
   let place = null; // in the window: { left, top, wide, high }
 
@@ -156,21 +157,29 @@ export function createDancer(canvas, who = () => '') {
 
   return {
     get isOut() { return out; },
-    /** They climb on top of the ball. Not here yet? Then we look again: the shared folder may have them by now. False if not. */
-    async come() {
+    /** Not here yet? Then we look again: the shared folder may have them by now. False if not. */
+    async ready() {
       if (!dancer) await loading;
       if (!dancer) await (loading = load());
-      out = Boolean(dancer);
+      return Boolean(dancer);
+    },
+    /** They climb on top of the ball, and stay there. False if there's nobody. */
+    async come() {
+      out = await this.ready();
       return out;
     },
     /** You picked another one. Who's out there now dances on until the new one is here. False if that one can't be shown. */
     change: () => (loading = load()),
     /** They go back behind it. */
     go() { out = false; },
-    /** `beats` is null when there's no song: then it dances at its own speed. `calm` is for who doesn't want much to move. */
-    step(seconds, beats, { length = 0.5, calm = false } = {}) {
+    /**
+     * `beats` is null when there's no song: then it dances at its own speed. `calm` is for who doesn't want much to move, and
+     * `preview` is true while you're picking someone: then you see them, and after that they go back by themselves.
+     */
+    step(seconds, beats, { length = 0.5, calm = false, preview = false } = {}) {
       time += seconds;
-      risen = Math.max(0, Math.min(1, risen + (out ? seconds : -seconds) / CLIMBS));
+      there = out || preview;
+      risen = Math.max(0, Math.min(1, risen + (there ? seconds : -seconds) / CLIMBS));
       if (dancer) shown = calm ? 0 : pictureAt(dancer.longs, time, beats, length);
     },
     /** `edge` is from edgeOf() in menu-draw.js, and `zoom` is how big the ball is when it does nothing. */
@@ -211,7 +220,7 @@ export function createDancer(canvas, who = () => '') {
     },
     /** If this place in the window is on the dancer. While the ball dances that's all the way down, or you'd keep missing them. */
     isAt(x, y, dances) {
-      if (!out || !place) return false;
+      if (!there || !place) return false;
       const { left, top, wide, high } = place;
       const across = x > left && x < left + wide;
       return across && (dances ? y < canvas.parentElement.clientHeight / 2 : y > top && y < top + high);

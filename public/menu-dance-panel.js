@@ -33,11 +33,12 @@ function comeCloser(img) {
   if (height < 64) img.style.imageRendering = 'pixelated';
 }
 
-/** `follow()` starts or stops the dance, `change()` gets another dancer, and `closed()` is called when the panel goes. */
-export function createDancePanel(el, { follow, change: changeDancer, closed }) {
+/** `follow()` starts or stops the dance, `dancer` is from menu-dancer.js, and `closed()` is called when the panel goes. */
+export function createDancePanel(el, { follow, dancer, closed }) {
   let shared = []; //    the songs in the shared folder
   let dancers = []; //   the names of who's in there, the first one first
   let busy = false; //   one is being fetched
+  let preview = false; // you've been on the row Dancer since you opened this, so they dance on the ball until you close it
 
   const choice = (key, label, about, all) => ({
     label,
@@ -72,7 +73,7 @@ export function createDancePanel(el, { follow, change: changeDancer, closed }) {
     if (name === dancerNow()) return;
     settings.menuDancer = name;
     save();
-    if (await changeDancer() || settings.menuDancer !== name) return;
+    if (await dancer.change() || settings.menuDancer !== name) return;
     settings.menuDancer = before; // the picture is broken
     save();
     panel.say(`${name} can't be shown.`);
@@ -87,7 +88,7 @@ export function createDancePanel(el, { follow, change: changeDancer, closed }) {
       choice('menuMoves', 'Moves', 'Bass shakes with the low sounds. Mix it up does all of them, one after the other.', MOVES),
       {
         label: 'Dancer',
-        about: 'Who comes out when you spin the ball as hard as you can.',
+        about: 'Close this, and they only come out when you spin the ball as hard as you can.',
         pictures: true,
         isThere: () => dancers.length > 0,
         list: () => dancers.map((name) => ({
@@ -125,6 +126,15 @@ export function createDancePanel(el, { follow, change: changeDancer, closed }) {
   });
   return {
     ...panel,
+    /** If you should see who you're picking right now. */
+    previews() {
+      if (!panel.isOpen()) preview = false;
+      else if (panel.rowNow().pictures && !preview) {
+        preview = true;
+        dancer.ready();
+      }
+      return preview;
+    },
     open() {
       panel.open();
       follow();

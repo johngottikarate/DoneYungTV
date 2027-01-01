@@ -125,7 +125,7 @@ export async function openMenu(el, { panel } = {}) {
     follow();
   }
 
-  const dances = createDancePanel(el.querySelector('.dance'), { follow, change: dancer.change, closed: follow });
+  const dances = createDancePanel(el.querySelector('.dance'), { follow, dancer, closed: follow });
   const customize = createCustomize(el.querySelector('.customize'), {
     changed(what) {
       dress();
@@ -260,7 +260,7 @@ export async function openMenu(el, { panel } = {}) {
     if (ball.swung > SECRET && slowed) secret();
     slowed = ball.swung < SECRET; // one spin, one time: if you send them away, they wait for the next one
     const beats = opening ? null : beatsNow();
-    const how = { length: songNow()?.length, calm: still.matches, bass: bassNow(seconds) };
+    const how = { length: songNow()?.length, calm: still.matches, bass: bassNow(seconds), preview: dances.previews() };
     dance.step(seconds, beats, how);
     const { slide } = ball;
     SLIDES.forEach((_, i) => { bright[i] += ((i === slide && ball.isThere ? 1 : 0) - bright[i]) * Math.min(1, seconds * 8); });
