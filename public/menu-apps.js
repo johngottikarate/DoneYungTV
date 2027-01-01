@@ -25,21 +25,15 @@ const PROFILE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <circle cx="50" cy="39" r="16" fill="#fff"/><path d="M21 78q3-20 29-20t29 20q-12 13-29 13T21 78z" fill="#fff"/>
 </svg>`;
 
-/** A head and shoulders, with a star: that's you, the way you want. */
-const AVATAR = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <circle cx="46" cy="30" r="21" fill="#fff"/><path d="M8 94q2-38 38-38t38 38z" fill="#fff" fill-opacity=".7"/>
-  <path d="M80 6l4.5 12.5L97 23l-12.5 4.5L80 40l-4.5-12.5L63 23l12.5-4.5z" fill="#fff"/>
-</svg>`;
-
 /** The profile and the friends are one app with two screens. */
 const people = (screen) => async () => (await import('./menu-people.js')).openPeople(screen);
 
 export const APPS = [
   { id: 'tv', name: NAME, slide: 0, open: () => import('./app.js') },
   { id: 'chat', name: 'Chat', slide: 1, icon: CHAT, open: () => import('./menu-chat.js') },
-  { id: 'avatar', name: 'Avatar', slide: 3, icon: AVATAR, open: () => import('./menu-avatar.js') },
   { id: 'profile', name: 'Profile', slide: 5, icon: PROFILE, open: people('profile') },
   { id: 'friends', name: 'Friends', open: people('friends') }, // not on the ball: it's in Chat and Profile, and under A
+  { id: 'avatar', name: 'Avatar', open: () => import('./menu-avatar.js') }, // part of your Profile: Edit profile, Avatar
   { id: 'settings', name: 'Settings', slide: 4, icon: SETTINGS, open: () => import('./menu-settings.js') },
 ];
 

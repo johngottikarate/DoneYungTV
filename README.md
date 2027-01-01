@@ -18,7 +18,7 @@ The menu has the same two looks as the TV, and you can make it your own: another
 
 ![A few ways the main menu can look](docs/menu-themes.jpg)
 
-**Avatar** is on the left of the ball: make yourself in 3D, with gear and moves, and your friends see you on your profile ([credits](public/avatar/CREDITS.md)).
+**Your avatar** is part of your Profile: make a cartoon of yourself in 3D, with gear and moves, and your friends see you there ([credits](public/avatar/CREDITS.md)).
 
 Settings is on the top of the ball: press Up, or drag the ball down. **Customize** is there, and T opens it right away. Under **Sound** you choose how loud the menu is and which sounds it makes ([credits](public/menu-sounds/CREDITS.md)). In the menu, + and - change that too, and M turns the sounds off.
 

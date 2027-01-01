@@ -17,11 +17,12 @@ const ago = (at) => `${howLong(at)} ago`;
  * `showing()` is the name of the show that's on, or null.
  * `icons()` is the guide's row of buttons at the bottom.
  * `friends()` gives [{ id, name, picture, since, on, watching }], `changed()` is called when yours changed.
+ * `dress` opens where you make your avatar, if there is one on this screen.
  * `look` is for the main menu (menu-profile.js), where it's set up like Discord. Ratings, reviews and favorites aren't in there:
  * Chris wants those only on the TV.
  */
 export function createProfileScreen(el, {
-  mine, copyOf, me, friends, showing, icons, changed, pickPicture, close, toast, look = null,
+  mine, copyOf, me, friends, showing, icons, changed, pickPicture, close, toast, look = null, dress = null,
 }) {
   let who = 'me';
   let tab = 'watched';
@@ -111,7 +112,9 @@ export function createProfileScreen(el, {
     const bannerHint = banner ? 'Choose another picture from this PC' : 'A picture from this PC, behind your name';
     const alone = `Only you see the list.${look ? '' : ' Reviews still show.'}`;
     const sharing = hidden ? alone : 'The list of what you watched is on your profile.';
+    const avatar = ['<span>Avatar</span><small>You in 3D. Your friends see it on your profile.</small>', dress];
     const all = [
+      ...(dress ? [avatar] : []),
       [`<span>About me</span><small>${esc(about || 'Nothing yet')}</small>`, editor.writeAbout],
       ['<span>Profile picture</span><small>Xbox 360, PS3, or your own photo</small>', pickPicture],
       [`<span>Banner</span><small>${bannerHint}</small>`, () => bannerFile.click()],

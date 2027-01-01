@@ -32,7 +32,8 @@ const WIDE = { hips: 3, turn: 3, chest: 3, head: 3, eyes: 2, shrug: 2, L: 9, R: 
 /** What we need to know of a body once: lengths, the way the hands and fingers point. */
 const known = new WeakMap();
 function learn(body) {
-  let k = known.get(body); if (k) return k; const { real, stretch, J, low, side: waist, belly, chest } = toon(body), at = (n) => J[B[n]], side = {};
+  let k = known.get(body); if (k) return k; const { real, stretch, J, low, side: waist, belly, chest } = toon(body),
+    at = (n) => J[B[n]], side = {};
   for (const [s, w] of [['L', 1], ['R', -1]]) {
       const S = at(`upperarm01.${s}`), E = at(`lowerarm01.${s}`), W = at(`wrist.${s}`),
       knuckle = [2, 3, 4, 5].map((f) => at(`finger${f}-1.${s}`)), center = times(knuckle.reduce(add), 0.25);
@@ -52,7 +53,8 @@ function learn(body) {
     // the knee bends ahead, also when the leg is as good as straight at rest
     side[s].lh = norm(cross(norm([0.12 * w, 0, 1]), side[s].lu)); }
   const arm = side.L.l1 + side.L.l2, leg = side.L.m1 + side.L.m2;
-    k = { J, real, stretch, low, waist, belly, chest, side, arm, leg, out: (side.L.S[0] - side.R.S[0]) / 2, neck: at('neck01'), made: new Map() }; known.set(body, k); return k; }
+    k = { J, real, stretch, low, waist, belly, chest, side, arm, leg, out: (side.L.S[0] - side.R.S[0]) / 2, neck: at('neck01'),
+      made: new Map() }; known.set(body, k); return k; }
 
 // ---- standing ----
 // out, up, ahead from the shoulder in arm lengths; where the fingers point; where the palm looks; the elbow's swing
@@ -318,7 +320,8 @@ export function places(body, pose) { const { J } = learn(body), n = BONES.length
       if (p < 0) { R[i] = q; P[i] = add(J[i], pose.move); } else { R[i] = qmul(R[p], q); P[i] = add(P[p], spin(R[p], sub(J[i], J[p]))); } }
     return { R, P }; }
 // breathing makes the chest deeper
-export function matrices(body, pose, out = new Float32Array((BONES.length + 1) * 12), where = places(body, pose)) { const { real, stretch } = learn(body);
+export function matrices(body, pose, out = new Float32Array((BONES.length + 1) * 12), where = places(body, pose)) { const { real,
+  stretch } = learn(body);
     for (let i = 0; i < BONES.length; i++) { const [x, y, z, w] = where.R[i], j = real[i], p = where.P[i], o = i * 12,
       g = i === SPINE[3] || i === SPINE[2] ? pose.grow ?? 1 : 1, gx = 1 + (g - 1) * 0.4;
     out[o] = (1 - 2 * (y * y + z * z)) * gx; out[o + 1] = 2 * (x * y - z * w); out[o + 2] = 2 * (x * z + y * w) * g;
@@ -352,5 +355,6 @@ export function frame(body, pose, bone, where = places(body, pose)) { const k = 
       p = add(p, spin(R, add(sub(q.center, q.W), add(add(times(q.palm, 0.025 * size), times(q.F, 0.004 * size)),
               times(z, -0.024 * size))))); Y = norm(add(add(y, times(z, 0.066)), times(q.palm, 0.043)));
       Z = norm(sub(z, times(Y, dot(z, Y)))); X = cross(Y, Z);
-      } else { const t = k.stretch[i]; X = times(X, t[0]); Y = times(Y, t[4]); Z = times(Z, t[8]); } const m = [X, Y, Z].map((v) => spin(R, v));
+      } else { const t = k.stretch[i]; X = times(X, t[0]); Y = times(Y, t[4]); Z = times(Z, t[8]);
+        } const m = [X, Y, Z].map((v) => spin(R, v));
     return new Float32Array([...m[0], 0, ...m[1], 0, ...m[2], 0, ...p, 1]); }

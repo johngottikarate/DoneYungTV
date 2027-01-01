@@ -7,9 +7,9 @@ export function beardAt(u, v) {
   if (d > 0.17 || v < 0.84) return [0, 0, 0];
   const top = mix(0.94, 0.862, soft(0.03, 0.14, d));
   const sides = soft(top - 0.005, top + 0.005, v) * soft(0.03, 0.046, d) * (1 - soft(0.152, 0.164, d));
-  const ring = 1 - soft(0.13, 0.27, abs(Math.hypot(d / 0.041, (v - 0.9245) / 0.022) - 1.06)); // around the mouth
-  const must = ring * (1 - soft(0.945, 0.955, v));
-  const chin = soft(0.936, 0.944, v + 3 * d * d) * (1 - soft(0.042, 0.052, d));
+  const ring = 1 - soft(0.13, 0.27, abs(Math.hypot(d / 0.041, (v - 0.9345) / 0.0215) - 1.06)); // around the mouth
+  const must = ring * (1 - soft(0.953, 0.962, v));
+  const chin = soft(0.945, 0.953, v + 3 * d * d) * (1 - soft(0.042, 0.052, d));
   return [sides, must, chin];
 }
 /** The styles: how much of each, and how long. */
@@ -30,7 +30,8 @@ export function beardShell(skin, { style = 'full', length = 1 }) {
     const [u, v] = [U[i * 2 + 1], U[i * 2]];
     const [sides, must, chin] = beardAt(u, v).map((b, k) => b * s.at[k]);
     const long = s.length * length;
-    const h = max(sides * min(long, 0.012), must * min(long, 0.0075), chin * long * mix(1, s.chin, soft(0.93, 0.985, v) * soft(0.045, 0, abs(u - 0.5168))));
+    const h = max(sides * min(long, 0.012), must * min(long, 0.0075), chin * long * mix(1, s.chin, soft(0.93, 0.985,
+      v) * soft(0.045, 0, abs(u - 0.5168))));
     high.set(i, h);
     return h;
   };
@@ -51,6 +52,7 @@ export function beardShell(skin, { style = 'full', length = 1 }) {
   });
   const down = [0, -0.35, 0.25]; // a long one hangs
   const high2 = (i) => 0.0012 + highOf(i);
-  return { on, I: Uint32Array.from(T), N: three(N), P: three(P, (i, k) => (N[i * 3 + k] + down[k] * soft(0.012, 0.03, highOf(i))) * high2(i)),
+  return { on, I: Uint32Array.from(T), N: three(N), P: three(P, (i, k) => (N[i * 3 + k] + down[k] * soft(0.012, 0.03,
+    highOf(i))) * high2(i)),
     U: Float32Array.from({ length: on.length * 2 }, (_, j) => U[on[j >> 1] * 2 + (j & 1)]) };
 }

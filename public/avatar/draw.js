@@ -128,7 +128,8 @@ export function drawing(gl, files, changed) {
         gl.uniform1f(g.u('hasShine'), p.on[2] ? 1 : 0); const tint = g === prog.skin ? r.tint : item?.tint;
         gl.uniform3fv(g.u('tint'), tint ? rgb(tint).map((v) => v * 2) : [1, 1, 1]);
       if (g === prog.plain) cloth(g, item); if (p.hem) gl.uniform3fv(g.u('hem'), made.hem);
-      if (g === prog.skin) { gl.uniform1f(g.u('isHead'), p.name === 'head' ? 1 : 0); gl.uniform3fv(g.u('hairTint'), hue); gl.uniform3fv(g.u('skull'), made.skull);
+      if (g === prog.skin) { gl.uniform1f(g.u('isHead'), p.name === 'head' ? 1 : 0); gl.uniform3fv(g.u('hairTint'), hue);
+        gl.uniform3fv(g.u('skull'), made.skull);
           gl.uniform1fv(g.u('line'), made.line);
           gl.uniform1f(g.u('hairy'), made.hairy ? 1 : 0); makeup(g, r, hue, made.pose); }
       see(p); }

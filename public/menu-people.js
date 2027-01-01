@@ -83,6 +83,7 @@ function start(first) {
     close: () => leave('profile'),
     toast,
     look: profileLook,
+    dress: () => comeBack('avatar'),
   });
   const avatar = createProfileAvatar(tv, {
     who: () => (screen === 'profile' ? profileScreen.shown() : null),

@@ -5,7 +5,7 @@
 
 import { B, BONES, PARENT } from './life-bones.js';
 
-export const HEAD = 1.42;
+export const HEAD = 1.58;
 /** For a bone: [how long, how thick]. Or three numbers, for wide, tall and deep. */
 const SIZES = [
   [/^(root|pelvis)/, [0.75, 0.86, 0.86]],

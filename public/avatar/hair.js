@@ -33,8 +33,8 @@ const line = (table) => (x) => { for (let i = 1; i < table.length; i++) if (x <=
       const [a, b] = [table[i - 1], table[i]], t = (x - a[0]) / (b[0] - a[0]); return mix(a[1], b[1], t * t * (3 - 2 * t)); }
     return table.at(-1)[1]; };
 /** How low hair grows, in degrees up from the middle of the head, going around from the forehead to the back. */
-export const HAIRLINE = line([[0, 31], [12, 31.5], [24, 33], [34, 32], [43, 26], [51, 16], [58, 4], [66, -9], [78, -16], [87, -10], [95, 5],
-      [107, 3], [118, -12], [130, -25], [148, -35], [180, -38]]);
+export const HAIRLINE = line([[0, 31], [12, 31.5], [24, 33], [34, 32], [43, 26], [51, 16], [58, 4], [66, -9], [74, -12], [82, -6], [94, -2],
+      [104, -8], [114, -20], [128, -30], [148, -37], [180, -39]]);
 
 /** How far the neck, shoulders and clothes reach around the spine, so long hair lies on them. */
 export function bodyOf(hit, c) {

@@ -4,16 +4,24 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ## Next
 
+### Avatars have a new look, and live in your Profile (January 1, 2027)
+
+Avatars are cartoons now, like the ones from the Xbox 360 days, and no longer realistic people.
+
+- **A new head and face:** smooth, with simple eyes, eyebrows and a mouth that smile, wink and laugh.
+- **Everything you had stays:** your avatar, its clothes, gear and moves, now on a cartoon body.
+- **You make yours in your Profile:** press Down on the ball, then Edit profile, Avatar. Or click the button next to them.
+
 ### Gothic clothes for your avatar (January 1, 2027)
 
-Open Avatar on the ball, then Gear. There's a long coat, a cape with a hood, a skirt with a corset, buckle boots, and gloves of lace or leather.
+Open your avatar from your Profile, then Gear. There's a long coat, a cape with a hood, a skirt with a corset, buckle boots, and gloves of lace or leather.
 
 - They move along when your avatar walks, dances or turns.
 - Pick the cloth, pattern, length and colors, or let them match your menu.
 
 ### Make yourself in 3D (January 1, 2027)
 
-Press Left on the ball for Avatar. Make a person who looks like you, or like nobody else, and they stand on your profile.
+Make a person who looks like you, or like nobody else, and they stand on your profile.
 
 - **Start from one of 11 people,** or click Surprise me. Then change the body, face, hair, make-up and clothes with sliders and colors.
 - **Gear:** swords, helmets, a crown, masks, wings and effects around you. Nocturne is a gothic sword that drips purple. Every piece has its own colors, glow and size, and it can match your menu.

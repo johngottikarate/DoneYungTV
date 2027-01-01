@@ -3,7 +3,7 @@
 // the eyes at EYES, the mouth at MOUTH and the chin at CHIN. The numbers are those of the old skin picture, as beards use them too.
 
 export const EYES = 0.835;
-export const MOUTH = 0.923;
+export const MOUTH = 0.934;
 export const CHIN = 0.985;
 export const MIDDLE = 0.5168;
 const TALL = 0.216; // from the chin to the top
@@ -34,8 +34,8 @@ function line(points) {
   };
 }
 // from the chin (0) to the top (1): half as wide, how far ahead, and how far back, all as part of how tall it is
-const WIDE = line([[0, 0.085], [0.035, 0.142], [0.09, 0.2], [0.18, 0.262], [0.3, 0.318], [0.42, 0.354], [0.56, 0.374], [0.7, 0.376],
-  [0.83, 0.322], [0.92, 0.226], [0.97, 0.136], [0.99, 0.078], [1, 0.02]]);
+const WIDE = line([[0, 0.088], [0.035, 0.15], [0.09, 0.208], [0.18, 0.262], [0.3, 0.303], [0.42, 0.33], [0.56, 0.349], [0.7, 0.344],
+  [0.83, 0.288], [0.92, 0.203], [0.97, 0.122], [0.99, 0.07], [1, 0.02]]);
 const AHEAD = line([[0, 0.27], [0.035, 0.33], [0.09, 0.352], [0.18, 0.352], [0.3, 0.354], [0.42, 0.358], [0.56, 0.376], [0.7, 0.36],
   [0.83, 0.29], [0.92, 0.205], [0.97, 0.124], [0.99, 0.072], [1, 0.02]]);
 const BEHIND = line([[0, -0.1], [0.05, -0.05], [0.13, 0.06], [0.25, 0.22], [0.4, 0.35], [0.55, 0.42], [0.7, 0.42], [0.83, 0.345],
@@ -54,12 +54,12 @@ export function egg(drawn, { eye, back, neck }) {
   const shape = SHAPES[drawn.headShape] ?? {};
   const of = (key) => (drawn[key] ?? 0) + (shape[key] ?? 0) * (drawn.headMuch ?? 0) * 1.4;
   const tall = TALL * (1 + 0.1 * of('headTall'));
-  const below = tall * 0.475 * (1 + 0.1 * of('chinTall'));
-  const above = tall * 0.525 * (1 + 0.1 * of('forehead'));
+  const below = tall * 0.47 * (1 + 0.1 * of('chinTall'));
+  const above = tall * 0.53 * (1 + 0.1 * of('forehead'));
   const man = drawn.male ?? 1;
   const size = TALL * (1 + 0.1 * of('headWide'));
-  const wideAt = (t) => WIDE(t) * size * (1 + 0.16 * (of('jaw') + man * 0.3 - 0.1) * bell(t, 0.13, 0.13)
-    + 0.3 * (of('chinWide') + man * 0.35 - 0.1) * bell(t, 0, 0.09) + 0.07 * of('cheeks') * bell(t, 0.27, 0.12)
+  const wideAt = (t) => WIDE(t) * size * (1 + 0.16 * (of('jaw') + man - 1) * bell(t, 0.13, 0.13)
+    + 0.3 * (of('chinWide') + (man - 1) * 0.7) * bell(t, 0, 0.09) + 0.07 * of('cheeks') * bell(t, 0.27, 0.12)
     + 0.06 * of('cheekBones') * bell(t, 0.42, 0.08) + 0.08 * of('headFull') * bell(t, 0.25, 0.3));
   const aheadAt = (t) => AHEAD(t) * TALL + 0.009 * of('chinOut') * bell(t, 0.04, 0.09);
 
@@ -68,19 +68,23 @@ export function egg(drawn, { eye, back, neck }) {
   const long = 1 + 0.25 * of('noseLong');
   function nose(x, v) {
     const n = (v - EYES) / long;
-    if (n < -0.035 || n > 0.075) return 0;
-    const top = soft(-0.006, 0.05, n + 0.006 * of('noseTipUp'));
-    const wide = thick * (mix(0.0085 * (1 + 0.4 * of('noseTop')), 0.0145 * (1 + 0.4 * of('noseTip')), top) + 0.003 * of('noseMiddle')
-      * bell(n, 0.02, 0.012));
-    const under = 1 - soft(0.05 + 0.004 * of('noseTipUp') * -1, 0.0615, n);
-    const ridge = Math.exp(-((Math.abs(x) / wide) ** 2.2)) * (0.0015 * soft(-0.03, 0.01, n) + top ** 1.5 * 0.0185 + 0.004 * of('noseHump') * bell(n, 0.022, 0.013));
-    const wings = 0.004 * (1 + 0.6 * of('nostrils')) * bell(Math.abs(x), 0.0155 * thick, 0.006) * bell(n, 0.05, 0.009);
-    return (ridge * (1 + 0.45 * of('noseOut') + 0.2 * of('noseFull')) * (0.85 + 0.15 * man) + wings) * under;
+    if (n < -0.04 || n > 0.1) return 0;
+    const out = (1 + 0.45 * of('noseOut') + 0.2 * of('noseFull')) * (0.84 + 0.16 * man);
+    // a soft bridge from between the brows, that gets wider to a round tip and two wings
+    const down = soft(-0.02, 0.054, n);
+    const wide = thick * mix(0.0115 * (1 + 0.3 * of('noseTop')), 0.0175 * (1 + 0.3 * of('noseTip')), down * down)
+      * (1 + 0.2 * of('noseMiddle') * bell(n, 0.02, 0.014));
+    const end = 0.06 - 0.005 * of('noseTipUp');
+    const under = 1 - soft(end, end + 0.018, n);
+    const bridge = Math.exp(-((Math.abs(x) / wide) ** 2)) * under * soft(-0.036, -0.01, n)
+      * (0.0026 + 0.0135 * down ** 1.4 + 0.004 * of('noseHump') * bell(n, 0.016, 0.014));
+    const wings = 0.0042 * (1 + 0.6 * of('nostrils')) * bell(Math.abs(x), 0.0195 * thick, 0.0085) * bell(n, 0.06, 0.0105);
+    return (bridge + wings) * out;
   }
 
   /** The rest stays smooth: only a little more cheek, and a chin. */
   const form = (x, v) => 0.0016 * (1 + of('cheeks') + of('cheekBones')) * bell(Math.abs(x), 0.066, 0.034) * bell(v, 0.884, 0.026)
-    + 0.0026 * bell(x, 0, 0.032) * bell(v, 0.972, 0.016) - 0.0012 * bell(x, 0, 0.03) * bell(v, 0.947, 0.011);
+    + 0.0026 * bell(x, 0, 0.032) * bell(v, 0.972, 0.016) - 0.0012 * bell(x, 0, 0.03) * bell(v, 0.955, 0.01);
 
   const P = [];
   const U = [];
@@ -88,7 +92,7 @@ export function egg(drawn, { eye, back, neck }) {
   const put = (place, face) => { P.push(...place); U.push(...face); };
   for (let j = 0; j <= ROWS; j++) {
     const t = (1 - Math.cos(Math.PI * j / ROWS)) * 0.25 + 0.5 * j / ROWS;
-    const y = t < 0.475 ? eye - below * (1 - t / 0.475) : eye + above * (t - 0.475) / 0.525;
+    const y = t < 0.47 ? eye - below * (1 - t / 0.47) : eye + above * (t - 0.47) / 0.53;
     const ahead = aheadAt(t);
     const behind = BEHIND(t) * TALL;
     const v = EYES + (CHIN - EYES) * (eye - y) / below;
@@ -121,9 +125,9 @@ export function egg(drawn, { eye, back, neck }) {
     DEEP.forEach(([far, high], j) => {
       for (let i = 0; i < RING; i++) {
         const a = i / RING * 2 * Math.PI;
-        const up = Math.sin(a) * far * 0.027 * big * (Math.sin(a) > 0 ? 1 + 0.7 * Math.max(0, of('earPoint')) * Math.sin(a) ** 6 : 1);
+        const up = Math.sin(a) * far * 0.031 * big * (Math.sin(a) > 0 ? 1 + 0.7 * Math.max(0, of('earPoint')) * Math.sin(a) ** 6 : 1);
         const narrow = Math.sin(a) < 0 ? 1 - (0.38 - 0.25 * of('earLobe')) * (Math.sin(a) * far) ** 2 : 1;
-        const along = Math.cos(a) * far * 0.0175 * big * narrow; // ahead
+        const along = Math.cos(a) * far * 0.02 * big * narrow; // ahead
         put([at[0] + side * (high * big - along * out + 0.004), at[1] + up, at[2] + along], [0.6, MIDDLE + side * 0.17]);
         if (!j) continue;
         const [k, l] = [first + (j - 1) * RING, (i + 1) % RING];
@@ -197,7 +201,8 @@ export function neckOf(kit, rest, chin) {
   }
   const deep = ring.length ? ring.reduce((sum, p) => sum + p[1], 0) / ring.length : axis[2];
   const round = ring.length ? ring.reduce((sum, p) => sum + Math.hypot(p[0], p[1] - deep), 0) / ring.length : 0.5;
-  return { round: clamp(round, 0.42, 0.62) * 0.1, low: [0, from * 0.1 - 0.03, deep * 0.1 - 0.008], high: [0, chin + 0.045, deep * 0.1 + 0.004] };
+  return { round: clamp(round, 0.42, 0.62) * 0.1, low: [0, from * 0.1 - 0.03, deep * 0.1 - 0.008], high: [0, chin + 0.045,
+    deep * 0.1 + 0.004] };
 }
 
 /** The body's own neck goes in the tube, and its head goes away: `gone` says which points those are. `worn` is the same body with its
@@ -214,7 +219,7 @@ export function neckInto(kit, rest, neck, chin) {
     const deep = mix(neck.low[2], neck.high[2], t) * 10;
     const away = [rest[o], rest[o + 2] - deep];
     const far = Math.hypot(...away);
-    if (t > 0.5 && far < neck.round * 16) gone[i] = 1;
+    if (t > 0.22 && far < neck.round * 16) gone[i] = 1;
     const close = far < neck.round * 16 && t > 0 ? mix(far, neck.round * 10.4, soft(0, 0.3, t)) : far;
     worn[o] = away[0] / (far || 1) * close;
     worn[o + 2] = deep + away[1] / (far || 1) * close;

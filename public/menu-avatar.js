@@ -1,5 +1,6 @@
-// Avatar on the ball of the main menu: where you make yourself. They stand on the stage at the left, and the panel next to it has
-// everything you can change, in tabs (avatar-rows.js). What you change is saved right away, in your profile, so friends see it there.
+// Avatar, a part of your profile in the main menu: where you make yourself. They stand on the stage at the left, and the panel next
+// to it has everything you can change, in tabs (avatar-rows.js). What you change is saved right away, in your profile, so friends
+// see it there.
 
 import { cleanAvatar, hexOf, isColor, isSame, packed } from './avatar-choices.js';
 import { codeOf, fromCode, MOST_SAVED, saved, saveThis, dropSaved, surprise } from './avatar-saved.js';
@@ -13,7 +14,7 @@ import { createColorPicker } from './color-picker.js';
 import { button } from './html.js';
 import { keyOf } from './keys.js';
 import { menuVolumeKey, menuWords } from './menu-volume.js';
-import { comeBack, stayOn, toMenu } from './menu-way.js';
+import { comeBack, stayOn } from './menu-way.js';
 import { wearMenu } from './menu-wear.js';
 import { shrink } from './pictures.js';
 import { profile } from './saved-people.js';
@@ -111,7 +112,7 @@ const startRows = () => [
       }
     },
   },
-  { label: 'To my profile', about: 'That\'s where your friends see you.', press: () => comeBack('profile') },
+  { label: 'Back to my profile', about: 'That\'s where your friends see you.', press: () => comeBack('profile') },
 ];
 async function copy() {
   try {
@@ -172,8 +173,7 @@ addEventListener('keydown', (e) => {
   if (!key) return;
   if (menuVolumeKey(key)) panel.say(`Menu sounds: ${menuWords()}`);
   else if (panel.press(key)) { /* it did something */ }
-  else if (key === 'exit' || key === 'menu') toMenu();
-  else if (key === 'profile') comeBack('profile');
+  else if (['exit', 'menu', 'profile'].includes(key)) comeBack('profile'); // that's where you came from
   else return;
   e.preventDefault();
 });

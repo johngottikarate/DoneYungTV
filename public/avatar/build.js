@@ -118,7 +118,8 @@ export async function full(kit, r, { rays = 24 } = {}) {
           const name = pieceOf(w), f = kit.fit(name, worn).v, c = chosen(kit, w, f, rest); for (const g of c.gone) hide[g] = 1;
           return { name, f, index, keep: c.keep }; }));
   const palm = kit.joint(rest, 'finger3-1.L').map((v) => v * 0.1);
-  const detail = { skin: (a) => Math.hypot(Math.abs(a[0]) - palm[0], a[1] - palm[1], a[2] - palm[2]) < 0.14 ? 0.008 : 0.022, cloth: () => 0.022 };
+  const detail = { skin: (a) => Math.hypot(Math.abs(a[0]) - palm[0], a[1] - palm[1], a[2] - palm[2]) < 0.14 ? 0.008 : 0.022,
+    cloth: () => 0.022 };
   const add = (name, mesh, v, { keep, gone, index } = {}) => {
     const layout = kit.layout(mesh, { keep, gone }), { P, N } = kit.place(layout, v), n = P.length / 3,
       [J, W] = pick(hang(kit, mesh), layout.from), fine = time('finer', () => refine(P, N, layout.I, detail[name]));
@@ -128,7 +129,8 @@ export async function full(kit, r, { rays = 24 } = {}) {
     parts.push(p); rough.push({ name, P, N, I: layout.I, J, W }); return p; };
   add('skin', 'body', rest, { gone: hide });
   for (const { name, f, index, keep } of clothes) add('cloth', name, f, { keep, index });
-  const [J1, W1] = allOn((i) => i < own.neckFrom ? head : B[`neck0${1 + Math.floor((i - own.neckFrom) / 84)}`], own.P.length / 3), { P: HP, N: HN, U: HU, I: HI } = own;
+  const [J1, W1] = allOn((i) => i < own.neckFrom ? head : B[`neck0${1 + Math.floor((i - own.neckFrom) / 84)}`],
+    own.P.length / 3), { P: HP, N: HN, U: HU, I: HI } = own;
   const top = { name: 'head', P: HP, N: HN, U: HU, fine: { I: HI, first: HP.length / 3, between: new Uint32Array(0) }, J: J1, W: W1 };
   parts.push(top); rough.push({ name: 'head', P: HP, N: HN, I: HI, J: J1, W: W1 });
   const facts = factsOf(kit, rest, parts, own), { body, eye } = facts;

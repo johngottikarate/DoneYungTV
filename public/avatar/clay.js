@@ -147,7 +147,8 @@ function lockAt(p, out, locks, curly) {
   }
   let gap = 9; // to the lock beside it: one that's ahead or behind makes no line
   for (const { near, from, number } of found) {
-    if (number !== mine.number && Math.abs(across(from)) > 0.6 * Math.sqrt(near)) gap = Math.min(gap, Math.abs(across(from)) - Math.abs(own));
+    if (number !== mine.number && Math.abs(across(from)) > 0.6 * Math.sqrt(near)) gap = Math.min(gap,
+      Math.abs(across(from)) - Math.abs(own));
   }
   return { inside: best > 0.0012 ? 1 : soft(-0.002, 0.014, gap), way: along, across: own + mine.number * 0.37 };
 }
@@ -161,8 +162,8 @@ const offForehead = (skull, lower) => (p) => {
 
 /** `hair` is what grow() of hair.js gives, and `skull` the head it grows on. Gives the same kind of lists, but as one solid thing. */
 export function clay(hair, skull, { lower = 0, curly = false, tight = 0.004 } = {}) {
-  const { points, I } = wrap(fill(hair.P, offForehead(skull, lower), curly ? 2 : 4), (p) => skull.height(p) > -0.003);
-  smooth(points, I, curly ? 2 : 6);
+  const { points, I } = wrap(fill(hair.P, offForehead(skull, lower), curly ? 2 : 6), (p) => skull.height(p) > -0.003);
+  smooth(points, I, curly ? 2 : 10);
   const out = normalsOf(points, I);
   const T = [];
   const X = [];
@@ -170,7 +171,7 @@ export function clay(hair, skull, { lower = 0, curly = false, tight = 0.004 } = 
   points.forEach((p, i) => {
     const { inside, way, across } = lockAt(p, out[i], hair.locks, curly);
     const low = soft(0.05, -0.02, p[1] - skull.c[1]); // tighter at the sides
-    const move = curly ? inside * 0.0045 - 0.0035 : inside * 0.0042 - 0.0035 - tight * (0.55 + 0.45 * low);
+    const move = curly ? inside * 0.0045 - 0.0035 : inside * 0.0018 - 0.002 - tight * (1 - 0.35 * low);
     const least = Math.max(0, 0.0035 + inside * 0.002 - skull.height(p) - move); // but it always covers the head
     for (let k = 0; k < 3; k++) p[k] += out[i][k] * (move + Math.min(least, 0.02));
     T.push(...way);

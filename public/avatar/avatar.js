@@ -89,7 +89,8 @@ export function avatar(canvas, { files = new URL('./files/', import.meta.url).hr
    * goes on: a camera that goes in and out with every beat makes you dizzy.
    */
   function spread(dt) {
-    const { eye, big, low: floor } = made.stand; let top = eye[1] + (made.crown + 0.008) * big, side = 0, low = 0; const c = Math.cos(angle), s = Math.sin(angle);
+    const { eye, big, low: floor } = made.stand; let top = eye[1] + (made.crown + 0.008) * big, side = 0, low = 0;
+      const c = Math.cos(angle), s = Math.sin(angle);
     const see = (p, more) => {
       top = Math.max(top, p[1] + more); side = Math.max(side, Math.abs(p[0] * c + p[2] * s) + more);
       low = Math.max(low, floor - p[1] + Math.max(p[2] * c - p[0] * s, 0) * 0.22 - 0.06); // what stands nearer is lower in the picture
