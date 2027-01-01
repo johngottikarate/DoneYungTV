@@ -92,7 +92,7 @@ body:has(#tv.in-menu) { background: var(--menu-back); }
 #tv.in-menu #say input { flex: 1; height: 3.2rem; padding: 0 1rem; border-radius: 1.6rem; }
 #tv.in-menu #say button { flex: none; padding: 0 1.4rem; border-radius: 1.6rem; }
 #tv.in-menu #pics { grid-area: 1 / 2 / 3 / 3; padding: 1rem; background: var(--menu-row); border-radius: 1.2rem; }
-#tv.in-menu #pics .faces { grid-template-columns: repeat(6, 1fr); }
+#tv.in-menu #pics .faces { grid-template-columns: repeat(6, minmax(0, 1fr)); overflow-x: hidden; }
 
 /* The GIFs take the lower part of the chat. */
 #tv.in-menu #gifs { grid-area: 1 / 2; align-self: end; height: 68%; padding: 1rem; border: 0; border-radius: 1.2rem; }

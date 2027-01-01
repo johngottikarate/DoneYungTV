@@ -4,6 +4,15 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ## Next
 
+### Chat and your profile are on the bubble (December 31, 2026)
+
+- **Chat** is on the right side of the ball: messages, GIFs and reactions, without turning on the TV.
+- **Profile** is on the bottom, with your picture, banner, favorites and what you watched. Ratings and reviews stay in DoneYungTV.
+- On a friend's profile you see what they're using right now: DoneYungTV and what's on, Chat, or the main menu. They see that about you too, so you're online in the menu now.
+- Press A for your friends. You can add, accept and remove people right there.
+- Your chat goes along when you go from the menu to DoneYungTV and back. On the ball you see a message or an invite come in: W opens the chat, J accepts.
+- Your friends need this update too before you can see what they're using.
+
 ### More on Spiderman, Happy Tree Friends and Gospel (December 31, 2026)
 
 - **111 Happy Tree Friends** has 131 episodes now, in order: the short ones, and the whole TV series. It had one.

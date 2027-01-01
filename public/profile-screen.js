@@ -125,7 +125,7 @@ export function createProfileScreen(el, {
       ],
       [
         `<span>${sure ? 'Clear it? Press again' : 'Clear what I watched'}</span>
-        <small>Empties the list, also for your friends. Your reviews stay.</small>`,
+        <small>Empties the list, also for your friends.${ratings ? ' Your reviews stay.' : ''}</small>`,
         clearWatched,
       ],
     );

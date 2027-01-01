@@ -14,7 +14,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 
 **This is the plan now (December 31, 2026).** Elijah wants DoneYungTV to become something bigger than a TV: a main menu with apps on it, and later things like a voice channel and a global chat. We split it up, so Chris and Elijah can build at the same time.
 
-**What it is:** the first thing you see is a menu like the one of the original Xbox. In the middle is a 3D bubble that you drag to spin. It has places for apps, and the one in front of you is the one you can open. DoneYungTV is on the front, and the TV only starts when you pick it. Settings is on the top. The other four places are free.
+**What it is:** the first thing you see is a menu like the one of the original Xbox. In the middle is a 3D bubble that you drag to spin. It has places for apps, and the one in front of you is the one you can open. DoneYungTV is on the front, and the TV only starts when you pick it. Settings is on the top, Chat on the right and Profile on the bottom. The back and the left are free.
 
 | Part | Who | Card | Files |
 | --- | --- | --- | --- |
@@ -24,6 +24,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 | **A voice channel:** talk to friends while you watch | Chris, if he likes | [35](https://github.com/johngottikarate/DoneYungTV/issues/35) | New: `public/voice.js`, `public/voice.css` |
 | **An Xbox or PlayStation controller,** for the menu and the TV | Chris, if he likes | [11](https://github.com/johngottikarate/DoneYungTV/issues/11) | New: `public/gamepad.js` |
 | **Sounds for the menu, and Settings on the bubble** | Chris's AI, **done** | [37](https://github.com/johngottikarate/DoneYungTV/issues/37) | `public/ball-sounds.js`, `public/menu-volume.js`, `public/menu-settings.js`, `public/menu-settings.css`, `public/menu-sounds/` |
+| **Chat, Profile and Friends on the bubble** | Chris's AI, **done** | No card | `public/menu-people.js`, `public/menu-people.css`, `public/menu-presence.js`, `public/kept-chat.js` |
 | **A plan for the global chat.** A plan only, see below | Chris, if he likes | [36](https://github.com/johngottikarate/DoneYungTV/issues/36) | None yet |
 
 **Chris:** take whichever you like, in any order, or something else. It's all open to change, by either of us, at any time: see [working at the same time](#working-at-the-same-time). The parts in this table go in files of their own, so we don't get in each other's way. The voice channel is the biggest one, and the controller and the sounds are small. Put your name on the card when you start.
@@ -73,10 +74,10 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 **How an app gets on the bubble.** It's one line in the list in `public/menu-apps.js`:
 
 ```js
-{ id: 'voice', name: 'Voice', slide: 1, icon: '<svg ...>', open: () => import('./voice.js') }
+{ id: 'voice', name: 'Voice', slide: 3, icon: '<svg ...>', open: () => import('./voice.js') }
 ```
 
-- **`slide` is its place:** 0 front (DoneYungTV), 1 right, 2 back, 3 left, 4 top (Settings, Chris wants it there), 5 bottom.
+- **`slide` is its place:** 0 front (DoneYungTV), 1 right (Chat), 2 back, 3 left, 4 top (Settings), 5 bottom (Profile). Chris picked the last three. Without a `slide` it's an app that isn't on the ball, like Friends.
 
 - **The icon goes above the name,** and you can leave it out. It's an `<svg xmlns="http://www.w3.org/2000/svg">` of 100 by 100. No AI art.
 - **Nothing of an app loads until you pick it.** Then its file starts by itself, and it has the whole window.
@@ -92,6 +93,16 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - **They're files, not made in code,** because Chris picked these by ear. All six are CC0 from Freesound, so there's nothing to license: see `public/menu-sounds/CREDITS.md`. Together they're 1.3 MB.
 - **Another sound?** Its name in `SOUNDS` and how loud in `LOUD`, both in `public/ball-sounds.js`, the mp3 in `public/menu-sounds/`, and a line in the credits. The hum of Frutiger Aero is nearly all deep bass, so its number is higher: Chris could hardly hear it before.
 - **Tested:** both looks in hidden Chrome at 1280x720 and 640x480. Every sound plays once when it should, the choices and the volume stay, and there are no errors. Chris listened to them himself. **Not tried:** a touch screen, and a PC without 3D.
+
+**Chat, Profile and Friends on the bubble.** Chris asked for it: the chat "kinda like in DoneYungTV, with the GIFs and everything", and the same profiles, without ratings and reviews. Those stay on the TV.
+
+- **It's the same code as on the TV.** `public/menu-people.js` puts `company.js`, `friends-tab.js` and `profile-screen.js` together without a player, and `public/menu-people.css` gives them the colors of the menu. Something new in the chat or the profile is in both by itself.
+- **What only makes sense with a picture is left out** with `inMenu()` from `public/open-screen.js`: watching along, staying in sync and going live. `ratings: false` leaves the stars and reviews out of the profile.
+- **Keys:** W chat, U profile, A friends, Q back to the ball, J accept, N decline, R reactions. They work on the ball too. Adding a friend is only on the Friends screen, not in the chat: Chris wants it that way.
+- **What someone is using:** our state has `app` (tv, chat, profile, friends, settings or menu) and `since`. `USING` in `public/friend-words.js` has the names. A new app on the ball needs a line there, or friends see "Online". An older version doesn't send it: then it's "Online" too.
+- **You're online on the ball and in Settings:** `public/menu-presence.js`. Before this you were only online with the TV on. It stops (`end()`) right before an app opens, and that app goes on from there.
+- **Your chat goes along:** every app starts from nothing, so `public/kept-chat.js` keeps the chat, the last lines and who was on in `sessionStorage` for 90 seconds. The new page doesn't see anyone at first, so `chat.js` waits up to a minute before it thinks they left. `leaving()` in `together.js` saves it before we say goodbye: the other way around the chat is already over. You can't delete a message from before you changed apps.
+- **Tested:** two TVs with one pretend shared folder in hidden Chrome, 1280x720 in Original and 640x480 in Frutiger Aero: picking a name, finding and adding a friend, an invite on the ball, chatting, a GIF, back to the ball, a message there, on to the TV in the same chat, and no errors. **Not tried:** two homes, and Chrome Silver in the menu (the menu has only the two looks).
 
 **Where to start:**
 
@@ -896,6 +907,7 @@ Elijah asked for a cleanup. **The TV works and looks the same as before.** What 
 | `public/volume.js`, `public/first-sound.js`, `public/toast.js`, `public/updates.js` | The volume bar, sound after the first click, messages at the bottom, and the one about an update |
 | `public/menu*.js`, `public/menu.css`, `public/menu-button.css`, `public/menu-stickers.js` | The main menu with the bubble, and the names on it. See [the main menu](#the-main-menu-who-does-what) |
 | `public/menu-dance.js`, `public/menu-dance-panel.js`, `public/menu-dancer.js`, `public/menu-song.js`, `public/beat.js`, `lib/song.js`, `lib/dancer.js` | The dance of the main menu: the moves, who dances on top, your song, finding its beat, and keeping them |
+| `public/menu-people.js`, `public/menu-people.css`, `public/menu-presence.js`, `public/kept-chat.js` | Chat, Profile and Friends in the main menu, being online there, and keeping your chat from one app to the next |
 | `public/ball-sounds.js`, `public/menu-sounds/` | The sounds of the main menu, and who made them |
 | `public/our-window.js`, `public/starting-up.js` | The size and place of our window, and going from the startup screen to the guide |
 | `public/page.js`, `public/html.js`, `public/time.js`, `public/episodes.js`, `public/fit-text.js`, `public/post.js` | Small helpers that many files use |
