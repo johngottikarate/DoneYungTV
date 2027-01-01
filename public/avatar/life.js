@@ -12,6 +12,7 @@
 import { BONES, PARENT, B, RAD, clamp, mix, ease, step, add, sub, times, dot, cross, len, norm, ONE, qmul, back, qnorm, spin, round, turned,
     part, from, axes, twist, joins, hash, drift, track, read } from './life-bones.js';
 import { FACES, SHAPES, HANDS, EMOTES } from './emotes.js';
+import { toon } from './toon.js';
 export { BONES, PARENT, follows } from './life-bones.js';
 export { FACES, SHAPES, EMOTES } from './emotes.js';
 
@@ -31,7 +32,7 @@ const WIDE = { hips: 3, turn: 3, chest: 3, head: 3, eyes: 2, shrug: 2, L: 9, R: 
 /** What we need to know of a body once: lengths, the way the hands and fingers point. */
 const known = new WeakMap();
 function learn(body) {
-  let k = known.get(body); if (k) return k; const J = BONES.map((n) => body.joints[n]), at = (n) => J[B[n]], side = {};
+  let k = known.get(body); if (k) return k; const { real, stretch, J, low, side: waist, belly, chest } = toon(body), at = (n) => J[B[n]], side = {};
   for (const [s, w] of [['L', 1], ['R', -1]]) {
       const S = at(`upperarm01.${s}`), E = at(`lowerarm01.${s}`), W = at(`wrist.${s}`),
       knuckle = [2, 3, 4, 5].map((f) => at(`finger${f}-1.${s}`)), center = times(knuckle.reduce(add), 0.25);
@@ -51,7 +52,7 @@ function learn(body) {
     // the knee bends ahead, also when the leg is as good as straight at rest
     side[s].lh = norm(cross(norm([0.12 * w, 0, 1]), side[s].lu)); }
   const arm = side.L.l1 + side.L.l2, leg = side.L.m1 + side.L.m2;
-    k = { J, side, arm, leg, out: (side.L.S[0] - side.R.S[0]) / 2, neck: at('neck01'), made: new Map() }; known.set(body, k); return k; }
+    k = { J, real, stretch, low, waist, belly, chest, side, arm, leg, out: (side.L.S[0] - side.R.S[0]) / 2, neck: at('neck01'), made: new Map() }; known.set(body, k); return k; }
 
 // ---- standing ----
 // out, up, ahead from the shoulder in arm lengths; where the fingers point; where the palm looks; the elbow's swing
@@ -67,7 +68,7 @@ function standing(body, holds) { const k = learn(body), id = 'stand' + (holds ??
     c = new Float32Array(size);
   c.set([0.012, -0.004, 0], C.hips); c.set([0, 0, 1.2], C.turn); c.set([1.5, 0, -1.8], C.chest); c.set([0, 0, 0.4], C.head);
   for (const s of ['L', 'R']) { const held = holds === s, v = [...(held ? HOLD : HANG)];
-      if (body.side) v[0] = Math.max(v[0], (body.side + 0.035 - k.out) / k.arm); c.set(hand(k, s, v), C[s]);
+      if (k.waist) v[0] = Math.max(v[0], (k.waist + 0.035 - k.out) / k.arm); c.set(hand(k, s, v), C[s]);
       c.set(HANDS[held ? 'grip' : 'relaxed'], C[s + 'h']); }
   c.set([0.145, 0.015, 0, 9, 0], C.FL); c.set([0.15, -0.01, 0, 13, 0], C.FR); k.made.set(id, c); return c; }
 
@@ -83,9 +84,9 @@ function prepare(id, body, holds, long = 0.9, off = 0) {
       }
   const stand = standing(body, holds), tracks = [];
     const depth = (v) => { if (typeof v === 'number') return v; const [, where, more] = v.match(/^(belly|chest)(.*)$/);
-      return ((body[where] ?? 0.13) + 0.018) / k.arm + (+more || 0); };
+      return ((k[where] ?? 0.13) + 0.018) / k.arm + (+more || 0); };
   // 'tip': as high as what they hold is long, so its point stands on the floor
-  const high = (v) => typeof v === 'number' ? v : clamp(((body.low ?? 0) + long - k.side.L.S[1]) / k.arm, -0.9, -0.2) + off +
+  const high = (v) => typeof v === 'number' ? v : clamp((k.low + long - k.side.L.S[1]) / k.arm, -0.9, -0.2) + off +
     (+v.slice(3) || 0);
   for (const [n0, rows0] of Object.entries(e.keys)) {
       const n = other ? flip[n0] ?? n0 : n0, rows = busy && e.with?.[n0] ? e.with[n0] : rows0;
@@ -106,7 +107,7 @@ function prepare(id, body, holds, long = 0.9, off = 0) {
   p = { tracks, stand, long: e.long, loop: e.loop, other, extra, stay: e.stay }; k.made.set(name, p);
   if (holds && e.needs && e.stay && !off) { // does the point really stand on the floor? If not, the hand goes that much lower
     const now = bones(moment(id, e.loop[0], body, { holds, long }), body), M = frame(body, now, `wrist.${holds}`);
-    const wrong = (M[13] + M[5] * long - body.low) / k.arm; k.made.delete(name);
+    const wrong = (M[13] + M[5] * long - k.low) / k.arm; k.made.delete(name);
       return prepare(id, body, holds, long, clamp(-wrong, -0.3, 0.3) || 1e-6);
   }
   return p; }
@@ -283,7 +284,7 @@ export class Life {
     const p = this.emote && this.plan(), far = p?.loop && this.loop && t > p.loop[1] ? p.loop[0] : t,
       at = (n) => p?.extra[n] ? (read(p.extra[n], far, one, 0), one[0]) : 0;
     const want = at('seat'); this.seat = p?.extra.seat ? want : Math.max(0, (this.seat ?? 0) - dt / 0.6); pose.seat = this.seat;
-    pose.seatAt = this.body.joints.root[2] - 0.42 * learn(this.body).leg;
+    pose.seatAt = learn(this.body).J[0][2] - 0.42 * learn(this.body).leg;
     pose.phone = at('phone') > 0.5 ? p.other ? 'L' : 'R' : null;
   }
   /** A face that stays on: face({ smile: 0.6 }). */
@@ -317,14 +318,28 @@ export function places(body, pose) { const { J } = learn(body), n = BONES.length
       if (p < 0) { R[i] = q; P[i] = add(J[i], pose.move); } else { R[i] = qmul(R[p], q); P[i] = add(P[p], spin(R[p], sub(J[i], J[p]))); } }
     return { R, P }; }
 // breathing makes the chest deeper
-export function matrices(body, pose, out = new Float32Array(BONES.length * 12), where = places(body, pose)) { const { J } = learn(body);
-    for (let i = 0; i < BONES.length; i++) { const [x, y, z, w] = where.R[i], j = J[i], p = where.P[i], o = i * 12,
+export function matrices(body, pose, out = new Float32Array((BONES.length + 1) * 12), where = places(body, pose)) { const { real, stretch } = learn(body);
+    for (let i = 0; i < BONES.length; i++) { const [x, y, z, w] = where.R[i], j = real[i], p = where.P[i], o = i * 12,
       g = i === SPINE[3] || i === SPINE[2] ? pose.grow ?? 1 : 1, gx = 1 + (g - 1) * 0.4;
     out[o] = (1 - 2 * (y * y + z * z)) * gx; out[o + 1] = 2 * (x * y - z * w); out[o + 2] = 2 * (x * z + y * w) * g;
       out[o + 4] = 2 * (x * y + z * w) * gx; out[o + 5] = 1 - 2 * (x * x + z * z); out[o + 6] = 2 * (y * z - x * w) * g;
       out[o + 8] = 2 * (x * z - y * w) * gx; out[o + 9] = 2 * (y * z + x * w); out[o + 10] = (1 - 2 * (x * x + y * y)) * g;
+    const s = stretch[i]; for (let r = o; r < o + 12; r += 4) { const a = out[r], b = out[r + 1], c = out[r + 2];
+      for (let k = 0; k < 3; k++) out[r + k] = a * s[k] + b * s[3 + k] + c * s[6 + k]; }
     for (let r = 0; r < 3; r++) out[o + r * 4 + 3] = p[r] - (out[o + r * 4] * j[0] + out[o + r * 4 + 1] * j[1] + out[o + r * 4 + 2] * j[2]);
-      } return out; }
+      } lie(body, where, out); return out; }
+/**
+ * One more bone, after all the others: for hair that lies on the shoulders. It's as big as the head, but goes along with the back.
+ */
+function lie(body, where, out) {
+  const { J, real, stretch } = learn(body), head = B.head, back1 = SPINE[4], o = BONES.length * 12, s = stretch[head];
+  const q = where.R[back1], P = add(where.P[back1], spin(q, sub(J[head], J[back1])));
+  const way = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((a, k) => times(spin(q, a), s[k * 4]));
+  for (let r = 0; r < 3; r++) {
+    for (let k = 0; k < 3; k++) out[o + r * 4 + k] = way[k][r];
+    out[o + r * 4 + 3] = P[r] - real[head].reduce((sum, v, k) => sum + way[k][r] * v, 0);
+  }
+}
 // The place was measured on the closed hand: a handle 3 cm thick touches the palm, the thumb and every finger.
 /**
  * The place for gear on a bone. In a hand: 0 is the middle of the grip, +y goes out past the thumb, +z the way the knuckles point. Anywhere
@@ -336,5 +351,6 @@ export function frame(body, pose, bone, where = places(body, pose)) { const k = 
       const y = norm(add(q.thumb, times(q.F, 0.12))), z = norm(sub(q.F, times(y, dot(q.F, y))));
       p = add(p, spin(R, add(sub(q.center, q.W), add(add(times(q.palm, 0.025 * size), times(q.F, 0.004 * size)),
               times(z, -0.024 * size))))); Y = norm(add(add(y, times(z, 0.066)), times(q.palm, 0.043)));
-      Z = norm(sub(z, times(Y, dot(z, Y)))); X = cross(Y, Z); } const m = [X, Y, Z].map((v) => spin(R, v));
+      Z = norm(sub(z, times(Y, dot(z, Y)))); X = cross(Y, Z);
+      } else { const t = k.stretch[i]; X = times(X, t[0]); Y = times(Y, t[4]); Z = times(Z, t[8]); } const m = [X, Y, Z].map((v) => spin(R, v));
     return new Float32Array([...m[0], 0, ...m[1], 0, ...m[2], 0, ...p, 1]); }

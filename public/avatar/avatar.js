@@ -87,32 +87,32 @@ export function avatar(canvas, { files = new URL('./files/', import.meta.url).hr
    * goes on: a camera that goes in and out with every beat makes you dizzy.
    */
   function spread(dt) {
-    let top = made.eye[1] + 0.13, side = 0, low = 0; const c = Math.cos(angle), s = Math.sin(angle);
+    const { eye, big, low: floor } = made.stand; let top = eye[1] + 0.13 * big, side = 0, low = 0; const c = Math.cos(angle), s = Math.sin(angle);
     const see = (p, more) => {
       top = Math.max(top, p[1] + more); side = Math.max(side, Math.abs(p[0] * c + p[2] * s) + more);
-      low = Math.max(low, made.low - p[1] + Math.max(p[2] * c - p[0] * s, 0) * 0.22 - 0.06); // what stands nearer is lower in the picture
+      low = Math.max(low, floor - p[1] + Math.max(p[2] * c - p[0] * s, 0) * 0.22 - 0.06); // what stands nearer is lower in the picture
     };
     if (made.where) for (const w of WRISTS) see(made.where.P[w], 0.17);
-    hat = made.eye[1] + 0.13; for (const it of wares) if (it.matrix) for (const a of it.corners) {
+    hat = eye[1] + 0.13 * big; for (const it of wares) if (it.matrix) for (const a of it.corners) {
       const M = it.matrix, p = [0, 1, 2].map((k) => M[k] * a[0] + M[k + 4] * a[1] + M[k + 8] * a[2] + M[k + 12]); see(p, it.more);
       if (it.built.slot === 'head') hat = Math.max(hat, p[1]);
     }
-    if (made.pose?.seat > 0.3) see([0, made.low, made.pose.seatAt], 0.36);
+    if (made.pose?.seat > 0.3) see([0, floor, made.pose.seatAt], 0.36);
     const back = life?.emote ? 0.12 : 1.6;
     for (const [k, v] of [['top', top], ['side', side], ['low', Math.min(low, 0.12)]]) {
       room[k] = mix(room[k] || v, v, 1 - Math.exp(-dt * (v > room[k] ? 12 : back)));
     }
   }
   function cameraFor(v, wide = canvas.width / canvas.height) {
-    const e = made.eye, c = VIEWS[v];
+    const { eye: e, big, low: floor, head: J } = made.stand, c = VIEWS[v];
     if (v === 'full') {
-      const low = made.low - Math.max(room.low, glass ? 0.13 : 0),
+      const low = floor - Math.max(room.low, glass ? 0.13 : 0),
         tall = Math.max((room.top - low) * (glass ? 1.07 : 1.13), room.side * 2.06 / wide);
       return { ...c, reach: Math.max(c.reach, tall * 0.53), tall, at: [0, Math.max((low + room.top) / 2, low - 0.06 + tall / 2), 0] };
     }
-    const P = made.where?.P[HEAD], J = made.body.joints.head, d = P ? [0, 1, 2].map((k) => P[k] - J[k]) : [0, 0, 0];
-    if (v === 'face') return { ...c, at: [d[0], e[1] - 0.008 + d[1], e[2] - 0.06 + d[2]] };
-    const low = e[1] - 0.43 + d[1] * 0.6, tall = Math.max(c.tall, hat + 0.03 - low); // a tall crown needs more room
+    const P = made.where?.P[HEAD], d = P ? [0, 1, 2].map((k) => P[k] - J[k]) : [0, 0, 0];
+    if (v === 'face') return { ...c, tall: c.tall * big, reach: c.reach * big, at: [d[0], e[1] - 0.008 + d[1], e[2] - 0.06 + d[2]] };
+    const low = e[1] - 0.3 * big + d[1] * 0.6, tall = Math.max(c.tall, hat + 0.03 - low); // a tall crown needs more room
     return { ...c, tall, reach: Math.max(c.reach, tall * 0.66), at: [d[0] * 0.6, low + tall / 2, e[2] - 0.08 + d[2] * 0.6] };
   }
   const towards = (a, b, t) => ({ at: a.at.map((v, i) => mix(v, b.at[i], t)), far: mix(a.far, b.far, t), tall: mix(a.tall, b.tall, t),
@@ -135,7 +135,7 @@ export function avatar(canvas, { files = new URL('./files/', import.meta.url).hr
       h = Math.max(2, Math.round(canvas.clientHeight * k));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } };
   function render(dt, w, h, cam, still) { now += dt;
-      const t = still ?? life.step(now), all = [...wares, ...paint.props.now(t, made.body, tint)]; paint.pose(made, t, dt, all, angle);
+      const t = still ?? life.step(now), all = [...wares, ...paint.props.now(t, made.stand, tint)]; paint.pose(made, t, dt, all, angle);
       paint.picture(made, person, all, cam ?? camera,
           { turn: cam ? 0 : angle, w, h, time: now, back: stage, glass, calm: !cam && level > 1 && turnNow++ % 3 > 0 }); }
   let ticket = 0;

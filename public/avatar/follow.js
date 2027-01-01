@@ -17,7 +17,7 @@ const most = (v, far) => { const l = Math.hypot(...v); return l > far ? v.map((x
 export function follow(made, turn, dt) {
   const R = made.rows, c = made.skull, at = (x, y, z) => [0, 4,
       8].map((k) => R[HEAD + k] * x + R[HEAD + k + 1] * y + R[HEAD + k + 2] * z + R[HEAD + k + 3]);
-  const top = at(c[0], c[1] + 0.1, c[2]), mid = at(...c), root = made.pose.move.map((v, i) => v + made.body.joints.root[i]);
+  const top = at(c[0], c[1] + 0.1, c[2]), mid = at(...c), root = made.pose.move.map((v, i) => v + made.stand.root[i]);
   let way = turn + Math.atan2(R[HEAD + 2], R[HEAD + 10]); const h = made.swing ??= { top: spring(top), way: spring([way]), hem: spring(root)
     };
   way += Math.round((h.way.was[0] - way) / (2 * Math.PI)) * 2 * Math.PI; // the short way around

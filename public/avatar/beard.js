@@ -20,6 +20,44 @@ const must0 = (v, u) => v > 0.878 && v < 0.9 && abs(u - 0.5168) < 0.036;
 export const BEARDS = { full: { at: [1, 1, 1], length: 0.016, chin: 1.5 }, short: { at: [1, 1, 1], length: 0.0065, chin: 1.2
     }, long: { at: [1, 1, 1], length: 0.03, chin: 2.3 }, goatee: { at: [0, 1, 1], length: 0.011, chin: 1.5
     }, mustache: { at: [0, 1, 0], length: 0.011, chin: 1 }, strap: { at: [1, 0, 1], length: 0.0065, chin: 1.2 } };
+/**
+ * A beard like clay: the skin where it grows, a bit further out. `on` says which point of the skin each point belongs to.
+ * Where exactly it ends is in the shader, with the same map.
+ */
+export function beardShell(skin, { style = 'full', length = 1 }) {
+  const s = BEARDS[style];
+  if (!s) return null;
+  const { P, N, U, I } = skin;
+  const high = new Map();
+  const highOf = (i) => {
+    if (high.has(i)) return high.get(i);
+    const [u, v] = [U[i * 2 + 1], U[i * 2]];
+    const [sides, must, chin] = beardAt(u, v).map((b, k) => b * s.at[k]);
+    const long = s.length * length;
+    const h = max(sides * min(long, 0.012), must * min(long, 0.0075), chin * long * mix(1, s.chin, soft(0.035, 0, abs(u - 0.5168))));
+    high.set(i, h);
+    return h;
+  };
+  const on = [];
+  const at = new Map();
+  const T = [];
+  for (let k = 0; k < I.length; k += 3) {
+    const three = [I[k], I[k + 1], I[k + 2]];
+    if (!three.some((i) => abs(U[i * 2 + 1] - 0.5168) < 0.13 && U[i * 2] > 0.8 && highOf(i) > 0)) continue;
+    for (const i of three) {
+      if (!at.has(i)) { at.set(i, on.length); on.push(i); }
+      T.push(at.get(i));
+    }
+  }
+  const three = (from, more = () => 0) => Float32Array.from({ length: on.length * 3 }, (_, j) => {
+    const i = on[Math.floor(j / 3)];
+    return from[i * 3 + j % 3] + more(i, j % 3);
+  });
+  const down = [0, -0.35, 0.25]; // a long one hangs
+  const high2 = (i) => 0.0012 + highOf(i);
+  return { on, I: Uint32Array.from(T), N: three(N), P: three(P, (i, k) => (N[i * 3 + k] + down[k] * soft(0.012, 0.03, highOf(i))) * high2(i)),
+    U: Float32Array.from({ length: on.length * 2 }, (_, j) => U[on[j >> 1] * 2 + (j & 1)]) };
+}
 /** Hair on the skin itself. `skin` is the finished (posed) skin; down and out are the head's own directions. */
 export function beard(skin, { style = 'full', length = 1 }, { down, side, ahead }, seed = 5) {
   const s = BEARDS[style]; if (!s) return null; let a = seed * 7919 + 1;

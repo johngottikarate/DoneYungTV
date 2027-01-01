@@ -145,7 +145,7 @@ export function grow(skull, style, body = null) {
       if (i) { const k = first + i * 2; out.I.push(k - 2, k - 1, k, k, k - 1, k + 1); } }); };
   // Big locks first: every strip belongs to one and is drawn toward its middle on the way to the tip, loose hairs aren't.
   const middles = []; for (const q of [...roots].sort((a, b) => a.z - b.z)) if (!middles.some((m) => hypot(m.d[0] - q.d[0], m.d[1] - q.d[1],
-          m.d[2] - q.d[2]) < style.lock * (0.75 + 0.5 * q.z))) middles.push(q);
+          m.d[2] - q.d[2]) < style.lock * 1.5 * (0.75 + 0.5 * q.z))) middles.push(q);
   for (const m of middles) { m.s = style.strand(m, rnd, kit); m.seed = rnd() * 100; m.path = walk(m, m.s, m.seed).pts; }
   for (const root of [...coat, ...roots]) {
     const own = root.coat ? { steps: 3, length: 0.02, lift: 0.1, high: 0.003, comb: tie ? [0, 0, 0] : [0, -0.15, -0.5], stiff: 0.5,
@@ -169,7 +169,8 @@ export function grow(skull, style, body = null) {
     strip(pts, up, root.parted ? { ...s, width: s.width * 0.55, tilt: 0.2 } : s, { skip: root.parted ? 0.022 : 0 });
   }
   if (style.tail) style.tail({ tie, tiePoint, skull, body, rnd, strip, kit, norm, plus, cross, dot });
-  return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, k === 'I' ? new Uint32Array(v) : new Float32Array(v)]));
+  return { ...Object.fromEntries(Object.entries(out).map(([k, v]) => [k, k === 'I' ? new Uint32Array(v) : new Float32Array(v)])),
+    locks: middles.map((m) => m.path) };
 }
 const topOf = (az, el, edge) => max(soft(34, 56, el) * (1 - 0.4 * soft(115, 170, az)),
     (0.35 + 0.65 * soft(0, 9, edge)) * (1 - soft(34, 52, az)));

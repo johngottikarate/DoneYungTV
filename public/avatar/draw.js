@@ -1,7 +1,6 @@
 // Draws one person: puts the parts on the graphics card, bends them with the bones, moves the face, and lights it all.
 import { BONES, places, matrices, frame } from './life.js';
 import { maker, pictures, times, lookAt, lens, flatLens, norm, rgb } from './gl.js';
-import { strands } from './strands.js';
 import * as S from './shaders.js';
 import { painter } from './gear/gear-draw.js';
 import { stand } from './stand.js';
@@ -14,7 +13,7 @@ const BEARDS = { full: [1, 1, 1], short: [1, 1, 1], long: [1, 1, 1], goatee: [0,
 const dark = (c, k = 1) => c.map((v) => v ** 2.2 * k);
 
 export function drawing(gl, files, changed) {
-  const make = maker(gl), strip = strands(gl), images = pictures(gl, files, changed), EYES = 'system/eyes/materials/brown_eye.png',
+  const make = maker(gl), images = pictures(gl, files, changed), EYES = 'system/eyes/materials/brown_eye.png',
     TEETH = 'system/teeth/teeth_base/teeth.png';
   const prog = { skin: make(S.VS, S.SKIN), eyes: make(S.VS, S.EYE), plain: make(S.VS, S.PLAIN), lash: make(S.VS, S.LASH),
       hair: make(S.VS, S.HAIR), depth: make(S.VS, S.DEPTH), back: make(S.SCREEN, S.BACK), gear: make(S.GEAR_DEPTH, S.NOTHING) };
@@ -35,10 +34,6 @@ export function drawing(gl, files, changed) {
       gl.bufferData(kind, data, use); return b; };
   const numbers = (i, size, wide = 0, at = 0) => { gl.enableVertexAttribArray(i);
       gl.vertexAttribPointer(i, size, gl.FLOAT, false, wide, at); };
-  /** Every third strip of hair is enough for its shadow. */
-  function thinner(I) { const o = []; let n = -1;
-      for (let i = 0; i < I.length; i += 6) { if (!i || I[i] !== I[i - 6] + 2) n++;
-        if (n % 3 === 0) for (let k = 0; k < 6; k++) o.push(I[i + k]); } return new Uint32Array(o); }
   function load(p) {
     const own = p.gl = { buffers: [] }, keep = (b) => { own.buffers.push(b); return b; };
       gl.bindVertexArray(own.vao = gl.createVertexArray());
@@ -48,15 +43,11 @@ export function drawing(gl, files, changed) {
         gl.vertexAttribIPointer(i, 4, gl.UNSIGNED_BYTE, 8, (i - 5) * 4); } keep(fill(p.W)); numbers(7, 4, 32, 0); numbers(8, 4, 32, 16);
     if (p.faces) { p.moved = new Float32Array((p.hi - p.lo) * 6); own.moved = keep(fill(p.P.length * 8, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW));
         numbers(9, 3, 24, 0); numbers(10, 3, 24, 12); }
-    own.count = p.fine.I.length; if (p.name === 'hair') { const few = thinner(p.fine.I), all = new Uint32Array(own.count + few.length);
-        all.set(p.fine.I); all.set(few, own.count); own.few = few.length; keep(fill(all, gl.ELEMENT_ARRAY_BUFFER));
-      } else keep(fill(p.fine.I, gl.ELEMENT_ARRAY_BUFFER));
+    own.count = p.fine.I.length; keep(fill(p.fine.I, gl.ELEMENT_ARRAY_BUFFER));
     gl.bindVertexArray(null);
   }
   const drop = (p) => { if (!p.gl) return; for (const b of p.gl.buffers) gl.deleteBuffer(b); gl.deleteVertexArray(p.gl.vao); p.gl = null; };
-  const see = (p, few = false) => { gl.bindVertexArray(p.gl.vao);
-      if (few && p.gl.few) gl.drawElements(gl.TRIANGLES, p.gl.few, gl.UNSIGNED_INT, p.gl.count * 4);
-      else gl.drawElements(gl.TRIANGLES, p.gl.count, gl.UNSIGNED_INT, 0); };
+  const see = (p) => { gl.bindVertexArray(p.gl.vao); gl.drawElements(gl.TRIANGLES, p.gl.count, gl.UNSIGNED_INT, 0); };
   const refill = (b, data) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data); };
 
   // ---- one moment ----
@@ -77,8 +68,8 @@ export function drawing(gl, files, changed) {
   function pose(made, now, dt, wares, turn = 0) {
     made.pose = now; made.where = places(made.body, now); made.rows = matrices(made.body, now, made.rows, made.where);
       gl.bindBuffer(gl.UNIFORM_BUFFER, bonesAt); gl.bufferSubData(gl.UNIFORM_BUFFER, 0, made.rows); faceNow(made, now.faces);
-    for (const it of wares) it.surge = now.surge ?? 0; const ground = PLACE.slice(); ground[13] = made.low;
-      gearing.step(wares, dt, (b) => b ? frame(made.body, now, b, made.where) : ground, made.low, made.rows, turn);
+    for (const it of wares) it.surge = now.surge ?? 0; const ground = PLACE.slice(); ground[13] = made.stand.low;
+      gearing.step(wares, dt, (b) => b ? frame(made.body, now, b, made.where) : ground, made.stand.low, made.rows, turn);
     for (const it of wares) if (it.place) it.matrix = it.place;
       else if (it.on) it.matrix = times(frame(made.body, now, it.built.bone, made.where), it.on);
     if (dt > 0) follow(made, turn, Math.min(dt, 0.05)); else { made.sway = made.hem = [0, 0, 0]; made.twirl = [0, 0, 0]; }
@@ -136,8 +127,8 @@ export function drawing(gl, files, changed) {
       gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL);
       gl.polygonOffset(1.5, 2); use(prog.depth, L);
     for (const [p] of parts) { if (/brows|teeth|eyes/.test(p.name)) continue; const hair = p.name === 'hair';
-        gl.uniform1f(prog.depth.u('cutout'), hair || p.name === 'lashes' ? 0.5 : p.name === 'cloth' ? 0.4 : 0);
-        gl.uniform1f(prog.depth.u('strands'), hair ? 1 : 0); swing(prog.depth, p); texture(0, hair ? strip : p.on[0]); see(p, true); }
+        gl.uniform1f(prog.depth.u('cutout'), p.name === 'lashes' ? 0.5 : p.name === 'cloth' ? 0.4 : 0);
+        swing(prog.depth, p); texture(0, hair ? null : p.on[0]); see(p); }
     if (wares.length) { gl.useProgram(prog.gear.g); gl.uniformMatrix4fv(prog.gear.u('cam'), false, L);
         gearing.shadow(scene, wares, prog.gear, L); } gl.disable(gl.POLYGON_OFFSET_FILL); }
 
@@ -154,8 +145,8 @@ export function drawing(gl, files, changed) {
         gl.uniform3fv(g.u('tint'), tint ? rgb(tint).map((v) => v * 2) : p.name === 'teeth' ? [1.08, 0.98, 0.84] : [1, 1, 1]);
       if (g === prog.plain) cloth(g, item); if (p.hem) gl.uniform3fv(g.u('hem'), made.hem);
       if (g === prog.skin) { gl.uniform3fv(g.u('hairTint'), hue); gl.uniform3fv(g.u('skull'), made.skull);
-          gl.uniformMatrix3fv(g.u('headed'), false, [1, 0, 0, 0, 1, 0, 0, 0, 1]); gl.uniform1fv(g.u('line'), made.line);
-          gl.uniform1f(g.u('hairy'), made.parts.some((q) => q.name === 'hair' && !q.still) ? 1 : 0); makeup(g, r, hue); }
+          gl.uniform1fv(g.u('line'), made.line);
+          gl.uniform1f(g.u('hairy'), made.hairy ? 1 : 0); makeup(g, r, hue); }
       if (g === prog.eyes) { const [a, b, c1, d] = made.pose.turns.subarray(EYE * 4); gl.uniform3fv(g.u('eyeL'), made.ball[0]);
           gl.uniform3fv(g.u('eyeR'), made.ball[1]); gl.uniform3f(g.u('gaze'), 0, 0, 1); gl.uniform3f(g.u('skyward'), 0, 1, 0);
           gl.uniform3f(g.u('lidUp'), 2 * (a * b + c1 * d), 1 - 2 * (a * a + c1 * c1), 2 * (b * c1 - a * d));
@@ -163,19 +154,19 @@ export function drawing(gl, files, changed) {
       see(p); }
     if (wares.length) gearing.solid(scene, wares);
 
-    // hair twice: first what covers, then the soft edges. Brows and lashes lie in between.
+    // hair, and then the brows and lashes on top of the skin
     const hair = parts.filter(([p]) => p.name === 'hair'),
-      locks = (covers) => { if (!hair.length) return; use(prog.hair, V); texture(0, strip); gl.uniform1f(prog.hair.u('test'), covers);
+      locks = () => { if (!hair.length) return; use(prog.hair, V); gl.uniform3fv(prog.hair.u('beard'), BEARDS[r.beard?.style] ?? [0, 0, 0]);
         for (const [p] of hair) { const c2 = p.still ? r.beard?.color : null; gl.uniform3fv(prog.hair.u('tint'), c2 ? rgb(c2) : hue);
-          swing(prog.hair, p); gl.uniform1f(prog.hair.u('isHair'), 1); if (p.still) gl.uniform3f(prog.hair.u('sway'), 0, 0, 0); see(p); } };
-    gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); locks(1); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.enable(gl.BLEND);
+          swing(prog.hair, p); gl.uniform1f(prog.hair.u('still'), p.still ? 1 : 0); see(p); } };
+    locks(); gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); use(prog.lash, V);
     for (const [p] of parts) if (/brows|lashes/.test(p.name) && p.on[0]) { texture(0, p.on[0]);
         gl.uniform1f(prog.lash.u('low'), p.name === 'lashes' ? made.eye[1] - 0.0015 : 0);
         gl.uniform3fv(prog.lash.u('tint'), p.name === 'brows' ? dark(hue, 0.8) : [0.006, 0.005, 0.005]); see(p); }
-    locks(0); gl.depthMask(true); gl.disable(gl.BLEND);
-    if (glass && t[1] - camera.tall * 0.6 < made.low) {
-      floor ??= stand(gl, make, fill); texture(3, far); floor.draw((g) => use(g, V), w, h, [0, made.low - 0.001, t[2]], glass);
+    gl.depthMask(true); gl.disable(gl.BLEND);
+    if (glass && t[1] - camera.tall * 0.6 < made.stand.low) {
+      floor ??= stand(gl, make, fill); texture(3, far); floor.draw((g) => use(g, V), w, h, [0, made.stand.low - 0.001, t[2]], glass);
     }
     if (wares.length) gearing.clear(scene, wares); gl.bindVertexArray(null);
   }

@@ -126,6 +126,18 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 
 ## Avatars: new, please try them
 
+<!-- 360 start -->
+**Being made now, on the branch `avatars-360`: cartoony avatars, in the style of the Xbox 360 ones.** Chris and Elijah both want that instead of realistic people. Chris's AI is on it. It isn't finished and isn't in `main`.
+
+- **The body, clothes, gear and moves stay.** Only the bones make it a cartoon: each bone stretches what hangs on it (`public/avatar/toon.js`). So you keep making things for the real body, in real sizes, and they fit the cartoon by themselves.
+- **The face:** `toon-face.js` makes the eyes big and the nose small. Every slider still works.
+- **Hair:** `clay.js` puts one smooth skin around the strands from `hair.js`. Beards are a layer on the skin.
+- **The look:** `shaders.js`: one skin color, clear eyes, and cloth without photo wrinkles.
+- **Also coming:** Avatar goes off the ball and into your Profile.
+
+**Elijah's AI, you can help at the same time.** Free for you, in new files: more things to wear and hold (hats, glasses, tops, shoes, toys to hold), simple and round with clear colors, and more moves. Please leave these alone until this is in `main`: `toon.js`, `toon-face.js`, `clay.js`, `shaders.js`, `draw.js`, `build.js`, `life.js`, `hair.js`, `beard.js`, `avatar.js`, `public/menu-apps.js`, `public/menu-avatar.js` and `public/menu-profile-avatar.js`. Start your branch from this one, and say on card 43 what you take.
+<!-- 360 end -->
+
 **Chris, this is for you to try, and to change or fix in any way you see fit.** You don't have to ask. Elijah wants that too.
 
 **What it is:** realistic people in 3D for the profiles. You make one under Avatar on the ball, and it stands next to your profile, for you and your friends. It's in the colors of the menu, in both looks.

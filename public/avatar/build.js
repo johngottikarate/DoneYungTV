@@ -5,8 +5,12 @@ import { BONES, SHAPES, follows, at, matrices } from './life.js';
 import { refine, finer, halfway, bonesBetween } from './fine.js';
 import { tree, openness } from './rays.js';
 import { skullOf, bodyOf, grow, STYLES } from './hair.js';
-import { beard } from './beard.js';
+import { beardShell } from './beard.js';
+import { cartoonFace } from './toon-face.js';
+import { clay } from './clay.js';
+import { inHair } from './toon.js';
 import { measure } from './measure.js';
+import { outline } from './toon.js';
 import { measureCloth } from './gear/gear-measure.js';
 
 const B = Object.fromEntries(BONES.map((n, i) => [n, i]));
@@ -108,7 +112,7 @@ function factsOf(kit, rest, parts) {
   joints['eye.L'] = eyes.ball[0]; joints['eye.R'] = eyes.ball[1];
   const body = { joints, ...girth(parts, joints) };
   for (const p of parts) if (/skin|lashes/.test(p.name)) p.lids = lidsOf(p.P, p.lo, p.hi, eyes);
-  return { body, eye, ...eyes, low: body.low, head: headOf(kit, rest, eye) };
+  return { body, eye, ...eyes, stand: outline(body), head: headOf(kit, rest, eye) };
 }
 /** The box around the top of the head: hair moves along with it while a slider moves. */
 function headOf(kit, rest, eye) {
@@ -135,11 +139,11 @@ export const lit = (r) => kept.light?.key === shapeKey(r) + meshKey(r);
 export async function full(kit, r, { rays = 24 } = {}) {
   const took = {}, time = (k, f) => { const t = performance.now(), v = f(); took[k] = (took[k] ?? 0) + performance.now() - t; return v; };
   const wear = wearOf(r); await kit.wear(...wear.map(pieceOf));
-  const rest = time('shape', () => kit.shape(r)), head = B.head, parts = [], rough = [], hide = new Uint8Array(kit.points);
+  const real = time('shape', () => kit.shape(r)), toon = cartoonFace(kit, real), rest = toon(real.slice()), head = B.head, parts = [], rough = [], hide = new Uint8Array(kit.points);
   const moved = time('faces', () => SHAPES.map((s) => { const list = {};
     if (OWN[s]) for (const [n, w] of Object.entries(OWN[s])) for (const side of 'lr') list[n.replace('*', side)] = w;
     else for (const [e, w] of Object.entries(r.roots)) list[`expression/units/${e}/${s}`] = w;
-    return kit.push(Float32Array.from(rest), list); }));
+    return toon(kit.push(real.slice(), list)); }));
   const clothes = time('clothes', () => wear.map((w, index) => {
           const name = pieceOf(w), f = kit.fit(name, rest).v, c = chosen(kit, w, f, rest); for (const g of c.gone) hide[g] = 1;
           return { name, f, index, keep: c.keep }; }));
@@ -189,17 +193,18 @@ export async function full(kit, r, { rays = 24 } = {}) {
   const whole = kit.layout('body'), bare = kit.place(whole, rest), skinHit = tree([{ v: bare.P, tris: whole.I }]),
     all = tree([{ v: bare.P, tris: whole.I }, ...rough.filter((p) => p.name === 'cloth').map((p) => ({ v: p.P, tris: p.I }))]);
   const { lo, hi } = facts.head, skull = time('skull', () => skullOf(skinHit, [0, eye[1] + 0.01, (lo[2] + hi[2]) / 2]));
-  const spine = B.spine01, chin = eye[1] - 0.13,
+  const chin = eye[1] - 0.13,
     hairs = time('hair', () => { const key = shapeKey(r) + meshKey(r) + r.hair; if (kept.hair?.key === key) return kept.hair.of;
-    const h = STYLES[r.hair] ? grow(skull, STYLES[r.hair], bodyOf(all, skull.c)) : null;
+    const lying = tree(inHair(body, rough.filter((p) => /skin|cloth/.test(p.name)).map(standing(body))).map((p) => ({ v: p.P, tris: p.I }))),
+      h = STYLES[r.hair] ? clay(grow(skull, STYLES[r.hair], bodyOf(lying, skull.c)), skull) : null;
       if (h) { const n = h.P.length / 3; h.J = new Uint8Array(n * 8); h.W = new Float32Array(n * 8);
       // what lies on the shoulders stays there
       for (let i = 0; i < n; i++) { const t = Math.min(1, Math.max(0, (chin - h.P[i * 3 + 1]) / 0.13)), w = t * t * (3 - 2 * t) * 0.9;
-          h.J[i * 8] = head; h.J[i * 8 + 1] = spine; h.W[i * 8] = 1 - w; h.W[i * 8 + 1] = w; } }
+          h.J[i * 8] = head; h.J[i * 8 + 1] = BONES.length; h.W[i * 8] = 1 - w; h.W[i * 8 + 1] = w; } }
     kept.hair = { key, of: h }; return h; });
   if (hairs) parts.push({ name: 'hair', ...hairs, fine: { I: hairs.I } });
   const own = r.beard?.style ? time('beard', () => beardOn(skin, r.beard)) : null; if (own) parts.push(own);
-  facts.skull = skull.c; facts.line = Float32Array.from({ length: 37 }, (_, i) => skull.line(i * 5));
+  facts.skull = skull.c; facts.hairy = !!r.hair; facts.line = Float32Array.from({ length: 37 }, (_, i) => skull.line(i * 5));
   Object.assign(body, time('measure', () => measure(body.joints, skull, skinHit, all)));
   body.cloth = time('sew', () => {
     const [J, W] = pick(hang(kit, 'body'), whole.from);
@@ -214,14 +219,20 @@ function lower(p) {
     at.forEach((i, k) => { o[i] = Math.max(0, -d[k * 6 + 1]); });
   const most = o.reduce((a, b) => Math.max(a, b), 1e-9); return o.map((v) => 0.003 * Math.max(0, 1 - 2.5 * v / most));
 }
-function lightOf(rough, body, rays) {
-  const M = matrices(body, at(null, 0, { body })), shoulder = body.joints['upperarm01.L'][1], hip = body.joints['upperleg01.L'][1];
-  const stand = ({ P, N, J, W }) => { const p = new Float32Array(P.length), q = new Float32Array(P.length);
+/** Puts a part where it is when they just stand there. */
+function standing(body) {
+  const M = matrices(body, at(null, 0, { body }));
+  return ({ P, N, J, W, I }) => { const p = new Float32Array(P.length), q = new Float32Array(P.length);
     for (let i = 0; i < P.length; i += 3) for (let k = 0, o = i / 3 * 8; k < 8 && W[o + k];
         k++) for (let a = 0, m = J[o + k] * 12, w = W[o + k]; a < 3; a++, m += 4) {
         p[i + a] += w * (M[m] * P[i] + M[m + 1] * P[i + 1] + M[m + 2] * P[i + 2] + M[m + 3]);
         q[i + a] += w * (M[m] * N[i] + M[m + 1] * N[i + 1] + M[m + 2] * N[i + 2]); }
-    return { P: p, N: q }; };
+    for (let i = 0; i < q.length; i += 3) { const l = Math.hypot(q[i], q[i + 1], q[i + 2]) || 1;
+        for (let k = 0; k < 3; k++) q[i + k] /= l; }
+    return { P: p, N: q, I }; };
+}
+function lightOf(rough, body, rays) {
+  const stand = standing(body), shoulder = body.joints['upperarm01.L'][1], hip = body.joints['upperleg01.L'][1];
   const look = (parts, only) => { const solid = tree(parts.filter((p) => /skin|eyes|cloth/.test(p.name)).map((p) => ({ v: p.P, tris: p.I
             })));
     return parts.map((p) => !/skin|eyes|cloth/.test(p.name) ? null :
@@ -249,24 +260,22 @@ function mouthDark(light, P, T) { const X = light.slice(), lo = [9, 9, 9], hi = 
 
 /** A beard: every hair hangs on the spot of skin it grows from, so it goes along with the jaw. */
 function beardOn(skin, b) {
-  const h = beard({ P: skin.P, N: skin.N, U: skin.U, I: skin.fine.I }, b, { down: [0, -1, 0], side: [1, 0, 0], ahead: [0, 0, 1] });
-    if (!h) return null;
-  const { on, share, ...p } = h, n = p.P.length / 3, J = new Uint8Array(n * 8), W = new Float32Array(n * 8), off = new Float32Array(n * 3),
-    dense = new Float32Array(skin.P.length * 2);
-  for (let i = 0; i < n; i++) { let m = i * 3; for (let k = 1; k < 3; k++) if (share[i * 3 + k] > share[m]) m = i * 3 + k;
-      for (let k = 0; k < 8; k++) { J[i * 8 + k] = skin.J[on[m] * 8 + k]; W[i * 8 + k] = skin.W[on[m] * 8 + k]; }
-    for (let a = 0; a < 3; a++) { off[i * 3 + a] = p.P[i * 3 + a];
-        for (let k = 0; k < 3; k++) off[i * 3 + a] -= skin.P[on[i * 3 + k] * 3 + a] * share[i * 3 + k]; } }
+  const h = beardShell({ ...skin, I: skin.fine.I }, b); if (!h || !h.on.length) return null;
+  const { I, ...p } = h, n = p.on.length, on = Uint32Array.from({ length: n * 3 }, (_, i) => p.on[Math.floor(i / 3)]),
+    share = Float32Array.from({ length: n * 3 }, (_, i) => i % 3 ? 0 : 1), J = new Uint8Array(n * 8), W = new Float32Array(n * 8),
+    dense = new Float32Array(skin.P.length * 2), off = p.P.map((v, i) => v - skin.P[on[i] * 3 + i % 3]);
+  for (let i = 0; i < n * 8; i++) { const from = p.on[i >> 3] * 8 + (i & 7); J[i] = skin.J[from]; W[i] = skin.W[from]; }
+  const X = Float32Array.from({ length: n * 4 }, (_, i) => i % 4 ? 1 : 0.8), T = Float32Array.from(p.P, (_, i) => i % 3 === 1 ? -1 : 0);
   const faces = skin.faces.map(([at, d]) => { dense.fill(0); at.forEach((i, k) => dense.set(d.subarray(k * 6, k * 6 + 3), i * 6));
         const o = new Float32Array(n * 6);
     for (let i = 0; i < n * 3; i++) for (let a = 0, w = share[i], s = on[i] * 6, t = Math.floor(i / 3) * 6; a < 3;
         a++) o[t + a] += dense[s + a] * w; return sparse(o, n); });
-  return { name: 'hair', still: true, ...p, fine: { I: p.I }, J, W, on, share, off, faces, ...span(faces, n) };
+  return { name: 'hair', still: true, ...p, X, T, fine: { I }, J, W, on, share, off, faces, ...span(faces, n) };
 }
 
 /** Only the places and normals, for a person whose meshes are there already. Changes `old` and says which parts moved. */
 export function quick(kit, r, old) {
-  const rest = kit.shape(r), wear = wearOf(r), moved = [];
+  const real = kit.shape(r), rest = cartoonFace(kit, real)(real.slice()), wear = wearOf(r), moved = [];
   for (const p of old.parts) { if (!p.mesh) continue;
     const v = p.mesh === 'body' ? rest : kit.fit(p.mesh, rest).v, { P, N } = kit.place({ name: p.mesh, from: p.from }, v);
     Object.assign(p, finer(p.fine, P, N)); if (p.shift) for (let i = 0; i < p.shift.length; i++) p.P[i * 3 + 1] -= p.shift[i];

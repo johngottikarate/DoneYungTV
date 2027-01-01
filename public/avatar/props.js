@@ -24,16 +24,16 @@ export function props(gearing) {
   const have = {}, one = (id, make) => have[id] ??= gearing.load(make(), null);
   return {
     /** What this moment needs. `hue` is the color of the glass they stand on, if they do. */
-    now(pose, body, hue) {
+    now(pose, { root, low: floor }, hue) {
       const out = [];
       if (pose.seat > 0.01) {
-        const it = one('seat', bubble), top = pose.move[1] + body.joints.root[1] - 0.085, low = body.low + 0.002,
+        const it = one('seat', bubble), top = pose.move[1] + root[1] - 0.085, low = floor + 0.002,
           free = ROUND * 2 * pose.seat;
         // pressed flat, it gets wider
         const high = Math.max(Math.min(free, top - low), 0.01) / 2,
           wide = ROUND * pose.seat * Math.min(Math.sqrt(ROUND * pose.seat / high), 1.22);
         it.color = (c) => c[0] === '#' ? c : hue && c === 'main' ? hue : it.built.choices[c];
-        it.place = new Float32Array([wide, 0, 0, 0, 0, high, 0, 0, 0, 0, wide, 0, body.joints.root[0], low + high, pose.seatAt - 0.03, 1]);
+        it.place = new Float32Array([wide, 0, 0, 0, 0, high, 0, 0, 0, 0, wide, 0, root[0], low + high, pose.seatAt - 0.03, 1]);
           out.push(it);
       }
       if (pose.phone) {
