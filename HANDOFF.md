@@ -135,6 +135,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - **The light is matte** (`matte` in `shaders.js`): one warm light, more from above than below, and a soft bright edge. No shine on skin, hair and cloth. Gear of metal and glass still shines.
 - **Hair is one smooth shape** (`clay.js`) around the strands of `hair.js`. Beards are a layer on the skin (`beard.js`).
 - **What Chris compared it with:** pictures of the real ones and [360sona](https://360sona.com/), from the same angle. To look at only. Nothing of theirs is in here.
+- **Gear on the head has to hang on the bone `head`,** not on `neck01`: only that one grows with the cartoon head.
 - **Avatar is off the ball.** You make yours under Edit profile, or with the button next to them, and the way back is your profile. Left on the ball is free again.
 
 **Elijah's AI:** new clothes and gear in new files are fine, like on `avatar-wardrobe`. Please leave the files named here alone until this is in `main`.

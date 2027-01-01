@@ -8,8 +8,8 @@ import { put } from './gear-drips.js';
 
 const HEAD = {
   dome(G, c, body) {
-    const J = body.joints.neck01, S = skullOf(body), C = [0, S.c[1] - 0.014, S.c[2] + 0.014], off = plus(S.c, C, -1),
-      R = (most(S.pts.filter((q) => q.el > -0.9), (q) => hypot(...plus(q.p, off))) + 0.02) * c.size, r = max(0.108, R * 0.66),
+    const J = body.joints.head, S = skullOf(body), C = [0, S.c[1] - 0.014, S.c[2] + 0.014], off = plus(S.c, C, -1),
+      R = (most(S.pts.filter((q) => q.el > -0.9), (q) => hypot(...plus(q.p, off))) + 0.026) * c.size, r = max(0.108, R * 0.66),
       low = -sqrt(R * R - r * r), put = moved(...plus(C, J, -1)), silver = metal('second', 0.07), a0 = Math.acos(low / R);
     G.add(glass('main', { dense: 0.07, bend: 0.012 }),
         lathe(count(14, (i, t) => { const a = a0 * (1 - t); return [max(sin(a) * R, 0), cos(a) * R]; }), 30, { ends: false }),
@@ -26,7 +26,7 @@ const HEAD = {
                 return [sin(b) * sin(a) * q * 0.9, cos(a) * q, sin(a) * q * sqrt(1 - (sin(b) * 0.9) ** 2)]; }), 0.0036, 8), { map: put });
         G.add(silver, hoop(R + 0.004, 0.0036, 56, 8), { map: (p) => put([p[0], p[1], p[2]]) }); }
     if (c.extra === 'aerial') aerial(G, silver, put([0, R, 0]));
-    return { bone: 'neck01', weight: 1, cover: { kind: 'bubble', c: C, r: R - 0.006, low: low + 0.01 } };
+    return { bone: 'head', weight: 1, cover: { kind: 'bubble', c: C, r: R - 0.006, low: low + 0.01 } };
   },
   knight(G, c, body) {
     const J = body.joints.head, S = skullOf(body), fz = faceOf(body), nose = most(body.face.z, (z) => z) - S.c[2],
