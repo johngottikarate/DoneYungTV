@@ -2,20 +2,20 @@
 import { BONES, places, matrices, frame } from './life.js';
 import { maker, pictures, times, lookAt, lens, flatLens, norm, rgb } from './gl.js';
 import * as S from './shaders.js';
+import { feature, now as faceNow } from './face-draw.js';
 import { painter } from './gear/gear-draw.js';
 import { stand } from './stand.js';
 import { props } from './props.js';
 import { follow } from './follow.js';
 
-const SHADOW = 1024, SUN = norm([-0.75, 0.62, 0.9]), HEAD = BONES.indexOf('head'), EYE = BONES.indexOf('eye.L'),
+const SHADOW = 1024, SUN = norm([-0.75, 0.62, 0.9]), HEAD = BONES.indexOf('head'),
   PLACE = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const BEARDS = { full: [1, 1, 1], short: [1, 1, 1], long: [1, 1, 1], goatee: [0, 1, 1], mustache: [0, 1, 0], strap: [1, 0, 1] };
 const dark = (c, k = 1) => c.map((v) => v ** 2.2 * k);
 
 export function drawing(gl, files, changed) {
-  const make = maker(gl), images = pictures(gl, files, changed), EYES = 'system/eyes/materials/brown_eye.png',
-    TEETH = 'system/teeth/teeth_base/teeth.png';
-  const prog = { skin: make(S.VS, S.SKIN), eyes: make(S.VS, S.EYE), plain: make(S.VS, S.PLAIN), lash: make(S.VS, S.LASH),
+  const make = maker(gl), images = pictures(gl, files, changed);
+  const prog = { skin: make(S.VS, S.SKIN), plain: make(S.VS, S.PLAIN),
       hair: make(S.VS, S.HAIR), depth: make(S.VS, S.DEPTH), back: make(S.SCREEN, S.BACK), gear: make(S.GEAR_DEPTH, S.NOTHING) };
   const gearing = painter(gl, { common: S.COMMON, make }), room = gl.createFramebuffer(), far = gl.createTexture(),
     bonesAt = gl.createBuffer();
@@ -41,8 +41,6 @@ export function drawing(gl, files, changed) {
       numbers(1, 3); keep(fill(p.U)); numbers(2, 2); own.X = keep(fill(p.X)); numbers(3, 4); if (p.T) { keep(fill(p.T)); numbers(4, 3); }
     keep(fill(p.J)); for (const i of [5, 6]) { gl.enableVertexAttribArray(i);
         gl.vertexAttribIPointer(i, 4, gl.UNSIGNED_BYTE, 8, (i - 5) * 4); } keep(fill(p.W)); numbers(7, 4, 32, 0); numbers(8, 4, 32, 16);
-    if (p.faces) { p.moved = new Float32Array((p.hi - p.lo) * 6); own.moved = keep(fill(p.P.length * 8, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW));
-        numbers(9, 3, 24, 0); numbers(10, 3, 24, 12); }
     own.count = p.fine.I.length; keep(fill(p.fine.I, gl.ELEMENT_ARRAY_BUFFER));
     gl.bindVertexArray(null);
   }
@@ -51,23 +49,10 @@ export function drawing(gl, files, changed) {
   const refill = (b, data) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data); };
 
   // ---- one moment ----
-  const faceNow = (made, faces) => {
-    if (!made.fresh && made.face && faces.every((v, i) => Math.abs(v - made.face[i]) < 0.002)) return; made.fresh = false;
-      made.face = faces.slice();
-    for (const p of made.parts) { if (!p.faces) continue; const m = p.moved; m.fill(0);
-      for (let f = 0; f < p.faces.length; f++) { const w = faces[f]; if (w < 0.002) continue; const [at, d] = p.faces[f];
-        for (let i = 0, k = 0; i < at.length; i++) { const o = (at[i] - p.lo) * 6; for (let c = 0; c < 6; c++, k++) m[o + c] += d[k] * w; }
-          }
-      if (p.lids) for (let i = 0; i < p.lids.length; i += 5) { // a lid slides over the eyeball, never through it
-        const o = (p.lids[i] - p.lo) * 6, x = p.lids[i + 1], y = p.lids[i + 2], z = p.lids[i + 3], a = x + m[o], b = y + m[o + 1],
-          c = z + m[o + 2], d = Math.hypot(a, b, c), least = p.lids[i + 4];
-        if (d < least) { const k = least / d; m[o] = a * k - x; m[o + 1] = b * k - y; m[o + 2] = c * k - z; } }
-      gl.bindBuffer(gl.ARRAY_BUFFER, p.gl.moved); gl.bufferSubData(gl.ARRAY_BUFFER, p.lo * 24, m); }
-  };
   /** Bends the person, moves the gear, and lets the hair stay a little behind. */
   function pose(made, now, dt, wares, turn = 0) {
     made.pose = now; made.where = places(made.body, now); made.rows = matrices(made.body, now, made.rows, made.where);
-      gl.bindBuffer(gl.UNIFORM_BUFFER, bonesAt); gl.bufferSubData(gl.UNIFORM_BUFFER, 0, made.rows); faceNow(made, now.faces);
+      gl.bindBuffer(gl.UNIFORM_BUFFER, bonesAt); gl.bufferSubData(gl.UNIFORM_BUFFER, 0, made.rows);
     for (const it of wares) it.surge = now.surge ?? 0; const ground = PLACE.slice(); ground[13] = made.stand.low;
       gearing.step(wares, dt, (b) => b ? frame(made.body, now, b, made.where) : ground, made.stand.low, made.rows, turn);
     for (const it of wares) if (it.place) it.matrix = it.place;
@@ -77,13 +62,14 @@ export function drawing(gl, files, changed) {
 
   // ---- the picture ----
   /** What is on the face: stubble, freckles, moles and makeup. */
-  function makeup(g, r, hue) {
+  function makeup(g, r, hue, pose) {
     const four = (o) => [...rgb(o?.color ?? '#000000'), o?.amount ?? 0], b = r.beard ?? {}, put = (n, v) => gl.uniform4fv(g.u(n), v);
     put('beard', [...(BEARDS[b.style] ?? [1, 1, 1]), b.stubble ?? (b.style ? 0.8 : 0)]);
       gl.uniform3fv(g.u('beardTint'), b.color ? rgb(b.color) : hue); gl.uniform2f(g.u('freckles'), r.freckles ?? 0, r.freckleSeed ?? 0.13);
     gl.uniform3fv(g.u('moles'), [0, 1, 2, 3, 4].flatMap((i) => r.moles?.[i] ?? [0, 0, 0]));
       for (const n of ['blush', 'lids', 'liner']) put(n, four(r[n])); put('lipstick', four(r.lips));
-      gl.uniform2f(g.u('lipGloss'), r.lips?.gloss ?? 0, 0);
+      gl.uniform2f(g.u('lipGloss'), r.lips?.gloss ?? 0, 0); gl.uniform3fv(g.u('iris'), dark(rgb(r.iris ?? '#5f7a52')));
+    for (const [n, v] of Object.entries({ ...feature(r.drawn), ...faceNow(pose) })) gl[`uniform${v.length}fv`](g.u(n), v);
   }
   function cloth(g, item) {
     const d = item?.dye; gl.uniform1f(g.u('fuzz'), item ? item.fuzz ?? 1 : 0);
@@ -96,9 +82,7 @@ export function drawing(gl, files, changed) {
   const texture = (i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t ?? null); };
   /** Which pictures a part wears. Until a new one is there, the old one stays on. */
   function dress(p, r) { const item = p.name === 'cloth' ? r.wear?.[p.index] : null,
-      want = { skin: [r.skin, r.skinNormal, r.skinShine], eyes: [EYES], teeth: [TEETH],
-        brows: [`system/eyebrows/${r.brows}/${r.brows}.png`], lashes: [`system/eyelashes/${r.lashes}/${r.lashes}.png`],
-        cloth: [item?.texture, item?.normal, item?.shine] }[p.name] ?? [];
+      want = { skin: [r.skin], head: [r.skin], cloth: [item?.texture, item?.normal, item?.shine] }[p.name] ?? [];
     p.on ??= []; want.forEach((path, i) => { const t = images.get(path); if (t || !path) p.on[i] = t; }); return item; }
 
   /** camera: { at, far, tall, reach }: what is in the middle, from how far, how many meters are in view, how far shadows reach. */
@@ -126,8 +110,8 @@ export function drawing(gl, files, changed) {
         gl.enable(gl.DEPTH_TEST);
       gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL);
       gl.polygonOffset(1.5, 2); use(prog.depth, L);
-    for (const [p] of parts) { if (/brows|teeth|eyes/.test(p.name)) continue; const hair = p.name === 'hair';
-        gl.uniform1f(prog.depth.u('cutout'), p.name === 'lashes' ? 0.5 : p.name === 'cloth' ? 0.4 : 0);
+    for (const [p] of parts) { const hair = p.name === 'hair';
+        gl.uniform1f(prog.depth.u('cutout'), p.name === 'cloth' ? 0.4 : 0);
         swing(prog.depth, p); texture(0, hair ? null : p.on[0]); see(p); }
     if (wares.length) { gl.useProgram(prog.gear.g); gl.uniformMatrix4fv(prog.gear.u('cam'), false, L);
         gearing.shadow(scene, wares, prog.gear, L); } gl.disable(gl.POLYGON_OFFSET_FILL); }
@@ -138,33 +122,24 @@ export function drawing(gl, files, changed) {
       gl.useProgram(prog.back.g); gl.uniform1f(prog.back.u('wide'), w / h); gl.uniform3fv(prog.back.u('inner'), back[0]);
       gl.uniform3fv(prog.back.u('outer'), back[1]); gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST);
       texture(3, far);
-    for (const [p, item] of parts) { const g = { skin: prog.skin, eyes: prog.eyes, teeth: prog.plain, cloth: prog.plain }[p.name];
-        if (!g || (!p.on[0] && p.name !== 'skin')) continue;
+    for (const [p, item] of parts) { const g = { skin: prog.skin, head: prog.skin, cloth: prog.plain }[p.name];
+        if (!g || (!p.on[0] && g !== prog.skin)) continue;
       use(g, V); p.on[1] ??= null; p.on[2] ??= null; p.on.forEach((t, i) => texture(i, t)); gl.uniform1f(g.u('has'), p.on[1] ? 1 : 0);
-        gl.uniform1f(g.u('hasShine'), p.on[2] ? 1 : 0); const tint = p.name === 'skin' ? r.tint : item?.tint;
-        gl.uniform3fv(g.u('tint'), tint ? rgb(tint).map((v) => v * 2) : p.name === 'teeth' ? [1.08, 0.98, 0.84] : [1, 1, 1]);
+        gl.uniform1f(g.u('hasShine'), p.on[2] ? 1 : 0); const tint = g === prog.skin ? r.tint : item?.tint;
+        gl.uniform3fv(g.u('tint'), tint ? rgb(tint).map((v) => v * 2) : [1, 1, 1]);
       if (g === prog.plain) cloth(g, item); if (p.hem) gl.uniform3fv(g.u('hem'), made.hem);
-      if (g === prog.skin) { gl.uniform3fv(g.u('hairTint'), hue); gl.uniform3fv(g.u('skull'), made.skull);
+      if (g === prog.skin) { gl.uniform1f(g.u('isHead'), p.name === 'head' ? 1 : 0); gl.uniform3fv(g.u('hairTint'), hue);
+        gl.uniform3fv(g.u('skull'), made.skull);
           gl.uniform1fv(g.u('line'), made.line);
-          gl.uniform1f(g.u('hairy'), made.hairy ? 1 : 0); makeup(g, r, hue); }
-      if (g === prog.eyes) { const [a, b, c1, d] = made.pose.turns.subarray(EYE * 4); gl.uniform3fv(g.u('eyeL'), made.ball[0]);
-          gl.uniform3fv(g.u('eyeR'), made.ball[1]); gl.uniform3f(g.u('gaze'), 0, 0, 1); gl.uniform3f(g.u('skyward'), 0, 1, 0);
-          gl.uniform3f(g.u('lidUp'), 2 * (a * b + c1 * d), 1 - 2 * (a * a + c1 * c1), 2 * (b * c1 - a * d));
-          gl.uniform3fv(g.u('iris'), dark(rgb(r.iris ?? '#5f7a52'))); }
+          gl.uniform1f(g.u('hairy'), made.hairy ? 1 : 0); makeup(g, r, hue, made.pose); }
       see(p); }
     if (wares.length) gearing.solid(scene, wares);
 
-    // hair, and then the brows and lashes on top of the skin
     const hair = parts.filter(([p]) => p.name === 'hair'),
       locks = () => { if (!hair.length) return; use(prog.hair, V); gl.uniform3fv(prog.hair.u('beard'), BEARDS[r.beard?.style] ?? [0, 0, 0]);
         for (const [p] of hair) { const c2 = p.still ? r.beard?.color : null; gl.uniform3fv(prog.hair.u('tint'), c2 ? rgb(c2) : hue);
           swing(prog.hair, p); gl.uniform1f(prog.hair.u('still'), p.still ? 1 : 0); see(p); } };
-    locks(); gl.enable(gl.BLEND);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); use(prog.lash, V);
-    for (const [p] of parts) if (/brows|lashes/.test(p.name) && p.on[0]) { texture(0, p.on[0]);
-        gl.uniform1f(prog.lash.u('low'), p.name === 'lashes' ? made.eye[1] - 0.0015 : 0);
-        gl.uniform3fv(prog.lash.u('tint'), p.name === 'brows' ? dark(hue, 0.8) : [0.006, 0.005, 0.005]); see(p); }
-    gl.depthMask(true); gl.disable(gl.BLEND);
+    locks();
     if (glass && t[1] - camera.tall * 0.6 < made.stand.low) {
       floor ??= stand(gl, make, fill); texture(3, far); floor.draw((g) => use(g, V), w, h, [0, made.stand.low - 0.001, t[2]], glass);
     }
@@ -174,11 +149,10 @@ export function drawing(gl, files, changed) {
   return {
     pose, picture, gearing, props: props(gearing), tidy: () => images.tidy(),
     /** Puts a new person on the card and takes the old one off. */
-    swap(made, old) { for (const p of made.parts) load(p); for (const p of old?.parts ?? []) drop(p); made.fresh = true;
-        made.face = old?.face; made.swing = old?.swing;
+    swap(made, old) { for (const p of made.parts) load(p); for (const p of old?.parts ?? []) drop(p); made.swing = old?.swing;
         if (old) for (const p of made.parts) p.on = old.parts.find((q) => q.name === p.name && q.index === p.index &&
           q.mesh === p.mesh)?.on?.slice(); },
-    moved(made, parts) { for (const p of parts) { refill(p.gl.P, p.P); if (!p.off) refill(p.gl.N, p.N); } made.fresh = true; },
+    moved(made, parts) { for (const p of parts) { refill(p.gl.P, p.P); if (!p.off) refill(p.gl.N, p.N); } },
     /** Leaves out the triangles that are under something worn. hides(x, y, z, bone, name) says which points those are. */
     conceal(made, list) {
       for (const p of made.parts) {
@@ -199,7 +173,6 @@ export function drawing(gl, files, changed) {
     /** Hair pressed down under something on the head. */
     hair(p, P, X) { refill(p.gl.P, P); refill(p.gl.X, X); },
     unload(it) { for (const p of it.parts) gl.deleteVertexArray(p.vao); },
-    ready: (r) => images.wait([r.skin, EYES, TEETH, `system/eyebrows/${r.brows}/${r.brows}.png`,
-          `system/eyelashes/${r.lashes}/${r.lashes}.png`, ...(r.wear ?? []).flatMap((w) => [w.texture, w.normal])]),
+    ready: (r) => images.wait([r.skin, ...(r.wear ?? []).flatMap((w) => [w.texture, w.normal])]),
   };
 }

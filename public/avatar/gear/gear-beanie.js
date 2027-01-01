@@ -63,5 +63,6 @@ export function beanie(G, c, body) {
     const p = spot(around / 2 + t * around / 2, 0.02, 0.004);
     return [p[1], hypot(p[0], p[2])];
   });
-  return { bone: 'head', weight: 0.2, cover: { kind: 'shell', side: 0.1, top: 0.15, front: 0.1, rear: 0.1, low: -0.03, gap: 0, solid: true, rim } };
+  const cover = { kind: 'shell', side: 0.1, top: 0.15, front: 0.1, rear: 0.1, low: -0.03, gap: 0, solid: true, rim };
+  return { bone: 'head', weight: 0.2, cover };
 }

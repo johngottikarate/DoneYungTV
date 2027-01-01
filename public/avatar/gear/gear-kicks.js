@@ -56,7 +56,8 @@ export function kicks(G, c, body) {
         const a = mix(-PI / 2, PI / 2, t);
         const x = Math.sign(sin(a)) * abs(sin(a)) ** 0.72 * half * tip;
         const p = [middle + x, base + cos(a) ** 0.66 * top, z];
-        return { p, b: bones(e), x: plain(mix(0.6, 1, soft(0, 0.5, cos(a)))), u: [t * 0.2, z], d: unit([x / half, cos(a) * 0.9 + 0.05, 0]) };
+        const d = unit([x / half, cos(a) * 0.9 + 0.05, 0]);
+        return { p, b: bones(e), x: plain(mix(0.6, 1, soft(0, 0.5, cos(a)))), u: [t * 0.2, z], d };
       });
     });
     C.sheet(main, arch, { flip: true });

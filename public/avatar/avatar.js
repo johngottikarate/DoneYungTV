@@ -64,7 +64,9 @@ export function avatar(canvas, { files = new URL('./files/', import.meta.url).hr
     const was = person; person = r; stale = true; if (was && made && keyOf(r) === doneKey && !due) return paint.ready(r).then(() => {});
     const done = new Promise((ok, no) => waiting.push({ ok, no }));
     if (made && was && meshKey(r) === made.key) { // same meshes: move what is there
-      if (kit?.missing) { if (shapeKey(r) !== shapeKey(was)) { paint.moved(made, quick(kit, r, made)); life.body = made.body; }
+      const worn = made.parts.filter((p) => p.name === 'cloth').map((p) => p.mesh);
+      if (kit?.missing && worn.some((name) => !kit.things[name])) kit.wear(...new Set(worn)); // other clothes than last time
+      else if (kit?.missing) { if (shapeKey(r) !== shapeKey(was)) { paint.moved(made, quick(kit, r, made)); life.body = made.body; }
         } else kit ??= shapes(files).then(async (k) => {
             await k.wear(...new Set(made.parts.filter((p) => p.name === 'cloth').map((p) => p.mesh))); kit = k; });
       clearTimeout(due); asked++; due = setTimeout(ask, hairKey(r) === hairKey(was) ? REST : 0);
@@ -87,13 +89,14 @@ export function avatar(canvas, { files = new URL('./files/', import.meta.url).hr
    * goes on: a camera that goes in and out with every beat makes you dizzy.
    */
   function spread(dt) {
-    const { eye, big, low: floor } = made.stand; let top = eye[1] + 0.13 * big, side = 0, low = 0; const c = Math.cos(angle), s = Math.sin(angle);
+    const { eye, big, low: floor } = made.stand; let top = eye[1] + (made.crown + 0.008) * big, side = 0, low = 0;
+      const c = Math.cos(angle), s = Math.sin(angle);
     const see = (p, more) => {
       top = Math.max(top, p[1] + more); side = Math.max(side, Math.abs(p[0] * c + p[2] * s) + more);
       low = Math.max(low, floor - p[1] + Math.max(p[2] * c - p[0] * s, 0) * 0.22 - 0.06); // what stands nearer is lower in the picture
     };
     if (made.where) for (const w of WRISTS) see(made.where.P[w], 0.17);
-    hat = eye[1] + 0.13 * big; for (const it of wares) if (it.matrix) for (const a of it.corners) {
+    hat = eye[1] + (made.crown + 0.008) * big; for (const it of wares) if (it.matrix) for (const a of it.corners) {
       const M = it.matrix, p = [0, 1, 2].map((k) => M[k] * a[0] + M[k + 4] * a[1] + M[k + 8] * a[2] + M[k + 12]); see(p, it.more);
       if (it.built.slot === 'head') hat = Math.max(hat, p[1]);
     }

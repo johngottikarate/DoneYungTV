@@ -1,3 +1,4 @@
+import { FACE } from './face-draw.js';
 // How everything looks: skin, eyes, cloth, hair and the light of the studio. Written in the language of the graphics card.
 export const VS = `#version 300 es
 precision highp float; precision highp int;
@@ -48,6 +49,13 @@ vec3 around(vec3 d, float rough) { float w = mix(.04, .5, rough);
 vec3 below(vec3 d) { float up = d.y * .5 + .5; vec3 a = mix(vec3(.075, .07, .06), vec3(.25, .28, .3), up);
     a += vec3(.24, .25, .27) * max(dot(d, normalize(vec3(1., .1, .75))) * .5 + .5, 0.) * .8; return a; }
 const vec3 KEY = vec3(1.6, 1.47, 1.36), RIM1 = vec3(.5, .6, .5), RIM2 = vec3(.62, .78, .95);
+// People and their clothes are matte, without any shine: one warm light that reaches a bit around, and softer light from above than below.
+vec3 matte(vec3 base, vec3 N, float sh, float open) {
+  vec3 all = mix(vec3(.42, .39, .37), vec3(.64, .63, .64), N.y * .5 + .5) * mix(.72, 1., open);
+  all += vec3(.82, .78, .72) * clamp((dot(N, normalize(sunAt)) + .35) / 1.35, 0., 1.) * mix(.42, 1., sh);
+  float edge = pow(1. - max(dot(N, normalize(eye - p)), 0.), 2.6) * open; // a thin bright edge, from lights behind
+  return pow(base, vec3(1. / 2.2)) * (all + edge * vec3(.6, .57, .5)) + edge * .17;
+}
 float ggx(float nh, float r) { float a = r * r, d = nh * nh * (a * a - 1.) + 1.; return a * a / (PI * d * d); }
 float spec(vec3 N, vec3 L, vec3 V, float r, float f0) { vec3 h = normalize(L + V);
     float nl = max(dot(N, L), 0.), nv = max(dot(N, V), .05), nh = max(dot(N, h), 0.), k = (r + 1.) * (r + 1.) / 8.;
@@ -58,21 +66,18 @@ vec3 bumped(vec3 N, vec3 m) { vec3 a = dFdx(p), b = dFdy(p); vec2 c = dFdx(uv), 
 vec3 film(vec3 a) { a *= .92; a = (a * (2.51 * a + .03)) / (a * (2.43 * a + .59) + .14); return pow(clamp(a, 0., 1.), vec3(1. / 2.2)); }
 `;
 const BEARD = `// Where a beard grows: sides, mustache, chin. The same as beardAt in beard.js.
-vec3 beardAt(vec2 q) { float d = abs(q.x - .5168), v = q.y; if (d > .125 || v < .81 || v > 1.) return vec3(0);
-  float top = d < .05 ? mix(.918, .9, smoothstep(.028, .05, d)) : d < .085 ? mix(.9, .876, smoothstep(.05, .085, d)) :
-    mix(.876, .822, smoothstep(.085, .104, d)), bottom = mix(.99, mix(.955, .875, smoothstep(.07, .114, d)), smoothstep(.01, .06, d));
-  float lips = smoothstep(.92, 1.12, length(vec2(d / .0245, (v - .9085 + 9. * d * d) / .0178))),
-    low = 1. - smoothstep(bottom - .014, bottom, v);
-  float sides = smoothstep(top - .004, top + .011, v) * low * smoothstep(.026, .04, d) * (1. - smoothstep(.109, .117, d)) * lips;
-  float line = .8865 + 6.5 * d * d, must = (1. - smoothstep(.005, .0085, abs(v - line))) * (1. - smoothstep(.029, .036,
-        d)) * lips * smoothstep(.8795, .882, v) + (1. - smoothstep(.004, .008, abs(d - .0315))) * smoothstep(.892, .898,
-      v) * (1. - smoothstep(.915, .93, v)) * .9;
-  float chin = (1. - smoothstep(.72, 1., length(vec2(d / .041, (v - .9525) / .033)))) * lips * low * smoothstep(.926, .931,
-      v + (d < .007 ? .006 : 0.));
-  return vec3(sides, min(must, 1.), chin); }`;
+vec3 beardAt(vec2 q) {
+  float d = abs(q.x - .5168), v = q.y;
+  if (d > .17 || v < .84) return vec3(0);
+  float top = mix(.94, .862, smoothstep(.03, .14, d));
+  float sides = smoothstep(top - .005, top + .005, v) * smoothstep(.03, .046, d) * (1. - smoothstep(.152, .164, d));
+  float must = (1. - smoothstep(.13, .27, abs(length(vec2(d / .041, (v - .9345) / .0215)) - 1.06))) * (1. - smoothstep(.953, .962, v));
+  float chin = smoothstep(.945, .953, v + 3. * d * d) * (1. - smoothstep(.042, .052, d));
+  return vec3(sides, must, chin);
+}`;
 export const SKIN = COMMON + `
-uniform vec4 beard; uniform vec3 beardTint; uniform vec2 freckles; uniform vec3 moles[5]; uniform vec4 blush, lipstick, lids, liner;
-  uniform vec2 lipGloss;
+uniform vec4 beard; uniform vec3 beardTint; uniform vec2 freckles; uniform vec3 moles[5]; uniform vec4 blush;
+  uniform vec2 lipGloss; uniform float isHead;
 ${BEARD}
 float blob(vec2 q, vec2 c, vec2 r) { vec2 d = (vec2(abs(q.x - .5168), q.y) - c) / r; return exp(-dot(d, d)); }
 // Small round spots, each at its own place, size and strength.
@@ -81,6 +86,7 @@ float spots(vec2 q, float many, float how) { vec2 c = q * many, i = floor(c); fl
       float a = hash(k), b = hash(k + 7.3), e = hash(k + 19.1); if (e > how) continue; float r = mix(.12, .36, b * b);
       s = max(s, (1. - smoothstep(r * .35, r, length(c - k - vec2(a, fract(a * 17.7 + b)) * .8 - .1))) * mix(.35, 1., a)); } return s; }
 uniform vec3 hairTint, skull; uniform float line[37]; uniform float hairy;
+${FACE}
 // The scalp: where hair grows, as a soft edge.
 float grows() { vec3 d = local - skull; if (d.y < -.14) return 0.; d = normalize(d);
     float az = abs(atan(d.x, d.z)) * 57.2958 / 5., el = asin(d.y) * 57.2958; int i = int(min(az, 35.));
@@ -90,71 +96,33 @@ float grows() { vec3 d = local - skull; if (d.y < -.14) return 0.; d = normalize
 void main() {
   if (!gl_FrontFacing) discard;
   vec3 V = normalize(eye - p), N = normalize(n), L = normalize(sunAt);
-  float open = x.x, scalp = grows();
+  float open = x.x, scalp = isHead > .5 ? grows() : 0.;
   vec3 own = clay > .5 ? vec3(.34) : lin(textureLod(tex, vec2(.865, .577), 5.).rgb) * tint;
   float lum = dot(own, vec3(.3, .5, .2));
   vec3 base = mix(vec3(lum), own, 1.12) * 1.06;
   vec2 c = uv.yx; // the face lies sideways on the picture
-  float d = abs(c.x - .5168), v = c.y, lipAt = 0., wet = 0.;
-  if (clay < .5) {
+  float d = abs(c.x - .5168), v = c.y, wet = 0., glow = 0.;
+  if (isHead > .5) {
     // warm cheeks, nose and ears
-    base *= mix(vec3(1), vec3(1.06, .84, .8), min(blob(c, vec2(.054, .872), vec2(.022, .016)) * .75
-      + blob(c, vec2(0, .874), vec2(.012, .01)) * .35 + step(.118, d) * step(.8, v) * step(v, .9) * .4, 1.));
+    base *= mix(vec3(1), vec3(1.05, .87, .84), min(blob(c, vec2(.062, .9), vec2(.026, .018)) * .35
+      + step(.155, d) * .1, 1.));
     if (freckles.x > 0.) {
-      float where = blob(c, vec2(.036, .862), vec2(.034, .016)) + .8 * blob(c, vec2(0, .864), vec2(.02, .014));
+      float where = blob(c, vec2(.045, .878), vec2(.03, .012)) + .8 * blob(c, vec2(0, .875), vec2(.02, .01));
       base *= mix(vec3(1), vec3(.62, .43, .32), spots(c + freckles.y, 150., min(where, 1.) * freckles.x * .8) * .8);
     }
     for (int i = 0; i < 5; i++) if (moles[i].z > 0.) {
       float m = length(c - moles[i].xy) / moles[i].z;
       base = mix(base, vec3(.045, .022, .015), (1. - smoothstep(.7, 1.05, m)) * .85);
     }
-    base = mix(base, lin(blush.rgb) * mix(.6, 1.3, lum), blob(c, vec2(.056, .867), vec2(.026, .016)) * blush.a * .9);
-    lipAt = 1. - smoothstep(.9, 1., length(vec2(d / .0222, (v - .9085 + 21. * d * d) / .0168)));
-    base = mix(base, own * vec3(.98, .6, .56), lipAt * .75);
-    base = mix(base, lin(lipstick.rgb) * mix(.7, 1.5, clamp(lum * 2.2, 0., 1.)), lipAt * lipstick.a);
-    wet = lipAt * lipGloss.x;
-    base = mix(base, lin(lids.rgb) * mix(.7, 1.3, lum), smoothstep(.25, .6, blob(c, vec2(.035, .8275), vec2(.019, .0095))) * lids.a * .9);
-    base = mix(base, lin(liner.rgb), smoothstep(.3, .6, blob(c, vec2(.035, .8335), vec2(.0195, .0042))) * liner.a);
+    base = mix(base, lin(blush.rgb) * mix(.6, 1.3, lum), blob(c, vec2(.064, .884), vec2(.026, .016)) * blush.a * .9);
     vec3 b3 = beardAt(c) * beard.xyz;
     base = mix(base, lin(beardTint) * .75 + base * .16, smoothstep(.15, .75, max(b3.x, max(b3.y, b3.z))) * beard.w * .72);
+    base *= 1. - .5 * blob(c, vec2(.0078, .9035), vec2(.0032, .0022)); // nostrils
+    base = face(base, c, lin(hairTint), wet, glow);
+    wet *= lipGloss.x;
   }
   base = mix(base, lin(hairTint) * .8, scalp);
-  float sh = shadow(6., .0022), wide = shadow(14., .003);
-  // soft light, that comes out redder where it turns into shade
-  vec3 w = vec3(.5, .34, .3), lit = pow(clamp((vec3(dot(N, L)) + w) / (1. + w), 0., 1.), vec3(1.1));
-  vec3 all = base * KEY * lit * mix(vec3(wide, sh, sh), vec3(1.), .1) * smoothstep(.01, .16, open);
-  all += base * below(N) * pow(vec3(open), vec3(.7, .9, .95)) * 1.5;
-  vec3 R1 = normalize(vec3(.95, .35, -.8)), R2 = normalize(vec3(-1., .3, -.7));
-  float ro = smoothstep(.25, .9, open), nv = max(dot(N, V), 0.);
-  all += base * (RIM1 * max((dot(N, R1) + .2) / 1.2, 0.) + RIM2 * max((dot(N, R2) + .2) / 1.2, 0.)) * ro * 1.1;
-  // smooth, like a toy: a wide soft shine, and a small one on glossy lips
-  float gloss = (1. - scalp * .6) * mix(.5, 1., smoothstep(.02, .3, lum));
-  all += KEY * (spec(N, L, V, .5, .03) * gloss + spec(N, L, V, .25, .04) * wet) * sh;
-  all += around(reflect(-V, N), .7) * (.015 + .2 * pow(1. - nv, 4.)) * gloss * smoothstep(.1, .8, open);
-  color = vec4(film(all), 1.); }`;
-export const EYE = COMMON + `
-uniform vec3 eyeL, eyeR, iris, gaze, skyward, lidUp;
-  void main() { vec3 V = normalize(eye - p), L = normalize(sunAt); vec3 mid = distance(local, eyeL) < distance(local, eyeR) ? eyeL : eyeR;
-    vec3 N = normalize(n); float open = smoothstep(.0, .7, x.x);
-  // drawn by us: any color, no picture. Big and clear, with two lights in it.
-  if (texture(tex, uv).a < .3) discard;
-  vec3 d = normalize(local - mid), side = normalize(cross(skyward, gaze));
-  d = vec3(dot(d, side), dot(d, cross(gaze, side)), dot(d, gaze));
-  float r = acos(clamp(d.z, -1., 1.)) / .6, soft = fwidth(r) + .015;
-  vec3 deep = iris * .35, light = iris * 2.1 + .03;
-  vec3 in1 = mix(deep, light, smoothstep(.55, -.75, d.y / sin(.6)) * smoothstep(1.05, .4, r));
-  in1 = mix(in1, iris * .16, smoothstep(.8, .95, r));
-  in1 = mix(vec3(.008), in1, smoothstep(.46 - soft, .46 + soft, r));
-  vec3 base = mix(in1, vec3(.84, .85, .88), smoothstep(1. - soft, 1. + soft, r));
-  float lid = mix(.45, 1., smoothstep(.0085, -.001, dot(local - mid, lidUp))), sh = shadow(6., .0012);
-  vec3 all = base * (KEY * max((dot(N, L) + .5) / 1.5, 0.) * mix(.5, 1., sh) * .8 + below(N) * 1.2) * mix(.3, 1., open) * lid;
-  // the lights stay where they are when the eye turns
-  vec2 q = vec2(dot(N, normalize(cross(vec3(0, 1, 0), V))), N.y - V.y);
-  float star = 1. - smoothstep(.1, .1 + soft * 1.5, length(q - vec2(-.2, .2)));
-  star += .55 * (1. - smoothstep(.05, .05 + soft * 1.5, length(q - vec2(.19, -.2))));
-  all += star * 1.6 * smoothstep(.1, .4, x.x) * smoothstep(1.25, 1., r);
-  color = vec4(film(all), 1.); }
-`;
+  color = vec4(matte(base * mix(vec3(.93, 1., .86), vec3(1.), min(glow * 4., 1.)) * (1. + glow), N, shadow(12., .004), open), 1.); }`;
 export const PLAIN = COMMON + `uniform float fuzz; uniform vec4 cloth, marks[2]; uniform vec3 dye, trim; uniform vec2 patchAt;
 float other(vec3 c, float lo, float hi) { return smoothstep(lo, hi,
       length(c / max(c.r + c.g + c.b, .05) - cloth.rgb / (cloth.r + cloth.g + cloth.b))); }
@@ -169,22 +137,12 @@ vec3 dyed(vec3 c) { if (cloth.a < .5) return lin(c); if (cloth.a > 2.5) return l
   // real cloth from the back of the shirt goes where the print was
   float o = other(c, .05, .12); vec3 piped = mix(lin(dye) * shade, lin(trim), o);
     return mix(piped, lin(dye) * lightness(texture(tex, uv + patchAt, 2.).rgb), mark); }
-void main() { vec3 V = normalize(eye - p), N = normalize(n), L = normalize(sunAt); if (!gl_FrontFacing) N = -N; vec4 a = texture(tex, uv, 2.);
-    if (texture(tex, uv).a < .4) discard; vec3 m = has > .5 ? texture(bumps, uv, 1.5).xyz * 2. - 1. : vec3(0, 0, 1); m.xy *= .4; m.y = -m.y; N = bumped(N, normalize(m));
-  vec3 base = clay > .5 ? vec3(.3) : dyed(a.rgb); base = mix(vec3(dot(base, vec3(.3, .55, .15))), base, 1.15) * tint * 1.1;
-    float sh = shadow(4., .002), open = x.x, nv = max(dot(N, V), 0.);
-    vec3 all = base * (KEY * max((dot(N, L) + .25) / 1.25, 0.) * mix(.08, 1., sh) + below(N) * 1.25 * pow(open, 1.2));
-  vec3 R1 = normalize(vec3(.95, .35, -.8)), R2 = normalize(vec3(-1., .3, -.7)); float ro = smoothstep(.2, .8, open);
-    all += base * (RIM1 * max(dot(N, R1), 0.) + RIM2 * max(dot(N, R2), 0.)) * ro * 1.2;
-  float rough = mix(.38, .7, fuzz); all += KEY * spec(N, L, V, rough, .035) * sh * .8 +
-    (RIM1 * spec(N, R1, V, rough, .035) + RIM2 * spec(N, R2, V, rough, .035)) * ro;
-  all += fuzz * base * (below(N) + KEY * .3 * sh) * pow(1. - nv, 3.) * 1.2 * open; color = vec4(film(all), 1.); }`;
-export const LASH = COMMON +
-  `uniform float low; void main() { vec3 N = normalize(n), L = normalize(sunAt);
-    float al = low > 0. ? min(texture(tex, uv).a * 1.5, 1.) : smoothstep(.16, .34, texture(tex, uv, 2.5).a);
-    if (low > 0. && local.y < low) al = smoothstep(.25, 1., al) * .5; vec3 base = tint;
-    color = vec4(film(base * (KEY * max(dot(N, L) * .5 + .5, 0.) * .5 * shadow(4., .002) + below(N))), al * x.w);
-    if (color.a < .02) discard; }`;
+void main() { vec3 V = normalize(eye - p), N = normalize(n), L = normalize(sunAt); if (!gl_FrontFacing) N = -N;
+  vec4 a = mix(texture(tex, uv, 5.), texture(tex, uv, 2.), .55);
+    if (texture(tex, uv).a < .4) discard; vec3 m = has > .5 ? texture(bumps, uv, 1.5).xyz * 2. - 1. : vec3(0, 0, 1); m.xy *= .4;
+      m.y = -m.y; N = bumped(N, normalize(m));
+  vec3 base = clay > .5 ? vec3(.3) : dyed(a.rgb); base = mix(vec3(dot(base, vec3(.3, .55, .15))), base, 1.05) * tint * 1.1;
+  color = vec4(matte(base, N, shadow(8., .003), x.x), 1.); }`;
 export const HAIR = COMMON + `
 // Hair like clay (clay.js): smooth, with big locks. x.x is how far into a lock, and x.w < .5 is pressed away under something.
 // A beard is a layer on the skin, and ends where the map says.
@@ -198,19 +156,15 @@ void main() {
   }
   vec3 V = normalize(eye - p), L = normalize(sunAt), N = normalize(n), T = normalize(t + 1e-5);
   if (dot(N, V) < 0. && !gl_FrontFacing) N = -N;
-  vec3 base = clay > .5 ? vec3(.25) : lin(tint) * 1.25 + .006;
-  float sh = shadow(7., .004), in1 = x.x;
-  base *= mix(vec3(.5, .46, .5), vec3(1.08), smoothstep(.5, .95, in1));
-  float nl = dot(N, L);
-  vec3 all = base * (KEY * clamp((nl + .3) / 1.3, 0., 1.) * mix(.2, 1., sh) + below(N) * 1.6);
-  // a band of light across the locks
-  vec3 h = normalize(L + V);
-  float a = dot(normalize(T + N * .12), h), band = pow(max(1. - a * a, 0.), 24.) * smoothstep(0., .5, nl);
-  all += (sqrt(base) * .34 + .02) * KEY * band * sh * in1;
-  vec3 R1 = normalize(vec3(.95, .35, -.8)), R2 = normalize(vec3(-1., .3, -.7));
-  float rim = pow(1. - max(dot(N, V), 0.), 2.);
-  all += (RIM1 * max(dot(N, R1), 0.) + RIM2 * max(dot(N, R2), 0.)) * (base * 1.1 + sqrt(base) * .3 * rim);
-  color = vec4(film(all), 1.); }`;
+  vec3 base = clay > .5 ? vec3(.25) : lin(tint) * 1.5 + .008;
+  float sh = shadow(9., .009), in1 = x.x;
+  base *= mix(vec3(.8, .78, .8), vec3(1.), smoothstep(.5, .95, in1));
+  float line = 0.;
+  if (still < .5 && uv.x > .5) { // the lines of combed hair, along the locks
+    line = (noise(vec2(uv.y * 420., 3.)) * .6 + noise(vec2(uv.y * 1100., 9.)) * .4 - .5) * 2.;
+    base *= 1. + .07 * line;
+  }
+  color = vec4(matte(base, N, shadow(12., .009), 1.), 1.); }`;
 export const DEPTH = `#version 300 es
 precision highp float; in vec2 uv; in vec4 x; in vec3 p, n, t, local; in vec4 s; uniform sampler2D tex; uniform float cutout;
   out vec4 color; void main() { if (x.w < .5) discard; if (cutout > 0. && texture(tex, uv).a < cutout) discard;

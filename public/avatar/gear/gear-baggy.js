@@ -35,7 +35,8 @@ export function baggy(G, c, body) {
   C.sheet(main, down.map(([y, gap]) => turns.map((a) => ({ ...hip(a, y, gap), x: plain(mix(1, 0.6, soft(T.low, T.low - 0.1, y))) }))),
     { closed: true });
   const waist = [[belt, 0.004], [belt + 0.001, 0.010], [belt - 0.002, 0.013], [belt - 0.031, 0.014], [belt - 0.034, 0.010]];
-  C.sheet(jeans ? main : second, waist.map(([y, gap]) => turns.map((a) => ({ ...S.at(a, S.rowOf(y), gap), x: plain() }))), { closed: true });
+  const beltRows = waist.map(([y, gap]) => turns.map((a) => ({ ...S.at(a, S.rowOf(y), gap), x: plain() })));
+  C.sheet(jeans ? main : second, beltRows, { closed: true });
   const button = S.at(0, S.rowOf(belt - 0.017), 0.014);
   if (jeans) C.solid(metal('second', 0.2), knob(0.0085), button, { map: placed(button.p, [0, 0, 1]) });
 
@@ -100,7 +101,8 @@ export function baggy(G, c, body) {
       const wide = [0, 1, 2].map((k) => (k === 1 ? y : mix(q.p[k], p[k], share)));
       return { ...q, p: wide, b: blendBones([[q.b, 1 - share * 0.8], [on.b, share * 0.8]]), x: plain() };
     });
-    const start = [onto(T.low + 0.050, -0.012, 1), onto(T.low + 0.040, 0.003, 1), onto(T.low + 0.012, 0.005, 1), onto(T.low - 0.014, 0.004, 0.85),
+    const start = [onto(T.low + 0.050, -0.012, 1), onto(T.low + 0.040, 0.003, 1), onto(T.low + 0.012, 0.005, 1),
+      onto(T.low - 0.014, 0.004, 0.85),
       onto(T.low - 0.036, 0.002, 0.45)];
     const last = ring(2, -0.008).map((q) => ({ ...q, p: plus(q.p, [0, 1, 0], 0.012), x: plain(0.4) }));
     C.sheet(main, [...start, ...ts.map((t) => ring(t)), last], { closed: true });
@@ -123,7 +125,8 @@ export function baggy(G, c, body) {
     }
   }
 
-  const arms = new Set(Object.entries(T.bone).filter(([name]) => /^(upperarm|lowerarm|wrist|finger|metacarpal)/.test(name)).map(([, i]) => i));
+  const ofArm = ([name]) => /^(upperarm|lowerarm|wrist|finger|metacarpal)/.test(name);
+  const arms = new Set(Object.entries(T.bone).filter(ofArm).map(([, i]) => i));
   const hides = (x, y, z, bone) => !arms.has(bone) && y < belt - 0.014 && y > end[x > 0 ? 'L' : 'R'] + 0.01;
   return { worn: true, parts: C.done(), hides, bone: null, ahead: 0.012 };
 }

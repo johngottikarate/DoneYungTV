@@ -113,7 +113,8 @@ export function jacket(G, c, body) {
   // ---- the band on the hips, and the collar ----
   const edge = open ? gapAt(0) : 0;
   const onHips = (a, y, gap) => ({ ...S.at(a, max(rowOf(y), 0), gap), u: [a * 0.2, y] });
-  const hips = [[band + 0.006, 0.009], [band - 0.004, 0.013], [hem + 0.030, 0.014], [hem + 0.006, 0.013], [hem, 0.008], [hem + 0.01, 0.003]];
+  const hips = [[band + 0.006, 0.009], [band - 0.004, 0.013], [hem + 0.030, 0.014], [hem + 0.006, 0.013],
+    [hem, 0.008], [hem + 0.01, 0.003]];
   ribbed(C, knit, hips, onHips, { from: edge, to: TURN - edge, closed: !open });
   const stripes = (point, lines, mat, more) => {
     for (const [at, wide] of lines) {

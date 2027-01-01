@@ -131,6 +131,10 @@ function beardOf({ beard, beardLong, beardColor, hairColor }) {
   return { style: beard, length: 0.5 + beardLong * 0.7, color };
 }
 
+/** The head and the face on it: made by avatar/egg.js and avatar/face-draw.js, straight from the sliders. */
+const drawnOf = (avatar) => Object.fromEntries(['male', 'old', 'headShape', 'headMuch', 'brows', 'lashes', ...SLIDERS.map(([key]) => key)]
+  .map((key) => [key, avatar[key]]));
+
 /** What avatar.js draws for these choices. */
 export function personOf(avatar) {
   const man = avatar.male >= 0.5;
@@ -146,13 +150,11 @@ export function personOf(avatar) {
     ideal: 0.6 - avatar.male * 0.1,
     roots: rootsOf(avatar),
     face: shapesOf(avatar),
+    drawn: drawnOf(avatar),
     skin: old ? OLD : man ? male : female,
     tint: toneOf(avatar),
     freckles: avatar.freckles,
-    eyes: 'brown', // only the white of it: the color is drawn
     iris: hexOf(avatar.iris),
-    brows: `eyebrow${avatar.brows.padStart(3, '0')}`,
-    lashes: `eyelashes0${avatar.lashes}`,
     hair: avatar.hair === 'none' ? '' : avatar.hair,
     hairColor: hexOf(avatar.hairColor),
     ...(beard && { beard }),

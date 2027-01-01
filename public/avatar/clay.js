@@ -9,7 +9,7 @@ const soft = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))
 const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
 
 /** How much hair there is everywhere, as a grid of numbers. */
-function fill(P) {
+function fill(P, stays, turns) {
   const low = [9, 9, 9];
   const high = [-9, -9, -9];
   for (let i = 0; i < P.length; i++) {
@@ -21,7 +21,9 @@ function fill(P) {
   const step = [1, size[0], size[0] * size[1]];
   let all = new Float32Array(size[0] * size[1] * size[2]);
   for (let i = 0; i < P.length; i += 6) { // two edges of a strand: its middle
-    const at = [0, 1, 2].map((k) => ((P[i + k] + P[i + 3 + k]) / 2 - from[k]) / CELL);
+    const middle = [0, 1, 2].map((k) => (P[i + k] + P[i + 3 + k]) / 2);
+    if (!stays(middle)) continue;
+    const at = middle.map((v, k) => (v - from[k]) / CELL);
     const cell = at.map(Math.floor);
     const part = at.map((v, k) => v - cell[k]);
     for (let c = 0; c < 8; c++) {
@@ -36,7 +38,7 @@ function fill(P) {
     }
   }
   for (let i = 0; i < all.length; i++) all[i] = Math.min(1, all[i] / FULL);
-  for (let turn = 0; turn < 2; turn++) for (const s of step) { // smooth, one way at a time
+  for (let turn = 0; turn < turns; turn++) for (const s of step) { // smooth, one way at a time
     const next = new Float32Array(all.length);
     for (let i = 2 * s; i < all.length - 2 * s; i++) {
       next[i] = (all[i - 2 * s] + all[i + 2 * s]) * 0.1 + (all[i - s] + all[i + s]) * 0.25 + all[i] * 0.3;
@@ -111,12 +113,14 @@ function normalsOf(points, I) {
   return N.map(unit);
 }
 
-/** For a place: how far into a lock it is (0 between two, 1 in the middle), and which way the hair goes there. */
-function lockAt(p, locks) {
+/** For a place, with which way is out there: how far into a lock it is (0 between two, 1 in the middle), which way the hair goes, and
+ *  how far across the lock it is, for the lines of combed hair. */
+function lockAt(p, out, locks, curly) {
+  const found = [];
+  const way = [0, -0.001, 0];
   let best = 9;
-  let second = 9;
-  let way = [0, -1, 0];
-  for (const lock of locks) {
+  let mine = null;
+  locks.forEach((lock, number) => {
     let near = 9;
     let at = 0;
     for (let i = 0; i < lock.length; i++) {
@@ -124,33 +128,58 @@ function lockAt(p, locks) {
       const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2;
       if (d < near) { near = d; at = i; }
     }
-    if (near < best) {
-      second = best;
-      best = near;
-      const a = lock[Math.max(0, at - 1)];
-      const b = lock[Math.min(lock.length - 1, at + 1)];
-      way = b.map((v, k) => v - a[k]);
-    } else if (near < second) second = near;
+    if (near > 0.004) return;
+    const from = lock[at].map((v, k) => p[k] - v);
+    if (near < best) { best = near; mine = { number, from }; }
+    found.push({ near, from, number });
+    const a = lock[Math.max(0, at - 1)]; // the way of all the locks around here, the nearest most
+    const b = lock[Math.min(lock.length - 1, at + 1)];
+    for (let k = 0; k < 3; k++) way[k] += (b[k] - a[k]) * Math.exp(-near / 0.0005);
+  });
+  const along = unit(way);
+  if (!mine) return { inside: 1, way: along, across: 0 };
+  const side = unit([out[1] * along[2] - out[2] * along[1], out[2] * along[0] - out[0] * along[2], out[0] * along[1] - out[1] * along[0]]);
+  const across = (v) => v[0] * side[0] + v[1] * side[1] + v[2] * side[2];
+  const own = across(mine.from);
+  if (curly) { // round lumps
+    const [a, b] = found.map((f) => Math.sqrt(f.near)).sort((x, y) => x - y);
+    return { inside: best > 0.0012 || b === undefined ? 1 : soft(0, 0.016, b - a), way: along, across: 0 };
   }
-  const between = Math.sqrt(second) - Math.sqrt(best);
-  return { inside: best > 0.0012 ? 1 : soft(0, 0.011, between), way: unit(way) };
+  let gap = 9; // to the lock beside it: one that's ahead or behind makes no line
+  for (const { near, from, number } of found) {
+    if (number !== mine.number && Math.abs(across(from)) > 0.6 * Math.sqrt(near)) gap = Math.min(gap,
+      Math.abs(across(from)) - Math.abs(own));
+  }
+  return { inside: best > 0.0012 ? 1 : soft(-0.002, 0.014, gap), way: along, across: own + mine.number * 0.37 };
 }
 
+/** The forehead stays free, down from the hairline. `lower` is how many degrees a fringe may come down. */
+const offForehead = (skull, lower) => (p) => {
+  const d = skull.toward(p);
+  const around = Math.abs(Math.atan2(d[0], d[2])) * 180 / Math.PI;
+  return around > 52 || skull.height(p) > 0.07 || Math.asin(d[1]) * 180 / Math.PI > skull.line(around) - lower;
+};
+
 /** `hair` is what grow() of hair.js gives, and `skull` the head it grows on. Gives the same kind of lists, but as one solid thing. */
-export function clay(hair, skull) {
-  const { points, I } = wrap(fill(hair.P), (p) => skull.height(p) > -0.003);
-  smooth(points, I, 2);
+export function clay(hair, skull, { lower = 0, curly = false, tight = 0.004 } = {}) {
+  const { points, I } = wrap(fill(hair.P, offForehead(skull, lower), curly ? 2 : 6), (p) => skull.height(p) > -0.003);
+  smooth(points, I, curly ? 2 : 10);
   const out = normalsOf(points, I);
   const T = [];
   const X = [];
+  const U = []; // whether to draw the lines of combed hair
   points.forEach((p, i) => {
-    const { inside, way } = lockAt(p, hair.locks);
-    for (let k = 0; k < 3; k++) p[k] += out[i][k] * (inside * 0.0065 - 0.0045);
+    const { inside, way, across } = lockAt(p, out[i], hair.locks, curly);
+    const low = soft(0.05, -0.02, p[1] - skull.c[1]); // tighter at the sides
+    const move = curly ? inside * 0.0045 - 0.0035 : inside * 0.0018 - 0.002 - tight * (1 - 0.35 * low);
+    const least = Math.max(0, 0.0035 + inside * 0.002 - skull.height(p) - move); // but it always covers the head
+    for (let k = 0; k < 3; k++) p[k] += out[i][k] * (move + Math.min(least, 0.02));
     T.push(...way);
     // in the light or between two locks; whether it can swing; how far down it hangs; and whether you see it at all
     X.push(0.5 + 0.5 * inside, 1, soft(-0.02, 0.24, skull.c[1] - p[1]), 1);
+    U.push(curly ? 0 : 1, across);
   });
   const N = normalsOf(points, I);
   return { P: Float32Array.from(points.flat()), N: Float32Array.from(N.flat()), T: Float32Array.from(T), X: Float32Array.from(X),
-    U: new Float32Array(points.length * 2), I: Uint32Array.from(I) };
+    U: Float32Array.from(U), I: Uint32Array.from(I) };
 }

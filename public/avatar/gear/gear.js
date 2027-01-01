@@ -4,7 +4,7 @@
 //   press(P, built, head)         hair under a helmet, pushed down or hidden
 //   colorsOf(built, theme)        what each part's color is, with "match my theme" filled in
 // A piece for the hand has its grip on 0,0,0: +y goes out past the thumb, +z is where the knuckles point.
-import { PI, abs, atan2, gather, hypot, max, min, mix, plus, soft } from './gear-kit.js';
+import { PI, abs, atan2, gather, hypot, max, min, mix, plus, soft, sqrt } from './gear-kit.js';
 import { byId, choicesOf } from './gear-list.js';
 import { outside, skullOf } from './gear-fit.js';
 import { HAND } from './gear-hand.js';
@@ -46,7 +46,11 @@ function press(P, X, built, body, head) {
   for (let i = 0; i < n; i++) { const o = i * 3, w = [P[o] - head[12], P[o + 1] - head[13], P[o + 2] - head[14]],
       p = [0, 4, 8].map((k) => w[0] * head[k] + w[1] * head[k + 1] + w[2] * head[k + 2]).map((q, k) => q + J[k] - S.c[k]),
       l = hypot(...p) || 1e-6, d = p.map((q) => q / l), skin = S.far(d), high = l - skin; let limit = 9, hide = false;
-    if (v.kind === 'bubble') hide = hypot(...plus(plus(p, S.c), v.c, -1)) > v.r || p[1] + S.c[1] - v.c[1] < v.low;
+    if (v.kind === 'bubble') { // pressed in by the glass: from the middle of the head, it's this far to the inside of it
+      const off = plus(S.c, v.c, -1), on = d.reduce((sum, q, k) => sum + q * off[k], 0);
+      limit = max(sqrt(max(on * on + v.r * v.r - hypot(...off) ** 2, 0)) - on - skin, 0.002);
+      hide = p[1] + off[1] < v.low;
+    }
     else if (v.kind === 'tuck') { if (w[1] + J[1] < v.top && w[2] < -0.005 + 0.25 * max(0, abs(w[0]) - 0.1)) hide = true; }
     else if (v.kind === 'hood') { if (w[1] + J[1] < v.low) hide = true; else limit = v.room * (p[1] > -0.05 ? 0.8 : 0.55); }
     else if (v.kind === 'shell') { const az = abs(atan2(d[0], d[2])); const [y0, R] = v.rim[Math.round(az / PI * 36)], drop = y0 - p[1];

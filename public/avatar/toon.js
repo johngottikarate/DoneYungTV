@@ -5,18 +5,18 @@
 
 import { B, BONES, PARENT } from './life-bones.js';
 
-export const HEAD = 1.62;
+export const HEAD = 1.58;
 /** For a bone: [how long, how thick]. Or three numbers, for wide, tall and deep. */
 const SIZES = [
-  [/^(root|pelvis)/, [0.9, 0.84, 0.95]],
-  [/^spine/, [0.86, 0.82, 0.94]],
-  [/^(clavicle|shoulder)/, [0.84, 0.84, 0.9]],
-  [/^neck/, [0.86, 0.8, 0.86]],
+  [/^(root|pelvis)/, [0.75, 0.86, 0.86]],
+  [/^spine/, [0.74, 0.86, 0.84]],
+  [/^(clavicle|shoulder)/, [0.72, 0.86, 0.84]],
+  [/^neck/, [0.8, 0.95, 0.8]],
   [/^(head|eye)/, [HEAD, HEAD, HEAD]],
-  [/^(upperarm|lowerarm)/, [0.78, 0.98]],
-  [/^(wrist|metacarpal|finger)/, [1.16, 1.16, 1.16]],
-  [/^(upperleg|lowerleg)/, [0.72, 0.98]],
-  [/^(foot|toe)/, [1.14, 1.14, 1.14]],
+  [/^(upperarm|lowerarm)/, [0.84, 0.84]],
+  [/^(wrist|metacarpal|finger)/, [1.04, 1.04, 1.04]],
+  [/^(upperleg|lowerleg)/, [0.79, 0.88]],
+  [/^(foot|toe)/, [1.03, 1.03, 1.03]],
 ];
 const sizeOf = (bone) => SIZES.find(([which]) => which.test(bone))[1];
 const LIMB = { upperarm01: 'lowerarm01', upperarm02: 'lowerarm01', lowerarm01: 'wrist', lowerarm02: 'wrist',
