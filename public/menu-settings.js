@@ -40,7 +40,7 @@ const PAGES = {
     title: 'Settings',
     rows: [
       { label: 'Sound', open: 'sound' },
-      { label: 'Customize the menu', press: () => comeBack('customize') },
+      { label: 'Customize', press: () => comeBack('customize') },
       { label: 'Back to the menu', press: toMenu },
     ],
   },

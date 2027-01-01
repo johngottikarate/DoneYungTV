@@ -120,9 +120,8 @@
 #menu .name { min-width: 17rem; font-size: 1.75rem; font-weight: 600; letter-spacing: .05em; pointer-events: auto; }
 #menu .name:disabled { opacity: .55; cursor: default; }
 #menu small { text-shadow: 0 .08rem .25rem var(--menu-halo), 0 0 .6rem var(--menu-halo); }
-#menu .open { position: absolute; left: 2.2rem; bottom: 1.8rem; font-size: 1.1rem; }
 #menu small { position: absolute; right: 2.4rem; bottom: 2.3rem; font-size: 1.1rem; opacity: .8; pointer-events: none; }
-#menu.opening footer, #menu.opening .open, #menu.opening small, #menu.customizing .open { visibility: hidden; }
+#menu.opening footer, #menu.opening small { visibility: hidden; }
 #menu.flat canvas { display: none; }
 #menu.flat footer { bottom: 40%; }
 

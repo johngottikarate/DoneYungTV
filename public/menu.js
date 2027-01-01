@@ -30,7 +30,7 @@ const colorOf = (name) => [1, 3, 5].map((i) => parseInt(css(name).slice(i, i + 2
 
 /** With `customizing` it starts with the panel open: that's how Settings on the ball gets there. */
 export async function openMenu(el, { customizing = false } = {}) {
-  const [canvas, name, customizeButton, panel] = ['canvas', '.name', '.open', 'aside'].map((what) => el.querySelector(what));
+  const [canvas, name, panel] = ['canvas', '.name', 'aside'].map((what) => el.querySelector(what));
   const fit = () => setScreen(document.getElementById('tv'), settings);
   const ourWindow = createOurWindow();
   const events = stayOn();
@@ -87,16 +87,9 @@ export async function openMenu(el, { customizing = false } = {}) {
       if (what === 'look') newSounds();
       if (['ball', 'theme', 'look', 'size', 'feel'].includes(what)) ball.poke([0.3, 0.4, 0.9], 1.2);
     },
-    closed: () => el.classList.remove('customizing'),
   });
-  function openCustomize() {
-    el.classList.add('customizing');
-    customizeButton.blur(); // so Enter isn't for the button
-    customize.open();
-  }
-  customizeButton.addEventListener('click', openCustomize);
   await dress();
-  if (customizing) openCustomize();
+  if (customizing) customize.open();
 
   // ---- opening an app ----
 
@@ -180,7 +173,7 @@ export async function openMenu(el, { customizing = false } = {}) {
     if (pressed === 'fullscreen') ourWindow.fullScreen();
     else if (menuVolumeKey(pressed)) say(`Menu sounds: ${menuWords()}`);
     else if (customize.isOpen()) customize.press(pressed);
-    else if (pressed === 'settings') openCustomize();
+    else if (pressed === 'settings') customize.open();
     else if (['left', 'right', 'up', 'down'].includes(pressed)) ball.turnTo(ball.beside(pressed));
     else if (pressed === 'select') { if (!e.repeat) open(ON_BALL[ball.slide]); }
     else return;

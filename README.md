@@ -14,11 +14,11 @@ It's a proof of concept that two friends build together, so it changes often.
 
 The first thing you see is a ball with apps on it. DoneYungTV is on the front, and the TV starts when you pick it. Q brings you back to the menu.
 
-The menu has the same two looks as the TV. Click **Customize**, or press T, to make it your own: another ball, background, colors, rings, how it moves, or a whole theme. You can save themes, and give one to a friend as a code.
+The menu has the same two looks as the TV, and you can make it your own: another ball, background, colors, rings, how it moves, or a whole theme. You can save themes, and give one to a friend as a code.
 
 ![A few ways the main menu can look](docs/menu-themes.jpg)
 
-Settings is on the top of the ball: press Up, or drag the ball down. Under **Sound** you choose how loud the menu is and which sounds it makes ([credits](public/menu-sounds/CREDITS.md)). In the menu, + and - change that too, and M turns the sounds off.
+Settings is on the top of the ball: press Up, or drag the ball down. **Customize** is there, and T opens it right away. Under **Sound** you choose how loud the menu is and which sounds it makes ([credits](public/menu-sounds/CREDITS.md)). In the menu, + and - change that too, and M turns the sounds off.
 
 ## Run it
 

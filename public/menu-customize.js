@@ -13,8 +13,8 @@ import { save, settings } from './settings.js';
 
 const swatchOf = ({ from, to }) => (from === to ? from : `linear-gradient(135deg, ${from}, ${to})`);
 
-/** `el` is where the panel goes. `changed(what)` puts it on the menu, and `closed()` is when the panel goes away. */
-export function createCustomize(el, { changed, closed }) {
+/** `el` is where the panel goes. `changed(what)` puts it on the menu. */
+export function createCustomize(el, { changed }) {
   let at = 0; //     the row you're on
   let note = ''; //  what just happened, in place of the text about the row
 
@@ -142,7 +142,6 @@ export function createCustomize(el, { changed, closed }) {
   function close() {
     el.hidden = true;
     colors.leave();
-    closed();
   }
 
   function press(key) {
