@@ -46,9 +46,11 @@ const idOf = (all, not = []) => anyOf(Object.keys(all).filter((id) => !not.inclu
 const real = (part) => anyOf(colorsFor(part).slice(0, 11)).id;
 const about = (middle, far) => middle + (Math.random() + Math.random() - 1) * far;
 /** Hair that guys get, and hair that women get. Everything else is for both. You can always pick any of them yourself. */
-const FOR_MEN = new Set(['buzz', 'crew', 'hightight', 'fade', 'crop', 'waves', 'swept', 'sidepart', 'slick', 'undercut', 'quiff',
-  'pompadour', 'fauxhawk', 'mohawk', 'liberty', 'spiky', 'spikytop', 'messy', 'flattop', 'hightop', 'moptop', 'curtains', 'skater', 'curlytop',
-  'locs', 'mullet', 'manbun', 'viking', 'peak']);
+const FOR_MEN = new Set([
+  'buzz', 'crew', 'hightight', 'fade', 'crop', 'waves', 'swept', 'sidepart', 'slick', 'undercut', 'quiff',
+  'pompadour', 'fauxhawk', 'mohawk', 'liberty', 'spiky', 'spikytop', 'messy', 'flattop', 'hightop', 'moptop',
+  'curtains', 'skater', 'curlytop', 'locs', 'mullet', 'manbun', 'viking', 'peak',
+]);
 const FOR_WOMEN = new Set(['lob', 'straight', 'wavy', 'bigcurls', 'bob', 'ponytail', 'highpony', 'bun']);
 const FOR_OLD = new Set(['receding', 'balding']);
 const COILED = /afro|waves|cornrows|twists|locs|hightop/;

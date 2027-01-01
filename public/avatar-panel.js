@@ -17,6 +17,7 @@ export function createAvatarPanel(el, { tabs, colors, went, drop, pasted }) {
   let level = ''; //  'tabs' or 'parts' while the arrow keys are up there
   let note = ''; //   what just happened, in place of the text about the row
   let rows = [];
+  let seen; //        what was picked the last time
   let sliding = null; // the slider you have in your hand
   const parts = {}; // the smaller tab you're on, for each tab that has them
   el.innerHTML = '<nav></nav><nav class="parts"></nav><div class="rows"></div><div class="options"></div>';
@@ -184,6 +185,9 @@ export function createAvatarPanel(el, { tabs, colors, went, drop, pasted }) {
     small.hidden = !tab.parts;
     body.innerHTML = rows.map(rowOf).join('');
     under.innerHTML = options(rows[at]);
+    const picked = under.querySelector('[data-pick].on'); // a long list goes along with what you picked
+    if (picked?.dataset.pick !== seen) picked?.scrollIntoView({ block: 'nearest' });
+    seen = picked?.dataset.pick;
   }
 
   return {

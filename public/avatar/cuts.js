@@ -247,6 +247,6 @@ export const CUTS = {
     y }) => ({ h: 0.0055 + 0.007 * top(y), comb: x * 0.09 }) },
   receding: { line: (az) => HAIRLINE(az) + 11 * bell(az, 0, 22) + 24 * bell(az, 38, 18), edge: 11,
     shape: ({ y }) => ({ h: 0.004 + 0.003 * top(y) }) },
-  balding: { until: (az) => mix(40, 30, soft(60, 180, az)), line: (az) => (az < 62 ? 60 : HAIRLINE(az)), edge: 5,
+  balding: { until: (az) => mix(40, 30, soft(60, 180, az)), line: (az) => mix(62, HAIRLINE(az), soft(56, 84, az)), edge: 5,
     scalp: { much: 0 }, shape: () => ({ h: 0.0075 }) },
 };
