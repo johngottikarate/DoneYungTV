@@ -135,6 +135,7 @@ void main() { vec3 V = normalize(eye - p), N = normalize(n), L = normalize(sunAt
   vec3 R1 = normalize(vec3(.95, .35, -.8)), R2 = normalize(vec3(-1., .3, -.7)); float ro = smoothstep(.25, .9, open);
   all += base * (RIM1 * max((dot(D, R1) + .15) / 1.15, 0.) + RIM2 * max((dot(D, R2) + .15) / 1.15, 0.)) * ro * 1.1;
   float gloss = hasShine > .5 ? texture(shines, uv).r * 1.9 : 1.; gloss *= 1. - scalp * .96;
+  gloss *= mix(.5, 1., smoothstep(.02, .3, dot(base, vec3(.3, .6, .1)))); // the same shine looks oily on dark skin
     gloss *= 1. + wet * 1.8 + .25 * blob(uv.yx, vec2(0, .874), vec2(.01, .01)) + .3 * lipAt;
     float rough = clamp(.47 - (gloss - 1.) * .1 - wet * .12, .2, .6), nv = max(dot(F, V), 0.);
   float sp = mix(spec(F, L, V, rough, .028), spec(F, L, V, rough * .62, .028), .28) * gloss; all += KEY * sp * sh * 1.15;
