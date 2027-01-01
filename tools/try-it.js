@@ -1,5 +1,5 @@
 // Opens this version in a real Chrome that nobody sees, and uses it a little: the main menu, its Settings, and the TV.
-//   npm run try
+//   npm run try          (needs Node.js 22 or newer)
 //
 // The other tests don't open a window, so they can't notice an empty screen. GitHub runs this after every push.
 // It works in a copy, so your own TV and settings aren't touched. Pictures of every step go in dist/try.

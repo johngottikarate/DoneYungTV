@@ -28,6 +28,9 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm test
+        env: # the usual one has a shortened name in its path (RUNNER~1), and Windows makes that long again in shortcuts
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
 
   open:
     runs-on: windows-latest

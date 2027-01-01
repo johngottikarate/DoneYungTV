@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -7,6 +7,10 @@ import { join } from 'node:path';
 import { createCloud, findFolders, makeFolder } from '../lib/cloud.js';
 import { scanMedia } from '../lib/scan.js';
 import { nowPlaying } from '../public/schedule.js';
+
+// The cloud's timers don't keep Node.js awake. In the TV the server does that, and Node.js 20 needs it here too.
+const awake = setInterval(() => {}, 1000);
+after(() => clearInterval(awake));
 
 async function folder(t) {
   const dir = await mkdtemp(join(tmpdir(), 'tv-cloud-'));
