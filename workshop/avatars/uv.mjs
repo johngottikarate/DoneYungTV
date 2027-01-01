@@ -1,0 +1,6 @@
+import { pack } from './person.mjs';
+const b = pack({ pose: {}, face: {} }), l = b.readUInt32LE(0), i = JSON.parse(b.subarray(4, 4 + l)), p = i.parts[0], g = (k) => { const [at, n] = p.arrays[k]; return new Float32Array(b.buffer.slice(b.byteOffset + 4 + l + at, b.byteOffset + 4 + l + at + n * 4)); };
+const P = g('P'), U = g('U'), e = i.eye; const rows = [];
+for (let k = 0; k < P.length / 3; k++) rows.push([P[k * 3], P[k * 3 + 1] - e[1], P[k * 3 + 2] - e[2], U[k * 2], U[k * 2 + 1]]);
+console.log('eye', e, 'profile y z u v'); let last = 9; for (const r of rows.filter((r) => Math.abs(r[0]) < 0.0012 && r[2] > -0.02 && r[1] > -0.16 && r[1] < 0.1).sort((a, b) => b[1] - a[1])) if (last - r[1] > 0.0035) { last = r[1]; console.log(r.slice(1).map((v) => v.toFixed(4)).join(' ')); }
+for (const [n, q] of Object.entries({ cheek: [0.045, -0.035], jaw: [0.058, -0.06], jawlow: [0.045, -0.09], mouthCorner: [0.025, -0.068], ear: [0.075, -0.02], eye: [0.031, 0], sideburn: [0.072, 0.0] })) { const c = rows.filter((r) => r[2] > -0.1).sort((a, b) => Math.hypot(a[0] - q[0], a[1] - q[1]) - Math.hypot(b[0] - q[0], b[1] - q[1])).slice(0, 2); console.log(n, c.map((r) => r.map((v) => v.toFixed(3)).join(' ')).join(' | ')); }

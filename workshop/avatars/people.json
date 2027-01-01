@@ -1,0 +1,348 @@
+{
+ "one": {
+  "male": 1,
+  "roots": {
+   "caucasian": 0.8,
+   "asian": 0.2
+  },
+  "muscle": 0.62,
+  "weight": 0.48,
+  "height": 0.6,
+  "ideal": 0.5,
+  "skin": "system/skins/young_caucasian_male/young_lightskinned_male_diffuse.png",
+  "eyes": "green",
+  "brows": "eyebrow012",
+  "lashes": "eyelashes01",
+  "hair": "swept",
+  "hairColor": "#33241a",
+  "pose": "stand",
+  "face": {
+   "head/head-oval": 0.35,
+   "head/head-fat-decr": 0.35,
+   "chin/chin-width-incr": 0.15,
+   "chin/chin-bones-incr": 0.35,
+   "chin/chin-height-decr": 0.15,
+   "cheek/*-cheek-bones-incr": 0.4,
+   "cheek/*-cheek-volume-decr": 0.25,
+   "nose/nose-width1-decr": 0.2,
+   "nose/nose-point-width-decr": 0.3,
+   "nose/nose-scale-horiz-decr": 0.25,
+   "nose/nose-scale-vert-decr": 0.15,
+   "nose/nose-point-up": 0.15,
+   "eyes/*-eye-scale-incr": 0.4,
+   "eyes/*-eye-height2-incr": 0.2,
+   "mouth/mouth-upperlip-volume-incr": 0.25,
+   "mouth/mouth-lowerlip-volume-incr": 0.2,
+   "mouth/mouth-angles-up": 0.35,
+   "forehead/forehead-scale-vert-decr": 0.35,
+   "eyebrows/eyebrows-angle-up": 0.25,
+   "chin/chin-prominent-incr": 0.15,
+   "nose/nose-scale-depth-decr": 0.2,
+   "mouth/mouth-scale-horiz-incr": 0.15,
+   "head/head-scale-vert-decr": 0.2
+  },
+  "wear": [
+   {
+    "file": "system/clothes/male_casualsuit05/male_casualsuit05.mhclo",
+    "texture": "system/clothes/male_casualsuit05/male_casualsuit05_diffuse.png",
+    "normal": "system/clothes/male_casualsuit05/male_casualsuit05_normal.png"
+   },
+   {
+    "file": "system/clothes/shoes01/shoes01.mhclo",
+    "texture": "system/clothes/shoes01/shoes01_diffuse.png",
+    "normal": "system/clothes/shoes01/shoes01_normal.png",
+    "tint": "#5c4f4a"
+   }
+  ],
+  "tint": "#665a5e",
+  "iris": "#6a7f58"
+ },
+ "marcus": {
+  "male": 1,
+  "roots": {
+   "african": 1
+  },
+  "muscle": 0.75,
+  "weight": 0.52,
+  "height": 0.66,
+  "ideal": 0.5,
+  "eyes": "brown",
+  "brows": "eyebrow012",
+  "lashes": "eyelashes01",
+  "pose": "stand",
+  "look": "blazer",
+  "skin": "system/skins/young_african_male/young_darkskinned_male_diffuse.png",
+  "tint": "#78757a",
+  "iris": "#3a2212",
+  "hair": "shortafro",
+  "hairColor": "#120d0a",
+  "beard": {
+   "style": "short",
+   "length": 0.8
+  },
+  "face": {
+   "head/head-square": 0.3,
+   "chin/chin-bones-incr": 0.4,
+   "cheek/*-cheek-bones-incr": 0.4,
+   "mouth/mouth-angles-up": 0.3,
+   "nose/nose-width3-decr": 0.25,
+   "chin/chin-prominent-incr": 0.25,
+   "eyes/*-eye-scale-incr": 0.2
+  },
+  "lips": {
+   "color": "#6e3a34",
+   "amount": 0.35,
+   "gloss": 0.2
+  }
+ },
+ "mei": {
+  "male": 0,
+  "roots": {
+   "asian": 1
+  },
+  "muscle": 0.38,
+  "weight": 0.45,
+  "height": 0.42,
+  "ideal": 0.6,
+  "eyes": "brown",
+  "brows": "eyebrow002",
+  "lashes": "eyelashes02",
+  "pose": "stand",
+  "look": "her-tee",
+  "skin": "system/skins/young_asian_female/young_lightskinned_female_diffuse3.png",
+  "tint": "#5f5552",
+  "iris": "#3b2413",
+  "hair": "straight",
+  "hairColor": "#0f0c0d",
+  "lips": {
+   "color": "#a8404a",
+   "amount": 0.45,
+   "gloss": 0.5
+  },
+  "liner": {
+   "color": "#0a0606",
+   "amount": 0.7
+  },
+  "face": {
+   "head/head-oval": 0.5,
+   "chin/chin-width-decr": 0.3,
+   "nose/nose-scale-horiz-decr": 0.3,
+   "nose/nose-point-width-decr": 0.2,
+   "mouth/mouth-angles-up": 0.4,
+   "eyes/*-eye-scale-incr": 0.45,
+   "cheek/*-cheek-bones-incr": 0.25,
+   "mouth/mouth-upperlip-volume-incr": 0.3,
+   "mouth/mouth-lowerlip-volume-incr": 0.3
+  }
+ },
+ "rosa": {
+  "male": 0,
+  "roots": {
+   "caucasian": 0.6,
+   "african": 0.25,
+   "asian": 0.15
+  },
+  "muscle": 0.4,
+  "weight": 0.58,
+  "height": 0.5,
+  "ideal": 0.6,
+  "eyes": "brown",
+  "brows": "eyebrow003",
+  "lashes": "eyelashes02",
+  "pose": "stand",
+  "look": "her-shirt",
+  "skin": "skins01/skins/callharvey3d_midtoned_female/harvey_midtoned_female_diffuse.png",
+  "tint": "#6d6763",
+  "iris": "#5a3616",
+  "hair": "bigcurls",
+  "hairColor": "#24150d",
+  "lips": {
+   "color": "#9c3a34",
+   "amount": 0.5,
+   "gloss": 0.4
+  },
+  "blush": {
+   "color": "#c0584a",
+   "amount": 0.25
+  },
+  "face": {
+   "head/head-round": 0.3,
+   "mouth/mouth-scale-horiz-incr": 0.25,
+   "mouth/mouth-lowerlip-volume-incr": 0.45,
+   "mouth/mouth-upperlip-volume-incr": 0.4,
+   "mouth/mouth-angles-up": 0.45,
+   "eyes/*-eye-scale-incr": 0.5,
+   "nose/nose-width1-decr": 0.3,
+   "cheek/*-cheek-volume-incr": 0.2
+  }
+ },
+ "finn": {
+  "male": 1,
+  "roots": {
+   "caucasian": 1
+  },
+  "muscle": 0.5,
+  "weight": 0.38,
+  "height": 0.62,
+  "ideal": 0.5,
+  "eyes": "brown",
+  "brows": "eyebrow006",
+  "lashes": "eyelashes01",
+  "pose": "stand",
+  "look": "jacket",
+  "skin": "system/skins/young_caucasian_male/young_lightskinned_male_diffuse.png",
+  "tint": "#6a5d5b",
+  "iris": "#7296a8",
+  "hair": "curls",
+  "hairColor": "#6a3319",
+  "freckles": 0.95,
+  "face": {
+   "head/head-rectangular": 0.3,
+   "nose/nose-hump-incr": 0.25,
+   "nose/nose-scale-vert-incr": 0.15,
+   "chin/chin-width-decr": 0.2,
+   "mouth/mouth-angles-up": 0.5,
+   "eyes/*-eye-scale-incr": 0.25,
+   "ears/*-ear-wing-incr": 0.3
+  }
+ },
+ "walter": {
+  "male": 1,
+  "roots": {
+   "caucasian": 1
+  },
+  "muscle": 0.45,
+  "weight": 0.62,
+  "height": 0.5,
+  "ideal": 0.5,
+  "eyes": "brown",
+  "brows": "eyebrow010",
+  "lashes": "eyelashes01",
+  "pose": "stand",
+  "look": "suit",
+  "old": 0.75,
+  "skin": "system/skins/old_caucasian_male/old_lightskinned_male_diffuse.png",
+  "tint": "#676068",
+  "iris": "#6d8290",
+  "hair": "slick",
+  "hairColor": "#a9a49c",
+  "beard": {
+   "style": "full",
+   "length": 0.85
+  },
+  "face": {
+   "head/head-square": 0.3,
+   "nose/nose-volume-incr": 0.3,
+   "chin/chin-bones-incr": 0.3,
+   "mouth/mouth-angles-up": 0.3
+  }
+ },
+ "zara": {
+  "male": 0,
+  "roots": {
+   "african": 1
+  },
+  "muscle": 0.36,
+  "weight": 0.45,
+  "height": 0.6,
+  "ideal": 0.6,
+  "eyes": "brown",
+  "brows": "eyebrow003",
+  "lashes": "eyelashes02",
+  "pose": "stand",
+  "look": "her-tee",
+  "skin": "system/skins/young_african_female/young_darkskinned_female_diffuse.png",
+  "tint": "#75757b",
+  "iris": "#33200f",
+  "hair": "afro",
+  "hairColor": "#15100d",
+  "lips": {
+   "color": "#7a2038",
+   "amount": 0.55,
+   "gloss": 0.7
+  },
+  "lids": {
+   "color": "#b07a30",
+   "amount": 0.35
+  },
+  "liner": {
+   "color": "#050303",
+   "amount": 0.7
+  },
+  "face": {
+   "head/head-oval": 0.4,
+   "cheek/*-cheek-bones-incr": 0.5,
+   "chin/chin-width-decr": 0.2,
+   "mouth/mouth-angles-up": 0.35,
+   "eyes/*-eye-scale-incr": 0.45,
+   "nose/nose-width3-decr": 0.3
+  }
+ },
+ "sam": {
+  "male": 0,
+  "roots": {
+   "caucasian": 0.8,
+   "asian": 0.2
+  },
+  "muscle": 0.45,
+  "weight": 0.45,
+  "height": 0.55,
+  "ideal": 0.6,
+  "eyes": "brown",
+  "brows": "eyebrow001",
+  "lashes": "eyelashes02",
+  "pose": "stand",
+  "look": "ringer",
+  "skin": "system/skins/young_caucasian_female/young_lightskinned_female_diffuse.png",
+  "tint": "#655a57",
+  "iris": "#5f8f86",
+  "hair": "bob",
+  "hairColor": "#c9a26a",
+  "freckles": 0.35,
+  "lips": {
+   "color": "#b55a58",
+   "amount": 0.3,
+   "gloss": 0.3
+  },
+  "face": {
+   "head/head-square": 0.25,
+   "chin/chin-width-incr": 0.1,
+   "nose/nose-point-up": 0.3,
+   "nose/nose-scale-vert-decr": 0.25,
+   "mouth/mouth-angles-up": 0.5,
+   "eyes/*-eye-scale-incr": 0.5,
+   "mouth/mouth-lowerlip-volume-incr": 0.3
+  }
+ },
+ "kenji": {
+  "male": 1,
+  "roots": {
+   "asian": 1
+  },
+  "muscle": 0.55,
+  "weight": 0.45,
+  "height": 0.5,
+  "ideal": 0.5,
+  "eyes": "brown",
+  "brows": "eyebrow009",
+  "lashes": "eyelashes01",
+  "pose": "stand",
+  "look": "denim",
+  "skin": "system/skins/young_asian_male/young_lightskinned_male_diffuse3.png",
+  "tint": "#5f5451",
+  "iris": "#2e1a0e",
+  "hair": "manbun",
+  "hairColor": "#0d0b0c",
+  "beard": {
+   "style": "goatee",
+   "length": 0.8
+  },
+  "face": {
+   "head/head-diamond": 0.3,
+   "cheek/*-cheek-bones-incr": 0.35,
+   "chin/chin-prominent-incr": 0.15,
+   "mouth/mouth-angles-up": 0.3,
+   "nose/nose-width2-decr": 0.2
+  }
+ }
+}

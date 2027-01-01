@@ -1,0 +1,910 @@
+{
+ "about": {
+  "from": "MakeHuman system clothes, all CC0",
+  "parts": "Spread `files` and one of `parts` into an item of a person's \"wear\". Add `dye` (a color), and `trim` for the piping, to recolor it.",
+  "how": "tint: any color over how light the cloth is. plain: the same, and the logo inside `marks` is covered with real cloth from `patch` further along in the same picture. flat: one color, only the folds stay.",
+  "good": "best, good, ok, or no (leave it out)",
+  "for": "looked at on both kinds of body where it says both, except male_casualsuit02 and 03 and the shoes, which share the mesh fit of ones that were",
+  "colors": "The studio light makes a dye look clearly lighter than its code: pick it a shade darker."
+ },
+ "outfits": {
+  "male_casualsuit01": {
+   "name": "Denim shirt with gray jeans and belt",
+   "for": "both",
+   "good": "best",
+   "separate": true,
+   "files": {
+    "file": "system/clothes/male_casualsuit01/male_casualsuit01.mhclo",
+    "texture": "system/clothes/male_casualsuit01/male_casualsuit01_diffuse.png",
+    "normal": "system/clothes/male_casualsuit01/male_casualsuit01_normal.png"
+   },
+   "parts": {
+    "top": {
+     "uv": true,
+     "pieces": [0, 89, 7011, 7902],
+     "how": "tint",
+     "cloth": "#3e4861"
+    },
+    "bottom": {
+     "uv": true,
+     "pieces": [2446, 2458],
+     "how": "tint",
+     "cloth": "#454b56"
+    }
+   },
+   "colors": {
+    "top": [
+     "as it is",
+     "#5a1f24",
+     "#2c3a33"
+    ],
+    "bottom": [
+     "as it is",
+     "#2b2d33"
+    ]
+   },
+   "wrong": "One connected mesh, so it only splits by its texture (uv: true). That works: the seam is hidden at the belt. The shirt ends at the belt, so it needs trousers with a high waist. Heaviest mesh (8,336 faces)."
+  },
+  "male_casualsuit02": {
+   "name": "Long-sleeved shirt with blue jeans",
+   "for": "both",
+   "good": "good",
+   "separate": true,
+   "files": {
+    "file": "system/clothes/male_casualsuit02/male_casualsuit02.mhclo",
+    "texture": "system/clothes/male_casualsuit02/male_casualsuit02_diffuse.png",
+    "normal": "system/clothes/male_casualsuit02/male_casualsuit02_normal.png"
+   },
+   "parts": {
+    "top": {
+     "pieces": [886],
+     "how": "plain",
+     "marks": [
+      [0.485, 0.09, 0.635, 0.25]
+     ],
+     "patch": [-0.375, 0],
+     "cloth": "#2c568c"
+    },
+    "bottom": {
+     "pieces": [0],
+     "how": "tint",
+     "cloth": "#41617c"
+    },
+    "under": {
+     "uv": true,
+     "pieces": [971, 996],
+     "how": "plain",
+     "marks": [
+      [0.485, 0.09, 0.635, 0.25]
+     ],
+     "patch": [-0.375, 0],
+     "cloth": "#2c558c"
+    }
+   },
+   "colors": {
+    "top": [
+     "#39424f",
+     "#e9e6df"
+    ],
+    "bottom": [
+     "as it is",
+     "#2b2d33"
+    ]
+   },
+   "wrong": "The shirt carries the MakeHuman logo and orange piping: always draw it with how \"plain\". The shirt has no folds of its own, so it looks smooth up close."
+  },
+  "male_casualsuit03": {
+   "name": "Striped shirt with blue jeans",
+   "for": "both",
+   "good": "good",
+   "separate": true,
+   "files": {
+    "file": "system/clothes/male_casualsuit03/male_casualsuit03.mhclo",
+    "texture": "system/clothes/male_casualsuit03/male_casualsuit03_diffuse.png",
+    "normal": "system/clothes/male_casualsuit03/male_casualsuit03_normal.png"
+   },
+   "parts": {
+    "top": {
+     "pieces": [0],
+     "how": "tint",
+     "cloth": "#1f1a1b"
+    },
+    "bottom": {
+     "pieces": [1613],
+     "how": "tint",
+     "cloth": "#41607c"
+    }
+   },
+   "colors": {
+    "top": [
+     "as it is"
+    ],
+    "bottom": [
+     "as it is",
+     "#2b2d33"
+    ]
+   },
+   "wrong": "The stripes are loud and only look right in their own colors."
+  },
+  "male_casualsuit04": {
+   "name": "T-shirt with blue jeans",
+   "for": "both",
+   "good": "best",
+   "separate": true,
+   "files": {
+    "file": "system/clothes/male_casualsuit04/male_casualsuit04.mhclo",
+    "texture": "system/clothes/male_casualsuit04/male_casualsuit04_diffuse.png",
+    "normal": "system/clothes/male_casualsuit04/male_casualsuit04_normal.png"
+   },
+   "parts": {
+    "top": {
+     "pieces": [0],
+     "how": "plain",
+     "marks": [
+      [0.485, 0.09, 0.635, 0.25]
+     ],
+     "patch": [-0.375, 0],
+     "cloth": "#2c568c"
+    },
+    "bottom": {
+     "pieces": [810],
+     "how": "tint",
+     "cloth": "#41617c"
+    },
+    "under": {
+     "uv": true,
+     "pieces": [0, 25],
+     "how": "plain",
+     "marks": [
+      [0.485, 0.09, 0.635, 0.25]
+     ],
+     "patch": [-0.375, 0],
+     "cloth": "#2c558c"
+    }
+   },
+   "colors": {
+    "top": [
+     "#39424f",
+     "#e9e6df",
+     "#7a1f24"
+    ],
+    "bottom": [
+     "as it is",
+     "#2b2d33",
+     "#8a7a60"
+    ]
+   },
+   "wrong": "The shirt carries the MakeHuman logo and orange piping: always draw it with how \"plain\". The shirt has no folds of its own. Under the jacket use the \"under\" part: the sleeves poke through otherwise. With the gray jeans of male_casualsuit01 the belt shows in two tiny spots at the hem."
+  },
+  "male_casualsuit05": {
+   "name": "Field jacket over a striped shirt with blue jeans",
+   "for": "both",
+   "good": "best",
+   "separate": true,
+   "files": {
+    "file": "system/clothes/male_casualsuit05/male_casualsuit05.mhclo",
+    "texture": "system/clothes/male_casualsuit05/male_casualsuit05_diffuse.png",
+    "normal": "system/clothes/male_casualsuit05/male_casualsuit05_normal.png"
+   },
+   "room": 3,
+   "parts": {
+    "top": {
+     "pieces": [0, 236, 1545],
+     "how": "tint",
+     "cloth": "#393d38"
+    },
+    "jacket": {
+     "pieces": [0, 236],
+     "how": "tint",
+     "cloth": "#3e423d"
+    },
+    "bottom": {
+     "pieces": [1918],
+     "how": "tint",
+     "cloth": "#41617c"
+    }
+   },
+   "colors": {
+    "jacket": [
+     "as it is",
+     "#3a2c22",
+     "#23272e"
+    ],
+    "bottom": [
+     "as it is"
+    ]
+   },
+   "wrong": "The striped shirt is only a front panel, it cannot be worn alone. The sleeves are thick: give fitPose room 3. On a heavy body up to 8 points of the sleeves still go in by up to 1.6 cm."
+  },
+  "male_casualsuit06": {
+   "name": "White T-shirt with blue jeans",
+   "for": "male",
+   "good": "no",
+   "separate": true,
+   "files": {
+    "file": "system/clothes/male_casualsuit06/male_casualsuit06.mhclo",
+    "texture": "system/clothes/male_casualsuit06/male_casualsuit06_diffuse.png",
+    "normal": "system/clothes/male_casualsuit06/male_casualsuit06_normal.png"
+   },
+   "parts": {
+    "top": {
+     "pieces": [0],
+     "how": "flat",
+     "cloth": "#cfcfcf"
+    },
+    "bottom": {
+     "pieces": [2822],
+     "how": "tint",
+     "cloth": "#41607c"
+    }
+   },
+   "colors": {
+    "top": [
+     "#f2f2f0"
+    ],
+    "bottom": [
+     "as it is"
+    ]
+   },
+   "wrong": "Logo on chest and back (how \"flat\" removes it). The mesh itself is torn at both armpits once the arms hang, and skin shows through one sleeve. Use male_casualsuit04 instead."
+  },
+  "male_elegantsuit01": {
+   "name": "Dark suit with shirt and tie",
+   "for": "both",
+   "good": "best",
+   "separate": true,
+   "files": {
+    "file": "system/clothes/male_elegantsuit01/male_elegantsuit01.mhclo",
+    "texture": "system/clothes/male_elegantsuit01/male_elegantsuit01_diffuse.png"
+   },
+   "parts": {
+    "top": {
+     "pieces": [1357],
+     "how": "tint",
+     "cloth": "#292929"
+    },
+    "bottom": {
+     "pieces": [0],
+     "how": "tint",
+     "cloth": "#282828"
+    }
+   },
+   "colors": {
+    "top": [
+     "as it is"
+    ],
+    "bottom": [
+     "as it is"
+    ]
+   },
+   "wrong": "Jacket, shirt and tie are one mesh, so dyeing colors all three: keep its own color. The trousers have a black band painted at the waist: only wear them under a long top. No normal map."
+  },
+  "male_worksuit01": {
+   "name": "Blue overalls over a white T-shirt",
+   "for": "male",
+   "good": "ok",
+   "separate": false,
+   "files": {
+    "file": "system/clothes/male_worksuit01/male_worksuit01.mhclo",
+    "texture": "system/clothes/male_worksuit01/male_worksuit01_diffuse.png",
+    "normal": "system/clothes/male_worksuit01/male_worksuit01_normal.png"
+   },
+   "parts": {
+    "top": {
+     "pieces": [0],
+     "how": "tint",
+     "cloth": "#ffffff"
+    },
+    "bottom": {
+     "pieces": [1115, 1119, 3616, 3665, 3714],
+     "how": "tint",
+     "cloth": "#5e87c6"
+    }
+   },
+   "colors": {
+    "top": [
+     "as it is"
+    ],
+    "bottom": [
+     "as it is",
+     "#3c4046"
+    ]
+   },
+   "wrong": "The T-shirt looks pure white with no detail and is creased at the armpits. Next to a shoulder strap you can see in at the back. The top cannot be worn without the overalls, nor the other way round. Trouser hems are ragged."
+  },
+  "female_casualsuit01": {
+   "name": "T-shirt with slim jeans",
+   "for": "female",
+   "good": "best",
+   "separate": true,
+   "files": {
+    "file": "system/clothes/female_casualsuit01/female_casualsuit01.mhclo",
+    "texture": "system/clothes/female_casualsuit01/female_casualsuit01_diffuse.png",
+    "normal": "system/clothes/female_casualsuit01/female_casualsuit01_normal.png"
+   },
+   "parts": {
+    "top": {
+     "pieces": [0],
+     "how": "plain",
+     "marks": [
+      [0.69, 0.13, 0.89, 0.33]
+     ],
+     "patch": [-0.5, 0],
+     "cloth": "#2c568c"
+    },
+    "bottom": {
+     "pieces": [1311],
+     "how": "tint",
+     "cloth": "#41607c"
+    }
+   },
+   "colors": {
+    "top": [
+     "#8e3f50",
+     "#39424f",
+     "#e9e6df"
+    ],
+    "bottom": [
+     "as it is",
+     "#2b2d33"
+    ]
+   },
+   "wrong": "The shirt carries the MakeHuman logo and orange piping: always draw it with how \"plain\". On a male body the shirt shows skin through a sleeve; the jeans fit both."
+  },
+  "female_casualsuit02": {
+   "name": "T-shirt with denim shorts",
+   "for": "female",
+   "good": "ok",
+   "separate": true,
+   "files": {
+    "file": "system/clothes/female_casualsuit02/female_casualsuit02.mhclo",
+    "texture": "system/clothes/female_casualsuit02/female_casualsuit02_diffuse.png",
+    "normal": "system/clothes/female_casualsuit02/female_casualsuit02_normal.png"
+   },
+   "parts": {
+    "top": {
+     "pieces": [1565],
+     "how": "plain",
+     "marks": [
+      [0.69, 0.12, 0.89, 0.35]
+     ],
+     "patch": [-0.5, 0],
+     "cloth": "#2c568c"
+    },
+    "bottom": {
+     "pieces": [0, 422],
+     "how": "tint",
+     "cloth": "#616688"
+    }
+   },
+   "colors": {
+    "top": [
+     "#39424f",
+     "#e9e6df"
+    ],
+    "bottom": [
+     "as it is"
+    ]
+   },
+   "wrong": "The shirt carries the MakeHuman logo and orange piping: always draw it with how \"plain\". The shorts are very short and their button floats."
+  },
+  "female_elegantsuit01": {
+   "name": "Striped blouse with knee skirt",
+   "for": "female",
+   "good": "ok",
+   "separate": true,
+   "files": {
+    "file": "system/clothes/female_elegantsuit01/female_elegantsuit01.mhclo",
+    "texture": "system/clothes/female_elegantsuit01/female_elegantsuit01_diffuse.png",
+    "normal": "system/clothes/female_elegantsuit01/female_elegantsuit01_normal.png"
+   },
+   "parts": {
+    "top": {
+     "pieces": [395],
+     "how": "tint",
+     "cloth": "#201b1b"
+    },
+    "bottom": {
+     "pieces": [0],
+     "how": "tint",
+     "cloth": "#444843"
+    }
+   },
+   "colors": {
+    "top": [
+     "as it is"
+    ],
+    "bottom": [
+     "as it is",
+     "#23272e"
+    ]
+   },
+   "wrong": "A dark gap shows between blouse and skirt. The hem dips in the middle and the slit at the back is rough. The legs cannot walk in it."
+  },
+  "female_sportsuit01": {
+   "name": "Cropped sports top with leggings",
+   "for": "female",
+   "good": "no",
+   "separate": true,
+   "files": {
+    "file": "system/clothes/female_sportsuit01/female_sportsuit01.mhclo",
+    "texture": "system/clothes/female_sportsuit01/female_sportsuit01_diffuse.png",
+    "normal": "system/clothes/female_sportsuit01/female_sportsuit01_normal.png"
+   },
+   "parts": {
+    "top": {
+     "pieces": [0],
+     "how": "plain",
+     "cloth": "#2c568c"
+    },
+    "bottom": {
+     "pieces": [871],
+     "how": "tint",
+     "cloth": "#333333"
+    }
+   },
+   "colors": {
+    "top": [
+     "#39424f"
+    ],
+    "bottom": [
+     "as it is"
+    ]
+   },
+   "wrong": "The top is cropped, and the leggings stand off the waist with a dark gap. No logo, but orange piping. The leggings are usable under a longer top."
+  },
+  "shoes01": {
+   "name": "Brown leather shoes",
+   "for": "both",
+   "good": "best",
+   "separate": true,
+   "files": {
+    "file": "system/clothes/shoes01/shoes01.mhclo",
+    "texture": "system/clothes/shoes01/shoes01_diffuse.png",
+    "normal": "system/clothes/shoes01/shoes01_normal.png"
+   },
+   "parts": {
+    "shoes": {
+     "pieces": [0, 717],
+     "how": "tint",
+     "cloth": "#824b34"
+    },
+    "withSocks": {
+     "pieces": [0, 717, 1434, 1578],
+     "lip": 6
+    }
+   },
+   "colors": {
+    "shoes": [
+     "as it is",
+     "#4a3020"
+    ]
+   },
+   "wrong": "The sock pieces poke through narrow trousers: use the \"shoes\" part with long trousers and \"withSocks\" only with bare legs."
+  },
+  "shoes02": {
+   "name": "Worn brown trainers",
+   "for": "both",
+   "good": "ok",
+   "separate": true,
+   "files": {
+    "file": "system/clothes/shoes02/shoes02.mhclo",
+    "texture": "system/clothes/shoes02/shoes02_diffuse.png"
+   },
+   "parts": {
+    "shoes": {
+     "pieces": [0, 4],
+     "how": "tint",
+     "cloth": "#5c5a52"
+    },
+    "withSocks": {
+     "pieces": [0, 4, 1306, 1450],
+     "lip": 6
+    }
+   },
+   "colors": {
+    "shoes": [
+     "as it is"
+    ]
+   },
+   "wrong": "Blurry texture, no normal map. The sock pieces poke through narrow trousers: use the \"shoes\" part with long trousers and \"withSocks\" only with bare legs."
+  },
+  "shoes03": {
+   "name": "Black dress shoes",
+   "for": "both",
+   "good": "best",
+   "separate": true,
+   "files": {
+    "file": "system/clothes/shoes03/shoes03.mhclo",
+    "texture": "system/clothes/shoes03/shoes03_diffuse.png"
+   },
+   "parts": {
+    "shoes": {
+     "pieces": [126, 178, 230, 282, 334, 1237, 1289, 1341, 1393, 1445],
+     "how": "tint",
+     "cloth": "#0a0b0b"
+    },
+    "withSocks": {
+     "pieces": [126, 178, 230, 282, 334, 1237, 1289, 1341, 1393, 1445, 0, 1111],
+     "lip": 6
+    }
+   },
+   "colors": {
+    "shoes": [
+     "as it is"
+    ]
+   },
+   "wrong": "Nearly pure black, so little of the shape shows. No normal map. The sock pieces poke through narrow trousers: use the \"shoes\" part with long trousers and \"withSocks\" only with bare legs."
+  },
+  "shoes04": {
+   "name": "Black leather shoes",
+   "for": "both",
+   "good": "best",
+   "separate": true,
+   "files": {
+    "file": "system/clothes/shoes04/shoes04.mhclo",
+    "texture": "system/clothes/shoes04/shoes04_diffuse.png",
+    "normal": "system/clothes/shoes04/shoes04_normal.png"
+   },
+   "parts": {
+    "shoes": {
+     "pieces": [0, 717],
+     "how": "tint",
+     "cloth": "#222222"
+    },
+    "withSocks": {
+     "pieces": [0, 717, 1434, 1578],
+     "lip": 6
+    }
+   },
+   "colors": {
+    "shoes": [
+     "as it is"
+    ]
+   },
+   "wrong": "The same mesh as shoes01. The sock pieces poke through narrow trousers: use the \"shoes\" part with long trousers and \"withSocks\" only with bare legs."
+  },
+  "shoes05": {
+   "name": "White running shoes",
+   "for": "both",
+   "good": "no",
+   "separate": true,
+   "files": {
+    "file": "system/clothes/shoes05/shoes05.mhclo",
+    "texture": "system/clothes/shoes05/shoes05_diffuse.png"
+   },
+   "parts": {
+    "shoes": {
+     "pieces": [0, 4],
+     "how": "tint",
+     "cloth": "#3b3739"
+    },
+    "withSocks": {
+     "pieces": [0, 4, 1306, 1450],
+     "lip": 6
+    }
+   },
+   "colors": {
+    "shoes": [
+     "as it is"
+    ]
+   },
+   "wrong": "Shows a real brand: three stripes on the sides and the Adidas logo on the sole. Do not put it on the public GitHub. The sock pieces poke through narrow trousers: use the \"shoes\" part with long trousers and \"withSocks\" only with bare legs."
+  },
+  "shoes06": {
+   "name": "Blue running shoes",
+   "for": "both",
+   "good": "no",
+   "separate": true,
+   "files": {
+    "file": "system/clothes/shoes06/shoes06.mhclo",
+    "texture": "system/clothes/shoes06/shoes06_diffuse.png"
+   },
+   "parts": {
+    "shoes": {
+     "pieces": [0, 4],
+     "how": "tint",
+     "cloth": "#263553"
+    },
+    "withSocks": {
+     "pieces": [0, 4, 1306, 1450],
+     "lip": 6
+    }
+   },
+   "colors": {
+    "shoes": [
+     "as it is"
+    ]
+   },
+   "wrong": "Shows a real brand: a Nike swoosh on the toe. Do not put it on the public GitHub. The sock pieces poke through narrow trousers: use the \"shoes\" part with long trousers and \"withSocks\" only with bare legs."
+  },
+  "fedora01": {
+   "name": "Gray hat",
+   "for": "both",
+   "good": "ok",
+   "separate": true,
+   "files": {
+    "file": "system/clothes/fedora01/fedora01.mhclo",
+    "texture": "system/clothes/fedora01/fedora_diffuse.png",
+    "normal": "system/clothes/fedora01/fedora_normal.png"
+   },
+   "parts": {
+    "hat": {
+     "pieces": [0],
+     "how": "tint",
+     "cloth": "#6b6565"
+    }
+   },
+   "colors": {
+    "hat": [
+     "as it is",
+     "#2a2623"
+    ]
+   },
+   "wrong": "Our hair grows right through it: the hair above the brim must be left out first."
+  },
+  "fedora_cocked": {
+   "name": "Gray hat, tilted",
+   "for": "both",
+   "good": "ok",
+   "separate": true,
+   "files": {
+    "file": "system/clothes/fedora_cocked/fedora_cocked.mhclo",
+    "texture": "system/clothes/fedora_cocked/fedora_diffuse.png",
+    "normal": "system/clothes/fedora_cocked/fedora_normal.png"
+   },
+   "parts": {
+    "hat": {
+     "pieces": [0],
+     "how": "tint",
+     "cloth": "#6b6565"
+    }
+   },
+   "colors": {
+    "hat": [
+     "as it is",
+     "#2a2623"
+    ]
+   },
+   "wrong": "Our hair grows right through it: the hair above the brim must be left out first."
+  }
+ },
+ "looks": {
+  "denim": {
+   "name": "Denim shirt, gray jeans",
+   "for": "male",
+   "wear": [
+    {
+     "file": "system/clothes/male_casualsuit01/male_casualsuit01.mhclo",
+     "texture": "system/clothes/male_casualsuit01/male_casualsuit01_diffuse.png",
+     "normal": "system/clothes/male_casualsuit01/male_casualsuit01_normal.png",
+     "uv": true,
+     "pieces": [0, 89, 7011, 7902]
+    },
+    {
+     "file": "system/clothes/male_casualsuit01/male_casualsuit01.mhclo",
+     "texture": "system/clothes/male_casualsuit01/male_casualsuit01_diffuse.png",
+     "normal": "system/clothes/male_casualsuit01/male_casualsuit01_normal.png",
+     "uv": true,
+     "pieces": [2446, 2458]
+    },
+    {
+     "file": "system/clothes/shoes01/shoes01.mhclo",
+     "texture": "system/clothes/shoes01/shoes01_diffuse.png",
+     "normal": "system/clothes/shoes01/shoes01_normal.png",
+     "pieces": [0, 717]
+    }
+   ]
+  },
+  "jacket": {
+   "name": "Field jacket over a plain T-shirt",
+   "for": "male",
+   "wear": [
+    {
+     "file": "system/clothes/male_casualsuit05/male_casualsuit05.mhclo",
+     "texture": "system/clothes/male_casualsuit05/male_casualsuit05_diffuse.png",
+     "normal": "system/clothes/male_casualsuit05/male_casualsuit05_normal.png",
+     "pieces": [0, 236],
+     "room": 3
+    },
+    {
+     "file": "system/clothes/male_casualsuit04/male_casualsuit04.mhclo",
+     "texture": "system/clothes/male_casualsuit04/male_casualsuit04_diffuse.png",
+     "normal": "system/clothes/male_casualsuit04/male_casualsuit04_normal.png",
+     "uv": true,
+     "pieces": [0, 25],
+     "dye": "#c9c6bd",
+     "how": "plain",
+     "cloth": "#2c558c",
+     "marks": [
+      [0.485, 0.09, 0.635, 0.25]
+     ],
+     "patch": [-0.375, 0]
+    },
+    {
+     "file": "system/clothes/male_casualsuit01/male_casualsuit01.mhclo",
+     "texture": "system/clothes/male_casualsuit01/male_casualsuit01_diffuse.png",
+     "normal": "system/clothes/male_casualsuit01/male_casualsuit01_normal.png",
+     "uv": true,
+     "pieces": [2446, 2458]
+    },
+    {
+     "file": "system/clothes/shoes04/shoes04.mhclo",
+     "texture": "system/clothes/shoes04/shoes04_diffuse.png",
+     "normal": "system/clothes/shoes04/shoes04_normal.png",
+     "pieces": [0, 717]
+    }
+   ]
+  },
+  "suit": {
+   "name": "Dark suit",
+   "for": "male",
+   "wear": [
+    {
+     "file": "system/clothes/male_elegantsuit01/male_elegantsuit01.mhclo",
+     "texture": "system/clothes/male_elegantsuit01/male_elegantsuit01_diffuse.png",
+     "pieces": [1357]
+    },
+    {
+     "file": "system/clothes/male_elegantsuit01/male_elegantsuit01.mhclo",
+     "texture": "system/clothes/male_elegantsuit01/male_elegantsuit01_diffuse.png",
+     "pieces": [0]
+    },
+    {
+     "file": "system/clothes/shoes03/shoes03.mhclo",
+     "texture": "system/clothes/shoes03/shoes03_diffuse.png",
+     "pieces": [126, 178, 230, 282, 334, 1237, 1289, 1341, 1393, 1445]
+    }
+   ]
+  },
+  "tee": {
+   "name": "Slate T-shirt, blue jeans",
+   "for": "male",
+   "wear": [
+    {
+     "file": "system/clothes/male_casualsuit04/male_casualsuit04.mhclo",
+     "texture": "system/clothes/male_casualsuit04/male_casualsuit04_diffuse.png",
+     "normal": "system/clothes/male_casualsuit04/male_casualsuit04_normal.png",
+     "pieces": [0],
+     "dye": "#39424f",
+     "how": "plain",
+     "cloth": "#2c568c",
+     "marks": [
+      [0.485, 0.09, 0.635, 0.25]
+     ],
+     "patch": [-0.375, 0]
+    },
+    {
+     "file": "system/clothes/male_casualsuit04/male_casualsuit04.mhclo",
+     "texture": "system/clothes/male_casualsuit04/male_casualsuit04_diffuse.png",
+     "normal": "system/clothes/male_casualsuit04/male_casualsuit04_normal.png",
+     "pieces": [810]
+    },
+    {
+     "file": "system/clothes/shoes01/shoes01.mhclo",
+     "texture": "system/clothes/shoes01/shoes01_diffuse.png",
+     "normal": "system/clothes/shoes01/shoes01_normal.png",
+     "pieces": [0, 717]
+    }
+   ]
+  },
+  "ringer": {
+   "name": "Off-white T-shirt with navy trim, black jeans",
+   "for": "male",
+   "wear": [
+    {
+     "file": "system/clothes/male_casualsuit04/male_casualsuit04.mhclo",
+     "texture": "system/clothes/male_casualsuit04/male_casualsuit04_diffuse.png",
+     "normal": "system/clothes/male_casualsuit04/male_casualsuit04_normal.png",
+     "pieces": [0],
+     "dye": "#b9b5aa",
+     "how": "plain",
+     "cloth": "#2c568c",
+     "marks": [
+      [0.485, 0.09, 0.635, 0.25]
+     ],
+     "patch": [-0.375, 0],
+     "trim": "#1d2b4a"
+    },
+    {
+     "file": "system/clothes/male_casualsuit04/male_casualsuit04.mhclo",
+     "texture": "system/clothes/male_casualsuit04/male_casualsuit04_diffuse.png",
+     "normal": "system/clothes/male_casualsuit04/male_casualsuit04_normal.png",
+     "pieces": [810],
+     "dye": "#2b2d33",
+     "how": "tint",
+     "cloth": "#41617c"
+    },
+    {
+     "file": "system/clothes/shoes04/shoes04.mhclo",
+     "texture": "system/clothes/shoes04/shoes04_diffuse.png",
+     "normal": "system/clothes/shoes04/shoes04_normal.png",
+     "pieces": [0, 717]
+    }
+   ]
+  },
+  "blazer": {
+   "name": "Suit jacket with jeans",
+   "for": "male",
+   "wear": [
+    {
+     "file": "system/clothes/male_elegantsuit01/male_elegantsuit01.mhclo",
+     "texture": "system/clothes/male_elegantsuit01/male_elegantsuit01_diffuse.png",
+     "pieces": [1357]
+    },
+    {
+     "file": "system/clothes/male_casualsuit04/male_casualsuit04.mhclo",
+     "texture": "system/clothes/male_casualsuit04/male_casualsuit04_diffuse.png",
+     "normal": "system/clothes/male_casualsuit04/male_casualsuit04_normal.png",
+     "pieces": [810]
+    },
+    {
+     "file": "system/clothes/shoes01/shoes01.mhclo",
+     "texture": "system/clothes/shoes01/shoes01_diffuse.png",
+     "normal": "system/clothes/shoes01/shoes01_normal.png",
+     "pieces": [0, 717]
+    }
+   ]
+  },
+  "her-tee": {
+   "name": "Rose T-shirt, slim jeans",
+   "for": "female",
+   "wear": [
+    {
+     "file": "system/clothes/female_casualsuit01/female_casualsuit01.mhclo",
+     "texture": "system/clothes/female_casualsuit01/female_casualsuit01_diffuse.png",
+     "normal": "system/clothes/female_casualsuit01/female_casualsuit01_normal.png",
+     "pieces": [0],
+     "dye": "#8e3f50",
+     "how": "plain",
+     "cloth": "#2c568c",
+     "marks": [
+      [0.69, 0.13, 0.89, 0.33]
+     ],
+     "patch": [-0.5, 0]
+    },
+    {
+     "file": "system/clothes/female_casualsuit01/female_casualsuit01.mhclo",
+     "texture": "system/clothes/female_casualsuit01/female_casualsuit01_diffuse.png",
+     "normal": "system/clothes/female_casualsuit01/female_casualsuit01_normal.png",
+     "pieces": [1311]
+    },
+    {
+     "file": "system/clothes/shoes04/shoes04.mhclo",
+     "texture": "system/clothes/shoes04/shoes04_diffuse.png",
+     "normal": "system/clothes/shoes04/shoes04_normal.png",
+     "pieces": [0, 717]
+    }
+   ]
+  },
+  "her-shirt": {
+   "name": "Burgundy shirt, gray jeans",
+   "for": "female",
+   "wear": [
+    {
+     "file": "system/clothes/male_casualsuit01/male_casualsuit01.mhclo",
+     "texture": "system/clothes/male_casualsuit01/male_casualsuit01_diffuse.png",
+     "normal": "system/clothes/male_casualsuit01/male_casualsuit01_normal.png",
+     "uv": true,
+     "pieces": [0, 89, 7011, 7902],
+     "dye": "#5a1f24",
+     "how": "tint",
+     "cloth": "#3e4861"
+    },
+    {
+     "file": "system/clothes/male_casualsuit01/male_casualsuit01.mhclo",
+     "texture": "system/clothes/male_casualsuit01/male_casualsuit01_diffuse.png",
+     "normal": "system/clothes/male_casualsuit01/male_casualsuit01_normal.png",
+     "uv": true,
+     "pieces": [2446, 2458]
+    },
+    {
+     "file": "system/clothes/shoes01/shoes01.mhclo",
+     "texture": "system/clothes/shoes01/shoes01_diffuse.png",
+     "normal": "system/clothes/shoes01/shoes01_normal.png",
+     "pieces": [0, 717]
+    }
+   ]
+  }
+ }
+}
