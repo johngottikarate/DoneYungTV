@@ -2,7 +2,7 @@
 // PC. Either way a copy is kept here, so it also plays offline: see lib/song.js. We don't bring one along ourselves, because
 // this project is public, and songs belong to whoever made them.
 
-import { FINDER, findBeat } from './beat.js';
+import { FINDER, study } from './beat.js';
 import { save, settings } from './settings.js';
 
 const MOST_MB = 40;
@@ -15,6 +15,7 @@ const LOW = 120; //     Hz. The bass is under this
 let audio = null;
 let playing = null; // { source, level, since, long, low }
 let asked = 0;
+let fresh = null; //   the song you just picked, so it doesn't have to be unpacked twice
 
 /**
  * { name, length, first, finder, loud, shared, later }: what it's called, its beat in seconds and what found it, how loud it
@@ -27,11 +28,17 @@ const decode = async (data) => {
   audio ??= new AudioContext();
   return audio.decodeAudioData(data);
 };
-/** All channels in one. */
-function mixed(sound) {
-  const all = new Float32Array(sound.length);
-  for (let nr = 0; nr < sound.numberOfChannels; nr++) sound.getChannelData(nr).forEach((v, i) => { all[i] += v / sound.numberOfChannels; });
-  return all;
+/** Listens to the whole song in the background: { beat, loud }. */
+async function listenTo(sound) {
+  const channels = Array.from({ length: sound.numberOfChannels }, (_, nr) => sound.getChannelData(nr).slice());
+  const worker = new Worker(new URL('./beat-worker.js', import.meta.url), { type: 'module' });
+  try {
+    return await new Promise((done, wrong) => {
+      worker.onmessage = ({ data }) => done(data);
+      worker.onerror = () => wrong(new Error('It stopped.'));
+      worker.postMessage({ channels, rate: sound.sampleRate }, channels.map(({ buffer }) => buffer));
+    });
+  } finally { worker.terminate(); }
 }
 
 /** Uses this file from now on. Answers what went wrong, or an empty text if it's fine. */
@@ -40,16 +47,15 @@ export async function useSong(file, shared = '') {
   let sound;
   try { sound = await decode(await file.arrayBuffer()); } catch { return 'That file has no sound I can play.'; }
   if (sound.duration > LONGEST) return `That song is longer than ${LONGEST / 60} minutes.`;
-  const all = mixed(sound);
-  const beat = findBeat(all, sound.sampleRate);
+  const { beat, loud } = await listenTo(sound).catch(() => ({}));
   if (!beat) return 'There\'s no beat in that one.';
   const kept = await fetch('/api/song', { method: 'POST', body: file }).catch(() => null);
   if (!kept?.ok) return 'It could not be saved.';
-  const loud = Math.sqrt(all.reduce((sum, v) => sum + v * v, 0) / all.length);
   settings.menuSong = { name: file.name.replace(/\.\w+$/, '').slice(0, 60), ...beat, finder: FINDER, loud, shared };
   if (timing()[settings.menuSong.name]) settings.menuSong.later = timing()[settings.menuSong.name];
   save();
   stopSong();
+  fresh = sound;
   return '';
 }
 
@@ -64,9 +70,12 @@ export function setLater(beats) {
   save();
 }
 /** We got better at finding the beat since this song was picked. */
-function findAgain(sound) {
-  if (songNow().finder === FINDER) return;
-  Object.assign(songNow(), findBeat(mixed(sound), sound.sampleRate), { finder: FINDER });
+async function findAgain(sound) {
+  const song = songNow();
+  if (song.finder === FINDER) return;
+  const { beat } = await listenTo(sound).catch(() => ({}));
+  if (!beat) return;
+  Object.assign(song, beat, { finder: FINDER });
   save();
 }
 
@@ -110,11 +119,15 @@ export async function playSong() {
   if (playing) return true;
   const nr = ++asked;
   try {
-    const file = await fetch('/api/song');
-    if (!file.ok || !songNow()) return false;
-    const sound = await decode(await file.arrayBuffer());
+    let sound = fresh;
+    fresh = null;
+    if (!sound) {
+      const file = await fetch('/api/song');
+      if (!file.ok || !songNow()) return false;
+      sound = await decode(await file.arrayBuffer());
+    }
+    if (nr === asked) await findAgain(sound);
     if (nr !== asked) return Boolean(playing); // it was stopped meanwhile
-    findAgain(sound);
     const source = audio.createBufferSource();
     const level = audio.createGain();
     Object.assign(source, { buffer: sound, loop: true });

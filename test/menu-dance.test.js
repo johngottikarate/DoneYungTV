@@ -7,7 +7,7 @@ import { Readable } from 'node:stream';
 import { test } from 'node:test';
 import { scanFolder } from '../lib/scan.js';
 import { keepSong, sharedSongs } from '../lib/song.js';
-import { findBeat } from '../public/beat.js';
+import { findBeat, study } from '../public/beat.js';
 
 globalThis.localStorage = { getItem: () => null, setItem() {} };
 const { createDance, MIGHTS, MOVES, PACES, squashAt } = await import('../public/menu-dance.js');
@@ -174,4 +174,15 @@ test('song: the ones in the shared folder are there for everyone, and are not a 
   const { stations, warnings } = await scanFolder(dir, { lengthOf: async () => 60 });
   assert.deepEqual(warnings, []);
   assert.deepEqual(stations.flatMap((s) => s.episodes).length, 1, 'only the movie');
+});
+
+test('dance: both sides of a song count as one, and a long one is done quickly', () => {
+  const rate = 8000;
+  const drums = Float32Array.from({ length: rate * 300 }, (_, i) => Math.exp(-((i / rate) % 0.5) * 25) * Math.sin(i / 20));
+  const start = performance.now();
+  const { beat, loud } = study([drums, drums], rate);
+  assert.ok(performance.now() - start < 5000, 'it took seconds once, and the whole app stood still');
+  assert.ok(Math.abs(beat.length - 0.5) < 0.001, `${beat.length}`);
+  assert.ok(loud > 0.05 && loud < 0.5, `${loud}`);
+  assert.equal(study([new Float32Array(rate)], rate).beat, null, 'silence');
 });

@@ -38,10 +38,14 @@ function hits(sound, rate) {
 function fits({ all, piece }, often) {
   let [x, y] = [0, 0];
   const step = 2 * Math.PI * often * piece;
+  const [c, s] = [Math.cos(step), Math.sin(step)];
+  let [cos, sin] = [1, 0]; // of step * i. Turning them a step further is many times faster than asking Math for each
   for (let i = 0; i < all.length; i++) {
-    if (!all[i]) continue;
-    x += all[i] * Math.cos(step * i);
-    y += all[i] * Math.sin(step * i);
+    x += all[i] * cos;
+    y += all[i] * sin;
+    const next = cos * c - sin * s;
+    sin = sin * c + cos * s;
+    cos = next;
   }
   return { much: Math.hypot(x, y), at: (Math.atan2(y, x) / (2 * Math.PI) + 1) % 1 };
 }
@@ -109,4 +113,16 @@ export function findBeat(sound, rate) {
   const sharp = sharps(sound, rate, Math.round(heard.piece * rate), heard.all.length);
   const at = claps(sharp, heard.piece, length) ?? fits(heard, speed / 60).at;
   return { length, first: at * length };
+}
+
+/**
+ * Everything the dance has to know about a song: { beat, loud }. `channels` are its sounds, left and right. It takes a
+ * while, so the page asks beat-worker.js.
+ */
+export function study(channels, rate) {
+  const all = new Float32Array(channels[0].length);
+  for (const channel of channels) for (let i = 0; i < all.length; i++) all[i] += channel[i] / channels.length;
+  let power = 0;
+  for (let i = 0; i < all.length; i++) power += all[i] * all[i];
+  return { beat: findBeat(all, rate), loud: Math.sqrt(power / all.length) };
 }

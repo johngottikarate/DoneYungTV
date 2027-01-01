@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { dancer, dancers } from '../lib/dancer.js';
 import { edgeOf, spotAt } from '../public/menu-draw.js';
-import { createDancer, cutOut, pictureAt, screenOf, seenIn } from '../public/menu-dancer.js';
+import { createDancer, cutOut, pictureAt, screenOf, seenIn, soleOf, topAt } from '../public/menu-dancer.js';
 
 const SCREEN = [0, 254, 68];
 const dotsOf = (width, ...dots) => ({ width, data: Uint8ClampedArray.from(dots.flatMap((dot) => [...dot, 255].slice(0, 4))) });
@@ -51,6 +51,24 @@ test('dancer: stands on the edge of the ball, also while it is squashed', () => 
   assert.equal(spotAt(500, top - 1, box, 0.62), null, 'just above it is not');
   const flat = topOf([0.5, -0.5, 0, 0, 0, 0], 0.5);
   assert.ok(flat > top + 200 && flat < 420, `${flat} is about the middle of the ball`);
+});
+
+test('dancer: knows their feet, and where the ball is under each of them', () => {
+  const [o, x] = [[0, 0, 0, 0], [90, 90, 90]];
+  const oneFootUp = dotsOf(5, ...Array(4).fill([o, x, x, x, o]).flat(), ...Array(96).fill([x, o, o, x, o]).flat());
+  for (let y = 80; y < 100; y++) oneFootUp.data[(y * 5) * 4 + 3] = 0; // the left foot is lifted
+  assert.deepEqual(soleOf(oneFootUp, seenIn(oneFootUp)), [[3.5, 100]]);
+  for (const shape of [[0, 0, 0, 0, 0, 0], [0.5, -0.5, 0, 0, 0, 0], [0.1, -0.1, 0, 0.2, 0, 0], [0.2, -0.2, 0, -0.3, 0, 0]]) {
+    const { stretch: [across, lean, up] } = edgeOf({ shape, sink: 0 }, 0.62);
+    for (let turn = 0; turn < 6.28; turn += 0.02) { // all around the edge of the ball
+      const [right, down] = [across * Math.cos(turn) - lean * Math.sin(turn), up * Math.sin(turn) - lean * Math.cos(turn)];
+      const top = topAt([across, lean, up], right);
+      assert.ok(top <= down + 1e-9, `${top} is the top at ${right}, not ${down}`);
+    }
+    const highest = Math.atan2(-up, -lean); // and it's really the edge there
+    const [right, down] = [across * Math.cos(highest) - lean * Math.sin(highest), up * Math.sin(highest) - lean * Math.cos(highest)];
+    assert.ok(Math.abs(topAt([across, lean, up], right) - down) < 1e-9);
+  }
 });
 
 test('dancer: without a picture nobody comes, whatever the clock does', async () => {

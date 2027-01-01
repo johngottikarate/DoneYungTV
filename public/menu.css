@@ -94,7 +94,16 @@
 
 /* Who dances on the ball (menu-dancer.js). The canvas under it gets the clicks. */
 #menu canvas[hidden] { display: none; }
-#menu canvas.dancer { inset: 0 auto auto 0; width: auto; height: auto; pointer-events: none; }
+#menu canvas.dancer {
+  inset: 0 auto auto 0;
+  width: auto;
+  height: auto;
+  pointer-events: none;
+  /* So they stand out from any background. */
+  filter:
+    drop-shadow(0 0 .05rem color-mix(in srgb, var(--black) 80%, transparent))
+    drop-shadow(0 0 .2rem color-mix(in srgb, var(--black) 40%, transparent));
+}
 
 #menu canvas.on-app { cursor: pointer; }
 #menu canvas:active { cursor: grabbing; }
