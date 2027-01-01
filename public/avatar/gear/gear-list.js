@@ -27,6 +27,12 @@ const sewn = (id, name, slot, idea, { main, second, glow, fabric = 'wool', patte
   { key: 'match', label: 'Match my theme', type: 'switch', value: false
     }, color('main', 'Main color', main), color('second', 'Second color', second), color('glow', 'Lining', glow)] });
 
+/** Something from the street: three colors with their own names, and a few choices of its own. */
+const street = (id, name, slot, idea, colors, own) => ({ id, name, slot, idea, choices: [...own,
+  { key: 'match', label: 'Match my theme', type: 'switch', value: false },
+  ...['main', 'second', 'glow'].flatMap((key, i) => (colors[i] ? [color(key, ...colors[i])] : []))] });
+const onOff = (key, label, value) => ({ key, label, type: 'switch', value });
+
 const GEAR = [
   piece('nocturne', 'Nocturne', 'hand',
       'Black steel from a cathedral with a window for a heart. Dark violet pours out of it, sets like stained glass and tears like a cape.',
@@ -43,6 +49,10 @@ const GEAR = [
   piece('primetime', 'Prime Time', 'hand', 'A war hammer with an old TV for a head. It is switched on.',
       { main: '#1f7a52', second: '#e6ebef', glow: '#9dffc4', power: 0.7, finish: 'painted'
       }, [pick('show', 'On the screen', 'bars', 'bars:Color bars,aurora,static,smile:A smile')]),
+  street('beanie', 'Fold Beanie', 'head', 'A knitted hat with the edge folded up. Your hair goes under it.',
+      [['Main color', '#1d2b52'], ['Label', '#f2ede2'], ['Inside', '#141d38']],
+      [range('deep', 'How deep', 0.6), range('slouch', 'Slouch', 0.4), onOff('label', 'Label', true),
+        pick('top', 'On top', 'none', 'none,pom:Pompom')]),
   piece('dome', 'Bubble Dome', 'head', 'A diver\'s helmet that is one perfect bubble. Everybody still sees your face.',
       { main: '#c9fff0', second: '#e6ebef', glow: '#58ffb0', size: [0.95, 1.15]
       }, [pick('style', 'Style', 'clear', 'clear,diver:With bars'), pick('extra', 'On top', 'none', 'none,aerial')]),
@@ -68,6 +78,11 @@ const GEAR = [
   piece('mask', 'Half Mask', 'face', 'A mask that follows your own face, with light around the eyes.',
       { main: '#15181b', second: '#dfe5ea', glow: '#58ffb0', power: 0.5, finish: 'painted', finishes: 'chrome,brushed,painted,matte',
         size: null }, [pick('shape', 'Shape', 'bandit', 'bandit,cat')]),
+  street('jacket', 'Street Jacket', 'over', 'Short and wide. A varsity jacket, a leather bomber or a racer.',
+      [['Body', '#b3202c'], ['Sleeves and stripes', '#f2ede2'], ['Ribs and sign', '#1d2b52']],
+      [pick('kind', 'Kind', 'varsity', 'varsity,bomber,racer'), pick('front', 'Front', 'closed', 'closed,open'),
+        pick('sign', 'On the chest', 'tv', 'tv:TV,star,bubble,bolt,none'), { ...FABRIC, value: 'wool' },
+        range('wide', 'How wide', 0.6), range('length', 'Length', 0.4)]),
   sewn('coat', 'Night Coat', 'over', 'A long coat with a high collar, close at the waist and heavy with folds below it.',
       { main: '#201e26', second: '#8d8b96', glow: '#4a1030'
         }, [pick('front', 'Front', 'closed', 'closed,open'), range('length', 'Length', 0.8), range('wide', 'How wide', 0.5),
@@ -76,9 +91,14 @@ const GEAR = [
   sewn('cape', 'Raven Cape', 'over', 'A cape with a hood. It lies on the shoulders, falls behind the arms and swings when you turn.',
       { main: '#1b1a20', second: '#8d8b96', glow: '#5a1236'
         }, [pick('hood', 'Hood', 'down', 'down,up,none:High collar'), range('length', 'Length', 0.95), range('wide', 'How wide', 0.5)]),
+  street('baggy', 'Baggies', 'legs', 'Very wide pants, so long that they stack up on your shoes.',
+      [['Main color', '#3d5f8d'], ['Thread or stripe', '#e8b04a'], ['Inside', '#a9c0da']],
+      [pick('kind', 'Kind', 'jeans', 'jeans,track:Track pants'), range('wide', 'How wide', 0.6), range('stack', 'How they stack', 0.6)]),
   sewn('skirt', 'Cathedral Skirt', 'legs', 'A skirt to the floor with many folds, and a corset laced at the back.',
       { main: '#1d1a22', second: '#8d8b96', glow: '#3a0d2a', fabric: 'velvet', pattern: 'plain'
         }, [range('length', 'Length', 1), range('wide', 'How wide', 0.5), range('lace', 'How tight', 0.6)]),
+  street('kicks', 'Chunky Kicks', 'feet', 'Big round sneakers with a thick sole and fat laces.',
+      [['Main color', '#f4f1ea'], ['Panels', '#b3202c'], ['Sole and laces', '#ffffff']], [range('sole', 'Sole', 0.6)]),
   sewn('boots', 'Buckle Boots', 'feet', 'Tall boots with straps, buckles and a low heel.',
       { main: '#1c1a1e', second: '#a3a1ab', glow: '#2a1018', fabric: 'leather'
         }, [range('length', 'How high', 0.7), range('buckles', 'Buckles', 4, 0, 4, 1)], ['leather', 'velvet']),

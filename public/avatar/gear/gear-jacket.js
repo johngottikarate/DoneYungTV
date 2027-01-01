@@ -1,0 +1,240 @@
+// Short, wide jackets: a varsity jacket, a bomber and a racer. They fall straight down from the chest, and a ribbed band holds them on
+// the hips. Angles go around the body: 0 is the front, a quarter of TURN is their left side.
+import { PI, abs, block, clamp, count, curve, hypot, max, min, mix, plus, sin, cos, soft, sweep, tube, unit } from './gear-kit.js';
+import { TURN, blendBones, facing, limbOf, neckOf, placed, tailor, trunkOf } from './gear-cloth.js';
+import { collar, knob } from './gear-coat.js';
+import { cloth, metal } from './gear-matter.js';
+
+const RIBS = 46;
+/** What the sewing needs to know about a point: how much light gets there, and how far the edge and a seam are. 0: no pattern. */
+const plain = (light = 1, seam = 1) => [light, 1, seam, 0];
+
+/** The trunk without a waist: what is under the chest falls straight down. at(angle, row, gap) */
+function boxOf(S, wide) {
+  const chest = S.flat - 1;
+  const far = (a, v) => {
+    const { p } = S.at(a, v);
+    const { m } = S.rings[Math.round(v)];
+    return hypot(p[0] - m[0], p[2] - m[2]);
+  };
+  return (a, v, gap) => {
+    const q = S.at(a, v, gap);
+    if (v >= chest) return q;
+    const here = far(a, v);
+    const above = max(...[7, 9, chest].map((row) => far(a, max(row, v))));
+    const more = max(above - here, 0) * mix(0.6, 1, wide);
+    return { ...q, p: plus(q.p, [sin(a), 0, cos(a)], more) };
+  };
+}
+
+/** A knitted band: every other line stands out. rows: [how far along, how far off] and point(angle, along, off). */
+function ribbed(C, mat, rows, point, { from = 0, to = TURN, closed = true, many = RIBS, flip = false } = {}) {
+  const lines = many * 2 + 1;
+  C.sheet(mat, rows.map(([along, off]) => count(lines, (i, t) => {
+    const out = i % 2;
+    return { ...point(from + (to - from) * t, along, off + out * 0.0022), x: plain(out ? 1 : 0.55) };
+  })), { closed, flip });
+}
+
+// ---- what is sewn on the chest ----
+
+const ring = (n, r, turn = 0) => count(n, (i) => [sin(i / n * TURN + turn) * r, cos(i / n * TURN + turn) * r]);
+/** Strokes on a field of 2 by 2. Our own signs, drawn with one thick line. */
+const SIGNS = {
+  tv: [
+    { closed: true, line: [[-0.9, -0.75], [0.9, -0.75], [0.9, 0.35], [-0.9, 0.35]] },
+    { line: [[-0.6, 1.05], [0, 0.42], [0.6, 1.05]] },
+  ],
+  star: [{ closed: true, line: ring(10, 1).map(([x, y], i) => (i % 2 ? [x * 0.45, y * 0.45] : [x, y])) }],
+  bubble: [{ closed: true, line: ring(18, 0.85) }, { line: [[-0.42, 0.2], [-0.3, 0.42], [-0.05, 0.52]] }],
+  bolt: [{ closed: true, line: [[0.3, 1], [-0.65, -0.1], [-0.05, -0.1], [-0.3, -1], [0.65, 0.15], [0.05, 0.15]] }],
+};
+function sign(C, c, on) {
+  for (const { line, closed = false } of SIGNS[c.sign]) {
+    const fine = closed ? [...line, line[0]] : line;
+    const path = fine.flatMap((p, i) => (i ? count(4, (_, t) => [0, 1].map((k) => mix(fine[i - 1][k], p[k], (t * 3 + 1) / 4))) : [p]));
+    const spots = (closed ? path.slice(0, -1) : path).map(([x, y]) => on(x * 0.043, y * 0.043));
+    for (const [wide, high, paint] of [[0.0225, 0.005, 'second'], [0.0135, 0.0085, 'glow']]) {
+      const shape = sweep(spots.map((q) => q.p), block(wide, high, high * 0.45, 3), {
+        ring: closed, fixed: true, up: (i) => spots[i].d,
+      });
+      C.solid(cloth({ fabric: 'wool' }, paint), shape, spots[0], { crease: 50, extra: () => plain() });
+    }
+  }
+}
+
+export function jacket(G, c, body) {
+  const T = body.cloth;
+  const S = trunkOf(body, 'trunk');
+  const C = tailor();
+  const box = boxOf(S, c.wide);
+  const open = c.front === 'open';
+  const varsity = c.kind === 'varsity';
+  const racer = c.kind === 'racer';
+  const main = cloth({ fabric: varsity ? c.fabric : 'leather' }, 'main');
+  const arms = cloth({ fabric: 'leather' }, varsity ? 'second' : 'main');
+  const knit = cloth({ fabric: 'wool' }, varsity ? 'glow' : 'main');
+  const shiny = varsity ? { kind: 'paint', paint: 'second', rough: 0.25 } : metal('#d9dde2', 0.16);
+
+  // ---- where it ends ----
+  const hem = T.low + mix(0.075, 0.015, c.length);
+  const band = hem + 0.058;
+  const rowOf = (y) => S.rowOf(y);
+  const gapAt = (v) => (open ? 0.42 - 0.1 * soft(2, S.flat, v) : -0.035);
+  const loose = 0.019 + 0.014 * c.wide;
+  const { row: top, rowAt } = neckOf(body, S);
+  const reach = (a, v) => (v > S.flat ? mix(S.flat, rowAt(a), (v - S.flat) / (top - S.flat)) : v);
+
+  // ---- the body ----
+  const low = rowOf(band);
+  const off = (v) => mix(loose, 0.012, soft(S.flat - 1, S.flat + 5, v));
+  const rows = [
+    ...[[low - 0.05, 0.010], [low - 0.25, 0.022], [low + 0.15, loose + 0.009], [low + 0.9, loose + 0.006]],
+    ...count(7, (i, t) => mix(low + 1.8, S.flat, t)).map((v) => [v, off(v)]),
+    ...count(8, (i, t) => mix(S.flat + 1, top - 0.7, t)).map((v) => [v, off(v)]),
+    [top, 0.008],
+  ].reverse();
+  const around = [0, 0.03, 0.08, ...count(33, (i, t) => mix(0.13, 0.87, t)), 0.92, 0.97, 1];
+  const wall = body.joints['upperarm01.L'][0] + 0.006;
+  const onBody = (a, v, gap) => {
+    const q = box(a, reach(a, v), gap);
+    if (abs(q.p[0]) > wall && v > S.flat - 4) q.p[0] = Math.sign(q.p[0]) * wall; // the sleeves begin here
+    return q;
+  };
+  C.sheet(main, rows.map(([v, gap], j) => around.map((t) => {
+    const a = gapAt(v) + (TURN - 2 * gapAt(v)) * t;
+    const q = onBody(a, v, gap);
+    // it lies in soft folds where the band pulls it together
+    const folds = sin(a * 15 + sin(a * 4)) * 0.0035 * soft(low + 3, low, v) * (j < rows.length - 1 ? 1 : 0);
+    const side = v < S.flat ? abs(abs(a - PI) - PI / 2) : 1;
+    return { ...q, p: plus(q.p, [sin(a), 0, cos(a)], folds), x: plain(0.94, clamp(side * 2)), u: [(a - PI) * 0.15, q.p[1]] };
+  })));
+
+  // ---- the band on the hips, and the collar ----
+  const edge = open ? gapAt(0) : 0;
+  const onHips = (a, y, gap) => ({ ...S.at(a, max(rowOf(y), 0), gap), u: [a * 0.2, y] });
+  const hips = [[band + 0.006, 0.009], [band - 0.004, 0.013], [hem + 0.030, 0.014], [hem + 0.006, 0.013], [hem, 0.008], [hem + 0.01, 0.003]];
+  ribbed(C, knit, hips, onHips, { from: edge, to: TURN - edge, closed: !open });
+  const stripes = (point, lines, mat, more) => {
+    for (const [at, wide] of lines) {
+      const list = [[at + wide, 0], [at + wide * 0.8, 0.0032], [at - wide * 0.8, 0.0032], [at - wide, 0]];
+      ribbed(C, mat, list, point, more);
+    }
+  };
+  const light = cloth({ fabric: 'wool' }, 'second');
+  if (varsity) {
+    stripes((a, y, gap) => onHips(a, y, gap + 0.0132), [[hem + 0.021, 0.0045], [hem + 0.037, 0.0045]], light,
+      { from: edge, to: TURN - edge, closed: !open });
+  }
+  collar(C, knit, c, body, S, { half: open ? 0.62 : 0.26, tall: racer ? 0.052 : 0.044, lean: 0.7 });
+
+  // ---- the sleeves ----
+  for (const s of ['L', 'R']) {
+    const arm = limbOf(T.arms[s]);
+    const k = s === 'R' ? -1 : 1;
+    const outer = k * PI / 2;
+    const row = (t, gap, x) => count(17, (i, f) => {
+      const a = f * TURN;
+      const crease = sin(a * 2 + t * 34) * 0.0034 * soft(0.12, 0.3, t) + sin(t * 62 + sin(a + 1) * 1.5) * 0.0042 * soft(0.55, 0.8, t);
+      const q = arm.at(a, t, gap + crease);
+      return { ...q, x: x ?? plain(0.95), u: [a * 0.055 * k, q.p[0] * k] };
+    });
+    const fat = (t) => loose + 0.004 + 0.011 * c.wide * soft(0.2, 0.8, t) + 0.006 * soft(0.6, 0.88, t);
+    const axis = unit(plus(arm.mid(0.1), arm.mid(0), -1));
+    const rides = [T.bone[`shoulder01.${s}`], 1, 0, 0, 0, 0, 0, 0];
+    // the head of the sleeve is set into the shoulder: it starts inside the body and goes along with the shoulder there
+    const head = [[-0.055, -0.010, 0.95, 1], [-0.024, 0.026, 0.7, 0], [-0.004, 0.029, 0.35, 1]].map(([back, gap, hold, seam]) => (
+      row(0, gap, plain(0.9, seam)).map((q) => ({
+        ...q,
+        p: plus(plus(q.p, axis, back), [0, 1, 0], back < -0.05 ? 0 : 0.006),
+        b: blendBones([[q.b, 1 - hold], [rides, hold]]),
+      }))));
+    const ts = [0, 0.05, 0.11, 0.18, 0.26, 0.34, 0.42, 0.5, 0.57, 0.64, 0.71, 0.77, 0.82, 0.865, 0.895];
+    C.sheet(arms, [...head, ...ts.map((t) => row(t, fat(t))), row(0.905, 0.012, plain(0.6))], { closed: true });
+    const onArm = (a, t, gap) => ({ ...arm.at(a, t, gap), u: [a * 0.06, t] });
+    ribbed(C, knit, [[0.895, 0.010], [0.905, 0.014], [0.97, 0.013], [0.998, 0.011], [0.999, 0.004]], onArm, { many: 20 });
+    if (varsity) stripes((a, t, gap) => onArm(a, t, gap + 0.0136), [[0.932, 0.008], [0.962, 0.008]], light, { many: 20 });
+    if (racer) {
+      // two lines from the shoulder to the cuff
+      for (const [at, wide] of [[-0.34, 0.15], [0.34, 0.15]]) {
+        C.sheet(light, ts.slice(1, -1).map((t) => count(5, (i, f) => {
+          const a = outer + at + (f * 2 - 1) * wide;
+          const q = row(t, fat(t) + 0.0028);
+          const u = ((a / TURN) % 1 + 1) % 1 * 16;
+          const j = min(Math.floor(u), 15);
+          const lift = i % 4 ? 0 : -0.003;
+          return { ...q[j], p: plus(q[j].p.map((v, n) => mix(v, q[j + 1].p[n], u - j)), q[j].d, lift), x: plain() };
+        })));
+      }
+    }
+  }
+
+  // ---- how it closes ----
+  const middle = (v, gap) => {
+    const q = onBody(0, v, gap);
+    return { ...q, d: unit(plus(onBody(0, v, gap + 0.02).p, q.p, -1)) };
+  };
+  if (varsity) {
+    const spots = open ? [-1, 1].map((s) => s * 0.06) : [0];
+    for (const v of count(6, (i, t) => mix(low + 0.5, S.flat + 4.2, t))) {
+      for (const s of spots) {
+        const a = open ? Math.sign(s) * gapAt(v) + s : 0;
+        const q = open ? onBody(a, v, off(v) + 0.002) : middle(v, off(v) + 0.006);
+        C.solid(shiny, knob(0.0145), q, { map: placed(q.p, q.d ?? [sin(a), 0, cos(a)]) });
+      }
+    }
+  } else if (!open) {
+    const line = count(22, (i, t) => middle(mix(low - 0.2, top - 0.3, t), 0.006 + off(mix(low, top, t))));
+    for (const [i, q] of line.entries()) {
+      if (!i) continue;
+      const from = line[i - 1];
+      C.solid(shiny, tube([from.p, q.p], 0.0042, 6), q, { crease: 60 });
+    }
+    const pull = line.at(-6);
+    C.solid(shiny, tube(curve([[0, 0, 0.004], [0, -0.014, 0.009], [0, -0.034, 0.006]], 6), (t) => mix(0.003, 0.0058, t), 6), pull,
+      { map: placed(pull.p, pull.d) });
+  }
+
+  // ---- on the chest ----
+  if (racer) {
+    for (const [v0, high, paint] of [[9.1, 0.62, 'second'], [10.35, 0.3, 'glow']]) {
+      const from = gapAt(v0) + 0.01;
+      C.sheet(cloth({ fabric: 'leather' }, paint), [1, 0.9, -0.9, -1].map((e) => count(49, (i, t) => {
+        const v = v0 + e * high;
+        const q = onBody(from + (TURN - 2 * from) * t, v, off(v) + (abs(e) < 1 ? 0.0048 : 0.001));
+        return { ...q, x: plain() };
+      })));
+    }
+  } else if (c.sign !== 'none') {
+    const at = 0.62;
+    const tall = (T.pit - T.low) / (S.flat - 1);
+    const center = onBody(at, 9.6, loose).p;
+    const wide = hypot(center[0], center[2] - S.rings[9].m[2]);
+    sign(C, c, (x, y) => {
+      const a = at + x / wide;
+      const v = 9.6 + y / tall;
+      const q = onBody(a, v, off(v) + 0.003);
+      return { ...q, d: unit([sin(a), 0, cos(a)]) };
+    });
+  }
+
+  // ---- what nobody sees any more ----
+  const bonesOf = (test) => new Set(Object.entries(T.bone).filter(([name]) => test.test(name)).map(([, i]) => i));
+  const armBones = bonesOf(/^(upperarm|lowerarm)/);
+  const handBones = bonesOf(/^(wrist|finger|metacarpal)/);
+  const ends = { L: limbOf(T.arms.L).mid(0.93), R: limbOf(T.arms.R).mid(0.93) };
+  const front = S.at(0.3, top).p[1] - 0.004;
+  const back = S.at(PI, rowAt(PI)).p[1] - 0.004;
+  const hides = (x, y, z, bone, name) => {
+    if (name === 'cloth' && (armBones.has(bone) || handBones.has(bone))) return true;
+    if (armBones.has(bone)) {
+      const end = ends[x > 0 ? 'L' : 'R'];
+      return abs(x) < abs(end[0]) && y > end[1] - 0.05;
+    }
+    const neck = mix(front, back, soft(0.02, -0.05, z - S.rings.at(-1).m[2]));
+    if (handBones.has(bone) || y > neck || y < hem + 0.022) return false;
+    if (!open) return true;
+    return abs(facing(x, z - S.rings[6].m[2])) > gapAt(rowOf(y)) * 1.5 + 0.2;
+  };
+  return { worn: true, parts: C.done(), hides, bone: null, ahead: 0.02, cover: { kind: 'tuck', top: back + 0.02 } };
+}

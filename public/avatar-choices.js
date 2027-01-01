@@ -38,7 +38,7 @@ export const BEARDS = {
 const numbered = (word, many) => Object.fromEntries(Array.from({ length: many }, (_, i) => [String(i + 1), `${word} ${i + 1}`]));
 export const BROWS = numbered('Shape', 12);
 export const LASHES = { 1: 'Short', 2: 'Full', 3: 'Long', 4: 'Dramatic' };
-export const SLOTS = { hand: 'Hand', head: 'Head', face: 'Face', over: 'Coat', legs: 'Skirt', feet: 'Boots', hands: 'Gloves', back: 'Back',
+export const SLOTS = { hand: 'Hand', head: 'Head', face: 'Face', over: 'Jacket', legs: 'Legs', feet: 'Feet', hands: 'Gloves', back: 'Back',
   effect: 'Around you' };
 
 // ---- what there is ----

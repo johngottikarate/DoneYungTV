@@ -15,8 +15,12 @@ import { EFFECT } from './gear-air.js';
 import { cape } from './gear-cape.js';
 import { coat } from './gear-coat.js';
 import { skirt } from './gear-skirt.js';
+import { baggy } from './gear-baggy.js';
+import { beanie } from './gear-beanie.js';
+import { jacket } from './gear-jacket.js';
+import { kicks } from './gear-kicks.js';
 
-const OVER = { coat, cape }, LEGS = { skirt }, FEET = { boots }, HANDS = { gloves };
+const OVER = { jacket, coat, cape }, LEGS = { baggy, skirt }, FEET = { kicks, boots }, HANDS = { gloves };
 
 export { GEAR, GOTHIC, defaultsOf, choicesOf, surprise, themeOf, colorsOf } from './gear-list.js';
 /**
@@ -26,7 +30,7 @@ export { GEAR, GOTHIC, defaultsOf, choicesOf, surprise, themeOf, colorsOf } from
 function build(id, given, body, held = null, others = []) {
   const g = byId.get(id), c = choicesOf(id, given), G = gather(),
     more = Object.fromEntries(Object.entries({
-            hand: HAND, head: HEAD, face: FACE, back: BACK, effect: EFFECT, over: OVER, legs: LEGS, feet: FEET, hands: HANDS
+            hand: HAND, head: { beanie, ...HEAD }, face: FACE, back: BACK, effect: EFFECT, over: OVER, legs: LEGS, feet: FEET, hands: HANDS
         }[g.slot][id](G, c, body, held, others) ?? {}).filter(([, v]) => v !== undefined)), parts = more.parts ?? G.done();
   return { id, slot: g.slot, choices: c, bone: g.slot === 'hand' ? 'wrist.R' : null, at: [0, 0, 0], turn: [0, 0, 0], ...more, parts,
       triangles: parts.reduce((s, p) => s + p.I.length / 3, 0) };
