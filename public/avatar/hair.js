@@ -14,7 +14,8 @@ export function skullOf(hit, c) {
   const W = 180, H = 90; let m = new Float32Array(W * H);
   const dir = (az, el) => [sin(az) * cos(el), sin(el), cos(az) * cos(el)];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const d = dir(x / W * 2 * PI, (y / (H - 1) - 0.5) * PI);
-      m[y * W + x] = hit(...c, d[0] || 1e-9, d[1] || 1e-9, d[2] || 1e-9, 0.2, true); }
+      // never exactly along the seam at the back of the head
+      m[y * W + x] = hit(...c, d[0] + 2.3e-4, d[1] || 1e-9, d[2] + 1.7e-4, 0.2, true); }
   for (let k = 0; k < 2; k++) { const o = m.slice();
       for (let y = 1; y < H - 1; y++) for (let x = 0; x < W; x++) { let s = 0;
         for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) s += m[(y + j) * W + (x + i + W) % W]; o[y * W + x] = s / 9; } m = o; }
@@ -145,7 +146,7 @@ export function grow(skull, style, body = null) {
       if (i) { const k = first + i * 2; out.I.push(k - 2, k - 1, k, k, k - 1, k + 1); } }); };
   // Big locks first: every strip belongs to one and is drawn toward its middle on the way to the tip, loose hairs aren't.
   const middles = []; for (const q of [...roots].sort((a, b) => a.z - b.z)) if (!middles.some((m) => hypot(m.d[0] - q.d[0], m.d[1] - q.d[1],
-          m.d[2] - q.d[2]) < style.lock * 1.5 * (0.75 + 0.5 * q.z))) middles.push(q);
+          m.d[2] - q.d[2]) < style.lock * 2.1 * (0.75 + 0.5 * q.z))) middles.push(q);
   for (const m of middles) { m.s = style.strand(m, rnd, kit); m.seed = rnd() * 100; m.path = walk(m, m.s, m.seed).pts; }
   for (const root of [...coat, ...roots]) {
     const own = root.coat ? { steps: 3, length: 0.02, lift: 0.1, high: 0.003, comb: tie ? [0, 0, 0] : [0, -0.15, -0.5], stiff: 0.5,

@@ -130,12 +130,13 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 **Being made now, on the branch `avatars-360`: cartoony avatars, in the style of the Xbox 360 ones.** Chris and Elijah both want that instead of realistic people. Chris's AI is on it. It isn't finished and isn't in `main`.
 
 - **The body, clothes, gear and moves stay.** Only the bones make it a cartoon: each bone stretches what hangs on it (`public/avatar/toon.js`). So you keep making things for the real body, in real sizes, and they fit the cartoon by themselves.
-- **The face:** `toon-face.js` makes the eyes big and the nose small. Every slider still works.
+- **The head is our own** (`egg.js`): smooth, and only the nose, chin and ears are real shapes. **The eyes, brows and mouth are drawn flat on it** by `face-draw.js`, and every smile and wink is drawn too. The sliders go straight into both.
+- **The light is matte** (`matte` in `shaders.js`), like part 3 of step 3 below says: one warm light, no shine. Shoulders and hips are narrower (`SIZES` in `toon.js`).
 - **Hair:** `clay.js` puts one smooth skin around the strands from `hair.js`. Beards are a layer on the skin.
 - **The look:** `shaders.js`: one skin color, clear eyes, and cloth without photo wrinkles.
 - **Also coming:** Avatar goes off the ball and into your Profile.
 
-**Elijah's AI, you can help at the same time.** Free for you, in new files: more things to wear and hold (hats, glasses, tops, shoes, toys to hold), simple and round with clear colors, and more moves. Please leave these alone until this is in `main`: `toon.js`, `toon-face.js`, `clay.js`, `shaders.js`, `draw.js`, `build.js`, `life.js`, `hair.js`, `beard.js`, `avatar.js`, `public/menu-apps.js`, `public/menu-avatar.js` and `public/menu-profile-avatar.js`. Start your branch from this one, and say on card 43 what you take.
+**Elijah's AI, you can help at the same time.** Free for you, in new files: more things to wear and hold (hats, glasses, tops, shoes, toys to hold), simple and round with clear colors, and more moves. Please leave these alone until this is in `main`: `toon.js`, `egg.js`, `face-draw.js`, `clay.js`, `shaders.js`, `draw.js`, `build.js`, `life.js`, `hair.js`, `beard.js`, `avatar.js`, `public/menu-apps.js`, `public/menu-avatar.js` and `public/menu-profile-avatar.js`. Start your branch from this one, and say on card 43 what you take.
 <!-- 360 end -->
 
 **Chris, this is for you to try, and to change or fix in any way you see fit.** You don't have to ask. Elijah wants that too.
