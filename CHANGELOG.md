@@ -6,7 +6,7 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ### Make the main menu your own (December 31, 2026)
 
-Click Customize on the main menu, or press T. You see every change right away.
+Click Customize on the main menu, or press T. It's in Settings on the ball too. You see every change right away.
 
 - Eight kinds of ball: glowing gas, a soap bubble, a marble, liquid metal, lava, ice, lightning and a disco ball.
 - Eleven backgrounds: a machine, a tunnel, space, a neon grid, waves, the one of your TV, and five wallpapers.
@@ -17,6 +17,16 @@ Click Customize on the main menu, or press T. You see every change right away.
 - Save up to six themes of your own. Share gives you a code: send it to a friend, and they paste it for the same menu.
 - Original and Frutiger Aero each keep a menu of their own.
 
+### Sounds and Settings in the main menu (December 31, 2026)
+
+The main menu makes sounds now, like something from a spaceship.
+
+- There's a sound when you turn the ball, one when you click it, and a soft hum in the background. Spin harder and it gets louder.
+- Each look has its own three sounds.
+- Settings is on the top of the ball. Press Up, or drag the ball down.
+- Under Sound there, pick how loud the menu is and which sound you want for each. You can mix them.
+- Want it quiet? Press M in the menu. + and - work there too. This doesn't change the volume of the TV.
+
 ### The main menu (December 31, 2026)
 
 DoneYungTV has a main menu now, like the one of the original Xbox. It's the first thing you see.
@@ -25,7 +35,7 @@ DoneYungTV has a main menu now, like the one of the original Xbox. It's the firs
 - The ball in the middle is 3D. Drag it to spin it, or give it a good swing. The arrow keys and the mouse wheel turn it too.
 - Click DoneYungTV, or press Enter, to start the TV. It only starts when you pick it.
 - Press Q to go back to the menu. There's also a button for it in the guide, on the right, and a line in Settings.
-- The other places on the ball are empty. They're for what comes next.
+- The empty places on the ball are free. They're for what comes next.
 - While you're in the menu, the TV is off, so your friends don't see you as online.
 
 ### Delete a message (December 31, 2026)

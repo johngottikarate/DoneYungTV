@@ -13,6 +13,7 @@
   --menu-back: #020701;
   --menu-pill: linear-gradient(180deg, #2c6a0dd9, #0b2a06e6 48%, #061a02e6 52%, #1d4d08d9);
   --menu-pill-edge: #a4e532;
+  --menu-row: #061a02b3;
   --menu-font: Bahnschrift, "Segoe UI", Tahoma, sans-serif;
 
   /* our logo on the ball */
@@ -35,6 +36,7 @@
   --menu-back: var(--swirl), var(--bg);
   --menu-pill: var(--highlight);
   --menu-pill-edge: var(--select-edge);
+  --menu-row: #003a6699;
   --menu-font: inherit;
   --menu-logo: var(--edge);
   --menu-logo-tv: var(--select);

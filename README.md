@@ -12,11 +12,13 @@ It's a proof of concept that two friends build together, so it changes often.
 
 ![The main menu in Frutiger Aero](docs/menu-aero.png)
 
-The first thing you see is a ball with apps on it. It has the same two looks as the TV. Click **Customize**, or press T, to make it your own: another ball, background, colors, rings, how it moves, or a whole theme. You can save themes, and give one to a friend as a code.
+The first thing you see is a ball with apps on it. DoneYungTV is on the front, and the TV starts when you pick it. Q brings you back to the menu.
+
+The menu has the same two looks as the TV. Click **Customize**, or press T, to make it your own: another ball, background, colors, rings, how it moves, or a whole theme. You can save themes, and give one to a friend as a code.
 
 ![A few ways the main menu can look](docs/menu-themes.jpg)
 
- DoneYungTV is the only one for now. The TV starts when you pick it, and Q brings you back to the menu.
+Settings is on the top of the ball: press Up, or drag the ball down. Under **Sound** you choose how loud the menu is and which sounds it makes ([credits](public/menu-sounds/CREDITS.md)). In the menu, + and - change that too, and M turns the sounds off.
 
 ## Run it
 
@@ -174,7 +176,7 @@ Something counts as watched after 5 minutes. To keep that list to yourself, turn
 
 ### Sound and privacy
 
-A short sound plays when a message or reaction comes in. Turn it off in Settings, under Chat sounds.
+A short sound plays when a message or reaction comes in. Turn it off in the Settings of the TV, under Chat sounds.
 
 **What is shared:** your name, what you're watching, your profile with what you watched and your reviews, your messages, and your PC's internet address, so the two PCs can connect directly. Anyone with the shared folder can see your name, and your Xbox 360 or PS3 picture if you picked one. The app shows the rest only to friends, also your own photo. Once you have added someone, your photo, your profile, what you watch, and messages that can't go directly, are in a file in that folder, so someone with the folder could still open it. A public Google server is asked for that address. To connect quickly, your PC and your friends' PCs find each other through ntfy.sh, a free message service. It sees your internet address and when you connect, but what the PCs tell each other there is scrambled, so it can't read it. Your chat and streams don't go through it. It's off until you pick a username, and you can turn it off in Settings. If your networks don't allow a direct connection, messages go through the shared folder and take longer. Your GIF searches go to Tenor or GifCities, and both TVs load the GIFs you send from there. Xbox 360 and PS3 pictures load from Microsoft and Sony.
 

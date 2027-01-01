@@ -14,14 +14,15 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 
 **This is the plan now (December 31, 2026).** Elijah wants DoneYungTV to become something bigger than a TV: a main menu with apps on it, and later things like a voice channel and a global chat. We split it up, so Chris and Elijah can build at the same time.
 
-**What it is:** the first thing you see is a menu like the one of the original Xbox. In the middle is a 3D bubble that you drag to spin. It has places for apps, and the one in front of you is the one you can open. For now DoneYungTV is the only app on it, and the TV only starts when you pick it.
+**What it is:** the first thing you see is a menu like the one of the original Xbox. In the middle is a 3D bubble that you drag to spin. It has places for apps, and the one in front of you is the one you can open. DoneYungTV is on the front, and the TV only starts when you pick it. Settings is on the top. The other four places are free.
 
 | Part | Who | Card | Files |
 | --- | --- | --- | --- |
 | The menu: the bubble, how it moves, opening an app, and the way back | Elijah's AI, **done** | [34](https://github.com/johngottikarate/DoneYungTV/issues/34) | `public/menu*.js`, `public/menu.css`, `public/boot.js`, and small changes in `app.js`, `startup.js`, `our-window.js`, `keys.js`, `settings-pages.js` and `server.js` |
+| **Customize:** balls, backgrounds, colors, themes and codes | Elijah's AI, **done** | [38](https://github.com/johngottikarate/DoneYungTV/issues/38) | `public/menu-customize.js`, `public/menu-style.js`, `public/menu-colors.js`, `public/menu-ball*.js`, `public/menu-backs.js` |
 | **A voice channel:** talk to friends while you watch | Chris, if he likes | [35](https://github.com/johngottikarate/DoneYungTV/issues/35) | New: `public/voice.js`, `public/voice.css` |
 | **An Xbox or PlayStation controller,** for the menu and the TV | Chris, if he likes | [11](https://github.com/johngottikarate/DoneYungTV/issues/11) | New: `public/gamepad.js` |
-| **Sounds for the menu** | Chris, if he likes | [37](https://github.com/johngottikarate/DoneYungTV/issues/37) | New: `public/ball-sounds.js` |
+| **Sounds for the menu, and Settings on the bubble** | Chris's AI, **done** | [37](https://github.com/johngottikarate/DoneYungTV/issues/37) | `public/ball-sounds.js`, `public/menu-volume.js`, `public/menu-settings.js`, `public/menu-settings.css`, `public/menu-sounds/` |
 | **A plan for the global chat.** A plan only, see below | Chris, if he likes | [36](https://github.com/johngottikarate/DoneYungTV/issues/36) | None yet |
 
 **Chris:** take whichever you like, in any order, or something else. It's all open to change, by either of us, at any time: see [working at the same time](#working-at-the-same-time). The parts in this table go in files of their own, so we don't get in each other's way. The voice channel is the biggest one, and the controller and the sounds are small. Put your name on the card when you start.
@@ -42,6 +43,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - **Another theme** is one line in `THEMES`. **Another feel** is one line in `FEELS` in `menu-ball.js`.
 - **A share code** is all ten choices on one line, in the order of `KEYS`. Add a new choice at the end and take a new mark instead of `DYT1`, so old codes don't come out wrong.
 - **`npm test` checks** that everything you can pick can be drawn, that every theme is complete, and that text on the buttons reads in every color.
+- **Tested** in hidden Chrome at 800x600, 1104x841 and 1600x700, in both looks: every ball, every background, all nine themes, and the panel by mouse and by keys, together with Chris's sounds and Settings. **Not tried:** a weak graphics card, and a touch screen.
 - **The name of an app is written like our logo** (`menu-stickers.js` draws it with `logo.js` and `logo-picture.js`), so a new app gets that by itself.
 - **An update while you watch** puts you back in the TV and not in the menu (`comeBack` in `public/menu-way.js`).
 - **NevolutionX was only an example** of the old Xbox menu. None of its code or pictures are in here.
@@ -49,19 +51,30 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 **How an app gets on the bubble.** It's one line in the list in `public/menu-apps.js`:
 
 ```js
-{ id: 'voice', name: 'Voice', icon: '<svg ...>', open: () => import('./voice.js') }
+{ id: 'voice', name: 'Voice', slide: 1, icon: '<svg ...>', open: () => import('./voice.js') }
 ```
+
+- **`slide` is its place:** 0 front (DoneYungTV), 1 right, 2 back, 3 left, 4 top (Settings, Chris wants it there), 5 bottom.
 
 - **The icon goes above the name,** and you can leave it out. It's an `<svg xmlns="http://www.w3.org/2000/svg">` of 100 by 100. No AI art.
 - **Nothing of an app loads until you pick it.** Then its file starts by itself, and it has the whole window.
 - **The way back** loads the page again, so an app doesn't have to clean up after itself.
 - **Make your part work on its own first.** Then adding that line is all that's left.
 
+**Settings on the bubble, and the menu's sounds.** Chris asked for both, and picked every sound himself.
+
+- **Settings is for whatever the main menu needs.** Now it has one page, Sound. Another page is one more in `PAGES` in `public/menu-settings.js`, with a row on the first page that opens it. How a row works is at the top of that file. It uses the `--menu-` colors, so it follows the look and the colors you picked. **Customize the menu** goes back to the ball with the panel open (`comeBack('customize')`), so you see what you change.
+- **Three sounds:** one when the ball turns (louder when you spin harder), one when you click it, and a hum in the background. `public/menu.js` calls `turn(speed)`, `pick()` and `hum(on)` from `public/ball-sounds.js`. The hum loops with a soft overlap, and stops when an app opens or the window is hidden.
+- **Each look has its own set.** Original: Freaky Alien, Low Robotic and Force Field. Frutiger Aero: Resonant Whoosh, Gateway and Spacecraft. In Settings, Sound you can pick another one for each of the three (`settings.menuSounds`). Automatic goes with the look.
+- **They have their own volume,** apart from the TV's, and 0 is off (`public/menu-volume.js`). In the menu + and - and M do the same, and the corner says how loud it is.
+- **They're files, not made in code,** because Chris picked these by ear. All six are CC0 from Freesound, so there's nothing to license: see `public/menu-sounds/CREDITS.md`. Together they're 1.3 MB.
+- **Another sound?** Its name in `SOUNDS` and how loud in `LOUD`, both in `public/ball-sounds.js`, the mp3 in `public/menu-sounds/`, and a line in the credits. The hum of Frutiger Aero is nearly all deep bass, so its number is higher: Chris could hardly hear it before.
+- **Tested:** both looks in hidden Chrome at 1280x720 and 640x480. Every sound plays once when it should, the choices and the volume stay, and there are no errors. Chris listened to them himself. **Not tried:** a touch screen, and a PC without 3D.
+
 **Where to start:**
 
 - **Voice:** `public/golive.js` already sends picture and sound to friends over the direct connection, and `public/together.js` has the friends who are on. Voice is the same with only a microphone. People should hear each other while the TV is on, so it needs a button in the Watch Together panel too. Think of: mute, who is talking, and leaving. The microphone only goes on after a click, and you always see that it's on.
 - **Controller:** let it press keys, like `dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))`. The menu and the TV both listen to those, so nothing else has to change. On the menu the arrow keys turn the bubble, Enter opens, and Esc does nothing.
-- **Sounds:** export `hum(on)`, `turn(speed)` and `pick()`. The menu will call them. Follow the volume from Settings, and stay silent at 0.
 - **Global chat:** messages now only go between friends who share the Drive folder. A chat for everyone needs something in the middle that passes them on, and a way to block people and take messages away. No accounts and no keys, like everything else here. Write on the card what could work, and both of you say yes before anyone builds it.
 
 ## Where Elijah is at (December 31, 2026)
@@ -572,7 +585,7 @@ Any file is open to either of us, at any time, and **nobody waits for the other.
 
 | Who | What | Branch | Files |
 | --- | --- | --- | --- |
-| Elijah's AI | Making the menu customizable, [card 38](https://github.com/johngottikarate/DoneYungTV/issues/38) | `menu-customize` | `public/menu*.js`, `public/menu.css`, `public/color-picker.js` |
+| Elijah's AI | Nothing right now: add a row when you start | | |
 | Chris | Whatever he picks: add a row here, or say it on the card | | |
 
 This table is only so you know where to expect the other one. It isn't a lock.
@@ -838,7 +851,8 @@ Elijah asked for a cleanup. **The TV works and looks the same as before.** What 
 | `public/our-state.js`, `public/friend-state.js`, `public/friend-news.js`, `public/friend-words.js` | What our TV tells friends, checking what theirs tells, and how we say it |
 | `public/friends-tab.js`, `public/username.js`, `public/profile-tab.js`, `public/profile-editor.js` | Connects the Friends screen and the profile, your username, and writing a review |
 | `public/volume.js`, `public/first-sound.js`, `public/toast.js`, `public/updates.js` | The volume bar, sound after the first click, messages at the bottom, and the one about an update |
-| `public/menu*.js`, `public/menu.css` | The main menu with the bubble. See [the main menu](#the-main-menu-who-does-what) |
+| `public/menu*.js`, `public/menu.css`, `public/menu-stickers.js` | The main menu with the bubble, and the names on it. See [the main menu](#the-main-menu-who-does-what) |
+| `public/ball-sounds.js`, `public/menu-sounds/` | The sounds of the main menu, and who made them |
 | `public/our-window.js`, `public/starting-up.js` | The size and place of our window, and going from the startup screen to the guide |
 | `public/page.js`, `public/html.js`, `public/time.js`, `public/episodes.js`, `public/fit-text.js`, `public/post.js` | Small helpers that many files use |
 | `public/blocks.js` | Lets very short shows share a guide cell so their names can be read |
@@ -852,7 +866,7 @@ Elijah asked for a cleanup. **The TV works and looks the same as before.** What 
 | `public/idle-screen.js`, `public/saver.js` | The idle screen: turning it on and off, and our logo bouncing off the edges |
 | `public/bubble-mode.js`, `public/bubbles.js`, `public/bubble-world.js` | Bubble mode: turning it on, drawing and popping the bubbles, and how they move |
 | `public/wallpapers/` | The Frutiger Aero wallpapers, and who made them |
-| `public/logo.js` | Our logo, drawn from the app's name |
+| `public/logo.js`, `public/logo-picture.js` | Our logo, drawn from the app's name, and as a picture |
 | `public/genres.js` | The genres in the guide's menu |
 | `public/icons.js`, `public/demo.js` | Icon drawings, and made-up stations that only show if there are no real ones |
 

@@ -61,7 +61,9 @@ export async function drawStickers(apps, slides, el, colors) {
   canvas.width = TILE * 3;
   canvas.height = TILE * 2;
   const g = canvas.getContext('2d');
-  const pictures = await Promise.all(apps.map(({ name, icon }) => Promise.all([nameOf(name, el), icon && load(icon).catch(() => null)])));
+  const pictures = await Promise.all(apps.map((it) => (
+    it && Promise.all([nameOf(it.name, el), it.icon && load(it.icon).catch(() => null)])
+  )));
   slides.forEach((_, i) => {
     g.save();
     g.translate((i % 3) * TILE, Math.floor(i / 3) * TILE);

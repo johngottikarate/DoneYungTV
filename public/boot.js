@@ -27,13 +27,15 @@ try {
 } catch { /* no storage, or no answer: the TV works, it just may not remember */ }
 
 // The main menu comes first. Only after an update you're back in the app you were in.
+// Settings on the ball can ask for the menu with its Customize panel open.
 const [{ APPS }, { comingBack }] = await Promise.all([import('./menu-apps.js'), import('./menu-way.js')]);
-const app = APPS.find(({ id }) => id === comingBack());
+const back = comingBack();
+const app = APPS.find(({ id }) => id === back);
 const menu = document.getElementById('menu');
 if (app) {
   menu.remove();
   await app.open();
 } else {
   const { openMenu } = await import('./menu.js');
-  await openMenu(menu);
+  await openMenu(menu, { customizing: back === 'customize' });
 }
