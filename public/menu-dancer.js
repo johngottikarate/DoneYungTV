@@ -2,6 +2,8 @@
 // shared folder (lib/dancer.js). You pick who in the Dance panel. Is there none? Then nobody comes. A green screen behind
 // them is taken out here, so you see the menu through it.
 
+import { createSteps } from './menu-steps.js';
+
 const TALLEST = 360; //  dots. They're small on the screen, so more is a waste
 const MOST = 400; //     pictures in one GIF
 const TINY = 64; //      dots. Less than this from top to bottom is pixel art, and that keeps its sharp edges
@@ -11,10 +13,11 @@ const EDGE = [0.12, 0.8]; // less green than this is the dancer, and more is the
 const TALL = 0.52; //    next to half of the ball
 const WIDE = 0.8; //     the same, for who is wider than tall
 const BEHIND = 0.11; //  the part of them that's behind the ball, if the picture ends before their feet, so you don't see that
-const FEET = 0.03; //    the same, if you see all of them: then they stand on it
 const FOOT = 0.05; //    this close to the lowest spot is a foot on the ground too. All three are next to how tall they are
-const SINKS = 18; //     how quickly they follow the curve of the ball, if they put their feet further apart
-const SHADOW = [0.34, 0.05]; // how dark it is where they stand, and how high next to how tall they are
+const TOES = 0.035; //   how far their feet are in front of the ball, so they stand on it and not behind it
+const PRESS = [0.035, 0.065]; // how deep the ball goes down under all of them, and under one small foot
+const SEAT = 0.025; //   the same, for who you don't see the feet of
+const SPRING = [500, 26]; // how hard the ball pushes back when they land, and how quickly they stand still again
 const CLIMBS = 0.45; // seconds, to get on top of the ball, or back behind it
 const ROOM = 0.9; //     of the room above the ball, the most they take
 
@@ -55,7 +58,7 @@ export function seenIn({ data, width }) {
   return right ? [left, top, right, bottom] : null;
 }
 /**
- * The lowest spots of the dancer in this picture, a few dots apart: [x, y] of each. That's where they can touch the ground.
+ * The underside of the dancer in this picture, a few dots apart: [x, y] of each lowest spot. That's what can touch the ball.
  * `box` is where they are in it.
  */
 export function soleOf({ data, width }, [left, top, right, bottom]) {
@@ -64,7 +67,7 @@ export function soleOf({ data, width }, [left, top, right, bottom]) {
   for (let x = left; x < right; x += apart) {
     let y = bottom - 1;
     while (y >= top && data[(y * width + x) * 4 + 3] < 40) y--;
-    if (y >= bottom - 1 - (bottom - top) * FOOT) sole.push([x + 0.5, y + 1]);
+    if (y >= top) sole.push([x + 0.5, y + 1]);
   }
   return sole;
 }
@@ -171,7 +174,9 @@ export function createDancer(canvas, who = () => '') {
   let there = false; // they're on top, or on the way there
   let risen = 0; //    how far on the way: 0 is behind the ball, and 1 on top
   let place = null; // in the window: { left, top, wide, high }
-  let curve = 0; //    how much lower they stand because of the curve of the ball, next to how tall they are
+  let deep = 0; //     how much lower than the top of the ball their feet are, next to how tall they are
+  let speed = 0; //    of that, for a little bounce when they land
+  const steps = createSteps();
   let passed = 0; //   seconds since the last picture
 
   let asked = 0;
@@ -193,6 +198,7 @@ export function createDancer(canvas, who = () => '') {
   let loading = load();
 
   return {
+    steps,
     get isOut() { return out; },
     /** Not here yet? Then we look again: the shared folder may have them by now. False if not. */
     async ready() {
@@ -223,34 +229,48 @@ export function createDancer(canvas, who = () => '') {
     /** `edge` is from edgeOf() in menu-draw.js, and `zoom` is how big the ball is when it does nothing. */
     draw(edge, zoom) {
       canvas.hidden = !risen || !dancer;
-      if (canvas.hidden) return;
+      if (canvas.hidden) {
+        steps.step(passed, [], zoom);
+        return;
+      }
       const { box, whole, tall, tallest, wide: usual } = dancer;
       const { dots: picture, sole, ...now } = dancer.pictures[shown];
       const { clientWidth, clientHeight } = canvas.parentElement;
       const half = Math.min(clientWidth, clientHeight) / 2;
       const stretch = edge.stretch.map((n) => n * half);
       const middle = clientHeight / 2 - edge.middle * half; // of the ball
-      const behind = whole ? FEET : BEHIND;
+      const behind = whole ? 0 : BEHIND;
       const room = (clientHeight / 2 - zoom * half) * ROOM; // above the ball
       const size = Math.min((TALL * zoom * half) / tall, (WIDE * zoom * half) / usual, room / (tallest - behind * tall));
       const high = tall * size;
 
-      // Their lowest foot is on the ball in every picture, whatever they do. If the ball is round under them, they go down
-      // until the other one is on it too.
+      // Their lowest foot is on the ball in every picture, whatever they do. It gives way under them, and deeper under one foot
+      // than under two. Is the ball round there? Then they go down until the other foot is on it too.
       const across = (x) => (x - dancer.middle) * size;
       const ground = topAt(stretch, 0);
-      const lower = whole ? sole.map(([x, y]) => topAt(stretch, across(x)) - ground - (y - now.bottom) * size) : [];
-      curve += (Math.max(0, ...lower) / high - curve) * Math.min(1, passed * SINKS);
-      const feet = middle + ground + (curve + behind) * high + (1 - jump(risen)) * high * (1 - behind);
+      const onGround = sole.filter(([, y]) => y > now.bottom - (now.bottom - now.top) * FOOT);
+      const lower = whole ? onGround.map(([x, y]) => topAt(stretch, across(x)) - ground - (y - now.bottom) * size) : [];
+      const share = Math.min(1, (2 * onGround.length) / Math.max(1, sole.length)); // how much of them it is
+      const landed = Math.max(0, Math.min(1, (risen - 0.7) / 0.3));
+      const press = whole ? PRESS[1] + (PRESS[0] - PRESS[1]) * share : SEAT;
+      const goal = whole ? Math.max(0, ...lower) / high + (press + TOES) * landed : 0;
+      const moment = Math.min(passed, 0.03);
+      speed += ((goal - deep) * SPRING[0] - speed * SPRING[1]) * moment;
+      deep += speed * moment;
+      const feet = middle + ground + (deep + behind) * high + (1 - jump(risen)) * high * (1 - behind);
+      const touching = onGround.map(([x, y]) => {
+        const into = feet - (now.bottom - y) * size - middle - topAt(stretch, across(x)) - TOES * high;
+        return [across(x) / half, (landed * Math.max(0, Math.min(whole ? into : Infinity, press * high))) / half];
+      });
+      steps.step(passed, touching, zoom);
 
-      // The canvas is as big as they ever get, and goes on a bit under their feet for the shadow.
-      const under = 0.2 * high;
+      // The canvas is as big as they ever get.
       const wide = 2 * Math.max(dancer.middle - box[0], box[2] - dancer.middle) * size;
       const from = { left: clientWidth / 2 - wide / 2, top: feet - tallest * size };
       const tallNow = (now.bottom - now.top) * size;
       place = { left: clientWidth / 2 + across(now.left), top: feet - tallNow, wide: (now.right - now.left) * size, high: tallNow };
       const dots = devicePixelRatio;
-      const [width, height] = [Math.ceil(wide * dots), Math.ceil((tallest * size + under) * dots)];
+      const [width, height] = [Math.ceil(wide * dots), Math.ceil(tallest * size * dots)];
       if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
       Object.assign(canvas.style, {
         width: `${width / dots}px`, height: `${height / dots}px`, transform: `translate(${from.left}px, ${from.top}px)`,
@@ -261,31 +281,18 @@ export function createDancer(canvas, who = () => '') {
       pen.imageSmoothingQuality = 'high';
       const at = [place.left - from.left, place.top - from.top].map((n) => n * dots);
       pen.drawImage(picture, ...at, picture.width * size * dots, picture.height * size * dots);
-      // What's behind the ball goes, and where they stand there's a shadow on it.
-      const [a, lean, up] = stretch.map((n) => n * dots);
-      const ball = () => {
-        pen.setTransform(a, -lean, -lean, up, width / 2, (middle - from.top) * dots);
-        pen.beginPath();
-        pen.arc(0, 0, 1, 0, 2 * Math.PI);
-      };
-      ball();
+      // What's behind the ball goes. Who stands on it is in front, so you see all of their feet.
+      if (whole && jump(risen) >= 1) return;
       pen.globalCompositeOperation = 'destination-out';
+      pen.beginPath();
+      pen.moveTo(0, height);
+      for (let x = 0; x <= width + 2; x += 3) {
+        const right = x / dots - wide / 2;
+        pen.lineTo(x, (middle + topAt(stretch, right) + steps.at(right / half) * half - from.top) * dots);
+      }
+      pen.lineTo(width, height);
       pen.fill();
       pen.globalCompositeOperation = 'source-over';
-      if (!sole.length || risen < 1) return;
-      const [first, last] = [sole[0][0], sole.at(-1)[0]].map(across);
-      const x = (first + last) / 2;
-      const spread = (last - first) / 2 + high * 0.1;
-      pen.save();
-      ball();
-      pen.clip();
-      pen.setTransform(spread * dots, 0, 0, high * SHADOW[1] * dots, width / 2 + x * dots, (middle + topAt(stretch, x) - from.top) * dots);
-      const shade = pen.createRadialGradient(0, 0, 0, 0, 0, 1);
-      shade.addColorStop(0, `rgb(0 0 0 / ${SHADOW[0]})`);
-      shade.addColorStop(1, 'transparent');
-      pen.fillStyle = shade;
-      pen.fillRect(-1, -1, 2, 2);
-      pen.restore();
     },
     /** If this place in the window is on the dancer. While the ball dances that's all the way down, or you'd keep missing them. */
     isAt(x, y, dances) {

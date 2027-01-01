@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { dancer, dancers } from '../lib/dancer.js';
 import { edgeOf, spotAt } from '../public/menu-draw.js';
 import { createDancer, cutOut, pictureAt, screenOf, seenIn, soleOf, topAt } from '../public/menu-dancer.js';
+import { createSteps } from '../public/menu-steps.js';
 
 const SCREEN = [0, 254, 68];
 const dotsOf = (width, ...dots) => ({ width, data: Uint8ClampedArray.from(dots.flatMap((dot) => [...dot, 255].slice(0, 4))) });
@@ -57,7 +58,7 @@ test('dancer: knows their feet, and where the ball is under each of them', () =>
   const [o, x] = [[0, 0, 0, 0], [90, 90, 90]];
   const oneFootUp = dotsOf(5, ...Array(4).fill([o, x, x, x, o]).flat(), ...Array(96).fill([x, o, o, x, o]).flat());
   for (let y = 80; y < 100; y++) oneFootUp.data[(y * 5) * 4 + 3] = 0; // the left foot is lifted
-  assert.deepEqual(soleOf(oneFootUp, seenIn(oneFootUp)), [[3.5, 100]]);
+  assert.deepEqual(soleOf(oneFootUp, seenIn(oneFootUp)), [[0.5, 80], [1.5, 4], [2.5, 4], [3.5, 100]]);
   for (const shape of [[0, 0, 0, 0, 0, 0], [0.5, -0.5, 0, 0, 0, 0], [0.1, -0.1, 0, 0.2, 0, 0], [0.2, -0.2, 0, -0.3, 0, 0]]) {
     const { stretch: [across, lean, up] } = edgeOf({ shape, sink: 0 }, 0.62);
     for (let turn = 0; turn < 6.28; turn += 0.02) { // all around the edge of the ball
@@ -69,6 +70,21 @@ test('dancer: knows their feet, and where the ball is under each of them', () =>
     const [right, down] = [across * Math.cos(highest) - lean * Math.sin(highest), up * Math.sin(highest) - lean * Math.cos(highest)];
     assert.ok(Math.abs(topAt([across, lean, up], right) - down) < 1e-9);
   }
+});
+
+test('steps: the ball goes down under a foot, only there, and the mark comes back up slowly', () => {
+  const steps = createSteps();
+  const stand = (seconds, feet) => { for (let i = 0; i < seconds * 60; i++) steps.step(1 / 60, feet, 0.62); };
+  assert.equal(steps.at(0), 0);
+  stand(0.15, [[-0.1, 0.02], [-0.08, 0.02]]);
+  assert.ok(steps.at(-0.09) > 0.018 && steps.at(-0.09) <= 0.02, 'as deep as the foot presses');
+  assert.ok(steps.at(0.05) < 0.0005, 'flat next to it');
+  stand(0.1, [[0.1, 0.02]]); // a step to the right
+  assert.ok(steps.at(0.1) > 0.015);
+  assert.ok(steps.at(-0.09) > 0.008, 'you still see where the first foot was');
+  stand(1, []);
+  assert.ok(Math.max(...steps.marks) < 0.0002, 'round again');
+  for (const x of [-5, -0.31, 0.31, 5, NaN]) assert.equal(steps.at(x), 0);
 });
 
 test('dancer: without a picture nobody comes, whatever the clock does', async () => {
