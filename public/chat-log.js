@@ -4,17 +4,20 @@
 import { gifPicture } from './gifs.js';
 import { button, esc } from './html.js';
 import { paint } from './page.js';
+import { photoPicture } from './photos.js';
 import { pictureOf } from './pictures.js';
 
 const SHOWN = 60;
 
-/** One line of the chat, see createChatLog. `picture` is of whoever wrote it. */
-export function chatLine({ id, info, mine, old, gone, name, text }, picture, time = '') {
+/** One line of the chat, see createChatLog. `picture` is of whoever wrote it, and `more` are buttons. */
+export function chatLine({ id, info, mine, old, gone, name, text }, picture, time = '', more = '') {
   if (info) return `<p class="info">${esc(text)}</p>`;
   const who = `${pictureOf(picture, name)}<b>${esc(name)}</b>${time && `<time>${time}</time>`}`;
   if (gone) return `<p class="gone">${who} deleted a message</p>`;
   const remove = mine && !old ? button(`data-delete="${esc(id)}" title="Delete this message for everyone"`, 'Delete') : '';
-  return `<p class="${mine ? 'mine' : ''}">${who} ${gifPicture(text) ?? esc(text)}${remove}</p>`;
+  const words = gifPicture(text) ?? photoPicture(text) ?? esc(text);
+  const buttons = more ? `<span class="acts">${more}${remove}</span>` : remove;
+  return `<p class="${mine ? 'mine' : ''}">${who} ${words}${buttons}</p>`;
 }
 
 /** Takes the words of a message away in `notes`. If the message itself never came, there's a line anyway. */
@@ -28,8 +31,9 @@ export function forget(notes, { id, from, mine, name }) {
 /**
  * `picture(note)` is the picture of whoever wrote it, and `remove(id)` deletes a message of ours on the other TVs.
  * `kept` are the lines from the app you were in before, and `timeOf(note)` is what it says next to the name.
+ * `more(note)` are buttons of your own, for your own click. `shown` is how many of the newest you see.
  */
-export function createChatLog(el, { picture, remove, kept = [], timeOf = () => '' }) {
+export function createChatLog(el, { picture, remove, kept = [], timeOf = () => '', more = () => '', shown = SHOWN }) {
   const notes = [...kept]; // { id, from, name, text }, `mine` for yours, `gone` if deleted, or `info` for a line that nobody typed.
   //                         `old` ones are from another app, where we can't delete them from anymore
   let drawn = 0; //       how many there were the last time
@@ -49,9 +53,9 @@ export function createChatLog(el, { picture, remove, kept = [], timeOf = () => '
     draw() {
       const before = el.painted;
       const was = el.scrollTop;
-      if (notes.length !== drawn) atEnd = true;
+      if (notes.length > drawn) atEnd = true;
       drawn = notes.length;
-      paint(el, notes.slice(-SHOWN).map((note) => chatLine(note, picture(note), timeOf(note))).join(''));
+      paint(el, notes.slice(-shown).map((note) => chatLine(note, picture(note), timeOf(note), more(note))).join(''));
       if (before === el.painted) return;
       if (atEnd) toEnd();
       else el.scrollTop = was;

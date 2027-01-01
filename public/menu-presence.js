@@ -10,6 +10,7 @@ import { internet, readInternet } from './lineup.js';
 import { aboutUs } from './our-state.js';
 import { runInMenu } from './open-screen.js';
 import { $ } from './page.js';
+import { readPhoto } from './photos.js';
 import { post } from './post.js';
 import { readReaction } from './reactions.js';
 import { createRoom } from './room.js';
@@ -23,7 +24,7 @@ const nothing = () => {};
 export const askRoom = async (data) => (await post('/api/room', data)).json();
 /** Someone wrote in the chat of the menu, and you're somewhere else. */
 export function popUp({ name, text }) {
-  const says = readGif(text) ? ' sent a GIF' : `: ${readReaction(text)?.label ?? text}`;
+  const says = readGif(text) ? ' sent a GIF' : readPhoto(text) ? ' sent a photo' : `: ${readReaction(text)?.label ?? text}`;
   toast(`${name}${says} (W to answer)`, 6000);
 }
 const ALONE = { end: nothing, keepUp: nothing, checkMembers: nothing };

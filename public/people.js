@@ -136,7 +136,7 @@ export function createPeopleScreen(el, tv) {
     if (row?.p) return wordsAbout(row);
     if (tab === 'find') return wordsFound(all.length);
     if (tab === 'friends') {
-      if (!all.length) return 'No friends yet. Look for someone under Find people.';
+      if (!all.length) return `No friends yet. Look for someone under ${tv.labels?.find ?? 'Find people'}.`;
       return `${all.filter((r) => r.p.on).length} of ${all.length} online.`;
     }
     if (!all.length) return 'No requests right now.';

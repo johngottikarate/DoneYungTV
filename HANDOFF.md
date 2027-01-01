@@ -24,7 +24,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 | **A voice channel:** talk to friends while you watch | Chris, if he likes | [35](https://github.com/johngottikarate/DoneYungTV/issues/35) | New: `public/voice.js`, `public/voice.css` |
 | **An Xbox or PlayStation controller,** for the menu and the TV | Chris, if he likes | [11](https://github.com/johngottikarate/DoneYungTV/issues/11) | New: `public/gamepad.js` |
 | **Sounds for the menu, and Settings on the bubble** | Chris's AI, **done** | [37](https://github.com/johngottikarate/DoneYungTV/issues/37) | `public/ball-sounds.js`, `public/menu-volume.js`, `public/menu-settings.js`, `public/menu-settings.css`, `public/menu-sounds/` |
-| **Chat, Profile and Friends on the bubble** | Chris's AI, **done** | No card | `public/menu-people.js`, `public/menu-people.css`, `public/menu-presence.js`, `public/kept-chat.js` |
+| **Chat with clips and photos, Profile and Friends on the bubble** | Chris's AI, **done** | No card | `public/menu-chat.js`, `public/room.js`, `lib/room.js`, `public/menu-people.js` and more, see below |
 | **A plan for the global chat.** A plan only, see below | Chris, if he likes | [36](https://github.com/johngottikarate/DoneYungTV/issues/36) | None yet |
 
 **Chris:** take whichever you like, in any order, or something else. It's all open to change, by either of us, at any time: see [working at the same time](#working-at-the-same-time). The parts in this table go in files of their own, so we don't get in each other's way. The voice channel is the biggest one, and the controller and the sounds are small. Put your name on the card when you start.
@@ -97,15 +97,25 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - **Another sound?** Its name in `SOUNDS` and how loud in `LOUD`, both in `public/ball-sounds.js`, the mp3 in `public/menu-sounds/`, and a line in the credits. The hum of Frutiger Aero is nearly all deep bass, so its number is higher: Chris could hardly hear it before.
 - **Tested:** both looks in hidden Chrome at 1280x720 and 640x480. Every sound plays once when it should, the choices and the volume stay, and there are no errors. Chris listened to them himself. **Not tried:** a touch screen, and a PC without 3D.
 
-**Chat, Profile and Friends on the bubble.** Chris asked for it: the chat "kinda like in DoneYungTV, with the GIFs and everything", and the same profiles, without ratings and reviews. Those stay on the TV.
+**Chat on the bubble.** Chris wants it to be only the chat, "and can be commented on by anyone who is on the menu". So there are no friends or profiles in it, and nobody has to be friends or invite anyone. It has nothing to do with the chat of watching together (`public/chat.js`), which is still for the people you invited.
 
-- **It's the same code as on the TV.** `public/menu-people.js` puts `company.js`, `friends-tab.js` and `profile-screen.js` together without a player, and `public/menu-people.css` gives them the colors of the menu. Something new in the chat or the profile is in both by itself.
-- **What only makes sense with a picture is left out** with `inMenu()` from `public/open-screen.js`: watching along, staying in sync and going live. `ratings: false` leaves the stars and reviews out of the profile.
-- **Keys:** W chat, U profile, A friends, Q back to the ball, J accept, N decline, R reactions. They work on the ball too. Adding a friend is only on the Friends screen, not in the chat: Chris wants it that way.
+- **Who can read it:** everyone with the shared folder. Someone without it needs the global chat of card 36, and you both have to say yes to that first.
+- **How it works:** each PC writes what it said in one file of its own, `.together/room/<id>.json` (`lib/room.js`), so two people never write in the same file. `public/room.js` puts them together and doesn't trust anything in them. It looks every 4 seconds. Friends who are on also get a message directly, because the folder can take a while.
+- **After 3 days a message is gone** (Chris asked for it). Each PC clears its own file, and nobody shows an older message, so it's also gone if the PC of whoever wrote it is off. Change it in both `KEEP`s.
+- **Clips stay forever** and are next to the chat, for everyone. `lib/clips.js`: each PC has a file with a copy of what it clipped. Clipped by two people? Then it's there once, until both take it out. That file is written next to the old one first and never over one that can't be read, because there's no other copy.
+- **Deleting your own message also takes it out of everyone's clips,** at any time. Your file says so (`gone`), and the PC of whoever clipped it then removes its copy.
+- **Photos:** the button, pasting or dropping. `public/photos.js` makes them at most 1280 pixels and about 370 KB, which also leaves out where they were taken. The message only has a code, and the photo is a file in `.together/room/photos`. A PC only removes its own, so a clip has its own copy. A photo that isn't here yet says "The photo is on its way" and tries again.
+- **The space counts for whoever owns the shared folder.** Photos that were clipped stay there, so with thousands of them it can add up.
+
+**Profile and Friends on the bubble.** Chris wants it set up like Discord: a column at the left with your friends and what they're doing, yourself at the bottom with a button for the Settings, and the profile with the banner on top. Favorites, ratings and reviews are only on the TV.
+
+- **It's the same profile as on the TV,** from the same place (`public/saved-people.js`), and the same code: `public/menu-people.js` puts `friends-tab.js` and `profile-screen.js` together without a player. `look` in `profile-screen.js` is what the menu does differently (`public/menu-profile.js`), and `public/menu-side.js` is the column.
+- **Keys:** W chat, U profile, A friends, Q back to the ball, J accept, N decline, R reactions in the chat. They work on the ball too. Someone who asks you to watch along: J goes to the TV with them.
 - **What someone is using:** our state has `app` (tv, chat, profile, friends, settings or menu) and `since`. `USING` in `public/friend-words.js` has the names. A new app on the ball needs a line there, or friends see "Online". An older version doesn't send it: then it's "Online" too.
-- **You're online on the ball and in Settings:** `public/menu-presence.js`. Before this you were only online with the TV on. It stops (`end()`) right before an app opens, and that app goes on from there.
-- **Your chat goes along:** every app starts from nothing, so `public/kept-chat.js` keeps the chat, the last lines and who was on in `sessionStorage` for 90 seconds. The new page doesn't see anyone at first, so `chat.js` waits up to a minute before it thinks they left. `leaving()` in `together.js` saves it before we say goodbye: the other way around the chat is already over. You can't delete a message from before you changed apps.
-- **Tested:** two TVs with one pretend shared folder in hidden Chrome, 1280x720 in Original and 640x480 in Frutiger Aero: picking a name, finding and adding a friend, an invite on the ball, chatting, a GIF, back to the ball, a message there, on to the TV in the same chat, and no errors. **Not tried:** two homes, and Chrome Silver in the menu (the menu has only the two looks).
+- **You're online on the ball and in Settings:** `public/menu-presence.js`. It stops (`end()`) right before an app opens, and that app goes on from there.
+- **The chat of the TV goes along** if you visit the menu: every app starts from nothing, so `public/kept-chat.js` keeps it in `sessionStorage` for 90 seconds. `leaving()` in `together.js` saves it before we say goodbye, because the other way around the chat is already over. After that goodbye a page says nothing more, or the next one has to wait its turn.
+- **Every app of the menu puts on the look itself** with `wearMenu()`. You can go from Chat to Profile without the ball in between, and then the colors were the ones of the TV.
+- **Tested:** two TVs with one pretend shared folder in hidden Chrome, 1280x720 in Original and 640x480 in Frutiger Aero: two people who aren't friends chatting, GIFs, photos, clipping, deleting, adding a friend, the profile and its changes in the menu and on the TV, and no errors. The 3 days only with a clock in the tests. **Not tried:** two homes with the real Google Drive.
 
 **Where to start:**
 
@@ -910,7 +920,10 @@ Elijah asked for a cleanup. **The TV works and looks the same as before.** What 
 | `public/volume.js`, `public/first-sound.js`, `public/toast.js`, `public/updates.js` | The volume bar, sound after the first click, messages at the bottom, and the one about an update |
 | `public/menu*.js`, `public/menu.css`, `public/menu-button.css`, `public/menu-stickers.js` | The main menu with the bubble, and the names on it. See [the main menu](#the-main-menu-who-does-what) |
 | `public/menu-dance.js`, `public/menu-dance-panel.js`, `public/menu-dancer.js`, `public/menu-song.js`, `public/beat.js`, `lib/song.js`, `lib/dancer.js` | The dance of the main menu: the moves, who dances on top, your song, finding its beat, and keeping them |
-| `public/menu-people.js`, `public/menu-people.css`, `public/menu-presence.js`, `public/kept-chat.js` | Chat, Profile and Friends in the main menu, being online there, and keeping your chat from one app to the next |
+| `public/menu-chat.js`, `public/menu-chat.css`, `public/room.js`, `lib/room.js` | Chat in the main menu: one chat for everyone with the shared folder |
+| `lib/clips.js`, `public/photos.js`, `lib/photos.js` | What people clipped from that chat, and the photos in it |
+| `public/menu-people.js`, `public/menu-people.css`, `public/menu-side.js`, `public/menu-profile.js` | Profile and Friends in the main menu, with the column at the left |
+| `public/menu-presence.js`, `public/kept-chat.js`, `public/menu-wear.js` | Being online in the main menu, keeping the chat of the TV from one app to the next, and the look of the menu on every app |
 | `public/ball-sounds.js`, `public/menu-sounds/` | The sounds of the main menu, and who made them |
 | `public/our-window.js`, `public/starting-up.js` | The size and place of our window, and going from the startup screen to the guide |
 | `public/page.js`, `public/html.js`, `public/time.js`, `public/episodes.js`, `public/fit-text.js`, `public/post.js` | Small helpers that many files use |

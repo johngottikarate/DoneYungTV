@@ -20,7 +20,7 @@ The menu has the same two looks as the TV, and you can make it your own: another
 
 Settings is on the top of the ball: press Up, or drag the ball down. **Customize** is there, and T opens it right away. Under **Sound** you choose how loud the menu is and which sounds it makes ([credits](public/menu-sounds/CREDITS.md)). In the menu, + and - change that too, and M turns the sounds off.
 
-**Chat and Profile are on the ball too.** Press Right for Chat: talk with your friends and send GIFs, without the TV. Press Down for your profile, and for what each friend is using right now. A opens your friends, where you add, accept and remove people. Your chat goes along from the menu to the TV and back.
+**Chat and Profile are on the ball too.** Press Right for Chat: one chat for everyone with the [shared folder](#shared-cloud), with GIFs and photos. It clears after 3 days. Point at something and click **Clip** to keep it forever in **Clips**, where everyone sees it. Press Down for your profile, the same one as on the TV, with your friends and what they're using right now next to it. Press A to add, accept and remove friends.
 
 **The ball can dance.** Go to **Dance** in the Settings on the ball, and pick one of twelve dances. It moves to the beat of a song, or shakes with the bass. Put a music file in your [shared folder](#shared-cloud), and everyone in it has that song. Or pick one of your own on your PC.
 

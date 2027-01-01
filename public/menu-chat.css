@@ -1,0 +1,130 @@
+/*
+ * The chat and the clips of the main menu (menu-chat.js). The colors and the column are in menu-people.css, which comes before this.
+ * Picking a profile picture uses the same panel.
+ */
+
+#tv.in-menu #together { display: none; }
+
+#tv.in-menu[data-screen="chat"] #together {
+  display: flex;
+  left: 21.6rem;
+  right: auto;
+  top: 3.4rem;
+  bottom: auto;
+  width: 38rem;
+  height: 41.2rem;
+  padding: 0;
+  gap: 0;
+  font-size: 1.35rem;
+  background: var(--menu-row);
+  border: 0;
+  border-radius: 1.2rem;
+  overflow: hidden;
+}
+
+#tv.in-menu #chat-title {
+  justify-content: flex-start;
+  gap: .7rem;
+  margin: 0;
+  padding: .8rem 1.2rem;
+  font-size: 1.4rem;
+  color: var(--text);
+  background: none;
+  border-bottom: .1rem solid var(--edge);
+}
+
+#chat-title svg { flex: none; width: 1.8rem; height: 1.8rem; color: var(--dim); }
+#chat-title span { white-space: nowrap; text-overflow: ellipsis; }
+
+/* Only for picking a username. */
+#tv.in-menu #who { display: none; }
+#tv.in-menu.no-name #who { display: block; flex: 1; max-height: none; padding: 2rem; line-height: 1.5; }
+#tv.in-menu.no-name #who h2 { display: none; }
+#tv.in-menu.no-name #who p:first-of-type { font-size: 2rem; }
+#tv.in-menu #together .small { font-size: 1.2rem; }
+
+#tv.in-menu #log { padding: 1.2rem; background: none; border: 0; border-radius: 0; box-shadow: none; }
+
+#tv.in-menu #log p:not(.info) { position: relative; min-height: 3.2rem; margin-bottom: 1rem; padding-left: 4.2rem; line-height: 1.4; }
+#tv.in-menu #log p:not(.info) > .face { position: absolute; left: 0; top: .2rem; width: 3.1rem; height: 3.1rem; margin: 0; }
+#tv.in-menu #log p:not(.info) > .face { font-size: 1.5rem; border-radius: 50%; }
+#tv.in-menu #log b { font-weight: 600; }
+#tv.in-menu #log .mine b { color: var(--text); }
+#tv.in-menu #log time { margin-left: .6rem; font-size: 1rem; font-style: normal; color: var(--dim); }
+#tv.in-menu #log p:not(.gone) time::after { content: "\A"; white-space: pre; }
+#tv.in-menu #log .info { margin: 0 0 1rem; text-align: center; }
+#tv.in-menu #log .gif { max-height: 15rem; border-radius: .8rem; }
+#tv.in-menu #log:empty { visibility: visible; display: grid; place-items: center; }
+#tv.in-menu.no-name #log:empty, #tv.in-menu #together.picking #log { display: none; }
+#tv.in-menu #log:empty::before { content: attr(data-hint); max-width: 24rem; text-align: center; color: var(--dim); }
+
+#tv.in-menu #say { position: relative; flex-wrap: nowrap; margin: 0 1.2rem 1.2rem; }
+#tv.in-menu #say input { flex: 1; height: 3.4rem; padding: 0 17rem 0 1.2rem; background: var(--black); border-color: var(--edge); }
+#tv.in-menu #say input { border-radius: 1rem; box-shadow: none; }
+#tv.in-menu #say button { position: absolute; top: .45rem; right: .5rem; padding: .25rem 1rem; border-radius: .7rem; }
+#tv.in-menu #say #gif { right: 6.1rem; }
+#tv.in-menu #say #photo { right: 10.6rem; }
+#tv.in-menu #pics { flex: 1; min-height: 0; padding: 1rem; background: none; border: 0; }
+#tv.in-menu #pics .faces { grid-template-columns: repeat(6, minmax(0, 1fr)); overflow-x: hidden; }
+
+/* The GIFs pop up over the lower part of the chat, above what you type. */
+#tv.in-menu #gifs { position: absolute; left: 1.2rem; right: 1.2rem; bottom: 5.4rem; height: 24rem; padding: 1rem; border-radius: 1rem; }
+#tv.in-menu #gifs { background: linear-gradient(var(--menu-row), var(--menu-row)), var(--menu-deep); border: .1rem solid var(--edge); }
+#tv.in-menu #gifs .found { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 6.4rem; }
+
+/* On its own there's no column, so it has the whole width. */
+#tv.open-chat[data-screen="chat"] #together { left: 4.4rem; width: 55.2rem; }
+#tv.open-chat #chat-title span { flex: 1; line-height: 1.25; }
+#tv.open-chat #chat-title [data-room] { margin-right: .4rem; padding: .1rem 1rem; border-color: transparent; }
+#tv.open-chat #chat-title [data-room].on { background: var(--highlight); border-color: var(--select-edge); }
+#tv.open-chat #chat-title small { margin: .2rem 0 0 1rem; }
+#tv.open-chat #log { overflow-x: hidden; overflow-wrap: anywhere; }
+#tv.in-clips #say { display: none; }
+
+/* What you can do with a message, while you point at it. Who clipped it is always there. */
+#tv.open-chat #log .acts { position: absolute; top: 0; right: 0; display: flex; align-items: center; gap: .4rem; }
+#tv.open-chat #log .acts em { order: 1; font-size: 1rem; font-style: normal; color: var(--status); }
+
+#tv.open-chat #log .acts button {
+  position: static;
+  margin: 0;
+  padding: 0 .7rem;
+  font-size: 1rem;
+  opacity: 0;
+  color: var(--text);
+  background: linear-gradient(var(--menu-row), var(--menu-row)), var(--menu-deep);
+  border: .1rem solid var(--edge);
+  border-radius: .6rem;
+}
+
+#tv.open-chat #log p:hover .acts button, #tv.open-chat #log .acts button:focus-visible { opacity: 1; }
+#tv.open-chat #log .acts button:hover { background: var(--highlight); border-color: var(--select-edge); }
+
+#log .photo { display: block; max-width: 100%; margin-top: .3rem; padding: 0; background: none; border: 0; cursor: zoom-in; }
+#log .photo[style] img { width: 100%; height: 100%; }
+#log .photo img { display: block; max-width: 100%; max-height: 18rem; border-radius: .8rem; }
+#log .photo.waiting { padding: 1rem 1.4rem; color: var(--dim); border: .1rem dashed var(--edge); border-radius: .8rem; cursor: default; }
+#log .photo.waiting img { position: absolute; width: .1rem; height: .1rem; opacity: 0; }
+#log .photo.waiting::before { content: "The photo is on its way"; }
+
+#photo-view {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: linear-gradient(var(--menu-row), var(--menu-row)), var(--menu-deep);
+  cursor: zoom-out;
+}
+
+#photo-view[hidden] { display: none; }
+#photo-view img { max-width: 100%; max-height: 39rem; border-radius: .8rem; }
+
+#tv.open-chat #chat-title small { display: block; font-size: 1.05rem; font-weight: 400; color: var(--dim); }
+#tv.open-chat #chat-title button { padding: .3rem 1.2rem; border: .1rem solid var(--edge); border-radius: .8rem; }
+#tv.open-chat #chat-title button:hover { background: var(--highlight); }
+#tv.open-chat #gifs .found { grid-template-columns: repeat(5, 1fr); }
+
+/* Picking a profile picture uses the same panel. */
+#tv.in-menu #together.picking #who { display: none; }

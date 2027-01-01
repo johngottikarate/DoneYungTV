@@ -4,14 +4,17 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ## Next
 
-### Chat and your profile are on the bubble (December 31, 2026)
+### A chat for everyone, and your profile, on the bubble (December 31, 2026)
 
-- **Chat** is on the right side of the ball: messages, GIFs and reactions, without turning on the TV.
-- **Profile** is on the bottom, with your picture, banner, favorites and what you watched. Ratings and reviews stay in DoneYungTV.
-- On a friend's profile you see what they're using right now: DoneYungTV and what's on, Chat, or the main menu. They see that about you too, so you're online in the menu now.
-- Press A for your friends. You can add, accept and remove people right there.
-- Your chat goes along when you go from the menu to DoneYungTV and back. On the ball you see a message or an invite come in: W opens the chat, J accepts.
-- Your friends need this update too before you can see what they're using.
+Press Right on the ball for Chat, and Down for your profile. The TV doesn't have to be on.
+
+- **Chat** is one chat for everyone with the shared folder. Nobody has to be your friend or invite you. It has messages, GIFs and reactions.
+- **Share photos:** click Photo, paste one, or drop it on the chat. Click a photo to see it big.
+- **Clips:** point at a message, a GIF or a photo and click Clip. It goes to Clips, next to Chat, and stays there forever for everyone. The rest of the chat clears after 3 days.
+- Delete something you said yourself, and it's gone from the chat and from everyone's clips.
+- **Your profile** is the same one as in DoneYungTV: change your picture, banner or about me in one, and it changes in the other. Favorites, ratings and reviews stay in DoneYungTV.
+- On the left are your friends: who's on, and what they're using right now. Press A to add, accept or remove people.
+- You're online in the menu too now. Your friends need this update before you can see what they're using.
 
 ### Pick who dances on the bubble (December 31, 2026)
 

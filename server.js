@@ -14,6 +14,7 @@ import { createNet } from './lib/net.js';
 import { createStartup } from './lib/startup.js';
 import { createTogether } from './lib/together.js';
 import { createPeople } from './lib/people.js';
+import { photoFile } from './lib/photos.js';
 import { createRoom } from './lib/room.js';
 import { createMeet } from './lib/meet.js';
 import { createSaved } from './lib/saved.js';
@@ -275,8 +276,8 @@ const isThisPc = ({ socket }) => /^(::1|(::ffff:)?127\.0\.0\.1)$/.test(socket.re
 async function order(req, res, path) {
   if (!isOurPage(req) || (path.startsWith('/api/how/') && !isThisPc(req))) return res.writeHead(403).end();
   let body = '';
-  // The first carries messages, connection details and your profile. The second is all a browser can save.
-  const most = { '/api/together': 90000, '/api/meet': 30000, '/api/saved': 6e6 }[path] ?? 1000;
+  // The first carries messages, connection details and your profile. Saved is all a browser can save, and room can have a photo.
+  const most = { '/api/together': 90000, '/api/meet': 30000, '/api/saved': 6e6, '/api/room': 6e5 }[path] ?? 1000;
   req.setEncoding('utf8'); // keeps a letter whole when it arrives in two pieces
   for await (const part of req) {
     body += part;
@@ -285,7 +286,7 @@ async function order(req, res, path) {
   let data;
   try { data = JSON.parse(body || '{}') ?? {}; } catch { return res.writeHead(400).end(); }
   const answer = await ORDERS[path](data);
-  if (answer) res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(answer));
+  if (answer) sendJson(res, answer);
   else res.writeHead(204).end();
 }
 
@@ -297,14 +298,17 @@ async function shared() {
 }
 const songs = async () => sharedSongs(await shared());
 
+function sendJson(res, data) {
+  res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(data));
+}
 /** Sends a file, honouring Range so the browser can jump into the middle of an episode. */
-async function sendFile(req, res, path) {
+async function sendFile(req, res, path, cache = 'no-cache') {
   const info = await stat(path).catch(() => null);
   if (!info?.isFile()) return res.writeHead(404).end('Not found');
   const headers = {
     'Content-Type': TYPES[extname(path).toLowerCase()] ?? 'application/octet-stream',
     'Accept-Ranges': 'bytes',
-    'Cache-Control': 'no-cache',
+    'Cache-Control': cache,
   };
   let start = 0;
   let end = info.size - 1;
@@ -345,25 +349,21 @@ const server = createServer(async (req, res) => {
       return file ? await sendFile(req, res, file) : res.writeHead(404).end('Not found');
     }
     if (path === '/api/songs') {
-      const body = JSON.stringify([...(await songs()).keys()]);
-      return res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body);
+      return sendJson(res, [...(await songs()).keys()]);
     }
     if (path === '/api/dancer') {
       const file = await dancer(await shared(), DANCERS, searchParams.get('name') ?? '');
       return file ? await sendFile(req, res, file) : res.writeHead(204).end(); // it's fine to have none
     }
     if (path === '/api/dancers') {
-      const body = JSON.stringify(await dancers(await shared(), DANCERS));
-      return res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body);
+      return sendJson(res, await dancers(await shared(), DANCERS));
     }
-    if (path === '/api/mail') {
-      const body = JSON.stringify(await readLetters(HERE));
-      return res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body);
+    if (path === '/api/photo') {
+      const file = photoFile(await shared(), searchParams.get('name'));
+      return file ? await sendFile(req, res, file, 'max-age=86400') : res.writeHead(404).end('Not found');
     }
-    if (path === '/api/lineup') {
-      const body = JSON.stringify(await lineup());
-      return res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body);
-    }
+    if (path === '/api/mail') return sendJson(res, await readLetters(HERE));
+    if (path === '/api/lineup') return sendJson(res, await lineup());
     if (path.startsWith('/file/')) {
       if (!files.size) await scan();
       const file = files.get(path.slice(6));
