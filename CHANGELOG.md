@@ -4,6 +4,12 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ## Next
 
+### Updates can't break your TV (December 31, 2026)
+
+- Every update is tested first. Your TV only gets the ones that passed.
+- Does a new version still not work on your PC? Then your TV goes back to the one before it, by itself. The startup screen tells you.
+- So an update can take a few minutes longer to reach you.
+
 ### Make the main menu your own (December 31, 2026)
 
 Go to Settings on the ball and pick Customize, next to Sound. Or press T. You see every change right away.

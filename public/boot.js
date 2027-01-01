@@ -28,14 +28,23 @@ try {
 
 // The main menu comes first. Only after an update you're back in the app you were in.
 // Settings on the ball can ask for the menu with its Customize panel open.
-const [{ APPS }, { comingBack }] = await Promise.all([import('./menu-apps.js'), import('./menu-way.js')]);
+const [{ APPS }, { comingBack }, { itFailed, menuWorks, tvWorks }] = await Promise.all(
+  [import('./menu-apps.js'), import('./menu-way.js'), import('./works.js')],
+);
 const back = comingBack();
 const app = APPS.find(({ id }) => id === back);
 const menu = document.getElementById('menu');
-if (app) {
-  menu.remove();
-  await app.open();
-} else {
-  const { openMenu } = await import('./menu.js');
-  await openMenu(menu, { customizing: back === 'customize' });
+try {
+  if (app) {
+    menu.remove();
+    await app.open();
+    tvWorks();
+  } else {
+    const { openMenu } = await import('./menu.js');
+    await openMenu(menu, { customizing: back === 'customize' });
+    menuWorks();
+  }
+} catch (err) {
+  itFailed();
+  throw err;
 }

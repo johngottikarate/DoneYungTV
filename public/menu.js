@@ -16,6 +16,7 @@ import { stayOn } from './menu-way.js';
 import { createOurWindow } from './our-window.js';
 import { setScreen } from './screen.js';
 import { settings } from './settings.js';
+import { itFailed, tvWorks } from './works.js';
 
 const CLICK = 6; //       dots. Further than this and you're dragging
 const ON_SLIDE = 0.8; //  how close to the middle of a slide counts as on it: the cosine of the angle
@@ -105,7 +106,13 @@ export async function openMenu(el, { customizing = false } = {}) {
     ball.poke([0, 0, 1], 1.5);
     await new Promise((done) => { setTimeout(done, OPENS_IN * 1000); });
     events.close(); // the app makes a connection of its own
-    await app.open();
+    try {
+      await app.open();
+    } catch (err) {
+      itFailed();
+      throw err;
+    }
+    if (app.id === 'tv') tvWorks();
     stop();
   }
   function stop() {

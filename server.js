@@ -51,6 +51,7 @@ const TYPES = {
 // behind the TV's own window, so closing the window turns us off.
 const APP = Boolean(process.env.TV_APP);
 const RESTART = 75;
+const BUSY = 76;
 const BUILD = `${process.pid}-${Date.now()}`; // a page from before a restart sees this change and reloads
 const started = process.env.TV_STARTED || basename(process.argv[1] ?? '') === 'start.js';
 
@@ -145,7 +146,8 @@ const startup = createStartup({
   shortcut: desktop ? () => shortcutOnce(HERE) : null,
   cloudShortcut: desktop ? (folder) => folderOnce(HERE, folder) : null,
   async update() {
-    if (process.env.TV_NEWS) return ['ok', process.env.TV_NEWS.replace(/\n\s*- /g, ' / ').replace(': / ', ': ')];
+    const wentBack = /^Went back/.test(process.env.TV_NEWS ?? '');
+    if (process.env.TV_NEWS) return [wentBack ? 'warn' : 'ok', process.env.TV_NEWS.replace(/\n\s*- /g, ' / ').replace(': / ', ': ')];
     if (!process.env.TV_STARTED) return started ? ['ok', 'Checked by npm start'] : ['skip', 'Only checked by npm start'];
     const news = await update(HERE);
     console.log(news);
@@ -240,6 +242,10 @@ const ORDERS = {
   },
   '/api/startup': () => { startup.start(); },
   '/api/restart': restart,
+  // How this version does, for start.js. See public/works.js.
+  '/api/how/menu': () => { process.send?.({ works: 'menu' }); },
+  '/api/how/tv': () => { process.send?.({ works: 'tv' }); },
+  '/api/how/failed': () => { process.send?.({ fails: true }); },
   '/api/failed': videoFailed,
   '/api/together': async (data) => {
     const answer = await together.exchange(data);
@@ -257,8 +263,10 @@ const ORDERS = {
 function isOurPage({ headers }) {
   return ['same-origin', undefined].includes(headers['sec-fetch-site']) && /^application\/json/.test(headers['content-type'] ?? '');
 }
+/** Not some old phone on your home network that can't show the TV anyway. */
+const isThisPc = ({ socket }) => /^(::1|(::ffff:)?127\.0\.0\.1)$/.test(socket.remoteAddress ?? '');
 async function order(req, res, path) {
-  if (!isOurPage(req)) return res.writeHead(403).end();
+  if (!isOurPage(req) || (path.startsWith('/api/how/') && !isThisPc(req))) return res.writeHead(403).end();
   let body = '';
   // The first carries messages, connection details and your profile. The second is all a browser can save.
   const most = { '/api/together': 90000, '/api/meet': 30000, '/api/saved': 6e6 }[path] ?? 1000;
@@ -328,6 +336,7 @@ const server = createServer(async (req, res) => {
       const file = files.get(path.slice(6));
       return file ? await sendFile(req, res, file) : res.writeHead(404).end('Not found');
     }
+    if (path === '/' && req.headers['sec-fetch-dest'] === 'document' && isThisPc(req)) process.send?.({ page: true });
     const target = normalize(join(PUBLIC, path === '/' ? 'index.html' : path));
     if (!target.startsWith(PUBLIC + sep)) return res.writeHead(403).end();
     await sendFile(req, res, target);
@@ -342,7 +351,7 @@ server.on('error', (err) => {
   if (err.code !== 'EADDRINUSE') throw err;
   if (APP && port < 4300) return server.listen(++port, HOST); // something else has that number: use the next one
   console.error(`Port ${port} is in use. Is the TV already on? Open http://localhost:${port}, or pick another with PORT.`);
-  process.exit(1);
+  process.exit(BUSY);
 });
 server.on('listening', () => {
   const url = `http://localhost:${port}`;

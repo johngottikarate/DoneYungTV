@@ -110,6 +110,8 @@ This is about your PC's connection. A YouTube stream being offline is separate: 
 
 `npm start` and the shortcut get the newest version from GitHub at startup, show what changed, and restart into it. It only does this on the `main` branch, and it never overwrites your own changes: if they clash, it says so and starts the version you have. It doesn't update in offline mode. To skip it, run `node server.js` instead.
 
+Every change is tested on GitHub first, and your TV only takes versions that passed. If a new version still doesn't work on your PC, the TV goes back to the last one that did, by itself.
+
 While the TV is on, it looks every 3 minutes. When there's something new, it says so, and D restarts the TV into it. The window stays open.
 
 What's new in each version is in [CHANGELOG.md](CHANGELOG.md). Yours is in Settings, at **Check again**.

@@ -1,0 +1,59 @@
+# Runs on GitHub after every push. Did everything pass, and is it in main? Then it becomes the tested version, and that's
+# what every TV gets. See "The safety net" in HANDOFF.md.
+name: Test
+on:
+  push:
+    branches-ignore: [tested]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: # a newer push to the same branch takes over from an older one
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 24] # the oldest that works, and a new one
+    runs-on: windows-latest # every TV is on Windows
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+
+  open:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Open the menu and the TV in Chrome
+        run: npm run try
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: what-it-looked-like
+          path: dist/try
+
+  tested:
+    needs: [test, open]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # to move the branch "tested", and for nothing else
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # all versions, to see which one is newer
+      - run: node tools/mark-tested.js ${{ github.sha }}

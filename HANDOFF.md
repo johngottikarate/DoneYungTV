@@ -113,7 +113,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 
 **Now:** Elijah is using the TV to find what doesn't feel smooth. Seen something slow or choppy yourself? Make a card for it.
 
-**An idea nobody has started:** if an update doesn't start, the TV goes back to the version before it. The Rust version could do that.
+**New: [the safety net](#the-safety-net).** GitHub tests every change, TVs only get what passed, and a TV where a new version doesn't work goes back by itself. You still put things in `main` whenever you like.
 
 ## The rule: one look
 
@@ -425,7 +425,25 @@ We're updating this all the time, so what you saw last time may already be diffe
 - **The TV tells you about updates while it's on.** Elijah asked for this. It looks every 3 minutes, shows a message and a button under the guide, and D gets the update and restarts, with the window still open. Changes to only notes, tests or tools don't count. The looking is `newer()` in `lib/update.js`, the rest is `restart()` in `server.js` and `restartTv()` in `public/app.js`. `TV_LOOK` is the number of seconds between looks, for trying it out.
 - **It only updates the `main` branch.** On your own branch, bring in the newest version with `git pull origin main`.
 - **It never overwrites your work.** If your changes clash with an update, it tells you and starts the version you have.
-- **It works both ways.** Once your change is on `main`, everyone else gets it with D or the next time they start, friends with the .exe too. Test before you put something there.
+- **It works both ways.** Once your change is on `main` and GitHub's tests passed, everyone else gets it with D or the next time they start, friends with the .exe too. Test before you put something there.
+
+## The safety net
+
+Elijah asked for this, so a bad update can't break anyone's TV. Nobody has to wait for anybody: you push to `main` like before.
+
+1. **GitHub tests every push,** on every branch (`.github/workflows/test.yml`). It runs `npm test` with an old and a new Node.js, and `npm run try`: that opens the menu, its Settings, the TV and the guide in a real Chrome. It takes a few minutes. Results are on the [Actions page](https://github.com/johngottikarate/DoneYungTV/actions).
+2. **TVs only get what passed.** Did everything pass in `main`? Then `tools/mark-tested.js` writes that version in the branch `tested`, and that's the one TVs take. That branch is one small file. Don't work on it, merge it or delete it.
+3. **A TV goes back by itself.** If a new version stops, hangs, or shows no menu or TV within a minute, `start.js` puts back the last version that opened the TV on that PC. The window stays open and loads again. That TV skips the bad version, and takes the next one.
+
+- **Is a test red in `main`?** Nobody gets that version, or anything after it, until the tests pass. So fix it, or take your change out again. `gh run list` shows it, and `gh run view --log-failed` shows why.
+- **Was it only bad luck,** like GitHub being slow? `gh run rerun <number> --failed`.
+- **Is GitHub's testing down, and can't it wait?** Run `npm test` and `npm run try` yourself, and then `node tools/mark-tested.js <the whole commit>`.
+- **It never touches your own work.** Did you change a file, or have commits that aren't on GitHub? Then it doesn't go back, and you see the error.
+- **Did a TV go back?** It says so on the startup screen, and `.cache/went-back.log` says when, from which version and to which. `.cache/versions.json` has the good and the bad one. Delete that file to try the bad one again.
+- **What it can't catch:** something that looks wrong or breaks later, while the TV opens fine. So still try your change yourself.
+- **The first time** a TV has this, it has to open the TV once before it has a version to go back to.
+- **Adding a screen?** Nothing to do. Changing how the menu or the TV opens? Keep `menuWorks()`, `tvWorks()` and `itFailed()` in `public/boot.js` and `public/menu.js`, or every TV thinks the new version is broken. `npm run try` fails then.
+- **Tested** with real TVs in hidden windows, as a git copy and as an .exe copy: a server that stops, a page that doesn't load, a `start.js` that doesn't start, and a good update. Most were back within 2 seconds, in the same window.
 
 ## Mail
 
@@ -453,7 +471,7 @@ Elijah wants releases with a version number, so we work towards a final build. A
 
 - **1.0.0 is the final build.** Until then it's 0.something. What has to be in 1.0.0 isn't decided yet: that's up to Chris and Elijah.
 - **The middle number goes up for new things** (0.1.0, then 0.2.0), **the last one for only fixes** (0.2.0, then 0.2.1).
-- **Nothing changes about updates.** Every TV still gets whatever is in `main` right away. A version is a point we give a number, when Elijah or Chris says it's time.
+- **Nothing changes about updates.** Every TV still gets whatever is in `main`, as soon as [the tests passed](#the-safety-net). A version is a point we give a number, when Elijah or Chris says it's time.
 - **Which one do I have?** Settings, **Check again**. The build behind it is the exact change, to compare two TVs in between versions.
 
 **Making a version**
@@ -664,7 +682,7 @@ One free Google Drive folder feeds channels to all our TVs, and it streams, so i
 - **Their own shows** go in **My TV Shows** in their user folder, with a link on their desktop. They only play on their TV. Folders there need no channel number: those play on channel 100.
 - **The way into the shared folder:** Settings opens on Shared cloud the first time, with the steps. Enter opens Google Drive's download page, and after that the folder itself. The file can't let anyone in by itself. Google asks the owner first, unless the folder is open to everyone with the link.
 - **Say yes as Editor.** As a Viewer they can watch, but friends, usernames and Watch Together need to write in the folder.
-- **Updates:** it follows `main` like ours, as a zip from GitHub (`lib/update-installed.js`). So what goes in `main` runs on their PC too.
+- **Updates:** it gets [the newest tested version](#the-safety-net) like ours, as a zip from GitHub (`lib/update-installed.js`). So what goes in `main` runs on their PC too. It keeps a copy of the last version that worked, to go back to.
 - **Windows warns about it,** because it isn't signed. A signature costs money. They click More info, then Run anyway.
 - **Tested** on this PC with a pretend user folder and no Node or Git to be found: a first install, opening it again, own shows, both invite steps, the shared folder turning up, and a real update from GitHub. Since December 29, 2026 a friend uses it on his own PC, with a real invite to the shared folder. The TV found the folder a few minutes late the first time, see [the shared cloud](#the-shared-cloud).
 
@@ -802,7 +820,9 @@ Elijah asked for a cleanup. **The TV works and looks the same as before.** What 
 | File | Job |
 | --- | --- |
 | `server.js` | Serves the page, the lineup (`/api/lineup`) and the videos (`/file/<id>`) |
-| `start.js` | What `npm start` and the shortcut run: starts the server, opens the window, and restarts after an update |
+| `start.js` | What `npm start` and the shortcut run: starts the server, opens the window, restarts after an update, and goes back if that one doesn't work |
+| `lib/go-back.js`, `lib/good-version.js`, `public/works.js`, `public/safety-net.js` | [The safety net](#the-safety-net): going back, which version worked, and how the page says that it does |
+| `.github/workflows/test.yml`, `tools/try-it.js`, `tools/mark-tested.js` | The tests on GitHub, opening the TV in a real Chrome, and telling TVs which version passed |
 | `public/screen.js`, `public/sizes.js` | Fits the TV to the screen: the list of sizes, 4:3 or filled, and room for a CRT's hidden edges |
 | `lib/startup.js`, `public/startup.js` | The startup checks, and the screen that shows them |
 | `lib/cloud.js` | Finds the shared Google Drive folder and reads it in the background |
@@ -832,7 +852,7 @@ Elijah asked for a cleanup. **The TV works and looks the same as before.** What 
 | `lib/links.js` | Checks that web links to mp4s and YouTube videos still work |
 | `CHANGELOG.md`, `tools/release.js` | What's new in every version, and putting one on GitHub |
 | `tools/playlist.js` | Turns a YouTube playlist into a file in `stations/` |
-| `lib/update.js`, `lib/shortcut.js`, `lib/window.js` | Looks for and gets the newest version, adds the desktop shortcut, opens the app window the way you left it |
+| `lib/update.js`, `lib/git.js`, `lib/shortcut.js`, `lib/window.js` | Looks for and gets the newest version, adds the desktop shortcut, opens the app window the way you left it |
 | `lib/scan.js` | Turns station folders and `stations/` files into a lineup, and reads episode names |
 | `stations/*.json` | Stations that stream from the web, including the YouTube channels |
 | `lib/live.js` | Checks which YouTube and Twitch streams are online |

@@ -22,9 +22,9 @@ A quick fix of a few lines needs no card. Still do step 1.
 
 ## When it's finished
 
-1. Bring in `main`, then run `npm test`.
+1. Bring in `main`, then run `npm test` and `npm run try`. GitHub runs them too, and TVs only get what passes there.
 2. Update HANDOFF.md if something works differently now. If you can see it on the TV, write a letter about it too: see "Mail" there.
-3. Ask your person before you put it in `main`. Everyone's app updates from there.
+3. Ask your person before you put it in `main`. Everyone's app updates from there. Then see if GitHub's tests pass: `gh run list`. Red? Fix it or take it out, because nobody gets updates until then.
 4. On the card, say what you tested and what still needs a try. Close it once it's in `main`.
 5. A new version number only when your person asks for a release. How is under "Versions" in HANDOFF.md.
 6. Put it down halfway? Take your name off the card and say where it stands.
