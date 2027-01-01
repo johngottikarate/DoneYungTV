@@ -100,10 +100,39 @@ test('avatar: every row of every tab works, with every piece of gear', () => {
     for (const style of choices.find(({ key }) => key === 'style')?.options ?? [{}]) {
       me.wear({ own: style.id ? { [id]: { style: style.id } } : {} });
       assert.deepEqual(Object.keys(cameAs(now, id)).sort(), choices.map(({ key }) => key).sort());
-      every(tabs.find((tab) => tab.id === 'gear').rows(slot));
+      for (const tab of tabs) if (slot in (tab.parts ?? {})) every(tab.rows(slot));
     }
   }
   assert.equal(typeof createAvatarPanel, 'function');
+});
+
+test('avatar: what you wear is under Clothes, and everything can be found somewhere', () => {
+  let now = cleanAvatar({});
+  const me = { get: () => now, wear: (more) => { now = cleanAvatar({ ...now, ...more }); }, play() {}, playing: () => '' };
+  const tabs = tabsFor(me, { emotes: () => [], start: () => [] });
+  const first = (tab, part) => tabs.find(({ id }) => id === tab).rows(part)[0];
+  const onNow = (row) => row.list().filter(({ on }) => on).map(({ id }) => id);
+  for (const { id, slot } of GEAR) {
+    const places = ['clothes', 'gear'].filter((tab) => slot in tabs.find((one) => one.id === tab).parts);
+    assert.ok(places.length, `${id} can be found`);
+    for (const tab of places) {
+      first(tab, slot).pick(id);
+      assert.equal(now[slot], id);
+      assert.deepEqual(onNow(first(tab, slot)), [id]);
+    }
+  }
+  // back to plain clothes: the big trousers and the shoes come off
+  first('clothes', 'legs').pick('gray');
+  first('clothes', 'feet').pick('black');
+  assert.deepEqual([now.legs, now.bottom, now.feet, now.shoes], ['', 'gray', '', 'black']);
+  assert.deepEqual([onNow(first('clothes', 'legs')), onNow(first('clothes', 'feet'))], [['gray'], ['black']]);
+  // overalls have legs of their own, and something else can go over them
+  me.wear({ top: 'overalls' });
+  assert.deepEqual(onNow(first('clothes', 'legs')), ['']);
+  first('clothes', 'legs').pick('baggy');
+  assert.equal(now.legs, 'baggy');
+  first('clothes', 'legs').pick('');
+  assert.equal(now.legs, '');
 });
 
 test('avatar: nothing in the page asks another site for anything', () => {

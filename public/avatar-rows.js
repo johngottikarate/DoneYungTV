@@ -12,6 +12,10 @@ import { GEAR, choicesOf } from './avatar/gear/gear.js';
 /** How a piece of gear comes, in the style you picked for it. */
 export const cameAs = (avatar, id) => choicesOf(id, { style: avatar.own[id]?.style });
 
+/** The smaller tabs. What you wear is with the clothes, and the rest is gear. Hats and helmets are in both. */
+const WORN = { top: 'Top', over: SLOTS.over, legs: 'Trousers', feet: 'Shoes', head: 'Hat', hands: SLOTS.hands };
+const HELD = Object.fromEntries(['hand', 'head', 'face', 'back', 'effect'].map((slot) => [slot, SLOTS[slot]]));
+
 const nameIn = (one) => one.name ?? one;
 
 /** `emotes()` are the moves there are, and `start` is what's on the first tab: see menu-avatar.js. */
@@ -31,9 +35,12 @@ export function tabsFor(me, { emotes, start }) {
     label, part, value: () => nameOf(part, me.get()[part]), came: () => !me.get()[part], clear: () => me.wear({ [part]: '' }),
   });
 
+  const when = (yes, ...rows) => (yes ? rows : []);
+
   // ---- gear: each thing brings its own choices ----
 
   const thingOf = (slot) => GEAR.find(({ id }) => id === me.get()[slot]);
+  const isGear = (slot, id) => GEAR.some((one) => one.slot === slot && one.id === id);
   const ownOf = (id) => me.get().own[id] ?? {};
   const change = (id, key, value) => me.wear({ own: { ...me.get().own, [id]: { ...ownOf(id), [key]: value } } });
   function choiceRow(id, { key, label, type, value, options, low, high, step }) {
@@ -59,17 +66,21 @@ export function tabsFor(me, { emotes, start }) {
       clear: () => set(undefined),
     };
   }
-  function gearRows(slot) {
+  /** `plain` is what you can also wear there, from the wardrobe: { label, list, pick, rows }. Then you pick from all of it at once. */
+  function gearRows(slot, plain) {
     const thing = thingOf(slot);
     const matches = () => Boolean(ownOf(thing.id).match);
     return [
       {
-        label: 'What',
-        about: thing?.idea ?? 'Nothing here yet. Pick something.',
-        list: () => [{ id: '', name: 'Nothing', on: !thingOf(slot) },
-          ...GEAR.filter((one) => one.slot === slot).map(({ id, name }) => ({ id, name, on: me.get()[slot] === id }))],
-        pick: (id) => me.wear({ [slot]: id }),
+        label: plain?.label ?? 'What',
+        about: thing?.idea ?? (plain ? '' : 'Nothing here yet. Pick something.'),
+        list: () => [
+          ...(plain?.list() ?? [{ id: '', name: 'Nothing', on: true }]).map((one) => ({ ...one, on: one.on && !thingOf(slot) })),
+          ...GEAR.filter((one) => one.slot === slot).map(({ id, name }) => ({ id, name, on: me.get()[slot] === id })),
+        ],
+        pick: (id) => (isGear(slot, id) || !plain ? me.wear({ [slot]: id }) : plain.pick(id)),
       },
+      ...(thing ? [] : plain?.rows ?? []),
       ...(thing?.choices ?? []).filter(({ key, type }) => !(type === 'color' && matches()) || key === 'match')
         .map((choice) => choiceRow(thing.id, choice)),
       thing && Object.keys(ownOf(thing.id)).length && {
@@ -80,9 +91,41 @@ export function tabsFor(me, { emotes, start }) {
     ].filter(Boolean);
   }
 
+  // ---- clothes: what everybody has on, and the bigger pieces from the gear ----
+
+  function clothesRows(part) {
+    const top = TOPS[me.get().top];
+    if (part === 'top') {
+      return [
+        list('top', 'Top', TOPS),
+        color('topColor', 'Top color'),
+        ...when(top.trim, color('trimColor', 'Edges')),
+        ...when(top.under, color('underColor', 'Shirt under it')),
+      ];
+    }
+    if (part === 'legs') {
+      const own = [{ id: '', name: top.name, on: true }]; // these come with legs of their own
+      const all = list('bottom', 'Trousers', BOTTOMS, '', { only: (id) => fits(id, me.get().top) });
+      return gearRows('legs', {
+        label: 'Trousers',
+        list: top.whole ? () => own : all.list,
+        pick: (id) => me.wear(id ? { legs: '', bottom: id } : { legs: '' }),
+        rows: [color('bottomColor', 'Trouser color')],
+      });
+    }
+    if (part === 'feet') {
+      return gearRows('feet', {
+        label: 'Shoes',
+        list: list('shoes', 'Shoes', SHOES).list,
+        pick: (id) => me.wear({ feet: '', shoes: id }),
+        rows: [color('shoesColor', 'Shoe color')],
+      });
+    }
+    return gearRows(part);
+  }
+
   // ---- the tabs ----
 
-  const when = (yes, ...rows) => (yes ? rows : []);
   return [
     { id: 'start', name: 'Start', view: 'full', rows: start },
     {
@@ -144,18 +187,10 @@ export function tabsFor(me, { emotes, start }) {
       id: 'clothes',
       name: 'Clothes',
       view: 'full',
-      rows: () => [
-        list('top', 'Top', TOPS),
-        color('topColor', 'Top color'),
-        ...when(TOPS[me.get().top].trim, color('trimColor', 'Edges')),
-        ...when(TOPS[me.get().top].under, color('underColor', 'Shirt under it')),
-        ...when(!TOPS[me.get().top].whole, list('bottom', 'Trousers', BOTTOMS, '', { only: (id) => fits(id, me.get().top) })),
-        color('bottomColor', 'Trouser color'),
-        list('shoes', 'Shoes', SHOES),
-        color('shoesColor', 'Shoe color'),
-      ],
+      parts: WORN,
+      rows: clothesRows,
     },
-    { id: 'gear', name: 'Gear', view: 'full', parts: SLOTS, rows: gearRows },
+    { id: 'gear', name: 'Gear', view: 'full', parts: HELD, rows: (slot) => gearRows(slot) },
     {
       id: 'moves',
       name: 'Moves',

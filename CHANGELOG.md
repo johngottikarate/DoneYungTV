@@ -4,6 +4,13 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ## Next
 
+### Street clothes for your avatar (January 1, 2027)
+
+Open your avatar from your Profile, then Clothes. Everything you wear is in there now: tops, jackets, trousers, shoes, hats and gloves.
+
+- **New:** a street jacket (varsity, bomber or racer), baggies or track pants, chunky sneakers, and a beanie.
+- Pick the colors, how wide they are, and what's on your chest.
+
 ### Avatars have a new look, and live in your Profile (January 1, 2027)
 
 Avatars are cartoons now, like the ones from the Xbox 360 days, and no longer realistic people.
@@ -14,7 +21,7 @@ Avatars are cartoons now, like the ones from the Xbox 360 days, and no longer re
 
 ### Gothic clothes for your avatar (January 1, 2027)
 
-Open your avatar from your Profile, then Gear. There's a long coat, a cape with a hood, a skirt with a corset, buckle boots, and gloves of lace or leather.
+Open your avatar from your Profile, then Clothes. There's a long coat, a cape with a hood, a skirt with a corset, buckle boots, and gloves of lace or leather.
 
 - They move along when your avatar walks, dances or turns.
 - Pick the cloth, pattern, length and colors, or let them match your menu.
