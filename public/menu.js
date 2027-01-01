@@ -24,7 +24,7 @@ import { itFailed, tvWorks } from './works.js';
 const CLICK = 6; //       dots. Further than this and you're dragging
 const ON_SLIDE = 0.8; //  how close to the middle of a slide counts as on it: the cosine of the angle
 const OPENS_IN = 0.85; // seconds, from picking an app until it's there
-const SECRET = 16; //    radians a second. Spin it faster than this and someone comes out. It never goes over 22
+const SECRET = 24; //    radians a second. Spin it faster than this and someone comes out. It never goes over 30
 const WHEEL = 3.8; //     radians a second, for one step of the wheel: enough for the next slide
 
 const DRAWN = ['machine', 'tunnel', 'space', 'grid', 'waves']; // the other backgrounds are the page's: see menu.css

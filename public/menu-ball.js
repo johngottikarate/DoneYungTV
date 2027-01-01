@@ -4,9 +4,9 @@
 //
 // Turns are quaternions [x, y, z, w], and a slide is { out, up }: where it is on the ball, and which way is up there.
 
-const FASTEST = 22; // radians a second
+const FASTEST = 30; // radians a second
 const SWING = 0.07; // seconds. How fast your hand went at the end is measured over this long
-const PUSHED = 21; //  radians a second. The closer it gets to this, the less a push adds
+const PUSHED = 36; //  radians a second. The closer it gets to this, the less a push adds
 const RUSH = 24; //    how quickly a push gets in: a bit at a time, so it speeds up smoothly
 const AHEAD = 0.28; //  seconds. It goes to the slide that's in front by then, so a short swing gets you to the next one
 const STEP = 1 / 240;
