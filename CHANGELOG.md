@@ -4,6 +4,12 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ## Next
 
+### More on Happy Tree Friends and Gospel (December 31, 2026)
+
+- **111 Happy Tree Friends** has 131 episodes now, in order: the short ones, and the whole TV series. It had one.
+- **112 Gospel** has 25 more videos, after the ones that were already there.
+- Both play from YouTube. Press B to pick one yourself.
+
 ### Ten more dances for the bubble (December 31, 2026)
 
 Go to Settings on the ball, then Dance. It opens next to the ball now, and the ball dances while you pick.
