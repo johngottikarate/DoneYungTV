@@ -51,13 +51,48 @@ test('menu: something we don\'t know becomes something normal', () => {
 });
 
 test('menu: every theme is complete, different, and knows its own name', () => {
-  for (const { name, style: one } of style.THEMES) {
-    assert.deepEqual(style.whole(one, 'original'), one, name);
+  for (const { name, look, style: one } of style.THEMES) {
+    assert.deepEqual(style.whole(one, look), one, `${name} has only what goes with ${look}`);
+    style.setMenuLook(look);
     style.wear(one);
     assert.equal(style.themeNow().name, name);
   }
-  style.wear({ ball: 'disco', back: 'river' });
+  style.wear({ ball: 'ice', back: 'river' });
   assert.equal(style.themeNow(), undefined);
+});
+
+test('menu: each look has only what belongs to it', () => {
+  for (const look of ['original', 'aero']) {
+    style.setMenuLook(look);
+    assert.ok(style.themes().length > 5);
+    for (const one of style.themes()) assert.ok(!one.look || one.look === look, `${one.name} in ${look}`);
+    for (const key of ['ball', 'back', 'rings', 'air']) {
+      const ids = style.choicesFor(key).map(([id]) => id);
+      assert.ok(ids.includes(style.NORMAL[look][key]), `${look} has its own ${key}`);
+      for (const id of ids) { style.wear({ [key]: id }); assert.equal(style.styleNow()[key], id); }
+    }
+  }
+  assert.ok(!style.choicesFor('back').some(([id]) => id === 'machine'));
+  const xbox = style.THEMES.find(({ name }) => name === 'First Xbox').style;
+  settings.menu = { look: 'aero', aero: xbox };
+  assert.deepEqual(style.styleNow(), style.NORMAL.aero, 'a whole theme of the other look leaves nothing');
+  settings.menu = { look: 'aero', aero: { ...xbox, ball: 'ice', main: 'mint' } };
+  assert.deepEqual(style.styleNow(), { ...style.NORMAL.aero, ball: 'ice', main: 'mint', accent: 'lime' }, 'a mix keeps what goes with it');
+});
+
+test('menu: what you saved, and what a friend sends, brings its own look', () => {
+  style.wear({ ball: 'lava' });
+  style.saveThis();
+  style.wearFrom(style.THEMES.find(({ name }) => name === 'Riverside').style);
+  assert.deepEqual([style.menuLook(), style.themeNow().name], ['aero', 'Riverside']);
+  assert.ok(!style.themes().some(({ mine }) => mine === 0), 'the lava one is under the other look');
+  style.wear({ main: 'rust' });
+  assert.ok(style.saveThis());
+  assert.equal(style.themeNow().name, 'Mine 2');
+  style.wearFrom({ ...style.NORMAL.original, back: 'space' });
+  assert.equal(style.menuLook(), 'original');
+  style.wear({ ball: 'lava', back: 'machine' });
+  assert.equal(style.themeNow().name, 'Mine 1');
 });
 
 test('menu: you can save themes, up to a number, and remove them', () => {
@@ -65,11 +100,11 @@ test('menu: you can save themes, up to a number, and remove them', () => {
   assert.ok(style.saveThis());
   assert.ok(!style.saveThis(), 'the same one again');
   assert.equal(style.themeNow().name, 'Mine 1');
-  for (const ball of ['ice', 'disco', 'chrome', 'soap', 'marble']) { style.wear({ ball }); assert.ok(style.saveThis()); }
+  for (const ball of ['ice', 'disco', 'chrome', 'gas', 'marble']) { style.wear({ ball }); assert.ok(style.saveThis()); }
   style.wear({ ball: 'electric' });
   assert.ok(!style.saveThis(), 'no room');
   style.dropSaved(0);
-  assert.deepEqual(style.saved().map((one) => one.style.ball), ['ice', 'disco', 'chrome', 'soap', 'marble']);
+  assert.deepEqual(style.saved().map((one) => one.style.ball), ['ice', 'disco', 'chrome', 'gas', 'marble']);
   assert.ok(style.saveThis());
 });
 

@@ -138,9 +138,12 @@
   position: absolute;
   left: 1rem;
   top: 1rem;
-  bottom: 1rem;
-  width: 18.5rem;
-  padding: .7rem .8rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .16rem .3rem;
+  width: 19rem;
+  max-height: calc(100% - 2rem); /* it ends where its content ends */
+  padding: .5rem .7rem .7rem;
   overflow: hidden auto;
   scrollbar-width: none;
   border: .12rem solid var(--menu-pill-edge);
@@ -150,31 +153,45 @@
   font-size: 1.05rem;
 }
 
-#menu h2 { margin: 0 .6rem .2rem; font-size: 1.4rem; font-weight: 600; }
+#menu aside[hidden] { display: none; }
+#menu aside > * { grid-column: 1 / -1; }
+#menu h2 { margin: 0 .6rem .1rem; font-size: 1.4rem; font-weight: 600; line-height: 1.3; }
 
 #menu aside button:not([data-color]) {
   border: .1rem solid transparent;
-  border-radius: .9rem;
-  background: none;
+  border-radius: .5rem;
+  background: color-mix(in srgb, var(--menu-pill-edge) 13%, transparent);
   box-shadow: none;
   color: inherit;
   font-size: 1.05rem;
+  line-height: 1.2;
 }
 
-#menu aside .row { display: flex; float: left; justify-content: space-between; width: 100%; padding: .02rem .6rem .1rem; }
-#menu aside .half { width: 50%; border-color: color-mix(in srgb, var(--menu-pill-edge) 45%, transparent); }
+#menu aside .row { display: flex; justify-content: space-between; padding: 0 .6rem .06rem; }
+#menu aside .half { grid-column: auto; padding: 0 .2rem .06rem .6rem; }
+#menu aside .half:nth-last-child(2) { grid-column: 1 / -1; justify-content: center; } /* Done */
 #menu aside .row span, #menu aside .row em { white-space: nowrap; }
 #menu aside .row em { opacity: .8; font-style: normal; overflow: hidden; text-overflow: ellipsis; margin-left: .8rem; }
 #menu aside button.row:hover, #menu aside button.chip:hover { border-color: var(--menu-pill-edge); }
 #menu aside button.on:not([data-color]) { background: var(--menu-pill); border-color: var(--menu-pill-edge); }
 
-#menu .options { clear: both; padding: .5rem .3rem 0; border-top: .08rem solid var(--menu-pill-edge); }
-#menu .options p, #menu .options p.pick { margin: 0 .3rem .4rem; font-size: 1rem; white-space: normal; }
-#menu .chips { display: flex; flex-wrap: wrap; gap: .3rem; }
-#menu aside button.chip { padding: .12rem .7rem .2rem; border-color: color-mix(in srgb, var(--menu-pill-edge) 45%, transparent); }
+#menu .options { margin-top: .25rem; padding-top: .4rem; border-top: .08rem solid var(--menu-pill-edge); }
+#menu .options p, #menu .options p.pick { margin: 0 .3rem .3rem; font-size: 1rem; line-height: 1.2; white-space: normal; }
+#menu .options > p:last-child { margin-bottom: 0; }
+#menu .options:has([data-clear]) > p:last-of-type { display: none; } /* you know how it works by then */
+#menu .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .2rem .3rem; }
+#menu .chips.three { grid-template-columns: repeat(3, auto); }
+#menu .chips:not(.three) > :last-child:nth-child(odd) { grid-column: 1 / -1; } /* no hole next to the last one */
+#menu aside button.chip {
+  width: 100%;
+  padding: .03rem .3rem .1rem;
+  border-color: color-mix(in srgb, var(--menu-pill-edge) 45%, transparent);
+}
+#menu .chips > span { display: flex; gap: .2rem; }
+#menu aside .chips > span .chip + .chip { width: 2rem; flex: none; }
 #menu .colors { gap: .18rem; padding: 0; margin-bottom: .4rem; }
-#menu .colors button { height: 1.3rem; border-width: .08rem; border-radius: .35rem; }
-#menu .slide { margin: 0; padding: .12rem .2rem; gap: .4rem; border-width: .08rem; border-radius: .5rem; }
+#menu .colors button { height: 1.15rem; border-width: .08rem; border-radius: .35rem; }
+#menu .slide { margin: 0; padding: .05rem .2rem; gap: .4rem; border-width: .08rem; border-radius: .5rem; }
 #menu .slide b { width: 5.4rem; font-size: 1rem; }
 #menu .slide div { height: 1rem; border-width: .08rem; border-radius: .5rem; }
 #menu .slide i { width: .6rem; margin-left: -.3rem; border-width: .1rem; border-radius: .3rem; }

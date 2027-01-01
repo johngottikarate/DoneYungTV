@@ -7,8 +7,8 @@ import { COLORS, colorOf } from './colors.js';
 import { button, esc } from './html.js';
 import { LOOKS } from './look.js';
 import {
-  CHOICES, codeOf, dropSaved, fromCode, menuLook, MOST_SAVED, saved, saveThis, setMenuLook, styleNow, surprise, themeNow, themes,
-  wear, wearNormal,
+  choicesFor, codeOf, dropSaved, fromCode, menuLook, MOST_SAVED, saved, saveThis, setMenuLook, styleNow, surprise, themeNow, themes,
+  wear, wearFrom, wearNormal,
 } from './menu-style.js';
 import { save, settings } from './settings.js';
 
@@ -37,7 +37,8 @@ export function createCustomize(el, { changed }) {
   const choice = (key, label, about) => ({
     label,
     about,
-    list: () => Object.entries(CHOICES[key]).map(([id, name]) => ({ id, name, on: styleNow()[key] === id })),
+    isThere: () => choicesFor(key).length > 1,
+    list: () => choicesFor(key).map(([id, name]) => ({ id, name, on: styleNow()[key] === id })),
     pick(id) { wear({ [key]: id }); changed(key); },
   });
   const color = (part, label) => ({
@@ -48,10 +49,10 @@ export function createCustomize(el, { changed }) {
     clear() { wear({ [part]: '' }); changed(part); },
   });
 
-  const rows = [
+  const all = [
     {
       label: 'Theme',
-      about: 'Everything in one go. After that you can still change each part.',
+      about: 'Everything in one go. Each look has its own.',
       value: () => themeNow()?.name ?? 'Your own',
       list: () => themes().map(({ name, mine }, i) => ({ id: i, name, on: themeNow()?.name === name, drop: mine })),
       pick(i) { wear(themes()[i].style); changed('theme'); },
@@ -90,6 +91,7 @@ export function createCustomize(el, { changed }) {
     { label: 'Back to normal', about: 'The way this look came. What you saved stays.', press() { wearNormal(); changed('theme'); } },
     { label: 'Done', about: 'Esc does the same.', press: () => close() },
   ];
+  let rows = all; // the ones that are there in this look
   const valueOf = (row) => row.value?.() ?? row.list?.().find(({ on }) => on)?.name ?? '';
 
   // ---- what you do ----
@@ -131,8 +133,8 @@ export function createCustomize(el, { changed }) {
   function paste(text) {
     const style = fromCode(text);
     if (!style) return;
-    wear(style);
-    changed('theme');
+    wearFrom(style);
+    changed('look');
     note = 'It\'s on. Save it if you like it.';
     draw();
   }
@@ -169,16 +171,21 @@ export function createCustomize(el, { changed }) {
 
   function options({ list, part, code, about, clear }) {
     const text = `<p>${esc(note || about || '')}</p>`;
-    if (part) return colors.panel(part) + (clear && styleNow()[part] ? button('data-clear="1" class="chip"', 'No color of my own') : '');
+    const cleared = clear && styleNow()[part] && !colors.isOpen(); // while you go through them, Esc does that
+    if (part) return colors.panel(part) + (cleared ? button('data-clear="1" class="chip"', 'No color of my own') : '');
     if (code) return `${text}<input value="${esc(codeOf(styleNow()))}" spellcheck="false" aria-label="The code of this menu">`;
     if (!list) return text;
     const chips = list().map(({ name, on, drop }, i) => {
       const chip = button(`data-pick="${i}" class="chip ${on ? 'on' : ''}"`, esc(name));
-      return drop === undefined ? chip : `${chip}${button(`data-drop="${drop}" class="chip" title="Remove ${esc(name)}"`, '×')}`;
+      const gone = `data-drop="${drop}" class="chip" title="Remove ${esc(name)}"`;
+      return drop === undefined ? chip : `<span>${chip}${button(gone, '×')}</span>`;
     });
-    return `${text}<div class="chips">${chips.join('')}</div>`;
+    return `${text}<div class="chips ${chips.length === 3 ? 'three' : ''}">${chips.join('')}</div>`;
   }
   function draw() {
+    const now = rows[at];
+    rows = all.filter(({ isThere }) => !isThere || isThere());
+    at = Math.max(0, rows.indexOf(now));
     const list = rows.map((row, i) => button(
       `data-row="${i}" class="row ${row.list || row.part ? '' : 'half'} ${i === at ? 'on' : ''}"`,
       `<span>${row.label}</span><em>${esc(valueOf(row))}</em>`,

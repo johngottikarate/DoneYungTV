@@ -39,10 +39,12 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 **How Customize works, and how to add to it:**
 
 - **Every choice, theme and code** is in `public/menu-style.js`, and the panel is `public/menu-customize.js`. The colors are the TV's own color screen (`color-picker.js`).
-- **Another ball:** write its `inside`, `skin` and `shine` in `menu-balls.js`, and put its name in `CHOICES.ball`. It's in the panel then, and works with every color and background.
+- **Each look has only what belongs to it:** `FITS` in `menu-style.js` says which balls, backgrounds, rings and things in the air go with which look, and every theme is in the list of one look. Elijah wants no first Xbox in Frutiger Aero. A row with one choice left isn't there. Something saved before that doesn't go with its look becomes that look's normal one.
+- **No gaps in the panel,** Elijah's wish: it ends where its content ends, and the choices are in a grid that fills its rows.
+- **Another ball:** write its `inside`, `skin` and `shine` in `menu-balls.js`, and put its name in `CHOICES.ball` and in `FITS`. It's in the panel then, and works with every color and background.
 - **The button under the ball** is made of the same stuff as the ball: every kind has its own face in `public/menu-button.css`. The row you're on in Settings uses it too, so they always match.
-- **Another background:** write its `behind` in `menu-backs.js`, and put its name in `CHOICES.back` and in `DRAWN` in `menu.js`. A picture is a line in `menu.css` instead. Only real, freely licensed pictures.
-- **Another theme** is one line in `THEMES`. **Another feel** is one line in `FEELS` in `menu-ball.js`.
+- **Another background:** write its `behind` in `menu-backs.js`, and put its name in `CHOICES.back`, in `FITS` and in `DRAWN` in `menu.js`. A picture is a line in `menu.css` instead. Only real, freely licensed pictures.
+- **Another theme** is one line in `ORIGINAL` or `AERO`. **Another feel** is one line in `FEELS` in `menu-ball.js`.
 - **A share code** is all ten choices on one line, in the order of `KEYS`. Add a new choice at the end and take a new mark instead of `DYT1`, so old codes don't come out wrong.
 - **`npm test` checks** that everything you can pick can be drawn, that every theme is complete, and that text on the buttons reads in every color.
 - **Tested** in hidden Chrome at 800x600, 1104x841 and 1600x700, in both looks: every ball, every background, all nine themes, and the panel by mouse and by keys, together with Chris's sounds and Settings. Without a graphics card it works too: the menu draws fewer dots then. **Not tried:** a touch screen.

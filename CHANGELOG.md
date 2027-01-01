@@ -7,6 +7,8 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 ### The menu has a background of its own (December 31, 2026)
 
 - Another look or background in DoneYungTV doesn't change the main menu any more. The menu has its own: go to Settings on the ball, then Customize.
+- Customize is tidier, and every look has only what belongs to it: no first Xbox in Frutiger Aero any more. Did you have a mix like that? Then you get what goes with your look.
+- Frutiger Aero has six themes of its own: Soap bubble, Paper Plane, Riverside, Summer, Ocean night and Snow day.
 - While the ball dances, a click on it stops it.
 - Picking another song lets you hear it, and doesn't turn on the dance any more.
 

@@ -22,6 +22,20 @@ export const CHOICES = {
   motion: { still: 'Still', calm: 'Calm', normal: 'Normal', wild: 'Wild' },
   logo: { menu: 'Menu colors', tv: 'Classic', white: 'White' },
 };
+/** What belongs to each look. What isn't in here, like the size, goes with both. */
+const FITS = {
+  original: {
+    ball: ['gas', 'marble', 'chrome', 'lava', 'ice', 'electric', 'disco'],
+    back: ['machine', 'tunnel', 'space', 'grid', 'waves', 'classic'],
+    air: ['none', 'sparks', 'snow'],
+  },
+  aero: {
+    ball: ['soap', 'marble', 'chrome', 'ice'],
+    back: ['classic', ...Object.keys(pictures)],
+    rings: ['none'],
+    air: ['none', 'bubbles', 'snow'],
+  },
+};
 export const RINGS = { none: 0, one: 1, two: 2, five: 5 };
 export const AIR = { none: 0, sparks: 1, bubbles: 2, snow: 3 };
 export const SIZES = { small: 0.48, normal: 0.62, large: 0.74 }; // next to half of the window's short side
@@ -33,10 +47,9 @@ export const NORMAL = {
   original: { ...PLAIN, ball: 'gas', back: 'machine', rings: 'two' },
   aero: { ...PLAIN, ball: 'soap', back: 'classic' },
 };
-/** Ready-made ones. What a theme doesn't say is as in PLAIN. */
-export const THEMES = [
+/** Ready-made ones, for the look they belong to. What a theme doesn't say is as in PLAIN. */
+const ORIGINAL = [
   ['First Xbox', { ball: 'gas', back: 'machine', main: 'own:135,85,45', accent: 'lime', rings: 'two' }],
-  ['Soap bubble', { ball: 'soap', back: 'meadow', main: 'sky', accent: 'lime', air: 'bubbles', feel: 'light' }],
   ['Volcano', { ball: 'lava', back: 'tunnel', main: 'lava', accent: 'gold', air: 'sparks', feel: 'heavy' }],
   ['Ice cave', { ball: 'ice', back: 'waves', main: 'ice-cave', accent: 'ice', air: 'snow', feel: 'slippery', motion: 'calm' }],
   ['Neon night', { ball: 'chrome', back: 'grid', main: 'grape-soda', accent: 'hot-pink', rings: 'one' }],
@@ -44,16 +57,28 @@ export const THEMES = [
   ['Thunderstorm', { ball: 'electric', back: 'space', main: 'electric-blue', accent: 'ice', motion: 'wild' }],
   ['Disco', { ball: 'disco', back: 'waves', main: 'neon', accent: 'gold', air: 'sparks', feel: 'slippery' }],
   ['Liquid metal', { ball: 'chrome', back: 'machine', main: 'smoke', accent: 'pearl', rings: 'five', feel: 'jelly', logo: 'white' }],
-].map(([name, style]) => ({ name, style: { ...PLAIN, ...style } }));
+];
+const AERO = [
+  ['Soap bubble', { ball: 'soap', back: 'meadow', main: 'sky', accent: 'lime', air: 'bubbles', feel: 'light' }],
+  ['Paper Plane', { ball: 'chrome', back: 'plane', main: 'ice', accent: 'sky', feel: 'light', motion: 'calm' }],
+  ['Riverside', { ball: 'marble', back: 'river', main: 'mint', accent: 'lime', feel: 'heavy' }],
+  ['Summer', { ball: 'soap', back: 'sunflower', main: 'gold', accent: 'tangerine' }],
+  ['Ocean night', { ball: 'ice', back: 'water', main: 'ocean', accent: 'turquoise', air: 'bubbles', feel: 'slippery' }],
+  ['Snow day', { ball: 'ice', back: 'classic', main: 'periwinkle', accent: 'sky', air: 'snow', feel: 'slippery', motion: 'calm' }],
+];
+export const THEMES = Object.entries({ original: ORIGINAL, aero: AERO }).flatMap(
+  ([look, all]) => all.map(([name, style]) => ({ name, look, style: { ...PLAIN, ...style } })),
+);
 
 const KEYS = ['ball', 'back', 'main', 'accent', 'rings', 'air', 'size', 'feel', 'motion', 'logo'];
 export const MOST_SAVED = 6;
 
 const isColor = (id) => id === '' || Boolean(colorOf(id));
 const isRight = (key, value) => (CHOICES[key] ? Object.hasOwn(CHOICES[key], value ?? '') : isColor(value));
-/** A whole style, with something normal wherever `style` has nothing, or something we don't know. */
+const goesWith = (look, key, value) => FITS[look][key]?.includes(value) ?? true;
+/** A whole style, with something normal wherever `style` has nothing, something we don't know, or something of the other look. */
 export const whole = (style, look) => Object.fromEntries(
-  KEYS.map((key) => [key, isRight(key, style?.[key]) ? style[key] : NORMAL[look][key]]),
+  KEYS.map((key) => [key, isRight(key, style?.[key]) && goesWith(look, key, style[key]) ? style[key] : NORMAL[look][key]]),
 );
 /** A background that was called something else, in a menu or a code from before. */
 const renamed = (style) => (style?.back === 'tv' ? { ...style, back: 'classic' } : style);
@@ -67,41 +92,65 @@ export function setMenuLook(look) {
   settings.menu = { ...settings.menu, look };
   save();
 }
-export const styleNow = () => whole(renamed(settings.menu?.[menuLook()]), menuLook());
+export function styleNow() {
+  const [look, style] = [menuLook(), renamed(settings.menu?.[menuLook()])];
+  // You could put any theme on any look once. A whole theme of the other look leaves nothing behind, not even its colors.
+  const others = THEMES.some((one) => one.look !== look && isSame(one.style, style ?? {}));
+  return others ? NORMAL[look] : whole(style, look);
+}
+/** What there is to pick from in this look, as [id, name]. */
+export const choicesFor = (key) => Object.entries(CHOICES[key]).filter(([id]) => goesWith(menuLook(), key, id));
+/** The look a style belongs to. If it goes with both, that's the one you have now. */
+function lookFor(style) {
+  const all = Object.keys(LOOKS).filter((look) => KEYS.every((key) => goesWith(look, key, style[key])));
+  if (!all.length) return Object.hasOwn(pictures, style.back) ? 'aero' : 'original'; // a mix, from before
+  return all.includes(menuLook()) ? menuLook() : all[0];
+}
 /** Puts on a whole style, or only the parts in it. */
 export function wear(style) {
   settings.menu = { ...settings.menu, [menuLook()]: whole({ ...styleNow(), ...style }, menuLook()) };
   save();
+}
+/** Puts on a style from someone else, with the look it belongs to. */
+export function wearFrom(style) {
+  setMenuLook(lookFor(style));
+  wear(style);
 }
 export const wearNormal = () => wear(NORMAL[menuLook()]);
 
 const anyOf = (list) => list[Math.floor(Math.random() * list.length)];
 /** Something else for everything you see. The size, the feel and the motion stay as you like them. */
 export function surprise() {
-  const any = (key) => anyOf(Object.keys(CHOICES[key]).filter((id) => id !== 'classic'));
+  const any = (key) => anyOf(choicesFor(key).map(([id]) => id).filter((id) => id !== 'classic'));
   const style = Object.fromEntries(['ball', 'back', 'rings', 'air'].map((key) => [key, any(key)]));
   wear({ ...style, main: anyOf(COLORS).id, accent: anyOf(COLORS).id, logo: 'menu' });
 }
 
 // ---- themes ----
 
-/** The ones you saved, as { name, style }. */
-export const saved = () => (Array.isArray(settings.menu?.mine) ? settings.menu.mine : [])
-  .map((style, i) => ({ name: `Mine ${i + 1}`, style: whole(renamed(style), 'original'), mine: i }));
-/** Everything you can put on in one go: what the look comes with, the ready-made ones, and yours. */
-export const themes = () => [{ name: 'Normal', style: NORMAL[menuLook()] }, ...THEMES, ...saved()];
+/** The ones you saved, as { name, look, style }. */
+export const saved = () => (Array.isArray(settings.menu?.mine) ? settings.menu.mine : []).map((one, i) => {
+  const look = Object.hasOwn(LOOKS, one?.look ?? '') ? one.look : lookFor(renamed(one ?? {}));
+  return { name: `Mine ${i + 1}`, look, style: whole(renamed(one), look), mine: i };
+});
+/** Everything you can put on in one go: what the look comes with, its ready-made ones, and yours. */
+export const themes = () => [
+  { name: 'Normal', style: NORMAL[menuLook()] }, ...[...THEMES, ...saved()].filter(({ look }) => look === menuLook()),
+];
+const keepThese = (all) => { settings.menu = { ...settings.menu, mine: all.map(({ look, style }) => ({ ...style, look })) }; };
 export const themeNow = () => themes().find(({ style }) => isSame(style, styleNow()));
 
 /** Keeps the one you have now. False if there's no room, or you have it already. */
 export function saveThis() {
   const mine = saved();
-  if (mine.length >= MOST_SAVED || mine.some(({ style }) => isSame(style, styleNow()))) return false;
-  settings.menu = { ...settings.menu, mine: [...mine.map(({ style }) => style), styleNow()] };
+  const now = { look: menuLook(), style: styleNow() };
+  if (mine.length >= MOST_SAVED || mine.some(({ look, style }) => look === now.look && isSame(style, now.style))) return false;
+  keepThese([...mine, now]);
   save();
   return true;
 }
 export function dropSaved(nr) {
-  settings.menu = { ...settings.menu, mine: saved().filter(({ mine }) => mine !== nr).map(({ style }) => style) };
+  keepThese(saved().filter(({ mine }) => mine !== nr));
   save();
 }
 
