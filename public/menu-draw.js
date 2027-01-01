@@ -9,6 +9,7 @@ import { fragment, VERTEX } from './menu-shader.js';
 const EYE = 4.2; //  how far you are from the ball, if it's 1 from its middle to its skin
 export const TILE = 768; // dots for the picture of one slide
 const MOST_DOTS = 2.6e6; // more than this doesn't look better, and takes a lot of a small graphics card
+const LEAST = 0.35; //  of the dots it has room for, in each direction. Fewer than this looks bad
 const TOO_SLOW = 24; // milliseconds for a picture. Over this it draws fewer dots
 
 const cross = ([a, b, c], [x, y, z]) => [b * z - c * y, c * x - a * z, a * y - b * x];
@@ -138,10 +139,13 @@ export function createDrawing(canvas, slides) {
       gl.uniform1fv(places.bright, bright);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
-    /** How long it was since the last picture. A few slow ones after each other, and it draws fewer dots. */
+    /**
+     * How long it was since the last picture. A few slow ones after each other, and it draws fewer dots. The slower they
+     * are, the sooner. One long wait says nothing: then the window was minimized.
+     */
     took(ms) {
-      slow = ms > TOO_SLOW && ms < 200 ? slow + 1 : Math.max(0, slow - 2);
-      if (slow < 40 || sharp < 0.5) return;
+      slow = ms > TOO_SLOW ? slow + Math.min(ms / TOO_SLOW, 15) : Math.max(0, slow - 2);
+      if (slow < 40 || sharp < LEAST) return;
       sharp *= 0.75;
       slow = 0;
     },

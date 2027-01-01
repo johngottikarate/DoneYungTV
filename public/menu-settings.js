@@ -9,7 +9,7 @@ import { esc } from './html.js';
 import { keyOf } from './keys.js';
 import { lookNow } from './look.js';
 import { MOVES } from './menu-dance.js';
-import { pickSong, playSong, songNow, stopSong } from './menu-song.js';
+import { getSong, pickSong, playSong, sharedSongs, songNow, stopSong, useShared } from './menu-song.js';
 import { BARS, menuLevel, menuVolumeKey, menuWords, setMenuLevel } from './menu-volume.js';
 import { comeBack, stayOn, toMenu } from './menu-way.js';
 import { setScreen } from './screen.js';
@@ -51,10 +51,31 @@ function setDance(name, to) {
 let problem = ''; // with the song you picked
 async function chooseSong() {
   const answer = await pickSong();
-  if (answer === null) return;
+  if (answer !== null) newSong(answer);
+}
+/** There's another song now, or `answer` says why not. You hear it right away. */
+function newSong(answer) {
   problem = answer;
+  if (!answer) settings.menuDance = true;
+  save();
   follow();
   draw();
+}
+
+let shared = []; // the songs in the shared folder
+let getting = false;
+/** The next or the one before it in the shared folder. */
+async function nextSong(step) {
+  if (getting) return;
+  if (!shared.length) return chooseSong();
+  const now = shared.indexOf(songNow()?.shared);
+  const to = now < 0 ? 0 : (now + step + shared.length) % shared.length;
+  if (to === now) return;
+  getting = true;
+  const answer = await useShared(shared[to]);
+  getting = false;
+  if (answer) shared.splice(to, 1); // it doesn't work, so the next time it's skipped
+  newSong(answer);
 }
 
 const PAGES = {
@@ -81,7 +102,8 @@ const PAGES = {
   dance: {
     title: 'Dance',
     rows: [
-      { label: 'Song', value: () => songNow()?.name ?? 'Pick one on this PC', press: chooseSong },
+      { label: 'Song', value: () => (getting ? 'One moment' : songNow()?.name ?? 'None yet'), change: nextSong },
+      { label: 'Pick a song on this PC', press: chooseSong },
       {
         label: 'Dance to it',
         value: () => (settings.menuDance && songNow() ? 'On' : 'Off'),
@@ -94,7 +116,7 @@ const PAGES = {
       },
       { label: 'Back', open: 'main' },
     ],
-    about: () => problem || 'The ball of the main menu dances to the beat of your song. B in the menu turns it on and off.',
+    about: () => problem || 'Songs in the shared folder are here by themselves. B in the menu turns the dance on and off.',
   },
 };
 
@@ -166,3 +188,5 @@ draw();
 document.body.append(el);
 hum(true); // so you hear what you change
 follow();
+sharedSongs().then((names) => { shared = names; });
+getSong().then(draw);

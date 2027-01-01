@@ -1,5 +1,6 @@
-// The song the bubble of the main menu dances to. You pick it on your own PC, and it stays there: lib/song.js keeps it.
-// We don't bring one along, because this project is public and songs belong to whoever made them.
+// The song the bubble of the main menu dances to. It comes from the shared Google Drive folder, or you pick one on your own
+// PC. Either way a copy is kept here, so it also plays offline: see lib/song.js. We don't bring one along ourselves, because
+// this project is public, and songs belong to whoever made them.
 
 import { findBeat } from './beat.js';
 import { save, settings } from './settings.js';
@@ -13,7 +14,7 @@ let audio = null;
 let playing = null; // { source, level, since, long }
 let asked = 0;
 
-/** { name, length, first, loud }: what it's called, its beat in seconds, and how loud it is. Null if you picked none. */
+/** { name, length, first, loud, shared }: what it's called, its beat in seconds, how loud it is, and its name in the shared folder. */
 export const songNow = () => settings.menuSong ?? null;
 const volume = () => (settings.menuMuted ? 0 : settings.menuVolume) * Math.min(3, LOUD / (songNow()?.loud || LOUD));
 
@@ -29,7 +30,7 @@ function mixed(sound) {
 }
 
 /** Uses this file from now on. Answers what went wrong, or an empty text if it's fine. */
-export async function useSong(file) {
+export async function useSong(file, shared = '') {
   if (file.size > MOST_MB * 1e6) return `That file is over ${MOST_MB} MB.`;
   let sound;
   try { sound = await decode(await file.arrayBuffer()); } catch { return 'That file has no sound I can play.'; }
@@ -40,11 +41,27 @@ export async function useSong(file) {
   const kept = await fetch('/api/song', { method: 'POST', body: file }).catch(() => null);
   if (!kept?.ok) return 'It could not be saved.';
   const loud = Math.sqrt(all.reduce((sum, v) => sum + v * v, 0) / all.length);
-  settings.menuSong = { name: file.name.replace(/\.\w+$/, '').slice(0, 60), ...beat, loud };
-  settings.menuDance = true;
+  settings.menuSong = { name: file.name.replace(/\.\w+$/, '').slice(0, 60), ...beat, loud, shared };
   save();
   stopSong();
   return '';
+}
+
+/** The names of the songs in the shared folder. */
+export const sharedSongs = () => fetch('/api/songs').then((res) => res.json()).catch(() => []);
+/** Uses one of those. Answers like useSong(). */
+export async function useShared(name) {
+  try {
+    const file = await fetch(`/api/song?shared=${encodeURIComponent(name)}`);
+    if (!file.ok) return 'That song isn\'t in the shared folder any more.';
+    return await useSong(new File([await file.blob()], name), name);
+  } catch { return 'The shared folder doesn\'t answer.'; }
+}
+/** If you have no song yet, you get the first one of the shared folder. True if there is one now. */
+export async function getSong() {
+  if (songNow()) return true;
+  for (const name of await sharedSongs()) if (songNow() || await useShared(name) === '') return true;
+  return false;
 }
 
 /** Lets you pick a file on this PC. It has to be called from a key or a click. Answers like useSong(), or null if you picked none. */

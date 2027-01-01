@@ -8,6 +8,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { makeShows, readInstalled } from '../lib/installed.js';
 import { scanMedia } from '../lib/scan.js';
+import { goBack } from '../lib/go-back.js';
+import { isBad, itFails, itWorks } from '../lib/good-version.js';
 import { updateInstalled } from '../lib/update-installed.js';
 import { newer, version } from '../lib/update.js';
 
@@ -19,14 +21,14 @@ async function put(dir, files) {
   for (const [name, text] of Object.entries(files)) { await mkdir(dirname(join(dir, name)), { recursive: true }); await writeFile(join(dir, name), text); }
 }
 /** An installed TV, and a pretend GitHub with a newer version. */
-async function setup(t, { answer, files }) {
+async function setup(t, { answer, files, tested = NEW }) {
   const root = await mkdtemp(join(tmpdir(), 'installed-'));
   const tv = join(root, 'tv');
   await put(tv, { 'start.js': 'old', 'server.js': 'old', 'package.json': '{}', 'public/index.html': 'old', 'public/gone.js': 'old', 'stations/750 Gone.json': '{}', '.cache/settings.json': 'mine', 'installed.json': JSON.stringify({ commit: OLD, invite: INVITE }) });
   await put(join(root, 'zip'), Object.fromEntries(Object.entries(files).map(([name, text]) => [`oldschool-ui-${NEW}/${name}`, text])));
   execFileSync(TAR, ['-a', '-cf', join(root, 'new.zip'), '-C', join(root, 'zip'), `oldschool-ui-${NEW}`]);
   const asked = [];
-  const hub = createServer(async (req, res) => { asked.push(req.url); if (req.url.startsWith('/zipball/')) res.end(await readFile(join(root, 'new.zip'))); else if (answer) res.end(JSON.stringify(answer)); else res.writeHead(500).end(); });
+  const hub = createServer(async (req, res) => { asked.push(req.url); if (req.url.startsWith('/contents/')) res.end(JSON.stringify({ content: Buffer.from(`${tested}\n`).toString('base64') })); else if (req.url.startsWith('/zipball/')) res.end(await readFile(join(root, 'new.zip'))); else if (answer) res.end(JSON.stringify(answer)); else res.writeHead(500).end(); });
   await new Promise((done) => hub.listen(0, '127.0.0.1', done));
   t.after(async () => { hub.close(); await rm(root, { recursive: true, force: true, maxRetries: 5 }); });
   const url = `http://127.0.0.1:${hub.address().port}`;
@@ -48,7 +50,7 @@ test('an installed TV that is on hears about an update', async (t) => {
 test('an installed TV updates without git, and keeps what is yours', async (t) => {
   const { tv, asked, go, read } = await setup(t, { answer: AHEAD, files: NEWER });
   assert.equal(await go(), 'Updated to the newest version:\n  - Second\n  - First');
-  assert.deepEqual(asked, [`/compare/${OLD}...main`, `/zipball/${NEW}`]);
+  assert.deepEqual(asked, ['/contents/version?ref=tested', `/compare/${OLD}...${NEW}`, `/zipball/${NEW}`]);
   for (const file of ['start.js', 'server.js', 'public/index.html', 'public/extra/more.js']) assert.equal(await read(file), 'new', file);
   assert.deepEqual(await readdir(join(tv, 'stations')), ['751 Here.json'], 'a channel we removed is gone');
   assert.equal(existsSync(join(tv, 'public/gone.js')), false);
@@ -58,6 +60,34 @@ test('an installed TV updates without git, and keeps what is yours', async (t) =
   assert.equal(await read('.cache/settings.json'), 'mine');
   assert.deepEqual(JSON.parse(await read('installed.json')), { commit: NEW, invite: INVITE });
   assert.deepEqual(await readdir(join(tv, '.cache')), ['settings.json']);
+});
+
+test('an installed TV goes back to the version that worked, without internet, and skips the bad one', async (t) => {
+  const { tv, url, go, read } = await setup(t, { answer: { ...AHEAD, files: [{ filename: 'server.js' }] }, files: NEWER });
+  assert.equal(await goBack(tv, OLD), null, 'nothing to go back to yet');
+  itWorks(tv, OLD);
+  assert.match(await go(), /^Updated/);
+  assert.match(await goBack(tv, NEW), /^Went back/);
+  for (const file of ['start.js', 'server.js', 'public/index.html', 'public/gone.js']) assert.equal(await read(file), 'old', file);
+  assert.equal(existsSync(join(tv, 'public/extra/more.js')), false);
+  assert.deepEqual(await readdir(join(tv, 'stations')), ['750 Gone.json']);
+  assert.deepEqual(JSON.parse(await read('installed.json')), { commit: OLD, invite: INVITE });
+  assert.equal(await read('.cache/settings.json'), 'mine');
+  assert.equal(existsSync(join(tv, '.cache', 'updating')), false);
+  assert.ok(isBad(tv, NEW));
+  assert.match(await go(), /did not work on this TV/);
+  assert.deepEqual(await newer(tv, OLD, { from: url }), []);
+});
+
+test('an installed TV keeps the last version that worked, not one that never proved it', async (t) => {
+  const { tv, go, read } = await setup(t, { answer: AHEAD, files: NEWER });
+  itWorks(tv, 'e'.repeat(40)); // an older one, and this one never opened the TV
+  assert.match(await go(), /^Updated/);
+  assert.equal(await goBack(tv, NEW), null, 'there is no copy of the older one');
+  assert.equal(await read('server.js'), 'new');
+  itFails(tv, NEW);
+  itWorks(tv, NEW); // it works after all
+  assert.equal(isBad(tv, NEW), false);
 });
 
 test('it only goes forwards, and a bad answer or half a version changes nothing', async (t) => {

@@ -10,7 +10,7 @@ import { menuColors, NAMES } from './menu-colors.js';
 import { createCustomize } from './menu-customize.js';
 import { createDance } from './menu-dance.js';
 import { createDrawing, radiansPerDot, spotAt } from './menu-draw.js';
-import { beatsNow, pickSong, playSong, songNow, stopSong } from './menu-song.js';
+import { beatsNow, getSong, pickSong, playSong, songNow, stopSong } from './menu-song.js';
 import { drawStickers } from './menu-stickers.js';
 import { AIR, MOTION, RINGS, SIZES, styleNow } from './menu-style.js';
 import { menuVolumeKey, menuWords } from './menu-volume.js';
@@ -18,6 +18,7 @@ import { stayOn } from './menu-way.js';
 import { createOurWindow } from './our-window.js';
 import { setScreen } from './screen.js';
 import { save, settings } from './settings.js';
+import { itFailed, tvWorks } from './works.js';
 
 const CLICK = 6; //       dots. Further than this and you're dragging
 const ON_SLIDE = 0.8; //  how close to the middle of a slide counts as on it: the cosine of the angle
@@ -93,16 +94,18 @@ export async function openMenu(el, { customizing = false } = {}) {
     else if (await playSong()) return makeRoom(true);
     if (!opening) makeRoom(false);
   }
-  /** B turns it on and off. The first time you pick a song. */
+  let getting = null; // a song from the shared folder, if you have none yet
+  /** B turns it on and off. Without any song you pick one on this PC. */
   async function boogie() {
-    if (songNow()) {
-      settings.menuDance = !settings.menuDance;
-      save();
-      return follow();
+    if (!songNow() && !await getting) {
+      const problem = await pickSong();
+      if (problem) say(problem, 4000);
+      if (problem !== '') return;
+      settings.menuDance = false;
     }
-    const problem = await pickSong();
-    if (problem) say(problem, 4000);
-    else if (problem === '') follow();
+    settings.menuDance = !settings.menuDance;
+    save();
+    follow();
   }
 
   const customize = createCustomize(panel, {
@@ -114,6 +117,7 @@ export async function openMenu(el, { customizing = false } = {}) {
   });
   await dress();
   if (customizing) customize.open();
+  getting = getSong();
   follow();
 
   // ---- opening an app ----
@@ -130,7 +134,13 @@ export async function openMenu(el, { customizing = false } = {}) {
     ball.poke([0, 0, 1], 1.5);
     await new Promise((done) => { setTimeout(done, OPENS_IN * 1000); });
     events.close(); // the app makes a connection of its own
-    await app.open();
+    try {
+      await app.open();
+    } catch (err) {
+      itFailed();
+      throw err;
+    }
+    if (app.id === 'tv') tvWorks();
     stop();
   }
   function stop() {

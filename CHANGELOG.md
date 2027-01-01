@@ -6,12 +6,18 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ### The bubble dances (December 31, 2026)
 
-Pick a song, and the ball of the main menu squashes and spins to the beat.
+Press B in the main menu, and the ball squashes and spins to the beat of a song. B again stops it.
 
-- Go to Settings on the ball, then Dance, then Song. Choose a music file on your PC.
-- Press B in the menu to turn it on and off.
+- Is there a song in the shared folder? Then everyone in that folder has it, by itself.
+- Rather have your own? Go to Settings on the ball, then Dance, and pick a music file on your PC. That one stays yours.
 - Under Moves you can have it only squash, without the spinning.
-- Your song stays on your PC. Nobody else gets it.
+- The main menu runs better on a slow PC.
+
+### Updates can't break your TV (December 31, 2026)
+
+- Every update is tested first. Your TV only gets the ones that passed.
+- Does a new version still not work on your PC? Then your TV goes back to the one before it, by itself. The startup screen tells you.
+- So an update can take a few minutes longer to reach you.
 
 ### Make the main menu your own (December 31, 2026)
 

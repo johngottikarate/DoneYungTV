@@ -1,11 +1,12 @@
 // The dance of the main menu: finding the beat of a song, and moving to it.
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { test } from 'node:test';
-import { keepSong } from '../lib/song.js';
+import { scanFolder } from '../lib/scan.js';
+import { keepSong, sharedSongs } from '../lib/song.js';
 import { findBeat } from '../public/beat.js';
 
 globalThis.localStorage = { getItem: () => null, setItem() {} };
@@ -86,4 +87,19 @@ test('song: kept on this PC, only from our own page, and never half', async (t) 
   assert.equal(await send(big), 413);
   assert.equal(await readFile(file, 'utf8'), 'la la');
   assert.deepEqual(await readdir(join(dir, '.cache')), ['song']);
+});
+
+test('song: the ones in the shared folder are there for everyone, and are not a channel', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'songs-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  assert.equal((await sharedSongs(null)).size, 0);
+  assert.equal((await sharedSongs(join(dir, 'gone'))).size, 0);
+  await mkdir(join(dir, 'Songs'));
+  for (const name of ['B side.OGG', 'movie.mp4', '.hidden.mp3', 'notes.txt', 'Songs/A song.mp3', 'Songs/logo.png']) await writeFile(join(dir, name), 'x');
+  const songs = await sharedSongs(dir);
+  assert.deepEqual([...songs.keys()], ['A song.mp3', 'B side.OGG']);
+  assert.equal(songs.get('A song.mp3'), join(dir, 'Songs', 'A song.mp3'));
+  const { stations, warnings } = await scanFolder(dir, { lengthOf: async () => 60 });
+  assert.deepEqual(warnings, []);
+  assert.deepEqual(stations.flatMap((s) => s.episodes).length, 1, 'only the movie');
 });

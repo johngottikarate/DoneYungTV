@@ -13,6 +13,7 @@
     "rename": "node tools/rename.js",
     "friend": "node tools/friend-exe/build.js",
     "release": "node tools/release.js",
+    "try": "node tools/try-it.js",
     "test": "node --test"
   }
 }

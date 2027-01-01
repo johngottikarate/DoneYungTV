@@ -20,7 +20,7 @@ The menu has the same two looks as the TV, and you can make it your own: another
 
 Settings is on the top of the ball: press Up, or drag the ball down. **Customize** is there, and T opens it right away. Under **Sound** you choose how loud the menu is and which sounds it makes ([credits](public/menu-sounds/CREDITS.md)). In the menu, + and - change that too, and M turns the sounds off.
 
-**The ball can dance.** Under **Dance** in those Settings you pick a song on your PC, and the ball squashes and spins to its beat. B turns it on and off. The song stays on your PC.
+**The ball can dance.** Press B, and it squashes and spins to the beat of a song. Put a music file in your [shared folder](#shared-cloud), and everyone in it has that song. Or pick one of your own on your PC, under **Dance** in those Settings.
 
 ## Run it
 
@@ -111,6 +111,8 @@ This is about your PC's connection. A YouTube stream being offline is separate: 
 ### Updates
 
 `npm start` and the shortcut get the newest version from GitHub at startup, show what changed, and restart into it. It only does this on the `main` branch, and it never overwrites your own changes: if they clash, it says so and starts the version you have. It doesn't update in offline mode. To skip it, run `node server.js` instead.
+
+Every change is tested on GitHub first, and your TV only takes versions that passed. If a new version still doesn't work on your PC, the TV goes back to the last one that did, by itself.
 
 While the TV is on, it looks every 3 minutes. When there's something new, it says so, and D restarts the TV into it. The window stays open.
 
