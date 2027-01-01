@@ -206,7 +206,7 @@ Elijah asked for this. Pick the Frutiger Aero look in Settings, **Look**, and a 
 - **The screen sizes and CRT settings** are in Settings, under **Picture**. See [fitting a CRT](#fitting-a-crt-and-other-screens).
 - **The channels start at 101** (Chris asked for it). The YouTube channels moved from the 700s: 750 to 752 are now 102 to 104, and 755 to 760 are now 105 to 110. Happy Tree Friends moved from 754 to 111, by renaming its folder in the shared Drive. New channels go on the next free number. A folder of your own with one of these numbers shares that channel, so give it another number.
 - **Channels 710 to 740 are gone.** We only want shows we picked. See [which channels we want](#which-channels-do-we-want).
-- **Spider-Man is channel 101 now, and 753 is gone.** Chris removed 753 on December 29, 2026, because the shared cloud folder `101 Spiderman` has the same three episodes and plays on both TVs. It needs the internet, so it doesn't play in offline mode. On December 30 Chris replaced those three with a YouTube playlist of 17 episodes. The mp4s are still in the shared folder but don't play. Episode 4, Market Forces, is only there.
+- **Spider-Man is channel 101 now, and 753 is gone.** Chris removed 753 on December 29, 2026, because the shared cloud folder `101 Spiderman` has the same three episodes and plays on both TVs. It needs the internet, so it doesn't play in offline mode. On December 30 Chris replaced those three with a YouTube playlist of 17 episodes. The mp4s in the shared folder don't play any more. On December 31 the nine episodes that weren't in that playlist came in, from the YouTube channel Throwback Toons, so the show is complete.
 - **Rather YouTube than an mp4** (Elijah, December 31, 2026): a show that's on YouTube plays from there, so it takes no room in the shared Drive. 111 Happy Tree Friends does that now, and its mp4 in the Drive doesn't play any more. 112 Gospel plays both: we couldn't find all parts of The One Man Show of July 22, 1997 on YouTube, so that one comes from the Drive. Four videos of that playlist are left out, because YouTube asks for your age and then they don't play in our TV.
 - **The shared cloud works on Chris's PC.** The **Oldschool TV** folder is on the desktop, and channels 101 and 111 both played from it in the app on December 29, 2026.
 
@@ -522,7 +522,7 @@ We haven't decided any of this. Add your thoughts here, or just build something 
 
 | Number | Name | What's on it | Where the videos come from | Approved? |
 | --- | --- | --- | --- | --- |
-| 101 | Spiderman | The Spectacular Spider-Man, 17 episodes of seasons 1 and 2 in order | YouTube videos | Yes, by Chris |
+| 101 | Spiderman | The Spectacular Spider-Man, the whole show: all 26 episodes in order | YouTube videos | Yes, by Chris |
 | 102 | Phineas and Ferb | Season 1, around the clock | YouTube live stream | Yes, by Chris |
 | 103 | Super Hero Squad | The Super Hero Squad Show | YouTube live stream | Yes, by Chris |
 | 104 | Gravity Falls | Season 1, around the clock | YouTube live stream | Yes, by Chris |
