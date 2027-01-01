@@ -68,9 +68,9 @@ vec3 film(vec3 a) { a *= .92; a = (a * (2.51 * a + .03)) / (a * (2.43 * a + .59)
 const BEARD = `// Where a beard grows: sides, mustache, chin. The same as beardAt in beard.js.
 vec3 beardAt(vec2 q) {
   float d = abs(q.x - .5168), v = q.y;
-  if (d > .17 || v < .84) return vec3(0);
-  float top = mix(.94, .862, smoothstep(.03, .14, d));
-  float sides = smoothstep(top - .005, top + .005, v) * smoothstep(.03, .046, d) * (1. - smoothstep(.152, .164, d));
+  if (d > .195 || v < .82) return vec3(0);
+  float top = mix(.94, .868, smoothstep(.03, .13, d)) - .04 * smoothstep(.126, .15, d);
+  float sides = smoothstep(top - .005, top + .005, v) * smoothstep(.03, .046, d) * (1. - smoothstep(.172, .184, d));
   float must = (1. - smoothstep(.13, .27, abs(length(vec2(d / .041, (v - .9345) / .0215)) - 1.06))) * (1. - smoothstep(.953, .962, v));
   float chin = smoothstep(.945, .953, v + 3. * d * d) * (1. - smoothstep(.042, .052, d));
   return vec3(sides, must, chin);
@@ -85,12 +85,12 @@ float spots(vec2 q, float many, float how) { vec2 c = q * many, i = floor(c); fl
     for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 k = i + vec2(x, y);
       float a = hash(k), b = hash(k + 7.3), e = hash(k + 19.1); if (e > how) continue; float r = mix(.12, .36, b * b);
       s = max(s, (1. - smoothstep(r * .35, r, length(c - k - vec2(a, fract(a * 17.7 + b)) * .8 - .1))) * mix(.35, 1., a)); } return s; }
-uniform vec3 hairTint, skull; uniform float line[37]; uniform float hairy;
+uniform vec3 hairTint, skull; uniform float line[37]; uniform vec2 hairy;
 ${FACE}
 // The scalp: where hair grows, as a soft edge.
 float grows() { vec3 d = local - skull; if (d.y < -.14) return 0.; d = normalize(d);
     float az = abs(atan(d.x, d.z)) * 57.2958 / 5., el = asin(d.y) * 57.2958; int i = int(min(az, 35.));
-    return smoothstep(-1.5, 1.5, el - mix(line[i], line[i + 1], az - float(i))) * hairy; }
+    return smoothstep(-1.5, hairy.y, el - mix(line[i], line[i + 1], az - float(i))) * hairy.x; }
 // One color for all of the skin, from the cheek of the photo. What you see of a face is its shape, and what is drawn on it here.
 // Skin is never seen from its back: else the inside of the lips shows through them.
 void main() {

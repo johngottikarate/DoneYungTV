@@ -33,8 +33,8 @@ const line = (table) => (x) => { for (let i = 1; i < table.length; i++) if (x <=
       const [a, b] = [table[i - 1], table[i]], t = (x - a[0]) / (b[0] - a[0]); return mix(a[1], b[1], t * t * (3 - 2 * t)); }
     return table.at(-1)[1]; };
 /** How low hair grows, in degrees up from the middle of the head, going around from the forehead to the back. */
-export const HAIRLINE = line([[0, 31], [12, 31.5], [24, 33], [34, 32], [43, 26], [51, 16], [58, 4], [66, -9], [74, -12], [82, -6], [94, -2],
-      [104, -8], [114, -20], [128, -30], [148, -37], [180, -39]]);
+export const HAIRLINE = line([[0, 31], [12, 31.5], [24, 33], [34, 32], [43, 26], [51, 16], [58, 4], [66, -7], [76, -13], [86, -8],
+      [95, 2], [108, 6], [120, 1], [131, -14], [147, -31], [180, -38]]);
 
 /** How far the neck, shoulders and clothes reach around the spine, so long hair lies on them. */
 export function bodyOf(hit, c) {
@@ -194,8 +194,8 @@ const short = ({ count = 4600, top: T = 0.08, sides = 0.02, lift = 0.7, front: F
         curl: curl && { size: curl.size * mix(0.5, 1.1, rnd()) * mix(0.4, 1, top),
           turns: curl.turns * mix(0.8, 1.2, rnd()) * mix(0.5, 1, top) } }; } });
 /** Falls down past the ears: over the shoulders or to the jaw. */
-const long = ({ count = 2300, length, part = 0, fringe = 0, wave = 0.03, turns = 1.5, curl, ripple, high = 0.012, seed, lock = 0.2,
-      hold = 0.45, back = 0, width = 0.019, steps = 15 }) => ({ count, deep: 0.05, lock, seed, part,
+export const long = ({ count = 2300, length, part = 0, fringe = 0, wave = 0.03, turns = 1.5, curl, ripple, high = 0.012, seed, lock = 0.2,
+      hold = 0.45, back = 0, from = 0, width = 0.019, steps = 15 }) => ({ count, deep: 0.05, lock, seed, part,
   gap: ({ d, az, el, edge }) => (abs(d[0] - part) < 0.13 && d[2] > -0.2 && el > 25 ? 0.5 : 1) * mix(0.05, 0.062,
       soft(20, 70, el)) * mix(0.7, 1, soft(0, 10, edge)) * (fringe && az < 44 && el > 24 ? 0.68 : 1) * (az < 75 && edge < 14 ? 0.85 : 1),
   strand({ d, az, el, edge, side, parted }, rnd) { const line = soft(0, 8, edge), bang = fringe && az < 42 && el > 26 && el < 74, r = rnd();
@@ -203,6 +203,8 @@ const long = ({ count = 2300, length, part = 0, fringe = 0, wave = 0.03, turns =
     if (bang) return { steps: 8, fringe: true, length: fringe * mix(0.85, 1.1, r) + (el - 31) / 57 * 0.06, lift: 0.45, high: 0.011,
         comb: [side * 0.12, -0.5, 1.5], stiff: 0.55, fall: 0.5, wave: 0.03, turns: 1, width: 0.0125, drop: 0.75, tilt: 0.35, free: 0.25,
         hold: 0.25, dense: 1 };
+    if (from && (az < from || el > 62)) // only behind
+      return { steps: 4, length: 0.012, lift: 0.1, high: 0.003, stiff: 0.5, fall: 0.1, wave: 0, turns: 1, width: 0.01, free: 2 };
     return { steps, hang: 1, length: length * mix(0.9, 1.06, r) * (1 - 0.42 * soft(8, 38, -el) * (length < 0.3 ? 1 : 0.5)) +
         (el > 20 ? (el - 20) / 70 * 0.07 : 0), lift: parted ? 0.1 : 0.25 - near * 0.1,
         high: high * mix(0.35, 1, soft(5, 40, el)) * mix(0.8, 1.2, rnd()) * (1 - 0.6 * near),
@@ -242,34 +244,10 @@ const tied = ({ tie, length = 0.3, bun = 0, seed, wave = 0.02, loose = 0
           if (b && b.gap < 0.03) { p = plus(p, b.out, 0.03 - b.gap); const into = dot(way, b.out);
             if (into < 0) way = norm(plus(way, b.out, -into)); } }
       strip(pts, ups, { width: 0.016, tilt: 0.5 }, { deepAt: 0.35 + 0.65 * r }); } } });
-/** Curls that stand out all around. */
-const round = ({ count = 4200, length, size = 0.006, turns = 4, seed, sides = 1, fall = 0.05
-    }) => ({ count, deep: length * 0.8, lock: 0.1, seed, gap: ({ edge }) => 0.04 * mix(0.75, 1, soft(0, 10, edge)),
-  strand({ az, el, edge }, rnd) { const line = soft(0, 14, edge), s = mix(sides, 1, soft(10, 45, el));
-      return { steps: 11, radial: true, length: length * s * mix(0.6, 1, line) * mix(0.8, 1.12, rnd()), lift: 1, high: length, stiff: 0,
-        fall, wave: 0.12, turns: 1 + rnd(), width: 0.0135 * mix(0.8, 1.2, rnd()), tilt: 3, free: 0.3, hold: 0.25, dense: fray(edge, 0.35),
-        curl: { size: size * mix(0.7, 1.2, rnd()) * s, turns: turns * mix(0.8, 1.2, rnd()) } }; } });
-const over = (w) => ({ top, front, side, az, el
-    }) => [w * top * (side * w < 0 ? mix(1, 0.25, soft(34, 48, az) * (1 - soft(40, 58, el))) : 1), 0.1 * front - 0.35 * (1 - top),
-    -0.55 * front - (az > 50 ? 0.5 : 0.15) * (1 - top)];
-const back = ({ top, az }) => [0, -0.3 * (1 - top), -1.5 * top - 0.5 * (1 - top)];
 const ahead = (w = 1) => ({ top, az, side }) => [side * 0.1 * top, -0.1, top * 1.5 * w * (1 - soft(60, 120, az)) - (1 - top) * 0.2];
 export const STYLES = {
-  swept: short({ comb: over(1.1) }),
-  buzz: { count: 5200, deep: 0.006, lock: 0.1, gap: () => 0.026,
-      strand: ({ edge }, rnd) => ({ steps: 2, length: 0.0075 * mix(0.8, 1.2, rnd()), lift: 0.9, high: 0.004, stiff: 0.2, fall: 0, wave: 0,
-          turns: 1, width: 0.0065, tilt: 1, free: 2, dense: fray(edge, 0.2) * 0.9 }) },
-  fringe: short({ top: 0.085, lift: 0.4, front: 0.15, high: 0.016, comb: ahead(1), wave: 0.16, free: 0.07, hold: 0.7, lock: 0.2, seed: 12
-      }),
-  slick: short({ top: 0.105, lift: 0.5, front: 0.5, high: 0.013, crown: [0, 12], comb: ({ top }) => [0, -0.35 * (1 - top), -0.25],
-        wave: 0.035, free: 0.03, hold: 0.5, lock: 0.24, sides: 0.018, seed: 4 }),
-  quiff: short({ top: 0.076, lift: 0.8, front: 1.25, high: 0.023, crown: [0, 12],
-        comb: ({ top, side }) => [0.45 * top, -0.35 * (1 - top), -0.2], wave: 0.06, free: 0.05, hold: 0.72, lock: 0.26, deep: 0.05, seed: 21
-      }),
   curls: short({ count: 5000, top: 0.075, lift: 1.1, front: 0.3, high: 0.03, comb: ahead(0.5), wave: 0.15, curl: { size: 0.0065, turns: 2.6
         }, deep: 0.045, hold: 0.45, sides: 0.022, sideHigh: 0.006, seed: 9 }),
-  afro: round({ length: 0.064, size: 0.005, turns: 5 }),
-  shortafro: round({ length: 0.03, size: 0.0035, turns: 3, count: 5200, sides: 0.5 }),
   bigcurls: { ...long({ length: 0.24, part: 0.1, count: 2500, curl: { size: 0.011, turns: 4.5
           }, high: 0.03, wave: 0.08, steps: 20, width: 0.015, hold: 0.5, lock: 0.24, seed: 5 }) },
   straight: long({ length: 0.36, part: 0.05 }),
@@ -280,6 +258,4 @@ export const STYLES = {
         }, high: 0.02, back: 0.9, hold: 0.6, lock: 0.24, seed: 17 }),
   ponytail: tied({ tie: [180, 30], length: 0.3 }),
   highpony: tied({ tie: [180, 58], length: 0.36, seed: 3 }),
-  bun: tied({ tie: [180, 38], bun: 0.036 }),
-  manbun: tied({ tie: [180, 56], bun: 0.027, seed: 5 }),
 };

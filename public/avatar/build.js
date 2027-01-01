@@ -4,10 +4,10 @@
 import { BONES, follows, at, matrices } from './life.js';
 import { refine, finer, halfway, bonesBetween } from './fine.js';
 import { tree, openness } from './rays.js';
-import { skullOf, bodyOf, grow, STYLES } from './hair.js';
+import { skullOf, bodyOf } from './hair.js';
+import { hairOn, scalpOf } from './barber.js';
 import { beardShell } from './beard.js';
 import { egg, neckInto, neckOf } from './egg.js';
-import { clay } from './clay.js';
 import { inHair } from './toon.js';
 import { measure } from './measure.js';
 import { outline } from './toon.js';
@@ -150,15 +150,14 @@ export async function full(kit, r, { rays = 24 } = {}) {
 
   // hair, and what it lies on
   const whole = kit.layout('body', { gone: under }), bare = kit.place(whole, rest), egged = { v: own.P, tris: own.I },
+    bald = { v: own.P, tris: own.I.filter((_, i) => own.I[i - i % 3] < own.earsFrom) }, // without ears and neck
     skinHit = tree([{ v: bare.P, tris: whole.I }, egged]),
     all = tree([{ v: bare.P, tris: whole.I }, egged, ...rough.filter((p) => p.name === 'cloth').map((p) => ({ v: p.P, tris: p.I }))]);
-  const { lo, hi } = facts.head, skull = time('skull', () => skullOf(skinHit, [0, eye[1] + 0.01, (lo[2] + hi[2]) / 2]));
+  const { lo, hi } = facts.head, skull = time('skull', () => skullOf(tree([bald]), [0, eye[1] + 0.01, (lo[2] + hi[2]) / 2]));
   const chin = own.chin - 0.015,
     hairs = time('hair', () => { const key = shapeKey(r) + meshKey(r) + r.hair; if (kept.hair?.key === key) return kept.hair.of;
     const lying = tree(inHair(body, rough.filter((p) => p.name !== 'head').map(standing(body))).map((p) => ({ v: p.P, tris: p.I }))),
-      h = STYLES[r.hair] ? clay(grow(skull, STYLES[r.hair], bodyOf(lying, skull.c)), skull,
-        { lower: { bob: 13, fringe: 9 }[r.hair], curly: /curls|afro/.test(r.hair),
-          tight: /swept|fringe|slick|quiff/.test(r.hair) ? 0.011 : 0.006 }) : null;
+      h = r.hair ? hairOn(r.hair, [() => skull, () => skullOf(tree([egged]), skull.c)], own.ear, bodyOf(lying, skull.c)) : null;
       if (h) { const n = h.P.length / 3; h.J = new Uint8Array(n * 8); h.W = new Float32Array(n * 8);
       // what lies on the shoulders stays there
       for (let i = 0; i < n; i++) { const t = Math.min(1, Math.max(0, (chin - h.P[i * 3 + 1]) / 0.13)), w = t * t * (3 - 2 * t) * 0.9;
@@ -166,7 +165,9 @@ export async function full(kit, r, { rays = 24 } = {}) {
     kept.hair = { key, of: h }; return h; });
   if (hairs) parts.push({ name: 'hair', ...hairs, fine: { I: hairs.I } });
   const shell = r.beard?.style ? time('beard', () => beardOn(top, r.beard)) : null; if (shell) parts.push(shell);
-  facts.skull = skull.c; facts.hairy = !!r.hair; facts.line = Float32Array.from({ length: 37 }, (_, i) => skull.line(i * 5));
+  const scalp = scalpOf(r.hair);
+  facts.skull = skull.c; facts.hairy = [scalp.much, scalp.fade];
+  facts.line = Float32Array.from({ length: 37 }, (_, i) => scalp.line(i * 5, 1));
   Object.assign(body, time('measure', () => measure(body.joints, skull, skinHit, all)));
   body.cloth = time('sew', () => {
     const [J, W] = pick(hang(kit, 'body'), whole.from);

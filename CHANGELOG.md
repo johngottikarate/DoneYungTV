@@ -9,6 +9,7 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 Avatars are cartoons now, like the ones from the Xbox 360 days, and no longer realistic people.
 
 - **A new head and face:** smooth, with simple eyes, eyebrows and a mouth that smile, wink and laugh.
+- **29 new ways to wear your hair, most of them for guys:** fades, a mohawk, a pompadour, curtains, cornrows, dreads, a mullet, and more. Look under Hair.
 - **Everything you had stays:** your avatar, its clothes, gear and moves, now on a cartoon body.
 - **You make yours in your Profile:** press Down on the ball, then Edit profile, Avatar. Or click the button next to them.
 

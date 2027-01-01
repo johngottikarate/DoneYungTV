@@ -1,11 +1,15 @@
 // The cartoon head of the avatars, and the face that's drawn on it.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cleanAvatar, personOf } from '../public/avatar-choices.js';
+import { cleanAvatar, HAIR, personOf } from '../public/avatar-choices.js';
 import { STARTS } from '../public/avatar-starts.js';
+import { hairOn, scalpOf } from '../public/avatar/barber.js';
+import { CUTS } from '../public/avatar/cuts.js';
 import { egg } from '../public/avatar/egg.js';
 import { FACE, feature, now } from '../public/avatar/face-draw.js';
+import { skullOf } from '../public/avatar/hair.js';
 import { BONES, SHAPES } from '../public/avatar/life.js';
+import { tree } from '../public/avatar/rays.js';
 
 const neck = { round: 0.05, low: [0, 1.4, 0], high: [0, 1.52, 0] };
 const headOf = (drawn) => egg(drawn, { eye: 1.6, back: 0, neck });
@@ -38,4 +42,38 @@ test('face: the drawing gets every size it asks for, and a wink closes one eye',
   }
   pose.faces[SHAPES.indexOf('eye-left-closure')] = 1;
   assert.deepEqual(now(pose).shut, [1, 0]);
+});
+
+// ---- hair ----
+const head = (() => {
+  const made = headOf({});
+  const c = [0, 1.61, (made.lo[2] + made.hi[2]) / 2];
+  return { made, c };
+})();
+const tris = (I) => ({ v: head.made.P, tris: I });
+const ears = head.made.I.filter((_, i) => head.made.I[i - i % 3] < head.made.earsFrom);
+const cutOnce = new Map(); // making one takes a while
+const hairOf = (id) => cutOnce.get(id) ?? cutOnce.set(id, hairOn(id, skulls, head.made.ear, null)).get(id);
+const skulls = [() => skullOf(tree([tris(ears)]), head.c), () => skullOf(tree([tris(head.made.I)]), head.c)];
+
+test('hair: every one you can pick is there, and has no broken places', () => {
+  const ids = Object.keys(HAIR).filter((id) => id !== 'none');
+  for (const id of ids) {
+    const hair = hairOf(id);
+    assert.ok(hair.I.length > 300, id);
+    const points = hair.P.length / 3;
+    assert.ok(hair.I.every((i) => i < points) && hair.X.length === points * 4 && hair.U.length === points * 2, id);
+    for (const key of ['P', 'N', 'X', 'U']) assert.ok(hair[key].every(Number.isFinite), `${id} ${key}`);
+    assert.ok(Number.isFinite(scalpOf(id).line(90)), id);
+  }
+  for (const id of Object.keys(CUTS)) assert.ok(ids.includes(id), `${id} has no name`);
+});
+test('hair: short hair never goes over an ear', () => {
+  const { ear } = head.made;
+  for (const id of ['buzz', 'crew', 'fade', 'swept', 'sidepart', 'quiff', 'flattop', 'skater', 'moptop', 'curtains', 'afro', 'mullet', 'bun', 'curls']) {
+    const { P, I } = hairOf(id);
+    const over = I.filter((i) => Math.hypot((P[i * 3 + 1] - ear.y) / ear.tall, (P[i * 3 + 2] - ear.z) / ear.wide) < 0.8
+      && Math.abs(P[i * 3]) > 0.078);
+    assert.equal(over.length, 0, id);
+  }
 });

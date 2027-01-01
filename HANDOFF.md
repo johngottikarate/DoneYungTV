@@ -133,7 +133,8 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - **The head is our own** (`egg.js`): smooth, and only the nose, chin and ears are real shapes. There are no cheekbones or eye sockets on purpose: Chris tried those and didn't want them.
 - **The eyes, brows and mouth are drawn flat on it,** in code (`face-draw.js`): no pictures. `feature()` turns the sliders into sizes, `now()` turns a smile or a wink into shapes, and `FACE` draws them. Places on the face are in the numbers at the top of `egg.js`.
 - **The light is matte** (`matte` in `shaders.js`): one warm light, more from above than below, and a soft bright edge. No shine on skin, hair and cloth. Gear of metal and glass still shines.
-- **Hair is one smooth shape** (`clay.js`) around the strands of `hair.js`. Beards are a layer on the skin (`beard.js`).
+- **Hair comes in two kinds** (`barber.js` puts it on). A **cut** is a smooth shape around the head, a few numbers in `cuts.js`: most guy hair. Long hair is clay (`clay.js`) around the falling strands of `hair.js`. A new one is a line in `cuts.js` and its name in `HAIR` in `public/avatar-choices.js`. **Short hair stays off the ears, long hair covers them** (`OVER_EARS`): Chris wants exactly that, no holes and no tucking. Beards are a layer on the skin (`beard.js`), and go up to the sideburns.
+- **The ears** are smooth in front and lie close to the head. Chris found them too big from behind once, so look there too when you change them.
 - **What Chris compared it with:** pictures of the real ones and [360sona](https://360sona.com/), from the same angle. To look at only. Nothing of theirs is in here.
 - **Gear on the head has to hang on the bone `head`,** not on `neck01`: only that one grows with the cartoon head.
 - **Avatar is off the ball.** You make yours under Edit profile, or with the button next to them, and the way back is your profile. Left on the ball is free again.
@@ -175,7 +176,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 | Turning, getting dizzy, the light behind them | `public/avatar-stage.js` |
 | The one on a profile | `public/menu-profile-avatar.js`, and the end of `public/menu-people.css` |
 | Surprise me, the codes, the ones you keep | `public/avatar-saved.js` |
-| Hair | `public/avatar/hair.js`: each style is a few numbers in `STYLES`, at the end |
+| Hair | `public/avatar/cuts.js` for most, and `STYLES` at the end of `public/avatar/hair.js` for long hair |
 | Moves | `public/avatar/emotes.js` and `emotes-more.js`: poses over time |
 | Swords, helmets, wings, effects | `public/avatar/gear/`: `gear-list.js` has every piece with its choices |
 | The drawing | `public/avatar/draw.js` and `shaders.js`. The first lines of `avatar.js` list every command |
