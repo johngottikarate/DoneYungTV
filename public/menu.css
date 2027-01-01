@@ -129,7 +129,7 @@
 #menu.flat canvas { display: none; }
 #menu.flat footer { bottom: 40%; }
 
-/* Making it your own (menu-customize.js). What you pick shows on the ball right away, so this stays to the side. */
+/* Customize and Dance (menu-panel.js). What you pick shows on the ball right away, so this stays to the side. */
 #menu aside {
   --edge: var(--menu-pill-edge);
   --text: var(--menu-white);
@@ -180,6 +180,8 @@
 #menu .options > p:last-child { margin-bottom: 0; }
 #menu .options:has([data-clear]) > p:last-of-type { display: none; } /* you know how it works by then */
 #menu .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .2rem .3rem; }
+#menu .chips.wide { grid-template-columns: minmax(0, 1fr); }
+#menu .chips.wide .chip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #menu .chips.three { grid-template-columns: repeat(3, auto); }
 #menu .chips:not(.three) > :last-child:nth-child(odd) { grid-column: 1 / -1; } /* no hole next to the last one */
 #menu aside button.chip {

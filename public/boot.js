@@ -27,7 +27,7 @@ try {
 } catch { /* no storage, or no answer: the TV works, it just may not remember */ }
 
 // The main menu comes first. Only after an update you're back in the app you were in.
-// Settings on the ball can ask for the menu with its Customize panel open.
+// Settings on the ball can ask for the menu with a panel open: customize or dance.
 const [{ APPS }, { comingBack }, { itFailed, menuWorks, tvWorks }] = await Promise.all(
   [import('./menu-apps.js'), import('./menu-way.js'), import('./works.js')],
 );
@@ -41,7 +41,7 @@ try {
     tvWorks();
   } else {
     const { openMenu } = await import('./menu.js');
-    await openMenu(menu, { customizing: back === 'customize' });
+    await openMenu(menu, { panel: back });
     menuWorks();
   }
 } catch (err) {

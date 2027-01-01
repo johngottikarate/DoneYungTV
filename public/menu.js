@@ -8,9 +8,10 @@ import { createBall, turned } from './menu-ball.js';
 import { menuColors, NAMES } from './menu-colors.js';
 import { createCustomize } from './menu-customize.js';
 import { createDance } from './menu-dance.js';
+import { createDancePanel } from './menu-dance-panel.js';
 import { createDancer } from './menu-dancer.js';
 import { createDrawing, edgeOf, nearer, radiansPerDot, spotAt } from './menu-draw.js';
-import { beatsNow, getSong, playSong, songNow, stopSong } from './menu-song.js';
+import { bassNow, beatsNow, getSong, playSong, songNow, stopSong } from './menu-song.js';
 import { drawStickers } from './menu-stickers.js';
 import { AIR, MOTION, RINGS, menuLook, SIZES, styleNow } from './menu-style.js';
 import { menuVolumeKey, menuWords } from './menu-volume.js';
@@ -32,9 +33,9 @@ const page = document.documentElement;
 const css = (name) => getComputedStyle(page).getPropertyValue(name).trim();
 const colorOf = (name) => [1, 3, 5].map((i) => parseInt(css(name).slice(i, i + 2), 16) / 255);
 
-/** With `customizing` it starts with the panel open: that's how Settings on the ball gets there. */
-export async function openMenu(el, { customizing = false } = {}) {
-  const [canvas, name, panel] = ['canvas', '.name', 'aside'].map((what) => el.querySelector(what));
+/** `panel` is the one it starts with, customize or dance: that's how Settings on the ball gets there. */
+export async function openMenu(el, { panel } = {}) {
+  const [canvas, name] = ['canvas', '.name'].map((what) => el.querySelector(what));
   const fit = () => setScreen(document.getElementById('tv'), settings);
   const ourWindow = createOurWindow();
   const events = stayOn();
@@ -90,14 +91,15 @@ export async function openMenu(el, { customizing = false } = {}) {
   }
   // ---- dancing ----
 
-  let party = false; //  you started it with a hard spin. That's for now, and Dance in Settings is for always
+  let party = false; //  you started it with a hard spin. That's for now, and Always dance in the Dance panel is for always
   let coming = false; // someone is being fetched
   let slowed = true;
   let getting = null; // a song from the shared folder, if you have none yet
   /** Plays the song and dances to it, or stops. */
+  const wanted = () => party || settings.menuAlways || dances.isOpen();
   async function follow() {
-    if (!(party || settings.menuAlways) || !songNow()) stopSong();
-    else if (await playSong()) return makeRoom(true);
+    if (!wanted() || !songNow()) stopSong();
+    else if (await playSong()) return makeRoom(wanted());
     if (!opening) makeRoom(false);
   }
   /** You spun it very hard. Someone climbs out on top, and the ball dances too if there's a song. */
@@ -107,7 +109,7 @@ export async function openMenu(el, { customizing = false } = {}) {
     const someone = await dancer.come(); // first, so the ball never starts without them
     coming = false;
     if (opening) return;
-    if (!someone && (party || settings.menuAlways)) return enough(); // nobody to click, so another hard spin stops it
+    if (!someone && wanted()) return enough(); // nobody to click, so another hard spin stops it
     party = true;
     await getting;
     await getSong(); // the shared folder may have one by now
@@ -119,10 +121,12 @@ export async function openMenu(el, { customizing = false } = {}) {
     party = false;
     settings.menuAlways = false;
     save();
+    dances.close();
     follow();
   }
 
-  const customize = createCustomize(panel, {
+  const dances = createDancePanel(el.querySelector('.dance'), { follow, closed: follow });
+  const customize = createCustomize(el.querySelector('.customize'), {
     changed(what) {
       dress();
       if (what === 'look') newSounds();
@@ -130,15 +134,18 @@ export async function openMenu(el, { customizing = false } = {}) {
     },
   });
   await dress();
-  if (customizing) customize.open();
+  const panels = { customize, dance: dances };
+  const openPanel = () => Object.values(panels).find((one) => one.isOpen());
+  panels[panel]?.open();
   getting = getSong();
   follow();
+  getting.then(() => { if (dances.isOpen()) { dances.draw(); follow(); } }); // the first song came in
 
   // ---- opening an app ----
 
   async function open(app) {
     if (!app || opening) return;
-    if (customize.isOpen()) customize.close();
+    openPanel()?.close();
     opening = performance.now();
     pick();
     hand = null;
@@ -180,7 +187,7 @@ export async function openMenu(el, { customizing = false } = {}) {
     if (!spot) return;
     pick();
     ball.poke(spot);
-    if (party || settings.menuAlways) return enough(); // it turns too fast to point at something, and this way it always stops
+    if (wanted()) return enough(); // it turns too fast to point at something, and this way it always stops
     const slide = slideAt(x, y);
     if (slide < 0) return;
     if (slide === ball.slide && ON_BALL[slide]) return open(ON_BALL[slide]);
@@ -231,7 +238,7 @@ export async function openMenu(el, { customizing = false } = {}) {
     const pressed = keyOf(e);
     if (pressed === 'fullscreen') ourWindow.fullScreen();
     else if (menuVolumeKey(pressed)) say(`Menu sounds: ${menuWords()}`);
-    else if (customize.isOpen()) customize.press(pressed);
+    else if (openPanel()) openPanel().press(pressed);
     else if (pressed === 'settings') customize.open();
     else if (['left', 'right', 'up', 'down'].includes(pressed)) ball.turnTo(ball.beside(pressed));
     else if (pressed === 'select') { if (!e.repeat) open(ON_BALL[ball.slide]); }
@@ -253,7 +260,7 @@ export async function openMenu(el, { customizing = false } = {}) {
     if (ball.swung > SECRET && slowed) secret();
     slowed = ball.swung < SECRET; // one spin, one time: if you send them away, they wait for the next one
     const beats = opening ? null : beatsNow();
-    const how = { length: songNow()?.length, calm: still.matches };
+    const how = { length: songNow()?.length, calm: still.matches, bass: bassNow(seconds) };
     dance.step(seconds, beats, how);
     const { slide } = ball;
     SLIDES.forEach((_, i) => { bright[i] += ((i === slide && ball.isThere ? 1 : 0) - bright[i]) * Math.min(1, seconds * 8); });

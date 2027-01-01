@@ -20,7 +20,7 @@ The menu has the same two looks as the TV, and you can make it your own: another
 
 Settings is on the top of the ball: press Up, or drag the ball down. **Customize** is there, and T opens it right away. Under **Sound** you choose how loud the menu is and which sounds it makes ([credits](public/menu-sounds/CREDITS.md)). In the menu, + and - change that too, and M turns the sounds off.
 
-**The ball can dance.** Turn it on under **Dance** in the Settings on the ball, and it squashes and spins to the beat of a song. Put a music file in your [shared folder](#shared-cloud), and everyone in it has that song. Or pick one of your own on your PC.
+**The ball can dance.** Go to **Dance** in the Settings on the ball, and pick one of twelve dances. It moves to the beat of a song, or shakes with the bass. Put a music file in your [shared folder](#shared-cloud), and everyone in it has that song. Or pick one of your own on your PC.
 
 ## Run it
 

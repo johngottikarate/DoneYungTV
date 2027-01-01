@@ -2,7 +2,7 @@
 // PC. Either way a copy is kept here, so it also plays offline: see lib/song.js. We don't bring one along ourselves, because
 // this project is public, and songs belong to whoever made them.
 
-import { findBeat } from './beat.js';
+import { FINDER, findBeat } from './beat.js';
 import { save, settings } from './settings.js';
 
 const MOST_MB = 40;
@@ -10,11 +10,16 @@ const LONGEST = 900; // seconds
 const LOUD = 0.13; //   how loud every song plays at full volume, so a quiet one and a loud one come out the same
 const FADE = 0.15; //   seconds
 
+const LOW = 120; //     Hz. The bass is under this
+
 let audio = null;
-let playing = null; // { source, level, since, long }
+let playing = null; // { source, level, since, long, low }
 let asked = 0;
 
-/** { name, length, first, loud, shared }: what it's called, its beat in seconds, how loud it is, and its name in the shared folder. */
+/**
+ * { name, length, first, finder, loud, shared, later }: what it's called, its beat in seconds and what found it, how loud it
+ * is, its name in the shared folder, and how many beats later you want the dance.
+ */
 export const songNow = () => settings.menuSong ?? null;
 const volume = () => (settings.menuMuted ? 0 : settings.menuVolume) * Math.min(3, LOUD / (songNow()?.loud || LOUD));
 
@@ -41,10 +46,28 @@ export async function useSong(file, shared = '') {
   const kept = await fetch('/api/song', { method: 'POST', body: file }).catch(() => null);
   if (!kept?.ok) return 'It could not be saved.';
   const loud = Math.sqrt(all.reduce((sum, v) => sum + v * v, 0) / all.length);
-  settings.menuSong = { name: file.name.replace(/\.\w+$/, '').slice(0, 60), ...beat, loud, shared };
+  settings.menuSong = { name: file.name.replace(/\.\w+$/, '').slice(0, 60), ...beat, finder: FINDER, loud, shared };
+  if (timing()[settings.menuSong.name]) settings.menuSong.later = timing()[settings.menuSong.name];
   save();
   stopSong();
   return '';
+}
+
+/** For every song you changed it for, by name. */
+const timing = () => settings.menuTiming ?? {};
+/** Dances this many beats later to this song. Under 0 is earlier. */
+export function setLater(beats) {
+  if (!songNow()) return;
+  const { [songNow().name]: _, ...others } = timing();
+  settings.menuTiming = beats ? { ...others, [songNow().name]: beats } : others;
+  songNow().later = beats;
+  save();
+}
+/** We got better at finding the beat since this song was picked. */
+function findAgain(sound) {
+  if (songNow().finder === FINDER) return;
+  Object.assign(songNow(), findBeat(mixed(sound), sound.sampleRate), { finder: FINDER });
+  save();
 }
 
 /** The names of the songs in the shared folder. */
@@ -91,13 +114,17 @@ export async function playSong() {
     if (!file.ok || !songNow()) return false;
     const sound = await decode(await file.arrayBuffer());
     if (nr !== asked) return Boolean(playing); // it was stopped meanwhile
+    findAgain(sound);
     const source = audio.createBufferSource();
     const level = audio.createGain();
     Object.assign(source, { buffer: sound, loop: true });
     level.gain.value = volume();
     source.connect(level).connect(audio.destination);
+    const low = audio.createAnalyser(); // it hears the song before the volume, so a quiet song dances just as well
+    low.fftSize = 2048;
+    source.connect(new BiquadFilterNode(audio, { type: 'lowpass', frequency: LOW })).connect(low);
     source.start();
-    playing = { source, level, since: audio.currentTime, long: sound.duration };
+    playing = { source, level, since: audio.currentTime, long: sound.duration, low };
     listen(true);
     look();
     return true;
@@ -115,10 +142,24 @@ export function stopSong() {
 /** Someone changed the volume: see menu-volume.js. */
 export function newSongVolume() { playing?.level.gain.setTargetAtTime(volume(), audio.currentTime, 0.05); }
 
+const heard = new Float32Array(2048);
+let most = 0; // the loudest bass of the last seconds
+let bass = 0;
+/** How much bass there is right now, from 0 to 1, next to the loudest of the last seconds. Ask it for every picture. */
+export function bassNow(seconds) {
+  if (!playing) return (bass = most = 0);
+  playing.low.getFloatTimeDomainData(heard);
+  const now = Math.sqrt(heard.reduce((sum, v) => sum + v * v, 0) / heard.length);
+  most = Math.max(now, most * Math.exp(-seconds / 6), (songNow()?.loud ?? 0) * 0.25); // so a quiet part isn't blown up
+  const to = Math.max(0, now / (most || 1) - 0.25) / 0.75;
+  bass += (to - bass) * Math.min(1, seconds * (to > bass ? 40 : 9)); // it hits at once, and dies out
+  return bass;
+}
+
 /** How many beats into the song you are, as you hear it. Null while there's no song. */
 export function beatsNow() {
   if (!playing || audio.state !== 'running') return null;
   const at = audio.currentTime - (audio.outputLatency || 0) - playing.since;
-  const { length, first } = songNow();
-  return at < 0 ? 0 : ((at % playing.long) - first) / length;
+  const { length, first, later = 0 } = songNow();
+  return at < 0 ? 0 : ((at % playing.long) - first) / length - later;
 }

@@ -1,5 +1,5 @@
-// Settings on the ball of the main menu: its sounds and its dance, and there's room for more:
-// a new page is one more in PAGES, with a row on the first page that opens it.
+// Settings on the ball of the main menu. Sound is a page here, and Dance and Customize are panels next to the ball, so you
+// see what you change. A new page is one more in PAGES, with a row on the first page that opens it.
 //
 // A row is { label, open } to go to a page, { label, press } to do something, or { label, value, change }: change(1)
 // is the next choice and change(-1) the one before. A row with `level` shows bars, and level(n) sets it.
@@ -7,8 +7,7 @@
 import { SOUNDS, hear, hum, makeRoom, newSounds, soundNow } from './ball-sounds.js';
 import { esc } from './html.js';
 import { keyOf } from './keys.js';
-import { MOVES } from './menu-dance.js';
-import { getSong, pickSong, playSong, sharedSongs, songNow, stopSong, useShared } from './menu-song.js';
+import { playSong, songNow } from './menu-song.js';
 import { menuLook } from './menu-style.js';
 import { BARS, menuLevel, menuVolumeKey, menuWords, setMenuLevel } from './menu-volume.js';
 import { comeBack, stayOn, toMenu } from './menu-way.js';
@@ -37,56 +36,9 @@ function soundRow(name, label) {
   };
 }
 
-const TRY = 8000; // milliseconds. You hear a song this long when you pick it, and that doesn't turn the dance on
-let trying = 0;
-/** You hear the song here too, in place of the hum. */
+/** With Always dance on, you hear the song here too, in place of the hum. */
 async function follow() {
-  if (!(trying || settings.menuAlways) || !songNow()) stopSong();
-  else if (await playSong()) return makeRoom(true);
-  makeRoom(false);
-}
-function setDance(name, to) {
-  settings[name] = to;
-  save();
-  follow();
-}
-let problem = ''; // with the song you picked
-async function chooseSong() {
-  const answer = await pickSong();
-  if (answer !== null) newSong(answer);
-  return answer === '';
-}
-async function switchDance() {
-  const on = !settings.menuAlways;
-  if (on && !songNow() && !await chooseSong()) return;
-  clearTimeout(trying);
-  trying = 0;
-  setDance('menuAlways', on);
-  draw();
-}
-/** There's another song now, or `answer` says why not. You hear it right away. */
-function newSong(answer) {
-  problem = answer;
-  clearTimeout(trying);
-  trying = answer ? 0 : setTimeout(() => { trying = 0; follow(); }, TRY);
-  follow();
-  draw();
-}
-
-let shared = []; // the songs in the shared folder
-let getting = false;
-/** The next or the one before it in the shared folder. */
-async function nextSong(step) {
-  if (getting) return;
-  if (!shared.length) return chooseSong();
-  const now = shared.indexOf(songNow()?.shared);
-  const to = now < 0 ? 0 : (now + step + shared.length) % shared.length;
-  if (to === now) return;
-  getting = true;
-  const answer = await useShared(shared[to]);
-  getting = false;
-  if (answer) shared.splice(to, 1); // it doesn't work, so the next time it's skipped
-  newSong(answer);
+  if (settings.menuAlways && songNow() && await playSong()) makeRoom(true);
 }
 
 const PAGES = {
@@ -94,7 +46,7 @@ const PAGES = {
     title: 'Settings',
     rows: [
       { label: 'Sound', open: 'sound' },
-      { label: 'Dance', open: 'dance' },
+      { label: 'Dance', press: () => comeBack('dance') },
       { label: 'Customize', press: () => comeBack('customize') },
       { label: 'Back to the menu', press: toMenu },
     ],
@@ -109,26 +61,6 @@ const PAGES = {
       { label: 'Back', open: 'main' },
     ],
     about: () => 'These are only for the main menu. Automatic goes with the look of the menu.',
-  },
-  dance: {
-    title: 'Dance',
-    rows: [
-      { label: 'Song', value: () => (getting ? 'One moment' : songNow()?.name ?? 'None yet'), change: nextSong },
-      { label: 'Pick a song on this PC', press: chooseSong },
-      {
-        label: 'Dance to it',
-        value: () => (settings.menuAlways && songNow() ? 'On' : 'Off'),
-        change: switchDance,
-      },
-      {
-        label: 'Moves',
-        value: () => MOVES[settings.menuMoves] ?? MOVES.spin,
-        change: () => setDance('menuMoves', settings.menuMoves === 'squash' ? 'spin' : 'squash'),
-      },
-      { label: 'Back', open: 'main' },
-    ],
-    about: () => problem || 'Songs in the shared folder are here by themselves. '
-      + 'With Dance to it on, the ball always dances, until you click it.',
   },
 };
 
@@ -200,5 +132,3 @@ draw();
 document.body.append(el);
 hum(true); // so you hear what you change
 follow();
-sharedSongs().then((names) => { shared = names; });
-getSong().then(draw);

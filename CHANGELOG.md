@@ -4,6 +4,15 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ## Next
 
+### Ten more dances for the bubble (December 31, 2026)
+
+Go to Settings on the ball, then Dance. It opens next to the ball now, and the ball dances while you pick.
+
+- New: Jump, Sway, Twist, Headbang, Jelly, Heartbeat, Cartwheel, Tumble, Bass, and Mix it up, which does all of them.
+- With Bass the ball stays where it is and shakes with the low sounds of the song.
+- Pick the speed and how wild it gets.
+- It finds the beat better, above all in songs with claps. Still a bit off? Change the Timing, and that song remembers it.
+
 ### The menu has a background of its own (December 31, 2026)
 
 - Another look or background in DoneYungTV doesn't change the main menu any more. The menu has its own: go to Settings on the ball, then Customize.
@@ -20,7 +29,7 @@ And the bubble spins much better. It keeps the speed of your hand when you let g
 
 ### The bubble dances (December 31, 2026)
 
-Go to Settings on the ball, then Dance, and turn on Dance to it. Then the ball squashes and spins to the beat of a song.
+Go to Settings on the ball, then Dance, and turn on Always dance. Then the ball squashes and spins to the beat of a song.
 
 - Is there a song in the shared folder? Then everyone in that folder has it, by itself.
 - Rather have your own? Go to Settings on the ball, then Dance, and pick a music file on your PC. That one stays yours.

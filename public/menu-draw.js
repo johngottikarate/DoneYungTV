@@ -44,6 +44,11 @@ export function spotAt(x, y, { width, height }, zoom) {
 export function edgeOf({ shape: [xx, yy, , xy], sink = 0 }, zoom) {
   return { middle: -sink * zoom * (Math.sqrt(EYE * EYE - 1) / EYE), stretch: [(1 + xx) * zoom, xy * zoom, (1 + yy) * zoom] };
 }
+/** From a place around the ball to the same place around a round one: what undoes that stretch. For the light around it. */
+export function roundAgain({ shape: [xx, yy, , xy] }) {
+  const all = (1 + xx) * (1 + yy) - xy * xy;
+  return [(1 + yy) / all, -xy / all, -xy / all, (1 + xx) / all];
+}
 /** How far the front turns when the mouse moves one dot, in radians: the place you hold stays under it. */
 export function radiansPerDot({ width, height }, zoom) {
   return (2 / Math.min(width, height)) * (EYE - 1) / (Math.sqrt(EYE * EYE - 1) * zoom);
@@ -53,7 +58,8 @@ export function radiansPerDot({ width, height }, zoom) {
 export const nearer = (opening) => 1 + 5 * opening ** 3;
 
 const PLACES = [
-  'size', 'time', 'eye', 'zoom', 'squeeze', 'sink', 'unturn', 'bright', 'opening', 'slides', 'deep', 'mid', 'light', 'rings', 'air',
+  'size', 'time', 'eye', 'zoom', 'squeeze', 'sink', 'around', 'unturn', 'bright', 'opening', 'slides', 'deep', 'mid', 'light', 'rings',
+  'air',
 ];
 
 /** Makes the graphics card ready to draw this ball on this background. It works on it by itself, so nothing stops meanwhile. */
@@ -143,6 +149,7 @@ export function createDrawing(canvas, slides) {
       gl.uniform1f(places.zoom, zoom * nearer(opening));
       gl.uniform1f(places.opening, opening);
       gl.uniform1f(places.sink, ball.sink ?? 0);
+      gl.uniformMatrix2fv(places.around, false, roundAgain(ball));
       gl.uniformMatrix3fv(places.squeeze, false, undo(ball.shape));
       gl.uniformMatrix3fv(places.unturn, false, unturn);
       gl.uniform1fv(places.bright, bright);

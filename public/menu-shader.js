@@ -15,6 +15,7 @@ uniform float eye;      // how far your eye is from the middle of the ball
 uniform float zoom;     // how big the ball is on the screen
 uniform mat3 squeeze;   // undoes how the ball is stretched, so it's round again
 uniform float sink;     // how far the ball is under the middle, for when it dances
+uniform mat2 around;    // the same as squeeze, for the edge of the ball as you see it
 uniform mat3 unturn;    // undoes how the ball is turned
 uniform sampler2D stickers;  // the slides, next to each other
 uniform mat3 slides[6]; // for each slide: right, up and out
@@ -38,9 +39,8 @@ struct Hit {
 
 /** How far a place in the window is from the edge of the ball: less than 0 is on it. For the light around it. */
 float offBall(vec2 p) {
-  vec2 wide = vec2(1. + sink, 1. - sink);
-  vec2 q = (p + vec2(0., sink * zoom)) / wide;
-  return (length(q) - zoom) * length(q) / max(length(q / wide), 1e-4);
+  vec2 q = around * (p + vec2(0., sink * zoom));
+  return (length(q) - zoom) * length(q) / max(length(around * q), 1e-4);
 }
 
 float hash(vec3 p) {

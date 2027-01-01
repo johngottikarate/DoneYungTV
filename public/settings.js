@@ -10,7 +10,9 @@ export const settings = {
   menuVolume: 0.5,
   menuMuted: false,
   menuAlways: false, // the bubble always dances to menuSong: see menu-song.js
-  menuMoves: 'spin',
+  menuMoves: 'spin', // which dance, how fast and how strong: see menu-dance.js
+  menuPace: 'normal',
+  menuMight: 'normal',
   menuSong: null,
   menuSounds: {}, // { hum, turn, pick }: of which look. Left out is the look you have
   sync: true,

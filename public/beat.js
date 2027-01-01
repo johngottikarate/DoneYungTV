@@ -1,9 +1,15 @@
 // Finds the beat of a song: how long one is, and when the first one comes. For the dance in the main menu (menu-dance.js).
 
 const PIECE = 0.005; //       seconds. The song is measured in pieces about this short
+const SHARP = 5000; //        Hz. And the sharp part of a clap is over this
+const BINS = 24; //           places in a beat where a clap can be
 const DEEP = 150; //          Hz. Drums and bass are under this, and they carry the beat
 const SPEEDS = [85, 175]; //  beats a minute to look for. Half or double of a beat fits a song too, so the range is small
+const CLAPS = 1.7; //         so much louder than the rest, and it's a clap. Claps are on the beat
+export const FINDER = 2; //   another number here, and every TV looks for the beat of its song again
 const USUAL = 125; //         of two that fit about as well, it's the one closest to this
+
+const part = (x) => ((x % 1) + 1) % 1;
 
 /** How much louder it gets in every piece, in the deep sounds and in all of them. That's where the drums hit. */
 function hits(sound, rate) {
@@ -40,6 +46,41 @@ function fits({ all, piece }, often) {
   return { much: Math.hypot(x, y), at: (Math.atan2(y, x) / (2 * Math.PI) + 1) % 1 };
 }
 
+/** How much sharper it gets in every piece: claps, snares and hi-hats. */
+function sharps(sound, rate, long, count) {
+  const follow = 1 - Math.exp((-2 * Math.PI * SHARP) / rate);
+  const all = new Float32Array(count);
+  let [low, lower, before] = [0, 0, 0];
+  for (let i = 0; i < count; i++) {
+    let power = 0;
+    for (let j = i * long; j < (i + 1) * long; j++) {
+      low += (sound[j] - low) * follow;
+      const high = sound[j] - low;
+      lower += (high - lower) * follow;
+      power += (high - lower) ** 2;
+    }
+    const now = Math.sqrt(power / long);
+    all[i] = Math.max(0, now - before);
+    before = now;
+  }
+  return all;
+}
+/**
+ * Where in the beat the claps are (0 to 1), or null if there are none. Hats in between can be as strong as the drums, so only
+ * something that stands out once or twice in every four beats counts.
+ */
+function claps(sharp, piece, length) {
+  const sums = new Float32Array(4 * BINS);
+  for (let i = 0; i < sharp.length; i++) sums[Math.floor(((i * piece) / length % 4) * BINS) % sums.length] += sharp[i];
+  const at = (i) => sums[(i + sums.length) % sums.length];
+  const wide = sums.map((_, i) => at(i - 1) + at(i) + at(i + 1));
+  const top = wide.indexOf(Math.max(...wide));
+  const near = (beats) => Math.max(...[-2, -1, 0, 1, 2].map((more) => wide[(top + beats * BINS + more + wide.length) % wide.length]));
+  const others = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75];
+  if (others.some((beats) => near(beats) * CLAPS > wide[top])) return null;
+  return part((top + 0.5 + (at(top + 1) - at(top - 1)) / wide[top]) / BINS);
+}
+
 /**
  * `sound` is one channel, with `rate` numbers a second. Answers { length, first } in seconds, or null if there's no beat,
  * like in silence.
@@ -65,5 +106,7 @@ export function findBeat(sound, rate) {
   let speed = best(...SPEEDS, fine);
   for (let step = fine / 5; step > 0.002; step /= 5) speed = best(speed - step * 5, speed + step * 5, step);
   const length = 60 / speed;
-  return { length, first: fits(heard, speed / 60).at * length };
+  const sharp = sharps(sound, rate, Math.round(heard.piece * rate), heard.all.length);
+  const at = claps(sharp, heard.piece, length) ?? fits(heard, speed / 60).at;
+  return { length, first: at * length };
 }

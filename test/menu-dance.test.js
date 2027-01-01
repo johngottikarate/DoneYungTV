@@ -10,7 +10,7 @@ import { keepSong, sharedSongs } from '../lib/song.js';
 import { findBeat } from '../public/beat.js';
 
 globalThis.localStorage = { getItem: () => null, setItem() {} };
-const { createDance, squashAt } = await import('../public/menu-dance.js');
+const { createDance, MIGHTS, MOVES, PACES, squashAt } = await import('../public/menu-dance.js');
 const { settings } = await import('../public/settings.js');
 const BALL = { turn: [0, 0, 0, 1], shape: [0, 0, 0, 0, 0, 0] };
 const near = (a, b, off) => assert.ok(Math.abs(a - b) < off, `${a} is not ${b}`);
@@ -73,6 +73,78 @@ test('dance: without the spin, and calmly', () => {
   settings.menuMoves = 'squash';
   assert.equal(spun(), 0);
   settings.menuMoves = 'spin';
+});
+
+test('dance: every one moves, goes smoothly, and leaves room for the dancer on top', () => {
+  const normal = [settings.menuMoves, settings.menuPace, settings.menuMight];
+  for (const move of Object.keys(MOVES)) for (const pace of Object.keys(PACES)) for (const might of Object.keys(MIGHTS)) {
+    Object.assign(settings, { menuMoves: move, menuPace: pace, menuMight: might });
+    const dance = createDance();
+    let [before, moved, t] = [null, 0, 0];
+    for (; t < (move === 'mix' ? 90 : 8); t += 1 / 60) {
+      dance.step(1 / 60, t / 0.5, { length: 0.5, bass: 0.5 + 0.5 * Math.sin(t) });
+      const { shape: [xx, yy, zz, xy], sink, turn } = dance.of(BALL);
+      assert.ok(1 + yy - sink < 1.02, `${move} ${might}: its top is at ${1 + yy - sink}`);
+      assert.ok(Math.min(xx, yy, zz) > -0.75 && xx < 0.75 && Math.abs(xy) < 0.4, `${move} ${might}: too far`);
+      const now = [xx, yy, xy, sink, ...turn.map((n) => n * Math.sign(turn[3] * (before?.[7] ?? 1) || 1))];
+      const step = before ? Math.max(...now.slice(0, 4).map((n, i) => Math.abs(n - before[i]))) : 0;
+      const same = before ? Math.abs(turn.reduce((sum, n, i) => sum + n * before[4 + i], 0)) : 1;
+      assert.ok(step < (pace === 'double' ? 0.4 : 0.22) && same > 0.9, `${move} ${pace} ${might}: a jerk of ${step} and ${same} after ${t}`);
+      moved += step + 1 - same;
+      before = now;
+    }
+    assert.ok(moved > 0.5, `${move} ${pace} ${might} hardly moves`);
+  }
+  [settings.menuMoves, settings.menuPace, settings.menuMight] = normal;
+});
+
+test('dance: the bass shakes it in place, and without bass it is still', () => {
+  settings.menuMoves = 'bass';
+  const shakes = (bass) => {
+    const dance = createDance();
+    const all = [];
+    for (let t = 0; t < 4; t += 1 / 60) {
+      dance.step(1 / 60, t / 0.5, { length: 0.5, bass });
+      const { shape: [xx], sink, turn } = dance.of(BALL);
+      near(sink, 0, 1e-9);
+      assert.deepEqual(turn.map(Math.abs), BALL.turn);
+      if (t > 2) all.push(xx);
+    }
+    return Math.max(...all) - Math.min(...all);
+  };
+  near(shakes(0), 0, 1e-4);
+  assert.ok(shakes(1) > 0.1 && shakes(1) > 1.8 * shakes(0.5));
+  settings.menuMoves = 'spin';
+});
+
+test('dance: another one, or a stop, goes there bit by bit', () => {
+  const dance = createDance();
+  let before = 1;
+  for (let t = 0; t < 9; t += 1 / 60) {
+    settings.menuMoves = ['spin', 'jump', 'heart', 'wheel', 'jelly', 'sway'][Math.floor(t)] ?? 'spin';
+    dance.step(1 / 60, t < 6 ? t / 0.5 : null, { length: 0.5 });
+    const { shape: [, yy], sink } = dance.of(BALL);
+    assert.ok(Math.abs(1 + yy - sink - before) < 0.2, `a jerk after ${t}`);
+    before = 1 + yy - sink;
+  }
+  assert.equal(dance.on, false);
+  settings.menuMoves = 'spin';
+});
+
+test('beat: a clap on two and four says where the beat is, also when the bass comes in between', () => {
+  const [speed, first, rate] = [132, 0.2, 44100];
+  const beat = 60 / speed;
+  const sound = new Float32Array(rate * 24);
+  let noise = 1;
+  const hiss = () => { noise = (noise * 16807) % 2147483647; return noise / 1073741824 - 1; };
+  for (let nr = 0; nr < 48; nr++) {
+    const at = (beats) => Math.floor((first + (nr + beats) * beat) * rate);
+    for (let i = 0; i < 4000; i++) sound[at(0.75) + i] += Math.sin(i * 0.009) * Math.exp(-i / 1500);
+    if (nr % 2) for (let i = 0; i < 2500; i++) sound[at(0) + i] += 0.6 * hiss() * Math.exp(-i / 500);
+  }
+  const found = findBeat(sound, rate);
+  near(60 / found.length, speed, 0.2);
+  near(found.first, first, 0.03);
 });
 
 test('song: kept on this PC, only from our own page, and never half', async (t) => {
