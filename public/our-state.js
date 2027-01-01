@@ -49,7 +49,7 @@ export function createOurState({ video, chat, goLive, watchAlong }) {
   /** Null when there's nothing to tell: no username yet, offline, or the TV is off. In the menu you're on, but watch nothing. */
   return function ourState() {
     if (!settings.name || internet.mode === 'offline' || screen === 'off') return null;
-    if (inMenu()) return aboutUs(screen, chat);
+    if (inMenu()) return aboutUs(screen === 'chat' ? 'profile' : screen, chat); // picking a picture is part of the profile
     const seen = current && playing ? watching() : null; // nothing yet while the TV starts
     return aboutUs('tv', chat, { live: goLive.id, following: watchAlong.following, watching: seen });
   };

@@ -25,12 +25,12 @@ const PROFILE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <circle cx="50" cy="39" r="16" fill="#fff"/><path d="M21 78q3-20 29-20t29 20q-12 13-29 13T21 78z" fill="#fff"/>
 </svg>`;
 
-/** The chat, the profile and the friends are one app with three screens. */
+/** The profile and the friends are one app with two screens. */
 const people = (screen) => async () => (await import('./menu-people.js')).openPeople(screen);
 
 export const APPS = [
   { id: 'tv', name: NAME, slide: 0, open: () => import('./app.js') },
-  { id: 'chat', name: 'Chat', slide: 1, icon: CHAT, open: people('chat') },
+  { id: 'chat', name: 'Chat', slide: 1, icon: CHAT, open: () => import('./menu-chat.js') },
   { id: 'profile', name: 'Profile', slide: 5, icon: PROFILE, open: people('profile') },
   { id: 'friends', name: 'Friends', open: people('friends') }, // not on the ball: it's in Chat and Profile, and under A
   { id: 'settings', name: 'Settings', slide: 4, icon: SETTINGS, open: () => import('./menu-settings.js') },

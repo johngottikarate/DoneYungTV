@@ -11,6 +11,7 @@ import { playSong, songNow } from './menu-song.js';
 import { menuLook } from './menu-style.js';
 import { BARS, menuLevel, menuVolumeKey, menuWords, setMenuLevel } from './menu-volume.js';
 import { comeBack, stayOn, toMenu } from './menu-way.js';
+import { wearMenu } from './menu-wear.js';
 import { setScreen } from './screen.js';
 import { save, settings } from './settings.js';
 
@@ -127,6 +128,7 @@ addEventListener('keydown', (e) => {
 const fit = () => setScreen(document.getElementById('tv'), settings);
 addEventListener('resize', fit);
 fit();
+wearMenu();
 const events = stayOn();
 import('./menu-presence.js').then(({ createPresence }) => { // you're on for your friends here too
   createPresence({ app: 'settings', events, open: comeBack });

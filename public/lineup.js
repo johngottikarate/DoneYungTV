@@ -1,6 +1,7 @@
 // The channels, and what else the server tells us along with them.
 
 import { demoStations } from './demo.js';
+import { post } from './post.js';
 
 const OFFLINE = { number: 100, name: 'Offline Mode', callsign: 'OFFLN', category: 'variety', episodes: [] };
 
@@ -40,7 +41,7 @@ export async function readLineup() {
 
 /** For the main menu, which has no channels: is there internet? The server finds the shared folder too while it looks. */
 export async function readInternet() {
-  try { internet = await (await fetch('/api/internet')).json(); } catch { /* it stays as it was */ }
+  try { internet = await (await post('/api/internet', {})).json(); } catch { /* it stays as it was */ }
 }
 
 /** Puts the channels of whoever is live after the others. True if that changed something. */

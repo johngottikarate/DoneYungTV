@@ -14,13 +14,14 @@ const PROBLEMS = {
 };
 
 /** `company` has the chat and the people in it (company.js), and `icons()` draws the row of buttons under the guide. */
-export function createFriendsTab(el, { company, icons, openProfile, openGuide }) {
+export function createFriendsTab(el, { company, icons, openProfile, openGuide, labels }) {
   const { together, chat, watchAlong, chatActions, panel, username, weDidSomething } = company;
   let cameFrom = 'guide'; // where Esc goes
 
   const actions = createFriendActions({ together, watchAlong, changed: weDidSomething, draw: () => people.draw() });
   const people = createPeopleScreen(el, {
     icons,
+    labels,
     me: () => ({ name: settings.name, picture: settings.picture, wanted: settings.wanted || settings.lastName }),
     problem: () => (internet.mode === 'offline' ? 'Friends need the internet.' : PROBLEMS[together.status] ?? ''),
     people: () => (settings.name ? together.people() : []),

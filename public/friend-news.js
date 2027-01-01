@@ -22,6 +22,9 @@ export function createFriendNews({ together, chat, members, watchAlong, liveChan
   let seen = new Map(known.map((p) => [p.id, p])); // id -> how that person was the last time we looked
   const back = Date.now() + 30e3; // until then, who isn't there yet is still connecting
 
+  /** On the TV, W is where you invite them. In the menu it's the chat for everyone. */
+  const pressW = () => (inMenu() ? '' : '. Press W');
+
   function tellLive() {
     for (const p of liveChannels.friends()) {
       if (announced.has(p.live)) continue;
@@ -37,8 +40,8 @@ export function createFriendNews({ together, chat, members, watchAlong, liveChan
       const before = seen.get(p.id);
       if (!before) {
         toast(isNewFriend(p)
-          ? `You and ${p.name} are friends now. Press W`
-          : `${p.name} is ${p.watching ? `watching ${place(p.watching)}` : 'on'}. Press W`, 5000);
+          ? `You and ${p.name} are friends now${pressW()}`
+          : `${p.name} is ${p.watching ? `watching ${place(p.watching)}` : 'on'}${pressW()}`, 5000);
       } else if (p.following === together.me && before.following !== together.me) {
         toast(`${p.name} is watching with you now`, 5000);
       }

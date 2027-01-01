@@ -14,6 +14,7 @@ import { createNet } from './lib/net.js';
 import { createStartup } from './lib/startup.js';
 import { createTogether } from './lib/together.js';
 import { createPeople } from './lib/people.js';
+import { createRoom } from './lib/room.js';
 import { createMeet } from './lib/meet.js';
 import { createSaved } from './lib/saved.js';
 import { GET_DRIVE, makeShows, openFolder, openInBrowser, readInstalled } from './lib/installed.js';
@@ -259,6 +260,8 @@ const ORDERS = {
     return { ...answer, ...found, meet: meet.open };
   },
   '/api/meet': async ({ page, to, data }) => ({ sent: together.speaks(page) && !isOffline() && await meet.send(to, data) }),
+  '/api/internet': async () => { await shared(); return { mode: isOffline() ? 'offline' : 'online', chosen: settings.offline }; },
+  '/api/room': createRoom({ myId: together.id, folder: () => (isOffline() ? null : cloud.folder) }),
   '/api/people/name': (data) => people.name(data),
   '/api/saved': ({ keep }) => (keep ? saved.keep(keep) : { saved: saved.read() }),
   '/api/gifs': (data) => findGifs(data.words, data.from),
@@ -355,11 +358,6 @@ const server = createServer(async (req, res) => {
     }
     if (path === '/api/mail') {
       const body = JSON.stringify(await readLetters(HERE));
-      return res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body);
-    }
-    if (path === '/api/internet') {
-      await shared();
-      const body = JSON.stringify({ mode: isOffline() ? 'offline' : 'online', chosen: settings.offline });
       return res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body);
     }
     if (path === '/api/lineup') {

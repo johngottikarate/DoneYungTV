@@ -32,6 +32,7 @@ const ASKING = { invite: 'Invites you to chat', join: 'Wants to join you', asked
  *   act(what, id) add, no, take-back, end, keep, message, profile, or chat- and what act() in chat-actions.js does
  *   name(text, take)  asks if a username is free, or takes it: { name } or { problem }
  *   picture(), back()
+ *   labels        other names for the tabs, in the main menu
  */
 export function createPeopleScreen(el, tv) {
   el.innerHTML = `
@@ -64,10 +65,11 @@ export function createPeopleScreen(el, tv) {
   }
   /** What you can do together with a friend whose TV is on. */
   function together(p) {
+    if (inMenu()) return [];
     switch (tv.chat(p)) {
       case 'in': {
         const following = tv.following(p.id);
-        const watch = !inMenu() && p.watching && (following || !tv.with(p));
+        const watch = p.watching && (following || !tv.with(p));
         return [...(watch ? [choice('chat-watch', following ? 'Stop' : 'Watch')] : []), choice('message', 'Message')];
       }
       case 'asked': return [choice('chat-take-back', 'Take back')];
@@ -188,7 +190,7 @@ export function createPeopleScreen(el, tv) {
   function drawTab([id, label]) {
     const mark = id !== tab ? '' : at ? 'here' : 'on';
     const count = id === 'requests' && waiting() ? ` (${waiting()})` : '';
-    return button(`data-tab="${id}" class="cell ${mark}"`, `<span>${label}${count}</span>`);
+    return button(`data-tab="${id}" class="cell ${mark}"`, `<span>${tv.labels?.[id] ?? label}${count}</span>`);
   }
   function drawRow({ p, text, buttons }, on) {
     const choices = buttons.map(({ what, label }, i) =>

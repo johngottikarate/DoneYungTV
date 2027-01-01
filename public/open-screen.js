@@ -5,7 +5,7 @@
 import { $ } from './page.js';
 
 export let screen = 'startup';
-/** Where the chat is: next to the picture of the TV, or a screen of its own in the main menu. */
+/** Where the chat is: next to the picture of the TV. The main menu has a screen of its own for it. */
 export let chatScreen = 'tv';
 /** True in the main menu. Then there's no picture, so nothing to watch together either. */
 export const inMenu = () => chatScreen === 'chat';

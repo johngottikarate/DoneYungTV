@@ -5,7 +5,6 @@ import { hum, makeRoom, newSounds, pick, turn } from './ball-sounds.js';
 import { keyOf } from './keys.js';
 import { APPS, ON_BALL, SLIDES } from './menu-apps.js';
 import { createBall, turned } from './menu-ball.js';
-import { menuColors, NAMES } from './menu-colors.js';
 import { createCustomize } from './menu-customize.js';
 import { createDance } from './menu-dance.js';
 import { createDancePanel } from './menu-dance-panel.js';
@@ -16,6 +15,7 @@ import { drawStickers } from './menu-stickers.js';
 import { AIR, MOTION, RINGS, menuLook, SIZES, styleNow } from './menu-style.js';
 import { menuVolumeKey, menuWords } from './menu-volume.js';
 import { stayOn } from './menu-way.js';
+import { wearMenu } from './menu-wear.js';
 import { createOurWindow } from './our-window.js';
 import { setScreen } from './screen.js';
 import { save, settings } from './settings.js';
@@ -56,13 +56,6 @@ export async function openMenu(el, { panel } = {}) {
   el.hidden = false;
   const drawing = createDrawing(canvas, SLIDES);
 
-  /** Your own colors go over the ones of the look, and those are only there to read without yours. */
-  function color() {
-    for (const one of NAMES) page.style.removeProperty(one);
-    page.dataset.look = menuLook(); // the TV puts on its own when it opens: see look.js
-    const own = menuColors(Object.fromEntries(NAMES.map((one) => [one, css(one)])), styleNow());
-    for (const [one, value] of Object.entries(own)) page.style.setProperty(one, value);
-  }
   let sticking = 0;
   /** The names on the ball. Only the last one counts, if you change it quickly. */
   async function stick() {
@@ -73,7 +66,7 @@ export async function openMenu(el, { panel } = {}) {
   /** Puts everything you picked on the menu. */
   async function dress() {
     const { ball: kind, back, rings, air, feel, logo } = styleNow();
-    color();
+    wearMenu(page);
     Object.assign(el.dataset, { back, logo });
     page.dataset.ball = kind; // the button is made of the same: see menu-button.css
     ball.feel = feel;

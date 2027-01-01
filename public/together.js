@@ -30,18 +30,20 @@ const LINGER = 90e3; //      a dropped connection may be a hiccup, so don't call
  * `heardLive(id, data)` gets what a friend's TV says about a stream, unchecked, and `tellLive(id, data)` answers.
  * `named(name)` is called when it was changed in another window on this PC.
  * `heardBeat(id, beat)` gets what a friend's sync.js says, unchecked.
+ * `heardRoom(id, message)` gets what a friend says in the chat of the menu (room.js), unchecked.
  * `leaving()` is called right before this app stops, while the chat and the friends are still there.
  */
 export function createTogether({
   state, friends, chat, changed, message,
   rename = () => {}, named = () => {}, profile = () => null,
-  heardProfile = () => {}, heardLive = () => {}, heardBeat = () => {}, leaving = () => {},
+  heardProfile = () => {}, heardLive = () => {}, heardBeat = () => {}, leaving = () => {}, heardRoom = () => {},
 }) {
   const page = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`; // this visit to the page
   let me = null; //          this PC's id
   let status = 'off'; //     off, busy (another window has it), no-folder, or on
   let polling = false;
-  let ended = false; //      another app on this page took over
+  let ended = false; //      we said goodbye
+  let gone = false; //       another app on this page took over
   let told = '';
   const files = new Map(); // id -> what the shared folder says about them
   const links = new Map(); // id -> our direct connection, or the attempt at one
@@ -163,6 +165,7 @@ export function createTogether({
       if (data?.note) messages.receive(link.id, data.note);
       if (data?.profile && friends.is(link.id)) heardProfile(link.id, data.profile);
       if (data?.live && friends.is(link.id)) heardLive(link.id, data.live);
+      if (data?.room && friends.is(link.id)) heardRoom(link.id, data.room);
       if (data?.beat && friends.is(link.id)) heardBeat(link.id, data.beat);
     };
   }
@@ -285,7 +288,7 @@ export function createTogether({
     const goodbye = new Blob([JSON.stringify({ page, state: null })], { type: 'application/json' });
     navigator.sendBeacon('/api/together', goodbye);
     for (const link of [...links.values()]) {
-      if (link.open && !moving && !ended) send(link, { state: null, at: Date.now() });
+      if (link.open && !moving && !gone) send(link, { state: null, at: Date.now() });
       drop(link);
     }
     files.clear();
@@ -340,9 +343,12 @@ export function createTogether({
   function leave() {
     leaving();
     stop();
+    ended = true; // one more word after the goodbye, and the next page has to wait its turn
   }
+  const comeAlive = () => { ended = false; }; // the browser kept the page, and shows it again
   const timer = setInterval(poll, POLL);
   addEventListener('pagehide', leave);
+  addEventListener('pageshow', comeAlive);
 
   return {
     get me() { return me; },
@@ -367,6 +373,8 @@ export function createTogether({
       if (state()) sendAll({ profile: profile() });
       poll();
     },
+    /** For room.js: to the friends who are on. The others get it from the shared folder. */
+    tellRoom(message) { sendAll({ room: message }); },
     /** For sync.js: straight to one friend, or not at all. Late would be useless. */
     beat(id, beat) {
       const link = links.get(id);
@@ -374,9 +382,10 @@ export function createTogether({
     },
     /** Another app on this page goes on from here (kept-chat.js). */
     end() {
-      ended = true;
       clearInterval(timer);
       removeEventListener('pagehide', leave);
+      removeEventListener('pageshow', comeAlive);
+      gone = true;
       leave();
     },
     say: messages.say,

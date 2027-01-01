@@ -3,7 +3,6 @@
 
 import { isQuestion } from './friend-words.js';
 import { playing } from './on-now.js';
-import { inMenu } from './open-screen.js';
 import { toast } from './toast.js';
 
 /** `panel` is where the chat is (together-panel.js). `changed()` is called after each action. */
@@ -56,10 +55,10 @@ export function createChatActions({ together, chat, members, watchAlong, liveCha
     const asks = asker();
     if (asks) return ['yes', asks.id];
     const people = together.others();
-    const live = !inMenu() && liveChannels.friends().find((p) => playing?.episode.live !== p.id);
+    const live = liveChannels.friends().find((p) => playing?.episode.live !== p.id);
     if (live && !watchAlong.following) return ['live', live.id];
-    const watch = !inMenu() && (people.find((p) => p.id === watchAlong.following)
-      ?? members().find((p) => p.watching && !watchAlong.isWith(p)));
+    const watch = people.find((p) => p.id === watchAlong.following)
+      ?? members().find((p) => p.watching && !watchAlong.isWith(p));
     if (watch) return ['watch', watch.id];
     const free = members().length ? [] : people.filter((p) => chat.status(p) === 'none');
     return free.length === 1 ? ['invite', free[0].id] : null; // with more of them it can't know who you mean

@@ -5,7 +5,6 @@ import { isQuestion, place, usingNow } from './friend-words.js';
 import { button, esc } from './html.js';
 import { icons } from './icons.js';
 import { playing } from './on-now.js';
-import { inMenu } from './open-screen.js';
 import { pictureOf } from './pictures.js';
 
 const ASKING = { invite: 'Invites you', join: 'Wants to join', asked: 'Waiting...' };
@@ -31,10 +30,10 @@ export function createFriendRow({ chat, watchAlong, inSync }) {
     const status = chat.status(p);
     if (isQuestion(status)) return tile('yes', 'yes', 'Accept') + tile('no', 'no', 'Decline (N)');
     const isOn = playing?.episode.live === p.id;
-    const live = p.live && p.direct && !isOn && !inMenu() ? tile('live', 'live', `Watch ${p.name} live`) : '';
+    const live = p.live && p.direct && !isOn ? tile('live', 'live', `Watch ${p.name} live`) : '';
     if (status === 'asked') return live + tile('take-back', 'no', 'Take back');
     if (status === 'none') return live + tile('invite', 'invite', `Invite ${p.name}`);
-    if (!p.watching || inMenu()) return live;
+    if (!p.watching) return live;
     if (watchAlong.following === p.id) return live + tile('watch', 'stop', 'Stop watching');
     return watchAlong.isWith(p) ? live : live + tile('watch', 'watch', `Watch with ${p.name}`);
   }

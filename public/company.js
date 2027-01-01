@@ -34,6 +34,7 @@ const TOO_LATE = 2 * 60e3; // a reaction to something of two minutes ago doesn't
  *   makeRoom()           the panel is about to open
  *   drawPeople()         draws everything outside the panel that shows who is on
  *   drawFriends()        draws the Friends screen only
+ *   heardRoom(id, said)  a friend wrote in the chat of the main menu. Only the menu listens to that
  *   profileChanged()     we heard something new about a friend's profile
  */
 export function createCompany({ video, player, goLive, tv }) {
@@ -56,6 +57,7 @@ export function createCompany({ video, player, goLive, tv }) {
     message: heardMessage,
     heardProfile(id, theirs) { if (copies.hear(id, theirs)) tv.profileChanged(); },
     heardLive: (id, data) => goLive.hear(id, data),
+    heardRoom: (id, said) => tv.heardRoom?.(id, said),
     heardBeat: (id, beat) => inSync.hear(id, beat),
     changed: othersChanged,
     named: username.given,
