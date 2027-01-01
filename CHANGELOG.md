@@ -4,6 +4,15 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ## Next
 
+### The bubble dances (December 31, 2026)
+
+Pick a song, and the ball of the main menu squashes and spins to the beat.
+
+- Go to Settings on the ball, then Dance, then Song. Choose a music file on your PC.
+- Press B in the menu to turn it on and off.
+- Under Moves you can have it only squash, without the spinning.
+- Your song stays on your PC. Nobody else gets it.
+
 ### Make the main menu your own (December 31, 2026)
 
 Go to Settings on the ball and pick Customize, next to Sound. Or press T. You see every change right away.

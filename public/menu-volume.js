@@ -2,6 +2,7 @@
 // the keys + - and M in the menu.
 
 import { newVolume } from './ball-sounds.js';
+import { newSongVolume } from './menu-song.js';
 import { save, settings } from './settings.js';
 
 export const BARS = 10;
@@ -16,6 +17,7 @@ export function setMenuLevel(level) {
   if (to) settings.menuVolume = to / BARS;
   save();
   newVolume();
+  newSongVolume();
 }
 export const muteMenu = () => setMenuLevel(menuLevel() ? 0 : Math.round(settings.menuVolume * BARS));
 

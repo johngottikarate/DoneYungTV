@@ -19,6 +19,7 @@ import { createSaved } from './lib/saved.js';
 import { GET_DRIVE, makeShows, openFolder, openInBrowser, readInstalled } from './lib/installed.js';
 import { folderOnce, shortcutOnce, showsOnce } from './lib/shortcut.js';
 import { readLetters } from './lib/patch-notes.js';
+import { keepSong } from './lib/song.js';
 import { newer, update, version } from './lib/update.js';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
@@ -28,6 +29,7 @@ const installed = readInstalled(HERE); // set if this TV came as an .exe
 const MEDIA = process.env.MEDIA_DIR || installed?.shows || join(HERE, 'media');
 const STATIONS = join(HERE, 'stations');
 const CACHE = join(HERE, '.cache');
+const SONG = join(CACHE, 'song'); // for the main menu: see lib/song.js
 let port = Number(process.env.PORT || 4206);
 const HOST = process.env.HOST || '127.0.0.1'; // HOST=0.0.0.0 opens it to your home network
 
@@ -312,9 +314,11 @@ const server = createServer(async (req, res) => {
     const { pathname, searchParams } = new URL(req.url, 'http://tv');
     const path = decodeURIComponent(pathname);
     if (req.method === 'POST' && Object.hasOwn(ORDERS, path)) return await order(req, res, path);
+    if (req.method === 'POST' && path === '/api/song') return res.writeHead(await keepSong(req, SONG)).end();
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405).end();
     if (path === '/api/events') return openPage(res, searchParams.has('menu'));
     if (path === '/api/ping') return res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"app":"oldschool-ui"}');
+    if (path === '/api/song') return await sendFile(req, res, SONG);
     if (path === '/api/mail') {
       const body = JSON.stringify(await readLetters(HERE));
       return res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body);

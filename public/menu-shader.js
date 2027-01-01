@@ -14,6 +14,7 @@ uniform float time;     // seconds
 uniform float eye;      // how far your eye is from the middle of the ball
 uniform float zoom;     // how big the ball is on the screen
 uniform mat3 squeeze;   // undoes how the ball is stretched, so it's round again
+uniform float sink;     // how far the ball is under the middle, for when it dances
 uniform mat3 unturn;    // undoes how the ball is turned
 uniform sampler2D stickers;  // the slides, next to each other
 uniform mat3 slides[6]; // for each slide: right, up and out
@@ -34,6 +35,13 @@ struct Hit {
   vec3 normal, farNormal;
   float slant, farSlant; // 1 is straight at you, 0 is seen from the side
 };
+
+/** How far a place in the window is from the edge of the ball: less than 0 is on it. For the light around it. */
+float offBall(vec2 p) {
+  vec2 wide = vec2(1. + sink, 1. - sink);
+  vec2 q = (p + vec2(0., sink * zoom)) / wide;
+  return (length(q) - zoom) * length(q) / max(length(q / wide), 1e-4);
+}
 
 float hash(vec3 p) {
   p = fract(p * .3183099 + .1);
@@ -171,7 +179,7 @@ vec4 sticker(vec3 p) {
 
 void main() {
   vec2 p = (gl_FragCoord.xy * 2. - size) / min(size.x, size.y);
-  vec3 from = vec3(0., 0., eye);
+  vec3 from = vec3(0., sink, eye);
   vec3 ray = normalize(vec3(p, -sqrt(eye * eye - 1.) * zoom));
   vec4 all = floating(floating(behind(p, ray), p, 0.), p, 1.);
 

@@ -42,7 +42,7 @@ export function radiansPerDot({ width, height }, zoom) {
 }
 
 const PLACES = [
-  'size', 'time', 'eye', 'zoom', 'squeeze', 'unturn', 'bright', 'opening', 'slides', 'deep', 'mid', 'light', 'rings', 'air',
+  'size', 'time', 'eye', 'zoom', 'squeeze', 'sink', 'unturn', 'bright', 'opening', 'slides', 'deep', 'mid', 'light', 'rings', 'air',
 ];
 
 /** Makes the graphics card ready to draw this ball on this background. It works on it by itself, so nothing stops meanwhile. */
@@ -132,6 +132,7 @@ export function createDrawing(canvas, slides) {
       gl.uniform1f(places.eye, EYE);
       gl.uniform1f(places.zoom, zoom * (1 + near * 5));
       gl.uniform1f(places.opening, opening);
+      gl.uniform1f(places.sink, ball.sink ?? 0);
       gl.uniformMatrix3fv(places.squeeze, false, undo(ball.shape));
       gl.uniformMatrix3fv(places.unturn, false, unturn);
       gl.uniform1fv(places.bright, bright);

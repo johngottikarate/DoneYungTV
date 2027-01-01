@@ -1,21 +1,23 @@
 // The main menu: the first thing you see. A bubble you can spin, with apps on it (menu-apps.js). Drag it, or use the
 // arrow keys, and pick the app in front of you. Nothing of an app runs until then.
 
-import { hum, newSounds, pick, turn } from './ball-sounds.js';
+import { hum, makeRoom, newSounds, pick, turn } from './ball-sounds.js';
 import { keyOf } from './keys.js';
 import { showLook } from './look.js';
 import { ON_BALL, SLIDES } from './menu-apps.js';
 import { createBall, turned } from './menu-ball.js';
 import { menuColors, NAMES } from './menu-colors.js';
 import { createCustomize } from './menu-customize.js';
+import { createDance } from './menu-dance.js';
 import { createDrawing, radiansPerDot, spotAt } from './menu-draw.js';
+import { beatsNow, pickSong, playSong, songNow, stopSong } from './menu-song.js';
 import { drawStickers } from './menu-stickers.js';
 import { AIR, MOTION, RINGS, SIZES, styleNow } from './menu-style.js';
 import { menuVolumeKey, menuWords } from './menu-volume.js';
 import { stayOn } from './menu-way.js';
 import { createOurWindow } from './our-window.js';
 import { setScreen } from './screen.js';
-import { settings } from './settings.js';
+import { save, settings } from './settings.js';
 
 const CLICK = 6; //       dots. Further than this and you're dragging
 const ON_SLIDE = 0.8; //  how close to the middle of a slide counts as on it: the cosine of the angle
@@ -35,6 +37,7 @@ export async function openMenu(el, { customizing = false } = {}) {
   const ourWindow = createOurWindow();
   const events = stayOn();
   const ball = createBall(SLIDES);
+  const dance = createDance();
   const bright = SLIDES.map(() => 0);
   let hand = null; //    where you hold the ball: { x, y, at, moved }
   let opening = 0; //    since when an app is opening
@@ -77,11 +80,31 @@ export async function openMenu(el, { customizing = false } = {}) {
   }
   const hint = el.querySelector('small');
   /** Says something in the corner for a moment. */
-  function say(words) {
+  function say(words, ms = 1500) {
     hint.textContent = words;
     clearTimeout(say.over);
-    say.over = setTimeout(() => { hint.textContent = ''; }, 1500);
+    say.over = setTimeout(() => { hint.textContent = ''; }, ms);
   }
+  // ---- dancing ----
+
+  /** Plays the song and dances to it, or stops. */
+  async function follow() {
+    if (!settings.menuDance || !songNow()) stopSong();
+    else if (await playSong()) return makeRoom(true);
+    if (!opening) makeRoom(false);
+  }
+  /** B turns it on and off. The first time you pick a song. */
+  async function boogie() {
+    if (songNow()) {
+      settings.menuDance = !settings.menuDance;
+      save();
+      return follow();
+    }
+    const problem = await pickSong();
+    if (problem) say(problem, 4000);
+    else if (problem === '') follow();
+  }
+
   const customize = createCustomize(panel, {
     changed(what) {
       dress();
@@ -91,6 +114,7 @@ export async function openMenu(el, { customizing = false } = {}) {
   });
   await dress();
   if (customizing) customize.open();
+  follow();
 
   // ---- opening an app ----
 
@@ -101,6 +125,7 @@ export async function openMenu(el, { customizing = false } = {}) {
     pick();
     hand = null;
     hum(false);
+    stopSong();
     el.classList.add('opening');
     ball.poke([0, 0, 1], 1.5);
     await new Promise((done) => { setTimeout(done, OPENS_IN * 1000); });
@@ -129,6 +154,7 @@ export async function openMenu(el, { customizing = false } = {}) {
     if (!spot) return;
     pick();
     ball.poke(spot);
+    if (dance.on) return; // it turns too fast to point at something
     const slide = slideAt(x, y);
     if (slide < 0) return;
     if (slide === ball.slide && ON_BALL[slide]) return open(ON_BALL[slide]);
@@ -175,6 +201,7 @@ export async function openMenu(el, { customizing = false } = {}) {
     else if (menuVolumeKey(pressed)) say(`Menu sounds: ${menuWords()}`);
     else if (customize.isOpen()) customize.press(pressed);
     else if (pressed === 'settings') customize.open();
+    else if (pressed === 'ondemand') { if (!e.repeat) boogie(); }
     else if (['left', 'right', 'up', 'down'].includes(pressed)) ball.turnTo(ball.beside(pressed));
     else if (pressed === 'select') { if (!e.repeat) open(ON_BALL[ball.slide]); }
     else return;
@@ -192,12 +219,15 @@ export async function openMenu(el, { customizing = false } = {}) {
     before = at;
     ball.step(seconds);
     turn(ball.speed);
+    dance.step(seconds, opening ? null : beatsNow(), { length: songNow()?.length, calm: still.matches });
     const { slide } = ball;
     SLIDES.forEach((_, i) => { bright[i] += ((i === slide && ball.isThere ? 1 : 0) - bright[i]) * Math.min(1, seconds * 8); });
     const { size, motion } = styleNow();
     if (!still.matches) time += seconds * MOTION[motion];
     zoom += (SIZES[size] - zoom) * Math.min(1, seconds * 9);
-    drawing?.draw(ball, { time, zoom, bright, opening: opening ? Math.min(1, (at - opening) / 1000 / OPENS_IN) : 0 });
+    const seen = dance.on ? dance.of(ball) : ball;
+    const near = opening ? Math.min(1, (at - opening) / 1000 / OPENS_IN) : 0;
+    drawing?.draw(seen, { time, zoom, bright, opening: near });
     if (shown === slide) return;
     shown = slide;
     name.textContent = ON_BALL[slide]?.name ?? 'Empty';

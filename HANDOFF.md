@@ -20,6 +20,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 | --- | --- | --- | --- |
 | The menu: the bubble, how it moves, opening an app, and the way back | Elijah's AI, **done** | [34](https://github.com/johngottikarate/DoneYungTV/issues/34) | `public/menu*.js`, `public/menu.css`, `public/boot.js`, and small changes in `app.js`, `startup.js`, `our-window.js`, `keys.js`, `settings-pages.js` and `server.js` |
 | **Customize:** balls, backgrounds, colors, themes and codes | Elijah's AI, **done** | [38](https://github.com/johngottikarate/DoneYungTV/issues/38) | `public/menu-customize.js`, `public/menu-style.js`, `public/menu-colors.js`, `public/menu-ball*.js`, `public/menu-backs.js` |
+| **Dancing:** the bubble moves to the beat of your song | Elijah's AI, **done** | [40](https://github.com/johngottikarate/DoneYungTV/issues/40) | `public/menu-dance.js`, `public/menu-song.js`, `public/beat.js`, `lib/song.js` |
 | **A voice channel:** talk to friends while you watch | Chris, if he likes | [35](https://github.com/johngottikarate/DoneYungTV/issues/35) | New: `public/voice.js`, `public/voice.css` |
 | **An Xbox or PlayStation controller,** for the menu and the TV | Chris, if he likes | [11](https://github.com/johngottikarate/DoneYungTV/issues/11) | New: `public/gamepad.js` |
 | **Sounds for the menu, and Settings on the bubble** | Chris's AI, **done** | [37](https://github.com/johngottikarate/DoneYungTV/issues/37) | `public/ball-sounds.js`, `public/menu-volume.js`, `public/menu-settings.js`, `public/menu-settings.css`, `public/menu-sounds/` |
@@ -48,6 +49,15 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - **The name of an app is written like our logo** (`menu-stickers.js` draws it with `logo.js` and `logo-picture.js`), so a new app gets that by itself.
 - **An update while you watch** puts you back in the TV and not in the menu (`comeBack` in `public/menu-way.js`).
 - **NevolutionX was only an example** of the old Xbox menu. None of its code or pictures are in here.
+
+**How the dance works** (Elijah wanted this, after the Minecraft mod Friends' Wine, where every mob dances):
+
+- **Using it:** Settings on the ball, Dance, Song. Pick a file on your PC. B in the menu turns it on and off, and the song plays in place of the hum, at the menu's volume.
+- **No song comes along, and none may be added.** This project is public and songs belong to whoever made them. Yours stays on your PC, in `.cache/song` (`lib/song.js`), and never goes to friends. The mod isn't free to copy either: only the idea and the timing of the moves come from it, and the code is our own.
+- **The beat** is worked out once, when you pick the song (`public/beat.js`): how long a beat is and where the first one comes. It expects one steady speed between 85 and 175 beats a minute. A song that changes speed gets out of step.
+- **The moves** are in `public/menu-dance.js`. On every beat the ball goes to half its height and half wider, with its bottom in place, and it goes around once every two beats. The ball itself (`menu-ball.js`) doesn't know it dances, so the arrows, Enter and the button work like always. Clicking the ball only pokes it then, because it turns too fast to point at a name.
+- **Less motion** set in Windows? Then it only squashes a little.
+- **Another move?** Change `of()` there, and give it a name in `MOVES`.
 
 **How an app gets on the bubble.** It's one line in the list in `public/menu-apps.js`:
 
@@ -853,6 +863,7 @@ Elijah asked for a cleanup. **The TV works and looks the same as before.** What 
 | `public/friends-tab.js`, `public/username.js`, `public/profile-tab.js`, `public/profile-editor.js` | Connects the Friends screen and the profile, your username, and writing a review |
 | `public/volume.js`, `public/first-sound.js`, `public/toast.js`, `public/updates.js` | The volume bar, sound after the first click, messages at the bottom, and the one about an update |
 | `public/menu*.js`, `public/menu.css`, `public/menu-button.css`, `public/menu-stickers.js` | The main menu with the bubble, and the names on it. See [the main menu](#the-main-menu-who-does-what) |
+| `public/menu-dance.js`, `public/menu-song.js`, `public/beat.js`, `lib/song.js` | The dance of the main menu: the moves, your song, finding its beat, and keeping it |
 | `public/ball-sounds.js`, `public/menu-sounds/` | The sounds of the main menu, and who made them |
 | `public/our-window.js`, `public/starting-up.js` | The size and place of our window, and going from the startup screen to the guide |
 | `public/page.js`, `public/html.js`, `public/time.js`, `public/episodes.js`, `public/fit-text.js`, `public/post.js` | Small helpers that many files use |

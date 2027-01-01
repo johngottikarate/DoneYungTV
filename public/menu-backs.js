@@ -5,7 +5,7 @@
 /** The page itself: the TV's background or a wallpaper. Only with light around the ball, so it stands out on any of them. */
 const page = `
 vec4 behind(vec2 p, vec3 ray) {
-  float off = max(length(p) - zoom, 0.);
+  float off = max(offBall(p), 0.);
   return over(vec4(0.), mix(light, vec3(1.), .6), .4 * exp(-off * 9.));
 }`;
 
@@ -28,7 +28,7 @@ vec4 behind(vec2 p, vec3 ray) {
   float metal = .25 + .75 * hash(vec3(nr, plate, 5.));
   float groove = smoothstep(.004, .004 + soft, seam);
   float bevel = smoothstep(.022, .006, seam) * mix(1., .2, smoothstep(.1, .9, across)); // the side toward the ball catches its light
-  float lit = exp(-max(far - zoom, 0.) * 2.7);
+  float lit = exp(-max(offBall(p), 0.) * 2.7);
   vec3 c = deep * (.12 + metal * .3) * (.22 + lit) * groove;
   c += mid * bevel * groove * lit * .34;
   c += deep * .8 * noise(vec3(p * 60., nr)) * metal * lit * groove * .5;
@@ -36,7 +36,7 @@ vec4 behind(vec2 p, vec3 ray) {
   float pulse = .55 + .45 * sin(time * 1.1 + plate * 2.4 + nr * 1.7);
   c += light * on * pulse * smoothstep(.0045 + soft, .001, abs(across - .5) * .19) * step(.14, side) * lit * .7;
   c *= smoothstep(-.12, .1, ring); // the hole the ball hangs in
-  c += mid * (.55 * exp(-max(far - zoom * .97, 0.) * 8.) + .07 * cloud(vec3(p * 1.6, time * .07)) * lit);
+  c += mid * (.55 * exp(-max(offBall(p) + zoom * .03, 0.) * 8.) + .07 * cloud(vec3(p * 1.6, time * .07)) * lit);
   return vec4(glow(c) * max(0., 1. - .16 * far * far), 1.);
 }`;
 
@@ -57,7 +57,7 @@ vec4 behind(vec2 p, vec3 ray) {
   c += mid * (1. - seam) * .32 * dusk;
   float on = step(.9, plate) * (.5 + .5 * sin(time * 1.6 + plate * 40.));
   c += light * on * smoothstep(.22, .12, abs(q.x - .5)) * smoothstep(.2, .1, abs(q.y - .5)) * dusk * .7;
-  c += mid * .6 * exp(-max(far - zoom * .97, 0.) * 6.);
+  c += mid * .6 * exp(-max(offBall(p) + zoom * .03, 0.) * 6.);
   return vec4(glow(c), 1.);
 }`;
 
@@ -81,7 +81,7 @@ vec4 behind(vec2 p, vec3 ray) {
   vec3 c = deep * (.1 + 1.1 * pow(gas, 2.2)) + mid * 1.3 * pow(gas * veil * 1.7, 3.);
   c += light * .5 * pow(veil * gas * 1.5, 6.);
   c += mix(light, vec3(1.), .75) * (stars(q, 9., 1.) + stars(q + 3.7, 17., 2.) * .8 + stars(q + 8.1, 31., 3.) * .55);
-  c += mid * .4 * exp(-max(length(p) - zoom * .97, 0.) * 7.);
+  c += mid * .4 * exp(-max(offBall(p) + zoom * .03, 0.) * 7.);
   return vec4(glow(c), 1.);
 }`;
 
@@ -119,7 +119,7 @@ vec4 behind(vec2 p, vec3 ray) {
     float body = smoothstep(.0, -.55, off) * smoothstep(-.9, -.1, off);
     c += mix(mid, light, nr / 9.) * (body * .1 + .0022 / (abs(off) + .0035) * (.35 + .25 * sin(p.x * 2. + slow * 3. + nr)));
   }
-  c += mid * .35 * exp(-max(length(p) - zoom * .97, 0.) * 7.);
+  c += mid * .35 * exp(-max(offBall(p) + zoom * .03, 0.) * 7.);
   return vec4(glow(c), 1.);
 }`;
 

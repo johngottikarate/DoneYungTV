@@ -145,6 +145,13 @@ export function hum(on) {
   load().then(wake).catch(() => {}); // no sounds is no reason to have no menu
 }
 
+/** A song plays, so the hum makes room for it. The other two sounds stay. */
+export function makeRoom(yes) {
+  if (yes) return endHum();
+  humming ??= {};
+  load().then(wake).catch(() => {});
+}
+
 /** Another look, or you picked another sound. The hum changes right away. */
 export async function newSounds() {
   if (humming?.key === keyOf('hum')) return load().catch(() => {});

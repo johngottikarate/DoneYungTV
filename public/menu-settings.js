@@ -1,13 +1,15 @@
-// Settings on the ball of the main menu. For now it has the menu's sounds, and there's room for more:
+// Settings on the ball of the main menu: its sounds and its dance, and there's room for more:
 // a new page is one more in PAGES, with a row on the first page that opens it.
 //
 // A row is { label, open } to go to a page, { label, press } to do something, or { label, value, change }: change(1)
 // is the next choice and change(-1) the one before. A row with `level` shows bars, and level(n) sets it.
 
-import { SOUNDS, hear, hum, newSounds, soundNow } from './ball-sounds.js';
+import { SOUNDS, hear, hum, makeRoom, newSounds, soundNow } from './ball-sounds.js';
 import { esc } from './html.js';
 import { keyOf } from './keys.js';
 import { lookNow } from './look.js';
+import { MOVES } from './menu-dance.js';
+import { pickSong, playSong, songNow, stopSong } from './menu-song.js';
 import { BARS, menuLevel, menuVolumeKey, menuWords, setMenuLevel } from './menu-volume.js';
 import { comeBack, stayOn, toMenu } from './menu-way.js';
 import { setScreen } from './screen.js';
@@ -35,11 +37,32 @@ function soundRow(name, label) {
   };
 }
 
+/** You hear the song here too, in place of the hum. */
+async function follow() {
+  if (!settings.menuDance || !songNow()) stopSong();
+  else if (await playSong()) return makeRoom(true);
+  makeRoom(false);
+}
+function setDance(name, to) {
+  settings[name] = to;
+  save();
+  follow();
+}
+let problem = ''; // with the song you picked
+async function chooseSong() {
+  const answer = await pickSong();
+  if (answer === null) return;
+  problem = answer;
+  follow();
+  draw();
+}
+
 const PAGES = {
   main: {
     title: 'Settings',
     rows: [
       { label: 'Sound', open: 'sound' },
+      { label: 'Dance', open: 'dance' },
       { label: 'Customize', press: () => comeBack('customize') },
       { label: 'Back to the menu', press: toMenu },
     ],
@@ -53,7 +76,25 @@ const PAGES = {
       soundRow('hum', 'Background'),
       { label: 'Back', open: 'main' },
     ],
-    about: 'These are only for the main menu. Automatic goes with the look you have.',
+    about: () => 'These are only for the main menu. Automatic goes with the look you have.',
+  },
+  dance: {
+    title: 'Dance',
+    rows: [
+      { label: 'Song', value: () => songNow()?.name ?? 'Pick one on this PC', press: chooseSong },
+      {
+        label: 'Dance to it',
+        value: () => (settings.menuDance && songNow() ? 'On' : 'Off'),
+        change: () => (songNow() ? setDance('menuDance', !settings.menuDance) : chooseSong()),
+      },
+      {
+        label: 'Moves',
+        value: () => MOVES[settings.menuMoves] ?? MOVES.spin,
+        change: () => setDance('menuMoves', settings.menuMoves === 'squash' ? 'spin' : 'squash'),
+      },
+      { label: 'Back', open: 'main' },
+    ],
+    about: () => problem || 'The ball of the main menu dances to the beat of your song. B in the menu turns it on and off.',
   },
 };
 
@@ -72,7 +113,7 @@ function rowOf({ label, value, change, level }, i) {
     <strong>${esc(label)}</strong>${step(-1, '◂')}${middle}${step(1, '▸')}</button>`;
 }
 function draw() {
-  el.innerHTML = `<div><h1>${esc(page.title)}</h1>${page.rows.map(rowOf).join('')}<p>${esc(page.about ?? '')}</p></div>`;
+  el.innerHTML = `<div><h1>${esc(page.title)}</h1>${page.rows.map(rowOf).join('')}<p>${esc(page.about?.() ?? '')}</p></div>`;
 }
 function open(name) {
   const from = Object.keys(PAGES).find((key) => PAGES[key] === page);
@@ -124,3 +165,4 @@ stayOn();
 draw();
 document.body.append(el);
 hum(true); // so you hear what you change
+follow();
