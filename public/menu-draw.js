@@ -59,7 +59,7 @@ export const nearer = (opening) => 1 + 5 * opening ** 3;
 
 const PLACES = [
   'size', 'time', 'eye', 'zoom', 'squeeze', 'sink', 'around', 'unturn', 'bright', 'opening', 'slides', 'deep', 'mid', 'light', 'rings',
-  'air',
+  'air', 'marks', 'reach',
 ];
 
 /** Makes the graphics card ready to draw this ball on this background. It works on it by itself, so nothing stops meanwhile. */
@@ -137,8 +137,8 @@ export function createDrawing(canvas, slides) {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
       gl.generateMipmap(gl.TEXTURE_2D);
     },
-    /** `bright` is how much each slide lights up, and `opening` goes from 0 to 1 while an app opens. */
-    draw(ball, { time, zoom, bright, opening }) {
+    /** `bright` is how much each slide lights up, `opening` goes from 0 to 1 while an app opens, and `steps` is from menu-steps.js. */
+    draw(ball, { time, zoom, bright, opening, steps }) {
       if (!places) return;
       fit();
       const back = [-ball.turn[0], -ball.turn[1], -ball.turn[2], ball.turn[3]];
@@ -153,6 +153,8 @@ export function createDrawing(canvas, slides) {
       gl.uniformMatrix3fv(places.squeeze, false, undo(ball.shape));
       gl.uniformMatrix3fv(places.unturn, false, unturn);
       gl.uniform1fv(places.bright, bright);
+      gl.uniform1fv(places.marks, steps.marks);
+      gl.uniform1f(places.reach, steps.reach);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     /**

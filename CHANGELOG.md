@@ -21,7 +21,7 @@ Press Right on the ball for Chat, and Down for your profile. The TV doesn't have
 Go to Settings on the ball, then Dance, then Dancer. There are six now: the one you know, a baby shark, a disco girl, a parrot, a pixel frog and a white 3D guy.
 
 - Picking another song doesn't freeze the app any more.
-- Everyone stands with their feet on the bubble, with a small shadow, and nobody floats.
+- Everyone stands with their feet on the bubble, and nobody floats. The bubble gives way under each step, and the mark slowly comes back up.
 - You see the dancers on the ball while you pick. After that they only come out the hard way.
 - Want to add one? Put a GIF in the folder Dancers of the shared folder, and everyone can pick it. A green screen is fine.
 

@@ -272,9 +272,9 @@ export async function openMenu(el, { panel } = {}) {
     zoom += (SIZES[size] - zoom) * Math.min(1, seconds * 9);
     const seen = dance.on ? dance.of(ball) : ball;
     const near = opening ? Math.min(1, (at - opening) / 1000 / OPENS_IN) : 0;
-    drawing?.draw(seen, { time, zoom, bright, opening: near });
     dancer.step(seconds, beats, how);
     dancer.draw(edgeOf(seen, zoom * nearer(near)), zoom);
+    drawing?.draw(seen, { time, zoom, bright, opening: near, steps: dancer.steps });
     if (near === 1) cancelAnimationFrame(next); // it's all black now. A slow PC needs its power to load the app
     if (shown === slide) return;
     shown = slide;

@@ -2,6 +2,8 @@
 // work out what you'd see there. It's a real ball in 3D, not a picture of one. This is what all of them share. What the
 // ball can be made of is in menu-balls.js, and what can be behind it in menu-backs.js. Any two go together.
 
+import { MARKS } from './menu-steps.js';
+
 export const VERTEX = `#version 300 es
 in vec2 spot;
 void main() { gl_Position = vec4(spot, 0., 1.); }`;
@@ -24,6 +26,8 @@ uniform float opening;  // 0 to 1 while an app opens
 uniform vec3 deep, mid, light; // the colors of the menu
 uniform int rings;      // how many tubes go around the ball
 uniform int air;        // what floats around: 0 nothing, 1 sparks, 2 bubbles, 3 snow
+uniform float marks[${MARKS}]; // how deep the dancer's feet press into the top of the ball, from left to right (menu-steps.js)
+uniform float reach;    // how far to each side those go
 out vec4 color;
 
 const float PI = 3.14159265;
@@ -41,6 +45,16 @@ struct Hit {
 float offBall(vec2 p) {
   vec2 q = around * (p + vec2(0., sink * zoom));
   return (length(q) - zoom) * length(q) / max(length(around * q), 1e-4);
+}
+
+/** How deep the ball is pressed in at this place, from left to right. */
+float pressed(float x) {
+  float at = (x / reach + 1.) * .5 * ${MARKS - 1}.;
+  if (at <= 1. || at >= ${MARKS - 2}.) return 0.;
+  int i = int(at);
+  float f = at - float(i), ff = f * f, fff = ff * f;
+  vec4 much = vec4(1. - 3. * f + 3. * ff - fff, 3. * fff - 6. * ff + 4., -3. * fff + 3. * ff + 3. * f + 1., fff);
+  return dot(much, vec4(marks[i - 1], marks[i], marks[i + 1], marks[i + 2])) / 6.;
 }
 
 float hash(vec3 p) {
@@ -183,7 +197,13 @@ void main() {
   vec3 ray = normalize(vec3(p, -sqrt(eye * eye - 1.) * zoom));
   vec4 all = floating(floating(behind(p, ray), p, 0.), p, 1.);
 
-  vec3 start = squeeze * from, way = squeeze * ray;
+  // Under a foot the top of the ball is lower, and further down it's less and less.
+  float press = pressed(p.x), under = -offBall(p);
+  float upper = smoothstep(0., .3 * zoom, p.y + sink * zoom);
+  float low = press * upper * (1. - smoothstep(press, press + .2 * zoom, under));
+  vec3 toBall = normalize(vec3(p.x, p.y + low, -sqrt(eye * eye - 1.) * zoom));
+
+  vec3 start = squeeze * from, way = squeeze * toBall;
   float a = dot(way, way), b = dot(start, way), c = dot(start, start) - 1.;
   float d = b * b - a * c;
   float edge = clamp(.5 + d / max(fwidth(d), 1e-5), 0., 1.);
@@ -192,12 +212,12 @@ void main() {
 
   Hit hit;
   hit.from = from;
-  hit.ray = ray;
+  hit.ray = toBall;
   vec3 n = start + way * near, f = start + way * far;
   hit.normal = normalize(n * squeeze);
   hit.farNormal = normalize(f * squeeze);
-  hit.slant = max(dot(hit.normal, -ray), 0.);
-  hit.farSlant = abs(dot(hit.farNormal, ray));
+  hit.slant = max(dot(hit.normal, -toBall), 0.);
+  hit.farSlant = abs(dot(hit.farNormal, toBall));
   hit.here = unturn * n;
   hit.there = unturn * f;
 
@@ -207,6 +227,10 @@ void main() {
   vec4 ball = skin(hit, inside(hit, all) * (1. - other.a) + other);
   ball = ball * (1. - on.a) + on;
   ball = shine(hit, ball, on.a);
+  float hollow = upper * smoothstep(0., .022, press); // dark under the feet, and light where it comes back up
+  float below = max(under - press, 0.) / zoom;
+  ball = over(ball, deep * .25, hollow * .6 * exp(-below * below * 700.));
+  ball = add(ball, mix(light, vec3(1.), .6) * hollow * .16 * smoothstep(.03, .09, below) * smoothstep(.18, .09, below));
   if (edge > 0.) all = mix(all, ball, edge); // next to the ball there's nothing to work out, and it can be nonsense
   all = floating(tubes(all, from, ray, edge > 0. ? near : 1e3), p, 2.);
 
