@@ -116,7 +116,7 @@ const PAGES = {
       },
       { label: 'Back', open: 'main' },
     ],
-    about: () => problem || 'Songs in the shared folder are here by themselves. B in the menu turns the dance on and off.',
+    about: () => problem || 'Songs in the shared folder are here by themselves. With Dance to it on, the ball always dances.',
   },
 };
 

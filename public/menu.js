@@ -11,7 +11,7 @@ import { createCustomize } from './menu-customize.js';
 import { createDance } from './menu-dance.js';
 import { createDancer } from './menu-dancer.js';
 import { createDrawing, edgeOf, nearer, radiansPerDot, spotAt } from './menu-draw.js';
-import { beatsNow, getSong, pickSong, playSong, songNow, stopSong } from './menu-song.js';
+import { beatsNow, getSong, playSong, songNow, stopSong } from './menu-song.js';
 import { drawStickers } from './menu-stickers.js';
 import { AIR, MOTION, RINGS, SIZES, styleNow } from './menu-style.js';
 import { menuVolumeKey, menuWords } from './menu-volume.js';
@@ -24,7 +24,7 @@ import { itFailed, tvWorks } from './works.js';
 const CLICK = 6; //       dots. Further than this and you're dragging
 const ON_SLIDE = 0.8; //  how close to the middle of a slide counts as on it: the cosine of the angle
 const OPENS_IN = 0.85; // seconds, from picking an app until it's there
-const SECRET = 8.5; //   radians a second. Spin it faster than this and someone comes out
+const SECRET = 16; //    radians a second. Spin it faster than this and someone comes out. It never goes over 22
 const WHEEL = 3.8; //     radians a second, for one step of the wheel: enough for the next slide
 
 const DRAWN = ['machine', 'tunnel', 'space', 'grid', 'waves']; // the other backgrounds are the page's: see menu.css
@@ -91,36 +91,31 @@ export async function openMenu(el, { customizing = false } = {}) {
   }
   // ---- dancing ----
 
+  let party = false; //  you started it with a hard spin. That's for now, and Dance in Settings is for always
+  let slowed = true;
+  let getting = null; // a song from the shared folder, if you have none yet
   /** Plays the song and dances to it, or stops. */
   async function follow() {
-    if (!settings.menuDance || !songNow()) stopSong();
+    if (!(party || settings.menuDance) || !songNow()) stopSong();
     else if (await playSong()) return makeRoom(true);
     if (!opening) makeRoom(false);
   }
-  let slowed = true;
-  let getting = null; // a song from the shared folder, if you have none yet
-  /** B turns it on and off. Without any song you pick one on this PC. */
-  async function boogie() {
-    if (!songNow() && !await getting) {
-      const problem = await pickSong();
-      if (problem) say(problem, 4000);
-      if (problem !== '') return;
-      settings.menuDance = false;
-    }
-    settings.menuDance = !settings.menuDance;
-    if (!settings.menuDance) dancer.go();
-    save();
-    follow();
-  }
-  /** You spun it hard. Someone climbs out on top, and the ball starts to dance too if there's a song. */
-  function secret() {
-    if (dancer.isOut || opening || !dancer.come()) return;
-    if (songNow() && !settings.menuDance) boogie();
+  /** You spun it very hard. Someone climbs out on top, and the ball dances too if there's a song. */
+  async function secret() {
+    if (dancer.isOut || opening) return;
+    const someone = dancer.come();
+    if (!someone && (party || settings.menuDance)) return enough(); // nobody to click, so another hard spin stops it
+    party = true;
+    await getting;
+    if (!opening) follow();
   }
   /** You clicked the dancer: that was enough dancing. */
   function enough() {
     dancer.go();
-    if (settings.menuDance) boogie();
+    party = false;
+    settings.menuDance = false;
+    save();
+    follow();
   }
 
   const customize = createCustomize(panel, {
@@ -234,7 +229,6 @@ export async function openMenu(el, { customizing = false } = {}) {
     else if (menuVolumeKey(pressed)) say(`Menu sounds: ${menuWords()}`);
     else if (customize.isOpen()) customize.press(pressed);
     else if (pressed === 'settings') customize.open();
-    else if (pressed === 'ondemand') { if (!e.repeat) boogie(); }
     else if (['left', 'right', 'up', 'down'].includes(pressed)) ball.turnTo(ball.beside(pressed));
     else if (pressed === 'select') { if (!e.repeat) open(ON_BALL[ball.slide]); }
     else return;

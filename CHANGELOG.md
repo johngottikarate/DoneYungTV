@@ -6,13 +6,13 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ### A secret in the main menu (December 31, 2026)
 
-Someone is hiding behind the bubble. A hint: they like it when it goes really fast.
+Someone is hiding behind the bubble. A hint: they like it when it goes really, really fast.
 
 And the bubble spins much better. It keeps the speed of your hand when you let go, glides longer, and the wheel turns it smoothly. A soft swipe still goes to the next app.
 
 ### The bubble dances (December 31, 2026)
 
-Press B in the main menu, and the ball squashes and spins to the beat of a song. B again stops it.
+Go to Settings on the ball, then Dance, and turn on Dance to it. Then the ball squashes and spins to the beat of a song.
 
 - Is there a song in the shared folder? Then everyone in that folder has it, by itself.
 - Rather have your own? Go to Settings on the ball, then Dance, and pick a music file on your PC. That one stays yours.

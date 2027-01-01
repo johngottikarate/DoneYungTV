@@ -6,6 +6,7 @@
 
 const FASTEST = 22; // radians a second
 const SWING = 0.07; // seconds. How fast your hand went at the end is measured over this long
+const PUSHED = 21; //  radians a second. The closer it gets to this, the less a push adds
 const RUSH = 24; //    how quickly a push gets in: a bit at a time, so it speeds up smoothly
 const AHEAD = 0.28; //  seconds. It goes to the slide that's in front by then, so a short swing gets you to the next one
 const STEP = 1 / 240;
@@ -160,7 +161,9 @@ export function createBall(slides) {
     /** A push without holding it, like from the mouse wheel. */
     push(right, down) {
       wanted = null;
-      rush = add(rush, [down, right, 0], feel.push);
+      const by = [down, right, 0];
+      const along = size(by) ? dot(add(spin, rush), unit(by)) : 0; // how fast it goes that way already
+      rush = add(rush, by, (feel.push ?? 1) * clamp(1 - along / PUSHED, 0, 1));
     },
     /** A finger pokes it at `spot`, a direction from its middle. */
     poke(spot, much = 1) { shapeSpeed = add(shapeSpeed, along(unit(spot), -2.2 * much)); },
