@@ -139,6 +139,8 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 5. Start, **To my profile**. Then open Elijah's profile: you should see theirs, and they yours.
 6. Start, **Use my face as my picture**, and look at the chat.
 
+**Chris, please start here: there are bugs to fix.** Elijah tried the avatars in the real app on January 1, likes them, and saw some bugs. They left those for you to fix and clean up. Which ones isn't written down yet, so go through the list above, look for what's off, and ask Elijah what they saw. What we already know is under "What we know isn't right yet" below. Fix it the way you think is best, and put it in `main` when it works.
+
 **What we'd like to know from you:** does it run smoothly on your PC, and what graphics card is in it? What looks wrong? What do you miss? Put it on [card 43](https://github.com/johngottikarate/DoneYungTV/issues/43), or just change it.
 
 **How it works:**
