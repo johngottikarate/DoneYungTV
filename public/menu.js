@@ -75,12 +75,11 @@ export async function openMenu(el, { customizing = false } = {}) {
     el.classList.toggle('flat', !works); // no 3D on this PC: the name of the app is a button, and that's enough
   }
   const hint = el.querySelector('small');
-  const usual = hint.textContent;
   /** Says something in the corner for a moment. */
   function say(words) {
     hint.textContent = words;
     clearTimeout(say.over);
-    say.over = setTimeout(() => { hint.textContent = usual; }, 1500);
+    say.over = setTimeout(() => { hint.textContent = ''; }, 1500);
   }
   const customize = createCustomize(panel, {
     changed(what) {
