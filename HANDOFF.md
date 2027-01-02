@@ -325,9 +325,12 @@ Do this for each part of step 3, starting with the face:
 
 - **Dents** (`imprint.js`): what lies on top leaves a soft dent, dark where it touches and light where the cloth comes back up, like the dancers' feet on the bubble. `LAYER` says who lies on whom. A new piece of gear needs a number there. A slow computer leaves the dents out.
 - **No hole above the trousers** (`tuck.js`): a short top's hem comes down over the waistband. `hem: true` and `waist: true` in `avatar-wardrobe.js` say which ones. `test/avatar-clothes.test.js` measures it.
+- **One layer stays under the next** (`under.js`): before anything is drawn, every piece feels where the piece on top of it is, and goes in until it's just under. It works for every piece with a number in `LAYER`, so a new one gets it too. It looks at how somebody stands at rest, so a big move can still bring two pieces together.
+- **Hands next to wide clothes:** `room` on a piece of gear says how far hanging hands stay out (`life.wide()` in your `life.js`).
+- **Find what cuts through:** `npm run clothes` dresses four people in 36 outfits, lets them stand, dance and wave, and lists where one piece goes through another, and where there's a hole. Pictures with those spots in pink go in `dist/clothes`. `npm run clothes -- coat Walter` only does those. **Run it before and after you change clothes, a body or a move.** A collar that touches a collar counts too, so look at the real avatar before you fix something. It can't see one piece cutting through itself. On January 1 it found about 2,200 mm of cuts and 5,000 mm² of holes in all. With `under.js` switched off that was 34,000 and 38,000. The dances make both numbers differ a bit every time.
 - **Edges:** worn gear gets a thin dark line around it. `near` on a point lifts cloth over what it touches, and `calm` cloth has Chris's matte light.
 - **No more morphing:** new clothes only show once their shape is ready too. Before that, the new picture lay on the old shape (`avatar.js`).
-- **Chris:** for this there are small changes in your `avatar.js`, `build.js`, `draw.js` and `shaders.js`.
+- **Chris:** for this there are small changes in your `avatar.js`, `build.js`, `draw.js`, `life.js` and `shaders.js`.
 
 ### A better eye for your AI (January 1, 2027)
 
@@ -1097,6 +1100,8 @@ Elijah asked for a cleanup. **The TV works and looks the same as before.** What 
 | `server.js` | Serves the page, the lineup (`/api/lineup`) and the videos (`/file/<id>`) |
 | `start.js` | What `npm start` and the shortcut run: starts the server, opens the window, restarts after an update, and goes back if that one doesn't work |
 | `lib/go-back.js`, `lib/good-version.js`, `public/works.js`, `public/safety-net.js` | [The safety net](#the-safety-net): going back, which version worked, and how the page says that it does |
+| `tools/clothes.js`, `tools/clothes-page.js`, `public/avatar/seams.js` | Finds clothes that cut through each other, and holes |
+| `tools/hidden-window.js` | The Chrome nobody sees, for `try-it.js` and `clothes.js` |
 | `.github/workflows/test.yml`, `tools/try-it.js`, `tools/mark-tested.js` | The tests on GitHub, opening the TV in a real Chrome, and telling TVs which version passed |
 | `public/screen.js`, `public/sizes.js` | Fits the TV to the screen: the list of sizes, 4:3 or filled, and room for a CRT's hidden edges |
 | `lib/startup.js`, `public/startup.js` | The startup checks, and the screen that shows them |

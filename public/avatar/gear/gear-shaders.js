@@ -94,7 +94,8 @@ void main() { vec4 a = vec4(0), b = vec4(0), c = vec4(0), o = vec4(0), r = vec4(
   vec3 V = normalize(eye - p); float all = dot(E0, vec4(1.)) + dot(E1, vec4(1.)), hangs = clamp(all, 0., 1.);
   s = sun * vec4(p + sunAt * ahead * hangs * (all > 1. ? .3 : 1.), 1.);
     w.xyz += V * ahead * mix(.15, 1., hangs) *
-      max(smoothstep(-.1, .25, dot(normalize(n), V)), clamp(all - 1., 0., 1.)); gl_Position = cam * w;
+      max(smoothstep(-.1, .25, dot(normalize(n), V)) - hangs * .7 * smoothstep(.0, -.3, dot(normalize(n), V)), clamp(all - 1., 0., 1.));
+    gl_Position = cam * w;
   if (line.x > 0.) { // the back of it, a bit bigger: what shows is a thin edge
     vec2 o = (cam * vec4(normalize(n), 0.)).xy / line.yz, d = o / max(length(o), 1e-5);
     float px = max(line.x * length(vec3(cam[0][1], cam[1][1], cam[2][1])) / gl_Position.w / line.z, 1.1);

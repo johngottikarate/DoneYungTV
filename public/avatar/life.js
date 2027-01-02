@@ -261,6 +261,14 @@ export function at(emote, seconds, { body, holds, loop, time, seed = 0.3, look }
 
 const one = new Float32Array(1);
 /** Someone who lives: call step with the time in seconds for every picture. */
+/** Moves hands that hang low out to the side. */
+function aside(c, much) {
+  for (const [o, w] of [[C.L, 1], [C.R, -1]]) {
+    const l = c[o + 3], low = ease(clamp((-c[o + 1] - 0.55) / 0.35)), x = c[o] * l + much * low * w, y = c[o + 1] * l, z = c[o + 2] * l;
+    const far = Math.hypot(x, y, z) || 1;
+    c[o] = x / far; c[o + 1] = y / far; c[o + 2] = z / far; c[o + 3] = Math.min(far, Math.max(l, 0.985));
+  }
+}
 export class Life {
   constructor(body, { seed = Math.random(), holds = null } = {}) {
       Object.assign(this, { body, seed, holds, emote: null, since: 0, now: 0, old: null, mood: {}, want: null, seen: [0, 0, 0, 0], calm: 1,
@@ -279,6 +287,8 @@ export class Life {
   leave(long = 0.28) { this.old = this.c.slice(); this.old.lag = null; this.left = this.now; this.fade = long; }
   /** What is in the hand, and how far it reaches from the grip. */
   hold(side, long = 0.9) { if (side !== this.holds || long !== this.long) { this.leave(0.4); this.holds = side; this.long = long; } }
+  /** Hands that hang down stay this much further out, in arm lengths: next to a wide coat, and not in it. */
+  wide(much = 0) { this.room = much; }
   /** Look at a place: degrees to their left and down, or nothing to look around by themselves. */
   look(x, y) { this.want = x === undefined || x === null ? null : [clamp(x, -60, 60), clamp(y, -30, 35)]; }
   /** The bubble and the phone. When something else starts, the bubble goes away while they get up. */
@@ -299,6 +309,8 @@ export class Life {
         else { for (const o of [C.L, C.R]) { let d = 0; for (let i = 4; i < 8; i++) d += c[o + i] * this.old[o + i];
             if (d < 0) for (let i = 4; i < 8; i++) this.old[o + i] *= -1; } for (let i = 0; i < size; i++) c[i] = mix(this.old[i], c[i], w);
         } } this.c = c.slice();
+    this.aside = (this.aside ?? 0) + ((this.room ?? 0) - (this.aside ?? 0)) * (1 - Math.exp(-dt * 6));
+    if (this.aside > 0.002) aside(c, this.aside);
     this.calm += ((this.emote ? 0 : 1) - this.calm) * (1 - Math.exp(-dt * 3)); let look = null;
       if (this.want || this.heldLook) { const w = this.want ?? [0, 0], s = this.seen, fast = 1 - Math.exp(-dt * 22),
         slow = 1 - Math.exp(-dt * 4.5); s[0] += (w[0] - s[0]) * fast; s[1] += (w[1] - s[1]) * fast;

@@ -5,14 +5,18 @@ import test from 'node:test';
 import { cleanAvatar, personOf } from '../public/avatar-choices.js';
 import { STARTS } from '../public/avatar-starts.js';
 import { BOTTOMS, TOPS, fits } from '../public/avatar-wardrobe.js';
-import { facesOf, pieceOf, worns } from '../public/avatar/build.js';
-import { GEAR } from '../public/avatar/gear/gear.js';
+import { facesOf, full, pieceOf, worns } from '../public/avatar/build.js';
+import { GEAR, build } from '../public/avatar/gear/gear.js';
 import { layerOf, layerOn } from '../public/avatar/imprint.js';
 import { load } from '../public/avatar/kit.js';
+import { cuts, holes } from '../public/avatar/seams.js';
+import { feel, layered, settle } from '../public/avatar/under.js';
+
+const FILES = new URL('../public/avatar/files/', import.meta.url);
+const files = () => load(FILES.href, async (url) => new Uint8Array(await readFile(new URL(url))).buffer);
 
 test('avatar: no hole between a short top and the trousers, whoever it is', async () => {
-  const where = new URL('../public/avatar/files/', import.meta.url);
-  const kit = await load(where.href, async (url) => new Uint8Array(await readFile(new URL(url))).buffer);
+  const kit = await files();
   /** Spots all over the cloth, not just its corners: those of jeans lie far apart. */
   const spots = (v, { from, I }) => {
     const all = [];
@@ -52,4 +56,46 @@ test('avatar: who lies on whom, for the marks that clothes leave', () => {
   const layers = [layerOn('skin'), layerOn('cloth', { waist: true }), layerOn('cloth', { on: 'top' }), ...over];
   assert.deepEqual(layers, [...layers].sort((a, b) => a - b));
   for (const { id, slot } of GEAR) assert.ok(layerOf({ id, slot }) + 1 <= 16, id); // a sleeve is one higher, and 16 is the most
+});
+
+test('avatar: what you wear stays under what you wear over it, whoever it is', async () => {
+  const kit = await files();
+  for (const name of ['Jack', 'Walter', 'Mei']) {
+    const start = STARTS.find((one) => one.name === name).avatar, r = personOf(cleanAvatar({ ...start, top: 'long' }));
+    const made = await full(kit, r);
+    for (const id of ['jacket', 'coat']) {
+      const gear = build(id, {}, made.body), worn = layered(gear, layerOf(gear), gear.parts);
+      const own = made.parts.filter((p) => p.name === 'cloth').map((p) => (
+        { name: 'cloth', layer: layerOn('cloth', r.wear[p.index]), parts: [{ P: p.P, N: p.N, I: p.fine.I, felt: true }] }));
+      const near = feel(worn.parts.filter((p) => p.felt));
+      const outside = (P, { N, I }) => [...new Set(I)].filter((i) => (
+        (near(P[i * 3], P[i * 3 + 1], P[i * 3 + 2], N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) ?? 1) < -0.001)).length;
+      settle([...own, worn]);
+      const [before, after] = ['P', 'to'].map((k) => own.reduce((sum, { parts: [p] }) => sum + outside(p[k] ?? p.P, p), 0));
+      assert.ok(before > 20, `${name}: the ${id} has something to push in (${before})`);
+      assert.ok(after < before * 0.25, `${name}: under the ${id}, ${after} of ${before} points still stick out`);
+    }
+  }
+});
+
+test('avatar: clothes that cut through each other are found, and so are holes', () => {
+  const W = 80, H = 60;
+  /** A picture like the one imprint.js draws: at(x, y) gives [which layer, how far away in millimeters]. */
+  const picture = (at) => {
+    const dots = new Float32Array(W * H * 4);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const [who, mm] = at(x, y), far = mm / 3000 * 255;
+      dots.set([Math.floor(far), (far % 1) * 255, 0, who / 16 * 255], (y * W + x) * 4);
+    }
+    return dots;
+  };
+  const slanted = (x) => 1000 + (x - 40) * 0.5;
+  const through = cuts(picture((x) => (slanted(x) < 1000 ? [7, slanted(x)] : [9, 1000])), W, H, 2);
+  assert.equal(through.length, 1);
+  assert.deepEqual([through[0].under, through[0].over, Math.abs(through[0].x - 40) < 3], [7, 9, true]);
+  assert.equal(cuts(picture((x) => (x < 40 ? [7, 1015] : [9, 1000])), W, H, 2).length, 0, 'an edge that lies on top is fine');
+  const gap = (x, y) => x > 30 && x < 45 && y > 20 && y < 35, jacket = picture(() => [9, 1000]);
+  const [hole, ...more] = holes(picture((x, y) => (gap(x, y) ? [9, 1200] : [9, 1000])), jacket, W, H, 2);
+  assert.deepEqual([hole.of, hole.mm2, more.length], [9, 14 * 14 * 4, 0]);
+  assert.equal(holes(jacket, jacket, W, H, 2).length, 0);
 });

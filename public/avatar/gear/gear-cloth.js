@@ -132,7 +132,10 @@ function tailor(net = null) {
 /** A thick thread along a line of spots on the cloth. light and seam: see sheet(). */
 function cord(C, mat, spots, r, { ring = false, near = 0, light = 0.8, seam = 0 } = {}) {
   const far = (q, p) => hypot(...plus(q.p, p, -1)), like = (p) => spots.reduce((best, q) => far(q, p) < far(best, p) ? q : best);
-  C.solid(mat, tube(spots.map((q) => q.p), r, 6, { ring }), (p) => ({ ...like(p), near }), { crease: 80, extra: () => [light, 1, seam,
+  C.solid(mat, tube(spots.map((q) => q.p), r, 6, { ring }), (p) => {
+    const q = like(p);
+    return { ...q, near: near || q.near };
+  }, { crease: 80, extra: () => [light, 1, seam,
       0] });
 }
 /** From flat to standing on a surface: x is `right`, y is `up`, z is out of it. */

@@ -6,8 +6,8 @@
 
 /** Who lies on whom: a higher number lies on a lower one. A sleeve lies on the jacket it belongs to, so it's one higher
  *  (gear-cloth.js). */
-const LAYER = { skin: 1, gloves: 2, feet: 3, shoes: 3, waist: 4, legs: 5, boots: 5, under: 6, top: 7, whole: 8, over: 9, hair: 11, cape: 12,
-  head: 15, face: 2, back: 14 };
+const LAYER = { skin: 1, gloves: 2, feet: 3, shoes: 3, waist: 4, legs: 5, boots: 5, under: 6, top: 7, whole: 8, skirt: 8, over: 9, hair: 11,
+  cape: 12, head: 15, face: 2, back: 14 };
 const MOST = 16, DEEP = 3; // the highest number, and how many meters of depth fit in the picture
 const REACH = 0.028; //       how far from an edge cloth still gives way, in meters
 const LOOKS = 44; //          how many times each spot looks around
@@ -28,7 +28,9 @@ out vec4 color;
 void main() {
   if (x.w < .5 && cutout < 0.) discard;
   if (cutout > 0. && texture(tex, uv).a < cutout) discard;
-  float far = clamp((length(p - eye) - lay.z) / ${DEEP}., 0., 1.) * 255., whole = floor(far);
+  // for finding cuts (seams.js) it counts how far away it is drawn, and not how far it is
+  float away = lay.w > 1.5 ? 4.8 / (12.2 - (gl_FragCoord.z * 2. - 1.) * 11.8) : length(p - eye);
+  float far = clamp((away - lay.z) / ${DEEP}., 0., 1.) * 255., whole = floor(far);
   // the third: how much nearer it was drawn than it is
   color = vec4(whole / 255., far - whole, lay.y > 1.5 ? clamp(t.x * .5, 0., 1.) : 0., (lay.x + (x.w < -.5 ? 1. : 0.)) / ${MOST}.);
 }`;
@@ -67,18 +69,21 @@ vec3 marked(vec3 lit, vec2 how) { return lit * (1. - how.x) + lit * how.y; }`;
 
 export function imprints(gl, make, { person, worn, solid }) {
   const g = { person: make(person, MARK), worn: make(worn, MARK), solid: make(solid, MARK) };
-  const room = gl.createFramebuffer(), seen = gl.createTexture(), depth = gl.createRenderbuffer(); let size = '', near = 0, on = false;
+  const room = gl.createFramebuffer(), seen = gl.createTexture(), depth = gl.createRenderbuffer();
+  let size = '', near = 0, on = false, peek = null;
   gl.bindTexture(gl.TEXTURE_2D, seen);
   for (const [k, v] of [['MIN_FILTER', 'NEAREST'], ['MAG_FILTER', 'NEAREST'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE']]) {
     gl.texParameteri(gl.TEXTURE_2D, gl[`TEXTURE_${k}`], gl[v]);
   }
-  const say = (q, who, much) => gl.uniform4f(q.u('lay'), who, much, near, on ? 1 : 0);
+  const say = (q, who, much) => gl.uniform4f(q.u('lay'), who, much, near, peek ? 2 : on ? 1 : 0);
   return {
     g, say,
     /** What a shader with PRESS needs. who: from layerOf or layerOn. much: how soft it is. */
     use(q, w, h) { gl.uniform1i(q.u('over'), 5); gl.uniform2f(q.u('dot1'), 1 / w, 1 / h); say(q, 0, 0); },
     /** No marks, for a computer that has enough to do. */
     rest() { on = false; },
+    /** Gives the next picture out of sight to f(dots, width, height). */
+    peek(f) { peek = f; },
     /** Draws the picture out of sight. draw() does the drawing, and far is how far the camera is. */
     look(w, h, far, draw) {
       const k = Math.min(1, SHARP / h), [a, b] = [w, h].map((v) => Math.max(1, Math.round(v * k))); near = Math.max(0, far - DEEP / 2);
@@ -92,6 +97,10 @@ export function imprints(gl, make, { person, worn, solid }) {
       }
       gl.viewport(0, 0, a, b); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); draw();
+      if (peek) {
+        const dots = new Uint8Array(a * b * 4); gl.readPixels(0, 0, a, b, gl.RGBA, gl.UNSIGNED_BYTE, dots);
+        peek(dots, a, b); peek = null;
+      }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, seen); on = true;
       gl.activeTexture(gl.TEXTURE0);
     },

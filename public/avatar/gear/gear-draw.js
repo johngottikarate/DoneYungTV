@@ -89,16 +89,16 @@ function painter(gl, { common, make, touch }) {
   return {
     load(built, theme) { const it = { built, color: colorsOf(built, theme), surge: 0, matrix: hang({}),
           drips: built.drips && new Drips(built.drips), drape: built.net && new Drape(built.net) };
-        it.parts = built.parts.map((q) => { const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+        it.parts = built.parts.map((q) => { let at = null; const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
             if (built.worn) { [['P', 3, 0], ['N', 3, 1], ['U', 2, 2], ['X', 4, 3], ['J', 4, 4], ['W', 4, 5], ['D', 8, 6],
-                  ['E', 8, 8]].forEach(([k, n, i]) => { fills(q[k]);
+                  ['E', 8, 8]].forEach(([k, n, i]) => { const own = fills(q[k]); if (k === 'P') at = own;
                 for (let a = 0; a < n; a += 4) { const j = i + a / 4; gl.enableVertexAttribArray(j);
                     if (k === 'J' || k === 'D') gl.vertexAttribIPointer(j, 4, gl.UNSIGNED_BYTE, n, a);
                     else gl.vertexAttribPointer(j, Math.min(n, 4), gl.FLOAT, false, n * 4, a * 4); } });
             } else [['P', 3], ['N', 3], ['U', 2], ['X', 4], ['T', 3],
               ['Q', 3]].forEach(([k, n], i) => { if (!q[k]) return; fills(q[k]); gl.enableVertexAttribArray(i);
                 gl.vertexAttribPointer(i, n, gl.FLOAT, false, 0, 0); }); fills(q.I, gl.ELEMENT_ARRAY_BUFFER); gl.bindVertexArray(null);
-            return { ...q, vao, count: q.I.length }; }); it.parts.sort((a, b) => (b.mat.kind === 'wave') - (a.mat.kind === 'wave'));
+            return { ...q, vao, at, count: q.I.length }; }); it.parts.sort((a, b) => (b.mat.kind === 'wave') - (a.mat.kind === 'wave'));
         return it; },
     /** rows: 12 numbers for every bone, for what is worn. */
     // the skirt first, then the coat, then the cape: each lies over the one before

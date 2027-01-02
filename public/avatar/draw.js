@@ -1,4 +1,5 @@
 // Draws one person: puts the parts on the graphics card, bends them with the bones, moves the face, and lights it all.
+import { layered, settle } from './under.js';
 import { BONES, places, matrices, frame } from './life.js';
 import { maker, pictures, times, lookAt, lens, flatLens, norm, rgb } from './gl.js';
 import * as S from './shaders.js';
@@ -7,7 +8,7 @@ import { painter } from './gear/gear-draw.js';
 import { stand } from './stand.js';
 import { props } from './props.js';
 import { follow } from './follow.js';
-import { imprints, layerOn } from './imprint.js';
+import { imprints, layerOf, layerOn } from './imprint.js';
 import { VERTEX, WORN } from './gear/gear-shaders.js';
 
 const SHADOW = 1024, SUN = norm([-0.75, 0.62, 0.9]), HEAD = BONES.indexOf('head'),
@@ -15,6 +16,12 @@ const SHADOW = 1024, SUN = norm([-0.75, 0.62, 0.9]), HEAD = BONES.indexOf('head'
 const BEARDS = { full: [1, 1, 1], short: [1, 1, 1], long: [1, 1, 1], goatee: [0, 1, 1], mustache: [0, 1, 0], strap: [1, 0, 1] };
 const dark = (c, k = 1) => c.map((v) => v ** 2.2 * k);
 
+const ARM = BONES.map((n) => /^(upperarm|lowerarm|wrist|finger|metacarpal)/.test(n));
+/** Cloth between the arm and the body. It always stays, or there's a hole when the arm goes up. */
+function pit(p, i) {
+  let arm = 0; for (let k = 0; k < 8; k++) if (ARM[p.J[i * 8 + k]]) arm += p.W[i * 8 + k];
+  return arm > 0.1 && arm < 0.9;
+}
 export function drawing(gl, files, changed) {
   const make = maker(gl), images = pictures(gl, files, changed);
   const prog = { skin: make(S.VS, S.SKIN), plain: make(S.VS, S.PLAIN),
@@ -162,7 +169,7 @@ export function drawing(gl, files, changed) {
   }
 
   return {
-    pose, picture, gearing, props: props(gearing), tidy: () => images.tidy(),
+    pose, picture, peek: touch.peek, gearing, props: props(gearing), tidy: () => images.tidy(),
     /** Puts a new person on the card and takes the old one off. */
     swap(made, old) { for (const p of made.parts) load(p); for (const p of old?.parts ?? []) drop(p); made.swing = old?.swing;
         if (old) for (const p of made.parts) p.on = old.parts.find((q) => q.name === p.name && q.index === p.index &&
@@ -177,12 +184,24 @@ export function drawing(gl, files, changed) {
           const gone = new Uint8Array(n);
           for (let i = 0; i < n; i++) {
             let b = 0; for (let k = 1; k < 8; k++) if (p.W[i * 8 + k] > p.W[i * 8 + b]) b = k;
+            if (p.name === 'cloth' && pit(p, i)) continue;
             const o = i * 3; gone[i] = list.some((f) => f(p.P[o], p.P[o + 1], p.P[o + 2], p.J[i * 8 + b], p.name)) ? 1 : 0;
           }
           few = I.filter((_, i) => { const t = i - i % 3; return !(gone[I[t]] && gone[I[t + 1]] && gone[I[t + 2]]); });
         } else if (I.length === p.gl.count) continue;
         gl.bindVertexArray(p.gl.vao); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, few, gl.STATIC_DRAW); gl.bindVertexArray(null);
         p.gl.count = few.length;
+      }
+    },
+    /** Keeps every layer under the ones on top of it (under.js): trousers under a shirt, and both under a jacket. */
+    tuck(made, wares) {
+      const own = made.parts.filter((p) => p.gl && /^(skin|cloth)$/.test(p.name)).map((p) => ({
+        name: p.name, layer: layerOn(p.name, made.of?.wear?.[p.index]), parts: [{ p, P: p.P, N: p.N, I: p.fine.I, felt: true }],
+      }));
+      const gear = wares.map(({ built, parts }) => layered(built, layerOf(built), parts)).filter(Boolean);
+      for (const { p, P, to } of settle([...own, ...gear]).flatMap((one) => one.parts)) {
+        if (to || p.tucked) refill(p.gl?.P ?? p.at, to ?? P);
+        p.tucked = !!to;
       }
     },
     /** Hair pressed down under something on the head. */

@@ -13,6 +13,7 @@ Open your avatar from your Profile, then Clothes. Everything you wear is in ther
 - Clothes press into each other: a hem leaves a soft dent in what's under it.
 - Seams and edges are clear, and no top leaves a hole above your trousers.
 - **Fixed:** your clothes don't morph anymore when you pick something else.
+- **Fixed:** what you wear stays under what you wear over it, and hands stay out of a wide coat.
 
 ### Beards that stay on your face (January 1, 2027)
 
