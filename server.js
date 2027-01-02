@@ -103,15 +103,19 @@ async function scan() {
 /** Leaves out dead links, videos that don't play here, and channels that are offline. */
 const playable = async (stations) => live.watchable(await videos.working(await links.working(stations)));
 
+/** What the main menu has to know too: is there internet, and is there an update? */
+const about = () => ({ mode: isOffline() ? 'offline' : 'online', chosen: settings.offline, update: waiting[0] ?? null });
+
 /** What can be watched right now. Offline that is only the videos on this PC. */
 async function lineup() {
   const result = await scan();
-  const offline = isOffline();
+  const now = about();
+  const offline = now.mode === 'offline';
   const onThisPc = (s) => ({ ...s, episodes: s.episodes.filter((e) => e.src.startsWith('/file/')) });
   const stations = offline
     ? result.stations.map(onThisPc).filter((s, i) => s.episodes.length || !result.stations[i].episodes.length)
     : await playable(result.stations);
-  return { stations, warnings: result.warnings, mode: offline ? 'offline' : 'online', chosen: settings.offline, cloud: { ...cloud.status, invited: Boolean(installed?.invite) }, update: waiting[0] ?? null };
+  return { stations, warnings: result.warnings, ...now, cloud: { ...cloud.status, invited: Boolean(installed?.invite) } };
 }
 scan.lineup = lineup;
 
@@ -261,7 +265,7 @@ const ORDERS = {
     return { ...answer, ...found, meet: meet.open };
   },
   '/api/meet': async ({ page, to, data }) => ({ sent: together.speaks(page) && !isOffline() && await meet.send(to, data) }),
-  '/api/internet': async () => { await shared(); return { mode: isOffline() ? 'offline' : 'online', chosen: settings.offline }; },
+  '/api/internet': async () => { await shared(); return about(); },
   '/api/room': createRoom({ myId: together.id, folder: () => (isOffline() ? null : cloud.folder) }),
   '/api/people/name': (data) => people.name(data),
   '/api/saved': ({ keep }) => (keep ? saved.keep(keep) : { saved: saved.read() }),

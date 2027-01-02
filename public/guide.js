@@ -6,12 +6,13 @@ import { genreName, genreOf, genresOf } from './genres.js';
 import { CELLS, HALF_HOUR, WINDOW, guideRows } from './guide-rows.js';
 import { button, esc } from './html.js';
 import { icons } from './icons.js';
-import { internet, stations, update } from './lineup.js';
+import { internet, stations } from './lineup.js';
 import { current } from './on-now.js';
 import { screen, show } from './open-screen.js';
 import { paint } from './page.js';
 import { nowPlaying } from './schedule.js';
 import { clock, day, now, weekday } from './time.js';
+import { updateButton } from './updates.js';
 
 const ROWS = 5;
 const NAMES = 8.8; // rem, the channel names on the left
@@ -186,8 +187,7 @@ export function createGuide(el, { tune, watch, openDetails, iconRow, whoLine }) 
   /** The line under the rows: offline mode, an update, or which friend is on. */
   function news() {
     if (internet.mode === 'offline') return '<span>Offline mode: only videos on this PC</span>';
-    const ready = update ? button('class="who-line" data-restart="1"', 'Update ready: press D to restart') : '';
-    return `${ready}${whoLine()}`;
+    return `${updateButton()}${whoLine()}`;
   }
   /** Small arrows above and below the rows mark the time it is now. */
   function nowMarks() {

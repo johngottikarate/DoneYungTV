@@ -15,9 +15,9 @@ const UNBREAKABLE = /<(?:path|circle|ellipse|rect)\b[^>]*>|https?:\/\/[^\s'"`)]+
  * These numbers only go down. Is a file fine now? Then take it off.
  */
 const BEFORE = {
-  'public/app.js': [3, 493],
+  'public/app.js': [2, 491],
   'public/ondemand.js': [3, 0],
-  'server.js': [2, 0],
+  'server.js': [1, 0],
 };
 
 function tooLong(text) {

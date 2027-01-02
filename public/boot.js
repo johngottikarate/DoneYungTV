@@ -28,9 +28,10 @@ try {
 
 // The main menu comes first. Only after an update you're back in the app you were in.
 // Settings on the ball can ask for the menu with a panel open: customize or dance.
-const [{ APPS }, { comingBack }, { itFailed, menuWorks, tvWorks }] = await Promise.all(
-  [import('./menu-apps.js'), import('./menu-way.js'), import('./works.js')],
+const [{ APPS }, { NAME }, { comingBack }, { itFailed, menuWorks, tvWorks }] = await Promise.all(
+  [import('./menu-apps.js'), import('./brand.js'), import('./menu-way.js'), import('./works.js')],
 );
+document.title = NAME; // also the name of the window
 const back = comingBack();
 const app = APPS.find(({ id }) => id === back);
 const menu = document.getElementById('menu');
@@ -38,7 +39,7 @@ try {
   if (app) {
     menu.remove();
     await app.open();
-    tvWorks();
+    if (app.id === 'tv') tvWorks(); else menuWorks(); // only the TV itself makes this a version to go back to
   } else {
     const { openMenu } = await import('./menu.js');
     await openMenu(menu, { panel: back });

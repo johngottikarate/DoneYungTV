@@ -51,7 +51,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - **`npm test` checks** that everything you can pick can be drawn, that every theme is complete, and that text on the buttons reads in every color.
 - **Tested** in hidden Chrome at 800x600, 1104x841 and 1600x700, in both looks: every ball, every background, all nine themes, and the panel by mouse and by keys, together with Chris's sounds and Settings. Without a graphics card it works too: the menu draws fewer dots then. **Not tried:** a touch screen.
 - **The name of an app is written like our logo** (`menu-stickers.js` draws it with `logo.js` and `logo-picture.js`), so a new app gets that by itself.
-- **An update while you watch** puts you back in the TV and not in the menu (`comeBack` in `public/menu-way.js`).
+- **An update** puts you back where you were: in the TV, on a page of the menu, or on the ball with the same panel open (`comeBack` in `public/menu-way.js`). Every page says where that is: `stayOn(() => 'chat')`.
 - **NevolutionX was only an example** of the old Xbox menu. None of its code or pictures are in here.
 
 **How the dance works** (Elijah wanted this, after the Minecraft mod Friends' Wine, where every mob dances):
@@ -86,6 +86,8 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - **The icon goes above the name,** and you can leave it out. It's an `<svg xmlns="http://www.w3.org/2000/svg">` of 100 by 100. No AI art.
 - **Nothing of an app loads until you pick it.** Then its file starts by itself, and it has the whole window.
 - **The way back** loads the page again, so an app doesn't have to clean up after itself.
+- **A new page in the menu** needs three things to be like the others: `stayOn(() => 'voice')`, `createPresence()` for friends and messages, and `menuKey()` in its keys. Does the page cover the TV's elements, like Settings does? Then add it to the two rules with `#menu-settings` and `#toast` in `public/menu-people.css`, or nobody sees the messages.
+- **On purpose not in the menu:** the message that a friend is live, because you can only watch that on the TV.
 - **Make your part work on its own first.** Then adding that line is all that's left.
 
 **Settings on the bubble, and the menu's sounds.** Chris asked for both, and picked every sound himself.
@@ -111,7 +113,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 **Profile and Friends on the bubble.** Chris wants it set up like Discord: a column at the left with your friends and what they're doing, yourself at the bottom with a button for the Settings, and the profile with the banner on top. Favorites, ratings and reviews are only on the TV.
 
 - **It's the same profile as on the TV,** from the same place (`public/saved-people.js`), and the same code: `public/menu-people.js` puts `friends-tab.js` and `profile-screen.js` together without a player. `look` in `profile-screen.js` is what the menu does differently (`public/menu-profile.js`), and `public/menu-side.js` is the column.
-- **Keys:** W chat, U profile, A friends, Q back to the ball, J accept, N decline, R reactions in the chat. They work on the ball too. Someone who asks you to watch along: J goes to the TV with them.
+- **Keys:** W chat, U profile, A friends, Q back to the ball, J accept, N decline, R reactions in the chat. They work on the ball, in Settings and in Avatar too, also with a panel open. D gets an update and F is full screen on every page (`public/menu-keys.js`). Someone who asks you to watch along: J goes to the TV with them.
 - **What someone is using:** our state has `app` (tv, chat, profile, friends, settings or menu) and `since`. `USING` in `public/friend-words.js` has the names. A new app on the ball needs a line there, or friends see "Online". An older version doesn't send it: then it's "Online" too.
 - **You're online on the ball and in Settings:** `public/menu-presence.js`. It stops (`end()`) right before an app opens, and that app goes on from there.
 - **The chat of the TV goes along** if you visit the menu: every app starts from nothing, so `public/kept-chat.js` keeps it in `sessionStorage` for 90 seconds. `leaving()` in `together.js` saves it before we say goodbye, because the other way around the chat is already over. After that goodbye a page says nothing more, or the next one has to wait its turn.
@@ -140,7 +142,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - **Gear on the head has to hang on the bone `head`,** not on `neck01`: only that one grows with the cartoon head.
 - **Avatar is off the ball.** You make yours under Edit profile, or with the button next to them, and the way back is your profile. Left on the ball is free again.
 
-**Elijah's AI:** `avatar-wardrobe` started from an early try of this. Bring in `main` and keep `main`'s side of every file in `public/avatar/` except your new clothes, `gear-list.js` and `gear.js`. Anything that touches the ears goes by `skullOf()`, which is the head without ears: see the glasses in `gear-worn.js`.
+**New gear:** anything that touches the ears goes by `skullOf()`, which is the head without ears: see the glasses in `gear-worn.js`.
 <!-- 360 end -->
 
 **Working on how they look? Start with [three projects to learn from](#getting-the-look-right-three-projects-to-learn-from-january-1-2027):** Elijah's references, and step by step how to use them.
@@ -319,9 +321,9 @@ Do this for each part of step 3, starting with the face:
 
 **Show Elijah the first face before you do the rest.** One picture of before and after on [card 43](https://github.com/johngottikarate/DoneYungTV/issues/43) is enough. The face sliders, the saved avatars and the gear have to keep working: `npm test` checks that.
 
-**Who does what:** Chris does the look, so the face, hair, light and body (now in `main`). Elijah does the clothes and gear, on `avatar-wardrobe`. The first street clothes are on that branch: a jacket, baggy pants, sneakers and a beanie. We stay out of each other's files, so nobody has to wait.
+**Who does what:** Chris does the look, so the face, hair, light and body (now in `main`). Elijah does the clothes and gear. The first street clothes are in `main` too: a jacket, baggy pants, sneakers and a beanie. We stay out of each other's files, so nobody has to wait.
 
-**How the clothes sit on each other (on `avatar-wardrobe`, January 1, 2027):**
+**How the clothes sit on each other (in `main` since January 1, 2027):**
 
 - **Dents** (`imprint.js`): what lies on top leaves a soft dent, dark where it touches and light where the cloth comes back up, like the dancers' feet on the bubble. `LAYER` says who lies on whom. A new piece of gear needs a number there. A slow computer leaves the dents out.
 - **No hole above the trousers** (`tuck.js`): a short top's hem comes down over the waistband. `hem: true` and `waist: true` in `avatar-wardrobe.js` say which ones. `test/avatar-clothes.test.js` measures it.
@@ -340,7 +342,7 @@ Elijah asked which tools help an AI see what it builds, for both of us. We looke
 
 1. **Put your picture next to a real reference, from the same angle,** and look from several sides.
 2. **Zoom in on every edge** before you show it: where clothes meet, hems, cuffs, collars. That's where Elijah found the mistakes that we had missed.
-3. **Measure what you can.** `test/avatar-clothes.test.js` (on `avatar-wardrobe`) measures the overlap of every short top and every pair of trousers in the wardrobe.
+3. **Measure what you can.** `test/avatar-clothes.test.js` measures the overlap of every short top and every pair of trousers in the wardrobe, and `npm run clothes` finds clothes that cut through each other.
 
 | For | Tool | Good to know |
 |---|---|---|
@@ -699,8 +701,9 @@ The old box had a "mix" channel that showed several channels in a grid, with sou
 We're updating this all the time, so what you saw last time may already be different. Both `npm start` and the desktop shortcut get the newest version from GitHub at startup, show what changed, and restart into it. **Open it that way each time, and you're looking at the current build.**
 
 - **Don't see a startup screen with a list of checks?** Your copy is from before this was added. Run `git checkout main`, then `git pull`, then `npm start`.
-- **Already running?** Press D when it says there's an update. Or close the app, wait 15 seconds and open it again. In a terminal, stop it with Ctrl+C and run `npm start`.
-- **The TV tells you about updates while it's on.** Elijah asked for this. It looks every 3 minutes, shows a message and a button under the guide, and D gets the update and restarts, with the window still open. Changes to only notes, tests or tools don't count. The looking is `newer()` in `lib/update.js`, the rest is `restart()` in `server.js` and `restartTv()` in `public/app.js`. `TV_LOOK` is the number of seconds between looks, for trying it out.
+- **Already running?** Press D when it says there's an update, in the TV or in the main menu. Or close the app, wait 15 seconds and open it again. In a terminal, stop it with Ctrl+C and run `npm start`.
+- **The TV tells you about updates while it's on.** Elijah asked for this. It looks every 3 minutes, shows a message and a button under the guide, and D gets the update and restarts, with the window still open. Changes to only notes, tests or tools don't count. The looking is `newer()` in `lib/update.js`, the rest is `restart()` in `server.js` and `public/updates.js`. `TV_LOOK` is the number of seconds between looks, for trying it out.
+- **The main menu tells you too,** with the same message and the same code (`public/updates.js`). Elijah asked for this: it was only in the TV. On the ball there's a button in the corner as long as the update waits, like the one in the guide. Everywhere else there's a message with a button, once per window. The menu hears about an update in the answer of `/api/internet`, because it doesn't load the channels.
 - **It only updates the `main` branch.** On your own branch, bring in the newest version with `git pull origin main`.
 - **It never overwrites your work.** If your changes clash with an update, it tells you and starts the version you have.
 - **It works both ways.** Once your change is on `main` and GitHub's tests passed, everyone else gets it with D or the next time they start, friends with the .exe too. Test before you put something there.
@@ -720,7 +723,7 @@ Elijah asked for this, so a bad update can't break anyone's TV. Nobody has to wa
 - **Did a TV go back?** It says so on the startup screen, and `.cache/went-back.log` says when, from which version and to which. `.cache/versions.json` has the good and the bad one. Delete that file to try the bad one again.
 - **What it can't catch:** something that looks wrong or breaks later, while the TV opens fine. So still try your change yourself.
 - **The first time** a TV has this, it has to open the TV once before it has a version to go back to.
-- **Adding a screen?** Nothing to do. Changing how the menu or the TV opens? Keep `menuWorks()`, `tvWorks()` and `itFailed()` in `public/boot.js` and `public/menu.js`, or every TV thinks the new version is broken. `npm run try` fails then.
+- **Adding a screen?** Nothing to do. Changing how the menu or the TV opens? Keep `menuWorks()`, `tvWorks()` and `itFailed()` in `public/boot.js` and `public/menu.js`, or every TV thinks the new version is broken. `npm run try` fails then. Only the TV itself says `tvWorks()`: coming back to Chat after an update doesn't prove that the TV opens.
 - **Tested** with real TVs in hidden windows, as a git copy and as an .exe copy: a server that stops, a page that doesn't load, a `start.js` that doesn't start, and a good update. Most were back within 2 seconds, in the same window.
 
 ## Mail
@@ -1151,14 +1154,14 @@ Elijah asked for a cleanup. **The TV works and looks the same as before.** What 
 | `public/watch-along.js`, `public/in-sync.js`, `public/live-channels.js` | Watching along, staying in sync, and friends who are live |
 | `public/our-state.js`, `public/friend-state.js`, `public/friend-news.js`, `public/friend-words.js` | What our TV tells friends, checking what theirs tells, and how we say it |
 | `public/friends-tab.js`, `public/username.js`, `public/profile-tab.js`, `public/profile-editor.js` | Connects the Friends screen and the profile, your username, and writing a review |
-| `public/volume.js`, `public/first-sound.js`, `public/toast.js`, `public/updates.js` | The volume bar, sound after the first click, messages at the bottom, and the one about an update |
+| `public/volume.js`, `public/first-sound.js`, `public/toast.js`, `public/updates.js` | The volume bar, sound after the first click, messages at the bottom, and the ones about an update and the internet |
 | `public/menu*.js`, `public/menu.css`, `public/menu-button.css`, `public/menu-stickers.js` | The main menu with the bubble, and the names on it. See [the main menu](#the-main-menu-who-does-what) |
 | `public/menu-dance.js`, `public/menu-dance-panel.js`, `public/menu-dancer.js`, `public/menu-song.js`, `public/beat.js`, `lib/song.js`, `lib/dancer.js` | The dance of the main menu: the moves, who dances on top, your song, finding its beat, and keeping them |
 | `public/menu-chat.js`, `public/menu-chat.css`, `public/room.js`, `lib/room.js` | Chat in the main menu: one chat for everyone with the shared folder |
 | `lib/clips.js`, `public/photos.js`, `lib/photos.js` | What people clipped from that chat, and the photos in it |
 | `public/menu-avatar.js`, `public/avatar*.js`, `public/avatar/`, `public/menu-profile-avatar.js` | [Avatars](#avatars-new-please-try-them): making one, and the one on a profile |
 | `public/menu-people.js`, `public/menu-people.css`, `public/menu-side.js`, `public/menu-profile.js` | Profile and Friends in the main menu, with the column at the left |
-| `public/menu-presence.js`, `public/kept-chat.js`, `public/menu-wear.js` | Being online in the main menu, keeping the chat of the TV from one app to the next, and the look of the menu on every app |
+| `public/menu-presence.js`, `public/menu-keys.js`, `public/kept-chat.js`, `public/menu-wear.js` | Being online in the main menu and its messages, the keys that work on every page of it, keeping the chat of the TV from one app to the next, and the look of the menu on every app |
 | `public/ball-sounds.js`, `public/menu-sounds/` | The sounds of the main menu, and who made them |
 | `public/our-window.js`, `public/starting-up.js` | The size and place of our window, and going from the startup screen to the guide |
 | `public/page.js`, `public/html.js`, `public/time.js`, `public/episodes.js`, `public/fit-text.js`, `public/post.js` | Small helpers that many files use |

@@ -4,6 +4,15 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ## Next
 
+### Updates and messages in the main menu too (January 1, 2027)
+
+An update used to show up only in DoneYungTV. Now you see it in the main menu as well, and in its Settings, Chat, Profile and Avatar.
+
+- Press D or click the button to get it. You come back to the page you were on.
+- While you make your avatar you now see invites and messages. They were hidden behind the page.
+- J, N, W, A and U work on every page of the menu, also while Customize or Dance is open.
+- F is full screen on every page of the menu, and the menu tells you when the internet is gone or back.
+
 ### Street clothes for your avatar (January 1, 2027)
 
 Open your avatar from your Profile, then Clothes. Everything you wear is in there now: tops, jackets, trousers, shoes, hats and gloves.
