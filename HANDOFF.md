@@ -127,7 +127,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 ## Avatars: new, please try them
 
 <!-- 360 start -->
-**On the branch `avatars-360`: avatars in the style of the Xbox 360 ones, and Avatar is part of the Profile.** Chris and Elijah both want that instead of realistic people. Chris is trying it. It goes to `main` when they say so.
+**Since January 1, 2027: avatars in the style of the Xbox 360 ones, and Avatar is part of the Profile.** Chris and Elijah both want that instead of realistic people. Chris tried it and put it in `main`.
 
 - **The body, clothes, gear and moves stayed.** Only the bones make it a cartoon: each bone stretches what hangs on it (`SIZES` in `public/avatar/toon.js`). So keep making things for the real body, in real sizes, and they fit the cartoon by themselves. The shoulders, hips and arms are as wide and long as in the table of [three projects](#getting-the-look-right-three-projects-to-learn-from-january-1-2027).
 - **The head is our own** (`egg.js`): smooth, and only the nose, chin and ears are real shapes. There are no cheekbones or eye sockets on purpose: Chris tried those and didn't want them.
@@ -139,7 +139,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - **Gear on the head has to hang on the bone `head`,** not on `neck01`: only that one grows with the cartoon head.
 - **Avatar is off the ball.** You make yours under Edit profile, or with the button next to them, and the way back is your profile. Left on the ball is free again.
 
-**Elijah's AI:** new clothes and gear in new files are fine, like on `avatar-wardrobe`. Please leave the files named here alone until this is in `main`.
+**Elijah's AI:** `avatar-wardrobe` started from an early try of this. Bring in `main` and keep `main`'s side of every file in `public/avatar/` except your new clothes, `gear-list.js` and `gear.js`. Anything that touches the ears goes by `skullOf()`, which is the head without ears: see the glasses in `gear-worn.js`.
 <!-- 360 end -->
 
 **Working on how they look? Start with [three projects to learn from](#getting-the-look-right-three-projects-to-learn-from-january-1-2027):** Elijah's references, and step by step how to use them.
@@ -198,7 +198,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 | [avatar-thrift-store](https://github.com/F4b1-/avatar-thrift-store) | A wardrobe app for avatars on the Xbox 360. In C++, free license (MIT) | **How a wardrobe looks:** tiles with pictures, filters, search |
 | [character-3d](https://github.com/CheshireMew/character-3d/blob/main/README.en.md) | A skill that teaches an AI to make a 3D character and compare it with a drawing. In Python, license MPL 2.0 | **How to work:** compare pictures from the same spot, and fix one thing at a time |
 
-**What we found: it's the face, not the body.** We measured the cartoon on `avatars-360` and put it next to the Xbox body from open-avatar-lib. Everything is a share of how high the shoulders are:
+**What we found: it's the face, not the body.** We measured the first cartoon and put it next to the Xbox body from open-avatar-lib. Everything is a share of how high the shoulders are:
 
 | | Xbox, man | Ours: Jack, Marcus | Xbox, woman | Ours: Mei, Rosa |
 | --- | --- | --- | --- | --- |
@@ -318,7 +318,7 @@ Do this for each part of step 3, starting with the face:
 
 **Show Elijah the first face before you do the rest.** One picture of before and after on [card 43](https://github.com/johngottikarate/DoneYungTV/issues/43) is enough. The face sliders, the saved avatars and the gear have to keep working: `npm test` checks that.
 
-**Who does what:** Chris does the look, so the face, hair, light and body, on `avatars-360`. Elijah does the clothes and gear, on `avatar-wardrobe`. The first street clothes are on that branch: a jacket, baggy pants, sneakers and a beanie. We stay out of each other's files, so nobody has to wait.
+**Who does what:** Chris does the look, so the face, hair, light and body (now in `main`). Elijah does the clothes and gear, on `avatar-wardrobe`. The first street clothes are on that branch: a jacket, baggy pants, sneakers and a beanie. We stay out of each other's files, so nobody has to wait.
 
 ## Where Elijah is at (December 31, 2026)
 
