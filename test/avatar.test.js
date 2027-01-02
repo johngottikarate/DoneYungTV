@@ -101,11 +101,44 @@ test('avatar: every row of every tab works, with every piece of gear', () => {
     for (const style of choices.find(({ key }) => key === 'style')?.options ?? [{}]) {
       me.wear({ own: style.id ? { [id]: { style: style.id } } : {} });
       assert.deepEqual(Object.keys(cameAs(now, id)).sort(), choices.map(({ key }) => key).sort());
-      if (!isSuit) every(tabs.find((tab) => tab.id === 'gear').rows(slot));
-      else for (const part of ['suit', ...Object.keys(SUIT_PARTS)]) every(tabs.find((tab) => tab.id === 'clothes').rows(part));
+      const parts = isSuit ? ['suit', 'top', 'legs', 'feet', 'hands'] : [slot];
+      for (const tab of tabs) for (const part of parts) if (part in (tab.parts ?? {})) every(tab.rows(part));
     }
   }
   assert.equal(typeof createAvatarPanel, 'function');
+});
+
+test('avatar: what you wear is under Clothes, and everything can be found somewhere', () => {
+  let now = cleanAvatar({});
+  const me = { get: () => now, wear: (more) => { now = cleanAvatar({ ...now, ...more }); }, play() {}, playing: () => '' };
+  const tabs = tabsFor(me, { emotes: () => [], start: () => [] });
+  const first = (tab, part) => tabs.find(({ id }) => id === tab).rows(part)[0];
+  const onNow = (row) => row.list().filter(({ on }) => on).map(({ id }) => id);
+  for (const { id, slot } of GEAR) {
+    const places = ['clothes', 'gear'].filter((tab) => slot in tabs.find((one) => one.id === tab).parts);
+    assert.ok(places.length, `${id} can be found`);
+    for (const tab of places) {
+      first(tab, slot).pick(id);
+      const pieces = slot === 'suit' ? Object.keys(SUIT_PARTS) : [slot]; // the whole suit at once
+      for (const piece of pieces) assert.equal(now[piece], id);
+      assert.deepEqual(onNow(first(tab, slot)), [id]);
+    }
+  }
+  // and one piece of a suit over other clothes
+  tabs.find(({ id }) => id === 'clothes').rows('top').find(({ label }) => label === SUIT_PARTS.suitTop).pick('comet');
+  assert.deepEqual([now.suitTop, now.suitLegs === 'comet'], ['comet', false]);
+  // back to plain clothes: the big trousers and the shoes come off
+  first('clothes', 'legs').pick('gray');
+  first('clothes', 'feet').pick('black');
+  assert.deepEqual([now.legs, now.bottom, now.feet, now.shoes], ['', 'gray', '', 'black']);
+  assert.deepEqual([onNow(first('clothes', 'legs')), onNow(first('clothes', 'feet'))], [['gray'], ['black']]);
+  // overalls have legs of their own, and something else can go over them
+  me.wear({ top: 'overalls' });
+  assert.deepEqual(onNow(first('clothes', 'legs')), ['']);
+  first('clothes', 'legs').pick('baggy');
+  assert.equal(now.legs, 'baggy');
+  first('clothes', 'legs').pick('');
+  assert.equal(now.legs, '');
 });
 
 test('avatar: nothing in the page asks another site for anything', () => {

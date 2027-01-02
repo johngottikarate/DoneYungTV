@@ -84,6 +84,12 @@
 #toast.ask > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 #toast.ask .cell { position: relative; flex: none; height: 2.7rem; padding: 0 1.4rem 0 .8rem; }
 
+/* There's an update. In Chat, Profile and Friends of the main menu it fits under the panels, so it covers nothing you use. */
+#tv.in-menu #toast.update { bottom: .25rem; padding: .15rem .3rem .15rem 1.2rem; }
+#toast.update .cell { padding: 0 1rem; }
+#tv.in-menu #toast.update .cell { height: 2.3rem; }
+#tv.in-menu #toast.ask .cell { border: .1rem solid var(--select-edge); border-radius: .7rem; }
+
 .chatting[data-screen="tv"] #toast.ask {
   left: calc((100% - var(--chat) + var(--x)) / 2);
   max-width: calc(100% - var(--chat));

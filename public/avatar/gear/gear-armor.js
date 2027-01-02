@@ -139,7 +139,8 @@ const KINDS = {
       edge(C, cord, at, { nu: 41, closed: true, sides: 'low', r: 0.0026 });
       for (let k = 0; k < 20; k++) strip(C, cord, at, [(k + 0.5) / 20, 0.18], [(k + 0.5) / 20, 0.8], { r: 0.0019, n: 3, out: 0.005 });
     }
-    trimmed(C, main, trim, onTrunk(S, [0, TURN], [levelOf(S, S.flat + 4.6), S.flat - 0.7], (a, r) => 0.017 + 0.007 * bell(r, S.flat, 3), F.wall),
+    trimmed(C, main, trim, onTrunk(S, [0, TURN], [levelOf(S, S.flat + 4.6), S.flat - 0.7],
+      (a, r) => 0.017 + 0.007 * bell(r, S.flat, 3), F.wall),
       { nu: 49, nv: 10, closed: true });
     for (const s of [-1, 1]) { // the straps over the shoulders are tied in front
       const q = S.at(s * 0.52, S.flat + 1.6, 0.026);
@@ -275,7 +276,8 @@ const KINDS = {
     const L = F.legAt;
     const lit = c.power > 0 ? lampOn(c) : trim;
     const wall = F.wall;
-    plate(C, main, onTrunk(S, [0, TURN], [levelOf(S, S.flat + 5), S.waist + 1.4], (a, r) => 0.010 + 0.017 * bell(r, S.flat - 0.3, 3) * max(0,
+    plate(C, main, onTrunk(S, [0, TURN], [levelOf(S, S.flat + 5), S.waist + 1.4],
+      (a, r) => 0.010 + 0.017 * bell(r, S.flat - 0.3, 3) * max(0,
       Math.cos(a)) ** 0.6, wall),
       { nu: 53, nv: 15, closed: true, thick: 0.005 });
     plate(C, trim, onTrunk(S, [0, TURN], [S.waist + 1.5, S.waist - 1.2], 0.0085), { nu: 41, nv: 6, closed: true });
@@ -317,7 +319,8 @@ export function armor(G, c, body, held, others, kind) {
   const made = tailor();
   const C = sectioned(made, on);
   const m = on.top || on.legs
-    ? tight(C, bare, { gap: 0.003, pattern: kind === 'reactor' ? 'trunks' : 'plain', paint: 'under', cloth: kind === 'dragon' ? 2 : 1, sign: 'none', trim: false }, on)
+    ? tight(C, bare, { gap: 0.003, pattern: kind === 'reactor' ? 'trunks' : 'plain', paint: 'under', cloth: kind === 'dragon' ? 2 : 1,
+      sign: 'none', trim: false }, on)
     : mapOf(bare);
   const main = finish(c, 'main');
   const mats = { main, trim: metal('second', 0.16), deep: { kind: 'matte', paint: 'under', rough: 0.5 } };

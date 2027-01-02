@@ -9,6 +9,7 @@ import { createFriendsTab } from './friends-tab.js';
 import { isQuestion } from './friend-words.js';
 import { keyOf } from './keys.js';
 import { readInternet } from './lineup.js';
+import { menuKey } from './menu-keys.js';
 import { profileLook } from './menu-profile.js';
 import { askRoom, popUp } from './menu-presence.js';
 import { createSide, requestCount } from './menu-side.js';
@@ -25,6 +26,7 @@ import { copies, profile } from './saved-people.js';
 import { setScreen } from './screen.js';
 import { settings } from './settings.js';
 import { toast } from './toast.js';
+import { restartTv, tellInternet, tellUpdate } from './updates.js';
 
 const nothing = () => {};
 /** What the TV has and the menu doesn't. */
@@ -144,6 +146,7 @@ function start(first) {
     decline: () => answer(false),
   };
   function press(key) {
+    if (menuKey(key)) return;
     if (menuVolumeKey(key)) return toast(`Menu sounds: ${menuWords()}`);
     if (Object.hasOwn(buttons, key)) return buttons[key]();
     if (screen === 'friends') friendsTab.press(key);
@@ -164,6 +167,7 @@ function start(first) {
   });
 
   const clicks = [
+    ['[data-restart]', restartTv],
     ['[data-way]', ({ dataset }) => go(dataset.way)],
     ['[data-chat]', ({ dataset }) => answer(dataset.chat === 'yes')],
     ['#profile', (_, e) => profileScreen.click(e)],
@@ -183,10 +187,11 @@ function start(first) {
 
   // ---- the others ----
 
-  const events = stayOn();
+  const events = stayOn(() => (screen === 'friends' ? 'friends' : 'profile')); // or the picture you're picking for it
   events.addEventListener('meet', (e) => together.meet(JSON.parse(e.data)));
   async function look() {
-    await readInternet();
+    if (await readInternet()) tellInternet();
+    tellUpdate();
     together.tell();
     panel.draw();
   }

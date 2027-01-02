@@ -1,7 +1,6 @@
 // Starts the TV and connects its parts. Each part has a file of its own, and gets here what it needs from the others.
 
 import { createBanner } from './banner.js';
-import { NAME } from './brand.js';
 import { createBubbleMode } from './bubble-mode.js';
 import { createCompany } from './company.js';
 import { createDetails } from './details.js';
@@ -15,7 +14,7 @@ import { esc } from './html.js';
 import { createIconRow } from './icon-row.js';
 import { icons } from './icons.js';
 import { createIdleScreen } from './idle-screen.js';
-import { internet, readLineup, stations } from './lineup.js';
+import { readLineup, stations } from './lineup.js';
 import { logo as ourLogo } from './logo.js';
 import { isAero } from './look.js';
 import { createMail } from './mail.js';
@@ -44,13 +43,12 @@ import { clock, now, runningTime, weekday } from './time.js';
 import { hideToast, toast } from './toast.js';
 import { createTuner } from './tuner.js';
 import { createTvScreen } from './tv-screen.js';
-import { restartTv, tellUpdate } from './updates.js';
+import { restartTv, tellInternet, tellUpdate } from './updates.js';
 import { createVolume } from './volume.js';
 import { createWebPlayer } from './web-player.js';
 
 const [tv, picture, video] = ['tv', 'picture', 'video'].map($);
 
-document.title = NAME; // also the name of the window
 $('logo').innerHTML = ourLogo();
 
 /** Every button of the remote. Many parts of the TV press one for you. */
@@ -463,7 +461,7 @@ async function loadLineup() {
   if (!current || screen === 'off') return;
   // Files were added or removed while the TV is on: stay on the same channel number.
   const gone = !stations.some((s) => s.number === current.number);
-  if (news.switched) toast(internet.mode === 'online' ? 'Back online' : internet.chosen ? 'Offline mode is on' : 'No internet. Offline mode is on', 5000);
+  if (news.switched) tellInternet();
   else if (gone) toast(`Channel ${current.number} went offline`);
   setCurrent(stations.find((s) => s.number === current.number) ?? stations[0]);
   if (gone) banner.show(true);

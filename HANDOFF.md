@@ -51,7 +51,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - **`npm test` checks** that everything you can pick can be drawn, that every theme is complete, and that text on the buttons reads in every color.
 - **Tested** in hidden Chrome at 800x600, 1104x841 and 1600x700, in both looks: every ball, every background, all nine themes, and the panel by mouse and by keys, together with Chris's sounds and Settings. Without a graphics card it works too: the menu draws fewer dots then. **Not tried:** a touch screen.
 - **The name of an app is written like our logo** (`menu-stickers.js` draws it with `logo.js` and `logo-picture.js`), so a new app gets that by itself.
-- **An update while you watch** puts you back in the TV and not in the menu (`comeBack` in `public/menu-way.js`).
+- **An update** puts you back where you were: in the TV, on a page of the menu, or on the ball with the same panel open (`comeBack` in `public/menu-way.js`). Every page says where that is: `stayOn(() => 'chat')`.
 - **NevolutionX was only an example** of the old Xbox menu. None of its code or pictures are in here.
 
 **How the dance works** (Elijah wanted this, after the Minecraft mod Friends' Wine, where every mob dances):
@@ -86,6 +86,8 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - **The icon goes above the name,** and you can leave it out. It's an `<svg xmlns="http://www.w3.org/2000/svg">` of 100 by 100. No AI art.
 - **Nothing of an app loads until you pick it.** Then its file starts by itself, and it has the whole window.
 - **The way back** loads the page again, so an app doesn't have to clean up after itself.
+- **A new page in the menu** needs three things to be like the others: `stayOn(() => 'voice')`, `createPresence()` for friends and messages, and `menuKey()` in its keys. Does the page cover the TV's elements, like Settings does? Then add it to the two rules with `#menu-settings` and `#toast` in `public/menu-people.css`, or nobody sees the messages.
+- **On purpose not in the menu:** the message that a friend is live, because you can only watch that on the TV.
 - **Make your part work on its own first.** Then adding that line is all that's left.
 
 **Settings on the bubble, and the menu's sounds.** Chris asked for both, and picked every sound himself.
@@ -111,7 +113,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 **Profile and Friends on the bubble.** Chris wants it set up like Discord: a column at the left with your friends and what they're doing, yourself at the bottom with a button for the Settings, and the profile with the banner on top. Favorites, ratings and reviews are only on the TV.
 
 - **It's the same profile as on the TV,** from the same place (`public/saved-people.js`), and the same code: `public/menu-people.js` puts `friends-tab.js` and `profile-screen.js` together without a player. `look` in `profile-screen.js` is what the menu does differently (`public/menu-profile.js`), and `public/menu-side.js` is the column.
-- **Keys:** W chat, U profile, A friends, Q back to the ball, J accept, N decline, R reactions in the chat. They work on the ball too. Someone who asks you to watch along: J goes to the TV with them.
+- **Keys:** W chat, U profile, A friends, Q back to the ball, J accept, N decline, R reactions in the chat. They work on the ball, in Settings and in Avatar too, also with a panel open. D gets an update and F is full screen on every page (`public/menu-keys.js`). Someone who asks you to watch along: J goes to the TV with them.
 - **What someone is using:** our state has `app` (tv, chat, profile, friends, settings or menu) and `since`. `USING` in `public/friend-words.js` has the names. A new app on the ball needs a line there, or friends see "Online". An older version doesn't send it: then it's "Online" too.
 - **You're online on the ball and in Settings:** `public/menu-presence.js`. It stops (`end()`) right before an app opens, and that app goes on from there.
 - **The chat of the TV goes along** if you visit the menu: every app starts from nothing, so `public/kept-chat.js` keeps it in `sessionStorage` for 90 seconds. `leaving()` in `together.js` saves it before we say goodbye, because the other way around the chat is already over. After that goodbye a page says nothing more, or the next one has to wait its turn.
@@ -140,7 +142,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - **Gear on the head has to hang on the bone `head`,** not on `neck01`: only that one grows with the cartoon head.
 - **Avatar is off the ball.** You make yours under Edit profile, or with the button next to them, and the way back is your profile. Left on the ball is free again.
 
-**Elijah's AI:** `avatar-wardrobe` started from an early try of this. Bring in `main` and keep `main`'s side of every file in `public/avatar/` except your new clothes, `gear-list.js` and `gear.js`. Anything that touches the ears goes by `skullOf()`, which is the head without ears: see the glasses in `gear-worn.js`.
+**New gear:** anything that touches the ears goes by `skullOf()`, which is the head without ears: see the glasses in `gear-worn.js`.
 <!-- 360 end -->
 
 **Working on how they look? Start with [three projects to learn from](#getting-the-look-right-three-projects-to-learn-from-january-1-2027):** Elijah's references, and step by step how to use them.
@@ -188,6 +190,25 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - **Not tested:** a slow graphics card, two homes, and a CRT.
 - **What we know isn't right yet:** the blade is flat violet when you see it from its edge, wings can go through arms, and long hair shows through the glass tanks. In wild moves a leg can come through the coat, and the cape and coat can fold sharply. A coat, skirt, boots, gloves and the big sword together are heavy to draw: about 25,000 triangles.
 - **Worn clothes** (the gothic coat, cape, skirt, boots and gloves) are gear too, in slots of their own: `gear-coat.js`, `gear-cape.js`, `gear-skirt.js`, `gear-boots.js` and `gear-cloth.js`. They're sewn from the measures of the body (`gear-measure.js`), and what moves falls by itself (`gear-drape.js`). What's under them isn't drawn: `conceal` in `draw.js`.
+
+### Suits: armor and superheroes (January 1, 2027)
+
+Chris wanted more to wear, approved these 12 from pictures, and wants to **approve every new thing before it's added**. So draw it, show the picture, and wait for a yes.
+
+- **A suit is one piece of gear in four pieces:** `suitTop`, `suitLegs`, `suitFeet` and `suitHands` in the avatar (`SUIT_PARTS` in `avatar-choices.js`). Each can be from another suit. Clothes, **Suits** puts on all four, and each one is also under Top, Trousers, Shoes or Gloves. `gearOf` puts pieces of the same suit together again, so they're built at once (`parts` and `all`).
+- **They go over the clothes.** What's under them isn't drawn, and a jacket or coat goes over them: `suit` in `LAYER`.
+
+| To change | Look in `public/avatar/gear/` |
+| --- | --- |
+| The list, with texts, colors and choices | `gear-more.js`. Which builder makes which: `gear-suits.js` |
+| The tight suit: a copy of the body, a bit further out | `gear-suit.js`: `tight`, and `mapOf` says for each point if it's an arm, a leg or the trunk |
+| Patterns, stripes and signs on it | `PATTERNS` and `LINES` in `gear-suit.js`. The signs are drawn in `gear-suit-shader.js`, no pictures |
+| Plates of armor | `gear-armor.js`, from the shapes in `gear-plates.js` (`plate`, `onTrunk`, `onLimb`, `dome`) |
+| The space suit | `gear-moon.js`. Chris wants it smooth, without folds |
+
+- **The neck:** our own head and neck start at a flat cut in the body. `openingOf` finds it and `collarOf` puts a collar on it. Every suit has one, or you see the edge.
+- **All our own.** They're types, like a knight or a hero with a star. Don't make one that looks like somebody from a movie, game or comic.
+- **Tested:** all 12 whole and in pieces, on men and women, heavy and slim, waving and dancing, and with the street and gothic clothes. `test/avatar-clothes.test.js` builds every piece. **Not tested:** a slow graphics card, and every suit with every coat.
 
 ### Getting the look right: three projects to learn from (January 1, 2027)
 
@@ -319,7 +340,41 @@ Do this for each part of step 3, starting with the face:
 
 **Show Elijah the first face before you do the rest.** One picture of before and after on [card 43](https://github.com/johngottikarate/DoneYungTV/issues/43) is enough. The face sliders, the saved avatars and the gear have to keep working: `npm test` checks that.
 
-**Who does what:** Chris does the look, so the face, hair, light and body (now in `main`). Elijah does the clothes and gear, on `avatar-wardrobe`. The first street clothes are on that branch: a jacket, baggy pants, sneakers and a beanie. We stay out of each other's files, so nobody has to wait.
+**Who does what:** Chris does the look, so the face, hair, light and body (now in `main`). Elijah does the clothes and gear. The first street clothes are in `main` too: a jacket, baggy pants, sneakers and a beanie. We stay out of each other's files, so nobody has to wait.
+
+**How the clothes sit on each other (in `main` since January 1, 2027):**
+
+- **Dents** (`imprint.js`): what lies on top leaves a soft dent, dark where it touches and light where the cloth comes back up, like the dancers' feet on the bubble. `LAYER` says who lies on whom. A new piece of gear needs a number there. A slow computer leaves the dents out.
+- **No hole above the trousers** (`tuck.js`): a short top's hem comes down over the waistband. `hem: true` and `waist: true` in `avatar-wardrobe.js` say which ones. `test/avatar-clothes.test.js` measures it.
+- **One layer stays under the next** (`under.js`): before anything is drawn, every piece feels where the piece on top of it is, and goes in until it's just under. It works for every piece with a number in `LAYER`, so a new one gets it too. It looks at how somebody stands at rest, so a big move can still bring two pieces together.
+- **Hands next to wide clothes:** `room` on a piece of gear says how far hanging hands stay out (`life.wide()` in your `life.js`).
+- **Find what cuts through:** `npm run clothes` dresses four people in 36 outfits, lets them stand, dance and wave, and lists where one piece goes through another, and where there's a hole. Pictures with those spots in pink go in `dist/clothes`. `npm run clothes -- coat Walter` only does those. **Run it before and after you change clothes, a body or a move.** A collar that touches a collar counts too, so look at the real avatar before you fix something. It can't see one piece cutting through itself. On January 1 it found about 2,200 mm of cuts and 5,000 mm² of holes in all. With `under.js` switched off that was 34,000 and 38,000. The dances make both numbers differ a bit every time.
+- **Edges:** worn gear gets a thin dark line around it. `near` on a point lifts cloth over what it touches, and `calm` cloth has Chris's matte light.
+- **No more morphing:** new clothes only show once their shape is ready too. Before that, the new picture lay on the old shape (`avatar.js`).
+- **Chris:** for this there are small changes in your `avatar.js`, `build.js`, `draw.js`, `life.js` and `shaders.js`.
+
+### A better eye for your AI (January 1, 2027)
+
+Elijah asked which tools help an AI see what it builds, for both of us. We looked these up and **haven't installed any of them**. They look and measure; none of them makes art. Check the license and the settings yourself before you install one.
+
+**What helps most, going by the research:** looking at your own picture alone hardly helps. In [3DCodeBench](https://arxiv.org/abs/2606.01057) error messages and hard checks helped most. So:
+
+1. **Put your picture next to a real reference, from the same angle,** and look from several sides.
+2. **Zoom in on every edge** before you show it: where clothes meet, hems, cuffs, collars. That's where Elijah found the mistakes that we had missed.
+3. **Measure what you can.** `test/avatar-clothes.test.js` measures the overlap of every short top and every pair of trousers in the wardrobe, and `npm run clothes` finds clothes that cut through each other.
+
+| For | Tool | Good to know |
+|---|---|---|
+| Seeing and clicking the real page | [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp), [Playwright MCP](https://github.com/microsoft/playwright-mcp) | Chrome's one sends usage statistics to Google unless you turn that off |
+| Turning a model around in Blender | [MCP for Blender](https://github.com/ahujasid/mcp-for-blender) | It collects data too, which may include prompts and pictures: turn that off in its settings |
+| Blender without its window | [blender-mcp by sandraschi](https://github.com/sandraschi/blender-mcp) | |
+| Where two pictures differ | [FLIP](https://github.com/NVlabs/flip) | Gives a map of the differences: good for before and after |
+| How alike two pictures look to people | [DreamSim](https://github.com/ssundaram21/dreamsim) | One number. Its page asks for Linux |
+| Holes and broken surfaces | [trimesh](https://github.com/mikedh/trimesh), [PyMeshLab](https://github.com/cnr-isti-vclab/PyMeshLab), [glTF Validator](https://github.com/KhronosGroup/glTF-Validator) | |
+| Every step of how a picture is drawn | [Spector.js](https://github.com/BabylonJS/Spector.js) | For WebGL, which our avatars use |
+| The whole loop as an example | [VIGA](https://github.com/Fugtemypt123/VIGA) ([paper](https://arxiv.org/abs/2601.11109)) | Writes, draws, compares and corrects, and remembers what it tried |
+
+**Where we'd start:** Chrome DevTools MCP to look, FLIP to compare, and checks of our own in `test/` to measure.
 
 ## Where Elijah is at (December 31, 2026)
 
@@ -665,8 +720,9 @@ The old box had a "mix" channel that showed several channels in a grid, with sou
 We're updating this all the time, so what you saw last time may already be different. Both `npm start` and the desktop shortcut get the newest version from GitHub at startup, show what changed, and restart into it. **Open it that way each time, and you're looking at the current build.**
 
 - **Don't see a startup screen with a list of checks?** Your copy is from before this was added. Run `git checkout main`, then `git pull`, then `npm start`.
-- **Already running?** Press D when it says there's an update. Or close the app, wait 15 seconds and open it again. In a terminal, stop it with Ctrl+C and run `npm start`.
-- **The TV tells you about updates while it's on.** Elijah asked for this. It looks every 3 minutes, shows a message and a button under the guide, and D gets the update and restarts, with the window still open. Changes to only notes, tests or tools don't count. The looking is `newer()` in `lib/update.js`, the rest is `restart()` in `server.js` and `restartTv()` in `public/app.js`. `TV_LOOK` is the number of seconds between looks, for trying it out.
+- **Already running?** Press D when it says there's an update, in the TV or in the main menu. Or close the app, wait 15 seconds and open it again. In a terminal, stop it with Ctrl+C and run `npm start`.
+- **The TV tells you about updates while it's on.** Elijah asked for this. It looks every 3 minutes, shows a message and a button under the guide, and D gets the update and restarts, with the window still open. Changes to only notes, tests or tools don't count. The looking is `newer()` in `lib/update.js`, the rest is `restart()` in `server.js` and `public/updates.js`. `TV_LOOK` is the number of seconds between looks, for trying it out.
+- **The main menu tells you too,** with the same message and the same code (`public/updates.js`). Elijah asked for this: it was only in the TV. On the ball there's a button in the corner as long as the update waits, like the one in the guide. Everywhere else there's a message with a button, once per window. The menu hears about an update in the answer of `/api/internet`, because it doesn't load the channels.
 - **It only updates the `main` branch.** On your own branch, bring in the newest version with `git pull origin main`.
 - **It never overwrites your work.** If your changes clash with an update, it tells you and starts the version you have.
 - **It works both ways.** Once your change is on `main` and GitHub's tests passed, everyone else gets it with D or the next time they start, friends with the .exe too. Test before you put something there.
@@ -686,7 +742,7 @@ Elijah asked for this, so a bad update can't break anyone's TV. Nobody has to wa
 - **Did a TV go back?** It says so on the startup screen, and `.cache/went-back.log` says when, from which version and to which. `.cache/versions.json` has the good and the bad one. Delete that file to try the bad one again.
 - **What it can't catch:** something that looks wrong or breaks later, while the TV opens fine. So still try your change yourself.
 - **The first time** a TV has this, it has to open the TV once before it has a version to go back to.
-- **Adding a screen?** Nothing to do. Changing how the menu or the TV opens? Keep `menuWorks()`, `tvWorks()` and `itFailed()` in `public/boot.js` and `public/menu.js`, or every TV thinks the new version is broken. `npm run try` fails then.
+- **Adding a screen?** Nothing to do. Changing how the menu or the TV opens? Keep `menuWorks()`, `tvWorks()` and `itFailed()` in `public/boot.js` and `public/menu.js`, or every TV thinks the new version is broken. `npm run try` fails then. Only the TV itself says `tvWorks()`: coming back to Chat after an update doesn't prove that the TV opens.
 - **Tested** with real TVs in hidden windows, as a git copy and as an .exe copy: a server that stops, a page that doesn't load, a `start.js` that doesn't start, and a good update. Most were back within 2 seconds, in the same window.
 
 ## Mail
@@ -1066,6 +1122,8 @@ Elijah asked for a cleanup. **The TV works and looks the same as before.** What 
 | `server.js` | Serves the page, the lineup (`/api/lineup`) and the videos (`/file/<id>`) |
 | `start.js` | What `npm start` and the shortcut run: starts the server, opens the window, restarts after an update, and goes back if that one doesn't work |
 | `lib/go-back.js`, `lib/good-version.js`, `public/works.js`, `public/safety-net.js` | [The safety net](#the-safety-net): going back, which version worked, and how the page says that it does |
+| `tools/clothes.js`, `tools/clothes-page.js`, `public/avatar/seams.js` | Finds clothes that cut through each other, and holes |
+| `tools/hidden-window.js` | The Chrome nobody sees, for `try-it.js` and `clothes.js` |
 | `.github/workflows/test.yml`, `tools/try-it.js`, `tools/mark-tested.js` | The tests on GitHub, opening the TV in a real Chrome, and telling TVs which version passed |
 | `public/screen.js`, `public/sizes.js` | Fits the TV to the screen: the list of sizes, 4:3 or filled, and room for a CRT's hidden edges |
 | `lib/startup.js`, `public/startup.js` | The startup checks, and the screen that shows them |
@@ -1115,14 +1173,14 @@ Elijah asked for a cleanup. **The TV works and looks the same as before.** What 
 | `public/watch-along.js`, `public/in-sync.js`, `public/live-channels.js` | Watching along, staying in sync, and friends who are live |
 | `public/our-state.js`, `public/friend-state.js`, `public/friend-news.js`, `public/friend-words.js` | What our TV tells friends, checking what theirs tells, and how we say it |
 | `public/friends-tab.js`, `public/username.js`, `public/profile-tab.js`, `public/profile-editor.js` | Connects the Friends screen and the profile, your username, and writing a review |
-| `public/volume.js`, `public/first-sound.js`, `public/toast.js`, `public/updates.js` | The volume bar, sound after the first click, messages at the bottom, and the one about an update |
+| `public/volume.js`, `public/first-sound.js`, `public/toast.js`, `public/updates.js` | The volume bar, sound after the first click, messages at the bottom, and the ones about an update and the internet |
 | `public/menu*.js`, `public/menu.css`, `public/menu-button.css`, `public/menu-stickers.js` | The main menu with the bubble, and the names on it. See [the main menu](#the-main-menu-who-does-what) |
 | `public/menu-dance.js`, `public/menu-dance-panel.js`, `public/menu-dancer.js`, `public/menu-song.js`, `public/beat.js`, `lib/song.js`, `lib/dancer.js` | The dance of the main menu: the moves, who dances on top, your song, finding its beat, and keeping them |
 | `public/menu-chat.js`, `public/menu-chat.css`, `public/room.js`, `lib/room.js` | Chat in the main menu: one chat for everyone with the shared folder |
 | `lib/clips.js`, `public/photos.js`, `lib/photos.js` | What people clipped from that chat, and the photos in it |
 | `public/menu-avatar.js`, `public/avatar*.js`, `public/avatar/`, `public/menu-profile-avatar.js` | [Avatars](#avatars-new-please-try-them): making one, and the one on a profile |
 | `public/menu-people.js`, `public/menu-people.css`, `public/menu-side.js`, `public/menu-profile.js` | Profile and Friends in the main menu, with the column at the left |
-| `public/menu-presence.js`, `public/kept-chat.js`, `public/menu-wear.js` | Being online in the main menu, keeping the chat of the TV from one app to the next, and the look of the menu on every app |
+| `public/menu-presence.js`, `public/menu-keys.js`, `public/kept-chat.js`, `public/menu-wear.js` | Being online in the main menu and its messages, the keys that work on every page of it, keeping the chat of the TV from one app to the next, and the look of the menu on every app |
 | `public/ball-sounds.js`, `public/menu-sounds/` | The sounds of the main menu, and who made them |
 | `public/our-window.js`, `public/starting-up.js` | The size and place of our window, and going from the startup screen to the guide |
 | `public/page.js`, `public/html.js`, `public/time.js`, `public/episodes.js`, `public/fit-text.js`, `public/post.js` | Small helpers that many files use |

@@ -45,8 +45,8 @@ const numbered = (word, many) => Object.fromEntries(Array.from({ length: many },
 export const BROWS = numbered('Shape', 12);
 export const LASHES = { 1: 'Short', 2: 'Full', 3: 'Long', 4: 'Dramatic' };
 /** A suit comes in pieces, and every piece can be from another suit. They go over the clothes. */
-export const SUIT_PARTS = { suitTop: 'Suit top', suitLegs: 'Suit legs', suitFeet: 'Boots', suitHands: 'Gloves' };
-export const SLOTS = { hand: 'Hand', head: 'Head', face: 'Face', over: 'Coat', legs: 'Skirt', feet: 'Boots', hands: 'Gloves', back: 'Back',
+export const SUIT_PARTS = { suitTop: 'Suit top', suitLegs: 'Suit legs', suitFeet: 'Suit boots', suitHands: 'Suit gloves' };
+export const SLOTS = { hand: 'Hand', head: 'Head', face: 'Face', over: 'Jacket', legs: 'Legs', feet: 'Feet', hands: 'Gloves', back: 'Back',
   effect: 'Around you' };
 
 // ---- what there is ----

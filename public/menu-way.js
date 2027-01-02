@@ -3,13 +3,16 @@
 
 const KEY = 'oldschool-tv-open'; // only for this window, until the page has loaded again
 
-/** The server stops when nobody is there, and this tells it we are. A new version loads the page again. */
-export function stayOn() {
+/**
+ * The server stops when nobody is there, and this tells it we are. A new version loads the page again, and `where()` is the app
+ * you're in, to come back to.
+ */
+export function stayOn(where) {
   const events = new EventSource('/api/events?menu');
   let build = null;
   events.addEventListener('hello', (e) => {
     const hello = JSON.parse(e.data);
-    if (build && build !== hello.build) location.reload();
+    if (build && build !== hello.build) return comeBack(where());
     build = hello.build;
   });
   return events;

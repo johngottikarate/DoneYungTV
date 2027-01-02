@@ -12,6 +12,7 @@ import { inHair } from './toon.js';
 import { measure } from './measure.js';
 import { outline } from './toon.js';
 import { measureCloth } from './gear/gear-measure.js';
+import { dressed } from './tuck.js';
 
 const B = Object.fromEntries(BONES.map((n, i) => [n, i]));
 const TRUNK = new Set(['root', 'spine05', 'spine04', 'spine03', 'spine02', 'spine01', 'pelvis.L', 'pelvis.R', 'upperleg01.L',
@@ -52,7 +53,20 @@ const allOn = (bone, n) => { const J = new Uint8Array(n * 8), W = new Float32Arr
     for (let i = 0; i < n; i++) { J[i * 8] = bone(i); W[i * 8] = 1; } return [J, W]; };
 
 // ---- clothes ----
-const nearest = new Map();
+const nearest = new Map(), used = new Map();
+/** Which points of an outfit belong to the pieces that are worn. */
+export function pointsOf(kit, w) {
+  const key = JSON.stringify([pieceOf(w), w.pieces, w.uv]);
+  if (!used.has(key)) used.set(key, [...new Set(facesOf(kit, w).from)]);
+  return used.get(key);
+}
+/** The faces of a piece that are really worn. */
+export function facesOf(kit, w) {
+  const name = pieceOf(w), [names, of] = kit.things[name].pieces[w.uv ? 'place' : 'point'], want = new Set(w.pieces);
+  return kit.layout(name, { keep: (face) => !w.pieces || want.has(names[of[face]]) });
+}
+/** Every piece on the body, and no hole between a short top and the trousers (tuck.js). */
+export const worns = (kit, wear, body) => dressed(wear, wear.map((w) => kit.fit(pieceOf(w), body).v), (w) => pointsOf(kit, w));
 /** Only some pieces of an outfit: which faces, and which points of the body they hide. */
 function chosen(kit, w, f, rest) {
   const name = pieceOf(w), t = kit.things[name], gone = [];
@@ -114,8 +128,8 @@ export async function full(kit, r, { rays = 24 } = {}) {
   const wear = wearOf(r); await kit.wear(...wear.map(pieceOf));
   const { rest, worn, head: own, gone: under } = time('shape', () => person(kit, r)), head = B.head, parts = [], rough = [],
     hide = new Uint8Array(under);
-  const clothes = time('clothes', () => wear.map((w, index) => {
-          const name = pieceOf(w), f = kit.fit(name, worn).v, c = chosen(kit, w, f, rest); for (const g of c.gone) hide[g] = 1;
+  const clothes = time('clothes', () => worns(kit, wear, worn).map((f, index) => {
+          const w = wear[index], name = pieceOf(w), c = chosen(kit, w, f, rest); for (const g of c.gone) hide[g] = 1;
           return { name, f, index, keep: c.keep }; }));
   const palm = kit.joint(rest, 'finger3-1.L').map((v) => v * 0.1);
   const detail = { skin: (a) => Math.hypot(Math.abs(a[0]) - palm[0], a[1] - palm[1], a[2] - palm[2]) < 0.14 ? 0.008 : 0.022,
@@ -218,11 +232,11 @@ function beardOn(skin, b) {
 
 /** Only the places and normals, for a person whose meshes are there already. Changes `old` and says which parts moved. */
 export function quick(kit, r, old) {
-  const { rest, worn, head } = person(kit, r), moved = [];
+  const { rest, worn, head } = person(kit, r), moved = [], on = worns(kit, wearOf(r), worn);
   for (const p of old.parts) {
     if (p.name === 'head') { p.P = head.P; p.N = head.N; moved.push(p); }
     if (!p.mesh) continue;
-    const v = p.mesh === 'body' ? rest : kit.fit(p.mesh, worn).v, { P, N } = kit.place({ name: p.mesh, from: p.from }, v);
+    const v = p.mesh === 'body' ? rest : on[p.index], { P, N } = kit.place({ name: p.mesh, from: p.from }, v);
     Object.assign(p, finer(p.fine, P, N)); moved.push(p);
   }
   const facts = factsOf(kit, rest, old.parts, head), skin = old.parts.find((p) => p.name === 'head'), own = old.parts.find((p) => p.off);

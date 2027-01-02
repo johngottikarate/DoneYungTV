@@ -14,6 +14,7 @@
     "friend": "node tools/friend-exe/build.js",
     "release": "node tools/release.js",
     "try": "node tools/try-it.js",
+    "clothes": "node tools/clothes.js",
     "test": "node --test"
   }
 }

@@ -4,6 +4,34 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ## Next
 
+### Suits of armor and superheroes (January 1, 2027)
+
+Open your avatar from your Profile, then Clothes, Suits. There are 12 of them.
+
+- **Armor:** Paladin Plate, Storm Samurai, Dragon Armor, Star Trooper, Reactor Suit, and Moonwalker, a real space suit.
+- **Superheroes:** Captain Comet, Voltage, Nightfall, Inferno, Feral and Mister Channel. Pick the colors, the sign on the chest, and if there's a cape.
+- **Wear all of it, or only a piece:** the top, legs, boots and gloves are also under Top, Trousers, Shoes and Gloves. Mix them, or wear a jacket over your armor.
+
+### Updates and messages in the main menu too (January 1, 2027)
+
+An update used to show up only in DoneYungTV. Now you see it in the main menu as well, and in its Settings, Chat, Profile and Avatar.
+
+- Press D or click the button to get it. You come back to the page you were on.
+- While you make your avatar you now see invites and messages. They were hidden behind the page.
+- J, N, W, A and U work on every page of the menu, also while Customize or Dance is open.
+- F is full screen on every page of the menu, and the menu tells you when the internet is gone or back.
+
+### Street clothes for your avatar (January 1, 2027)
+
+Open your avatar from your Profile, then Clothes. Everything you wear is in there now: tops, jackets, trousers, shoes, hats and gloves.
+
+- **New:** a street jacket (varsity, bomber or racer), baggies or track pants, chunky sneakers, and a beanie.
+- Pick the colors, how wide they are, and what's on your chest.
+- Clothes press into each other: a hem leaves a soft dent in what's under it.
+- Seams and edges are clear, and no top leaves a hole above your trousers.
+- **Fixed:** your clothes don't morph anymore when you pick something else.
+- **Fixed:** what you wear stays under what you wear over it, and hands stay out of a wide coat.
+
 ### Beards that stay on your face (January 1, 2027)
 
 Seen from the side, a beard hung loose from the chin. Now it's really on there.
@@ -22,7 +50,7 @@ Avatars are cartoons now, like the ones from the Xbox 360 days, and no longer re
 
 ### Gothic clothes for your avatar (January 1, 2027)
 
-Open your avatar from your Profile, then Gear. There's a long coat, a cape with a hood, a skirt with a corset, buckle boots, and gloves of lace or leather.
+Open your avatar from your Profile, then Clothes. There's a long coat, a cape with a hood, a skirt with a corset, buckle boots, and gloves of lace or leather.
 
 - They move along when your avatar walks, dances or turns.
 - Pick the cloth, pattern, length and colors, or let them match your menu.

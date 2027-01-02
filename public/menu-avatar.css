@@ -65,6 +65,17 @@
 @keyframes avatar-wait { from { transform: translateY(.7rem) scale(.94); } to { transform: translateY(-.7rem) scale(1.04); } }
 #menu-avatar .views { position: absolute; z-index: 1; top: 1rem; right: 1rem; display: flex; gap: .4rem; }
 
+/* Messages are at the feet of your avatar, so the panel stays free. */
+body:has(#menu-avatar) #toast {
+  position: fixed;
+  left: calc((100vw - 30.2rem) / 2);
+  bottom: 2.6rem;
+  max-width: calc(100vw - 35rem);
+}
+/* A question has its two buttons under it here. */
+body:has(#menu-avatar) #toast.ask:not(.update) { flex-wrap: wrap; justify-content: center; width: 27rem; }
+body:has(#menu-avatar) #toast.ask:not(.update) > span:not(.face) { flex: 1 0 70%; }
+
 /* ---- the panel ---- */
 
 #menu-avatar aside {

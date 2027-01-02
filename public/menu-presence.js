@@ -19,6 +19,7 @@ import { settings } from './settings.js';
 import { playSound } from './sounds.js';
 import { hideToast, toast } from './toast.js';
 import { createTogether } from './together.js';
+import { restartTv, tellInternet, tellUpdate } from './updates.js';
 
 const nothing = () => {};
 export const askRoom = async (data) => (await post('/api/room', data)).json();
@@ -32,9 +33,9 @@ const NO_STREAMS = { friends: () => [] };
 
 /**
  * `app` is menu, settings or chat, `events` is from stayOn(), and `open(name)` opens another app. Chat gives `heard(note)` for what
- * someone writes, and `changed()` to draw it.
+ * someone writes, and `changed()` to draw it. `told()` says that there's an update: the ball does that with a button that stays.
  */
-export function createPresence({ app, events, open, heard: heardInRoom = popUp, changed = nothing }) {
+export function createPresence({ app, events, open, heard: heardInRoom = popUp, changed = nothing, told = tellUpdate }) {
   const kept = takeChat();
   const chat = createChat({ me: () => together.me, kept: kept.chat });
   const members = () => together.others().filter(chat.isIn);
@@ -94,6 +95,7 @@ export function createPresence({ app, events, open, heard: heardInRoom = popUp, 
     return true;
   }
   function click(e) {
+    if (e.target.closest('[data-restart]')) return restartTv();
     const does = e.target.closest('[data-chat]')?.dataset.chat;
     if (does) answer(does === 'yes');
   }
@@ -101,7 +103,11 @@ export function createPresence({ app, events, open, heard: heardInRoom = popUp, 
   runInMenu();
   $('toast').addEventListener('click', click);
   const meet = (e) => together.meet(JSON.parse(e.data));
-  const look = () => readInternet().then(together.tell);
+  async function look() {
+    if (await readInternet()) tellInternet();
+    together.tell();
+    told();
+  }
   events.addEventListener('meet', meet);
   events.addEventListener('lineup', look);
   const timer = setInterval(look, 30000);

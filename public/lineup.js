@@ -39,9 +39,18 @@ export async function readLineup() {
   return { switched };
 }
 
-/** For the main menu, which has no channels: is there internet? The server finds the shared folder too while it looks. */
+let looked = false;
+/**
+ * For the main menu, which has no channels: is there internet, and an update? The server finds the shared folder too while
+ * it looks. True if the internet went or came back since the last time.
+ */
 export async function readInternet() {
-  try { internet = await (await post('/api/internet', {})).json(); } catch { /* it stays as it was */ }
+  try {
+    const { update: waiting = null, ...news } = await (await post('/api/internet', {})).json();
+    const switched = looked && news.mode !== internet.mode;
+    [internet, update, looked] = [news, waiting, true];
+    return switched;
+  } catch { return false; } // it stays as it was
 }
 
 /** Puts the channels of whoever is live after the others. True if that changed something. */

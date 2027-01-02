@@ -51,8 +51,8 @@ export function avatar(canvas, { files = new URL('./files/', import.meta.url).hr
     if (data.id === 0) return settle(new Error(data.error));
     if (gone || data.id !== asked || due) return; // somebody moved on
     if (data.error) return settle(new Error(data.error));
-    const r = data.person, first = !made; if (first) await paint.ready(r); if (gone || data.id !== asked || due) return;
-    paint.swap(data.made, made); made = data.made; doneKey = keyOf(r); stale = true;
+    const r = data.person; await paint.ready(r); if (gone || data.id !== asked || due) return;
+    paint.swap(data.made, made); made = data.made; made.of = r; doneKey = keyOf(r); stale = true;
     if (life) life.body = made.body; else { life = new Life(made.body, { seed: Math.random() }); life.face(mood); }
     arm(true); if (data.last) settle();
   });
@@ -77,8 +77,10 @@ export function avatar(canvas, { files = new URL('./files/', import.meta.url).hr
   // ---- gear ----
   function arm(fresh = false) {
     if (!made) return; const now = wear(wares, wanted, made.body, paint); wares = now.list; stale = true;
-    life.hold(now.held ? 'R' : null, now.long); const hair = made.parts.find((p) => p.name === 'hair' && !p.still);
+    life.hold(now.held ? 'R' : null, now.long);
+    life.wide(Math.max(0, ...wares.map((it) => it.built.room ?? 0))); const hair = made.parts.find((p) => p.name === 'hair' && !p.still);
     if (fresh || now.changed) paint.conceal(made, wares.map((it) => it.built.hides).filter(Boolean));
+    if (fresh || now.changed) paint.tuck(made, wares);
     if (hair && (fresh || now.changed)) paint.hair(hair, ...flatten(hair, wares, made.body));
   }
 
@@ -139,8 +141,10 @@ export function avatar(canvas, { files = new URL('./files/', import.meta.url).hr
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } };
   function render(dt, w, h, cam, still) { now += dt;
       const t = still ?? life.step(now), all = [...wares, ...paint.props.now(t, made.stand, tint)]; paint.pose(made, t, dt, all, angle);
-      paint.picture(made, person, all, cam ?? camera,
-          { turn: cam ? 0 : angle, w, h, time: now, back: stage, glass, calm: !cam && level > 1 && turnNow++ % 3 > 0 }); }
+      // new clothes only show once their shape is there too: else their picture lies on the old shape for a moment
+      paint.picture(made, meshKey(person) === made.key ? person : made.of, all, cam ?? camera,
+          { turn: cam ? 0 : angle, w, h, time: now, back: stage, glass, calm: !cam && level > 1 && turnNow++ % 3 > 0,
+            marks: !!cam || level < 2 }); }
   let ticket = 0;
   function tick(t) {
     ticket = 0; if (gone || lost || !seen || document.hidden) { clock = 0; return; } ticket = requestAnimationFrame(tick);
@@ -208,6 +212,15 @@ export function avatar(canvas, { files = new URL('./files/', import.meta.url).hr
         document.removeEventListener('visibilitychange', wake); canvas.removeEventListener('webglcontextlost', onLost);
         canvas.removeEventListener('webglcontextrestored', onBack); settle(new Error('stopped'));
         gl.getExtension('WEBGL_lose_context')?.loseContext(); },
+    /** For tools/clothes.js: who lies on whom right now, seen from `turn`. { dots, w, h, mm }, and mm is how big a dot is. */
+    layers(turn = angle, bare = false) {
+      if (bare) paint.conceal(made, []); // also what's left out because nobody should see it
+      const was = angle, { width: w, height: h } = canvas, cam = cameraFor('full'); let seenNow; angle = turn;
+      paint.peek((dots, a, b) => { seenNow = { dots, w: a, h: b, mm: cam.tall * 1000 / b }; });
+      paint.picture(made, person, [...wares], cam, { turn, w, h, time: now, back: stage, glass: null }); angle = was;
+      if (bare) paint.conceal(made, wares.map((it) => it.built.hides).filter(Boolean));
+      return seenNow;
+    },
     /** For tests: how it is going. */
     get now() { return { level, size: [canvas.width, canvas.height], took: made?.took, body: made?.body, pose: made?.pose }; },
   };

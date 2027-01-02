@@ -120,15 +120,18 @@ function coat(G, c, body, held, others = []) {
   // ---- what nobody sees any more ----
   const armBone = new Set(Object.entries(T.bone).filter(([n]) => /^(upperarm|lowerarm)/.test(n)).map(([, i]) => i)),
     handBone = new Set(Object.entries(T.bone).filter(([n]) => /^(wrist|finger|metacarpal)/.test(n)).map(([, i]) => i)),
-    far = { L: limbOf(T.arms.L), R: limbOf(T.arms.R) }, ends = { L: far.L.mid(0.9), R: far.R.mid(0.9) };
+    far = { L: limbOf(T.arms.L), R: limbOf(T.arms.R) }, ends = { L: far.L.mid(0.78), R: far.R.mid(0.78) };
   const frontY = S.at(0.3, top).p[1] - 0.004, neckY = S.at(PI, rowAt(PI)).p[1] - 0.004,
     hides = (x, y, z, bone, name) => { if (armBone.has(bone)) { const e = ends[x > 0 ? 'L' : 'R'];
         return abs(x) < abs(e[0]) && y > e[1] - 0.05; }
+    // at the back of the neck, the collar of a shirt is behind ours
+    if (name === 'cloth' && !handBone.has(bone) && y > neckY - 0.03 &&
+      abs(facing(x, z - S.rings.at(-1).m[2])) > 1.7) return y < neckY + 0.1;
     if (handBone.has(bone) || y > mix(frontY, neckY + (name === 'cloth' && !open ? 0.035 : 0),
           soft(0.02, -0.05, z - S.rings.at(-1).m[2])) || y < hip - 0.16) return false; const a = abs(facing(x, z - S.rings[vw].m[2]));
       if (y < hip && hypot(x, z - S.rings[0].m[2]) < 0.125) return false;
-      return a > gapAt(y) * (open ? 1.5 : 1) + (open ? 0.2 : y > yw - 0.02 ? 0 : 0.3) ; };
-  return { worn: true, parts: C.done(), net, hides, bone: null, ahead: 0.05,
+      return a > gapAt(y) * (open ? 1.5 : 1) + (open ? 0.2 : y > yw - 0.02 ? 0 : mix(0.3, 1, soft(yw - 0.05, hip, y))) ; };
+  return { worn: true, parts: C.done(), net, hides, bone: null, ahead: 0.05, room: 0.14 + 0.12 * c.wide,
       cover: { kind: 'tuck', top: S.at(PI, rowAt(PI)).p[1] + 0.03 + 0.07 * c.collar } };
 }
 /** A domed metal button. */

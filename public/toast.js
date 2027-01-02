@@ -8,9 +8,17 @@ const el = $('toast');
 
 export function toast(text, ms = 1800) {
   $('volume').hidden = true;
-  el.classList.remove('ask');
+  el.classList.remove('ask', 'update');
   el.textContent = text;
   flash(el, ms);
+}
+
+/** There's an update, with a button to get it. */
+export function updateToast() {
+  toast('', 12000);
+  el.classList.add('ask', 'update');
+  delete el.dataset.from; // nobody asked this
+  el.innerHTML = `<span>There's an update</span>${button('class="cell on" data-restart="1"', '<span>Restart (D)</span>')}`;
 }
 
 /** Someone invites you or wants to join: a pop-up with Accept and Decline, on any screen. */

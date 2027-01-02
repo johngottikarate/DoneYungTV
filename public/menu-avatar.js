@@ -13,6 +13,7 @@ import { emotes } from './avatar/avatar.js';
 import { createColorPicker } from './color-picker.js';
 import { button } from './html.js';
 import { keyOf } from './keys.js';
+import { menuKey } from './menu-keys.js';
 import { menuVolumeKey, menuWords } from './menu-volume.js';
 import { comeBack, stayOn } from './menu-way.js';
 import { wearMenu } from './menu-wear.js';
@@ -174,16 +175,17 @@ addEventListener('keydown', (e) => {
   if (menuVolumeKey(key)) panel.say(`Menu sounds: ${menuWords()}`);
   else if (panel.press(key)) { /* it did something */ }
   else if (['exit', 'menu', 'profile'].includes(key)) comeBack('profile'); // that's where you came from
-  else return;
+  else if (e.repeat || !(menuKey(key) || presence?.press(key))) return;
   e.preventDefault();
 });
 const fit = () => setScreen(document.getElementById('tv'), settings);
 addEventListener('resize', fit);
 addEventListener('pagehide', () => { if (dressed) keep(); });
 fit();
-const events = stayOn();
+const events = stayOn(() => 'avatar');
+let presence = null;
 import('./menu-presence.js').then(({ createPresence }) => { // you're on for your friends here too
-  createPresence({ app: 'profile', events, open: comeBack });
+  presence = createPresence({ app: 'profile', events, open: comeBack });
 });
 panel.open('start');
 show();

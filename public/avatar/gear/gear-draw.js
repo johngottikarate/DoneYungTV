@@ -8,6 +8,7 @@ import { colorsOf } from './gear-list.js';
 import { AIR, AIRY, CLEAR, DROP, NOTHING, PAINT, VERTEX, WORN } from './gear-shaders.js';
 import { Drips } from './gear-drips.js';
 import { Drape, MOST } from './gear-drape.js';
+import { layerOf } from '../imprint.js';
 
 const AIRS = { bubbles: 0, aurora: 1, ring: 2, flame: 3, sparks: 4, mist: 5, embers: 6 };
 const KIND = { fill: 8, fish: 1, bat: 6, metal: 0, paint: 1, leather: 2, light: 4, screen: 5, matte: 6, liquid: 8, glass: 3, wave: 9,
@@ -28,7 +29,7 @@ function hang({ at = [0, 0, 0], turn = [0, 0, 0] }) {
     [ca, sa, cb, sb, cc, sc] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b), Math.cos(c), Math.sin(c)];
     return new Float32Array([cc * cb, sc * cb, -sb, 0, cc * sb * sa - sc * ca, sc * sb * sa + cc * ca, cb * sa, 0, cc * sb * ca + sc * sa,
         sc * sb * ca - cc * sa, cb * ca, 0, ...at, 1]); }
-function painter(gl, { common, make }) {
+function painter(gl, { common, make, touch }) {
   const paint = make(VERTEX, common + PAINT), worn = make(WORN, common + PAINT), under = make(WORN, NOTHING),
     clear = make(VERTEX, common + CLEAR), drop = make(DROP, common + CLEAR),
     airy = make(AIR, AIRY), fills = (d, t = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(t, b);
@@ -47,7 +48,7 @@ function painter(gl, { common, make }) {
       gl.uniform3fv(g.u('glow'), linear(it.color('glow'))); const c = it.built.channel;
       gl.uniform1f(g.u('crystal'), c ? soft(0.25, 0.5, wildOf(it)) * (1 - soft(0.55, 0.9, wildOf(it))) : 0);
       gl.uniform2f(g.u('steel'), c?.low ?? 0, c?.long ?? 1); }
-  function stuff(g, it, mat) { gl.uniform1i(g.u('kind'), KIND[mat.kind]);
+  function stuff(g, it, mat) { gl.uniform1i(g.u('kind'), KIND[mat.kind]); touch.say(g, layerOf(it.built), 1.2);
       gl.uniform1i(g.u('mode'), mat.kind === 'liquid' ? 1 : mat.kind === 'wave' ? 2 : mat.kind === 'fish' ? 3 : mat.kind === 'bat' ? 4 : 0);
       gl.uniform3fv(g.u('tone'), linear(it.color(mat.paint))); gl.uniform1f(g.u('rough'), mat.rough ?? 0.3);
       gl.uniform1i(g.u('show'), Math.max(0, SHOW.indexOf(mat.show))); gl.uniform1f(g.u('halo'), 0); gl.uniform1f(g.u('fade'), 1);
@@ -55,8 +56,8 @@ function painter(gl, { common, make }) {
         gl.uniform3fv(g.u('lining'), linear(it.color('glow'))); }
     if (mat.kind === 'cloth') { gl.uniform3fv(g.u('second'), linear(it.color('second')));
         gl.uniform3fv(g.u('lining'), linear(it.color('glow')));
-        gl.uniform4f(g.u('weave'), WEAVE[mat.fabric] ?? 0, PATTERN[mat.pattern] ?? 0, it.built.choices.trim === 'none' || mat.plain ? 0 : 1,
-            mat.plain ?? 0); }
+        gl.uniform4f(g.u('weave'), WEAVE[mat.fabric] ?? 0, PATTERN[mat.pattern] ?? 0, it.built.choices.trim === 'none' ? 0 : 1,
+            mat.calm ? 1 : 0); }
     gl.uniform4f(g.u('look'), ...(mat.kind === 'suit' ? [mat.sign, mat.badge, mat.cloth,
       mat.trim] : mat.kind === 'metal' ? [mat.brushed ?? 0, mat.aged ?? 0, mat.lit ?? 0, 0] : mat.kind === 'leather' ?
           [mat.wrap ?? 0, 0, 0, 0] : mat.kind === 'fill' ? [0, 1, 0, 0] : mat.kind === 'glass' ?
@@ -74,6 +75,13 @@ function painter(gl, { common, make }) {
       const a = side * deg * Math.PI / 180 * (Math.sin((time * hz - late) * 6.283) + 0.25 * Math.sin((time * hz - late) * 12.566)),
       c = Math.cos(a), s = Math.sin(a), [x, , z] = at;
       return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, x - c * x - s * z, 0, z + s * x - c * z, 1]); };
+  /** A thin edge around every piece of cloth, so you see where one ends and the next begins. */
+  const edges = (scene, items) => { if (!items.some((it) => it.built.worn)) return; gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT);
+      each(scene, items, worn, (p, it) => { if (p.mat.kind !== 'cloth' || p.mat.fabric === 'lace' || p.mat.bare) return; stuff(worn, it,
+          p.mat);
+          gl.uniform3f(worn.u('line'), 0.0024, 2 / scene.w, 2 / scene.h); gl.uniform1f(worn.u('edge'), 1); see(p); });
+      gl.useProgram(worn.g); gl.uniform3f(worn.u('line'), 0, 0, 0); gl.uniform1f(worn.u('edge'), 0); gl.cullFace(gl.BACK);
+      gl.disable(gl.CULL_FACE); };
   const lights = (scene, items, which) => { for (const it of items) for (const p of it.parts) { if (!which.includes(p.mat.kind)) continue;
         scene.use(airy); const g = airy; gl.uniform1i(g.u('kind'), AIRS[p.mat.kind]);
         gl.uniform1i(g.u('style'), p.mat.style === 'ripple' ? 1 : 0); gl.uniform1f(g.u('time'), scene.time);
@@ -84,16 +92,16 @@ function painter(gl, { common, make }) {
   return {
     load(built, theme) { const it = { built, color: colorsOf(built, theme), surge: 0, matrix: hang({}),
           drips: built.drips && new Drips(built.drips), drape: built.net && new Drape(built.net) };
-        it.parts = built.parts.map((q) => { const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+        it.parts = built.parts.map((q) => { let at = null; const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
             if (built.worn) { [['P', 3, 0], ['N', 3, 1], ['U', 2, 2], ['X', 4, 3], ['J', 4, 4], ['W', 4, 5], ['D', 8, 6],
-                  ['E', 8, 8]].forEach(([k, n, i]) => { fills(q[k]);
+                  ['E', 8, 8]].forEach(([k, n, i]) => { const own = fills(q[k]); if (k === 'P') at = own;
                 for (let a = 0; a < n; a += 4) { const j = i + a / 4; gl.enableVertexAttribArray(j);
                     if (k === 'J' || k === 'D') gl.vertexAttribIPointer(j, 4, gl.UNSIGNED_BYTE, n, a);
                     else gl.vertexAttribPointer(j, Math.min(n, 4), gl.FLOAT, false, n * 4, a * 4); } });
             } else [['P', 3], ['N', 3], ['U', 2], ['X', 4], ['T', 3],
               ['Q', 3]].forEach(([k, n], i) => { if (!q[k]) return; fills(q[k]); gl.enableVertexAttribArray(i);
                 gl.vertexAttribPointer(i, n, gl.FLOAT, false, 0, 0); }); fills(q.I, gl.ELEMENT_ARRAY_BUFFER); gl.bindVertexArray(null);
-            return { ...q, vao, count: q.I.length }; }); it.parts.sort((a, b) => (b.mat.kind === 'wave') - (a.mat.kind === 'wave'));
+            return { ...q, vao, at, count: q.I.length }; }); it.parts.sort((a, b) => (b.mat.kind === 'wave') - (a.mat.kind === 'wave'));
         return it; },
     /** rows: 12 numbers for every bone, for what is worn. */
     // the skirt first, then the coat, then the cape: each lies over the one before
@@ -111,11 +119,24 @@ function painter(gl, { common, make }) {
         for (const it of items) { if (it.built.worn) continue; gl.uniformMatrix4fv(depth.u('spin'), false, times(scene.spin, it.matrix));
           for (const p of it.parts) if (!isClear(p) && !isAir(p) && p.mat.kind !== 'light' && p.mat.kind !== 'liquid' &&
             p.mat.kind !== 'fish' && p.mat.kind !== 'bat' && !p.sway) see(p); } },
+    /** Who lies on whom, for the marks that clothes leave (imprint.js). Not what you hold in your hand. */
+    mark(scene, items) {
+      for (const it of items) {
+        if (it.built.slot === 'hand' || it.built.slot === 'effect') continue;
+        const g = it.built.worn ? touch.g.worn : touch.g.solid;
+        scene.use(g); gl.uniformMatrix4fv(g.u('spin'), false, times(scene.spin, it.matrix));
+        gl.uniform1i(g.u('mode'), 0); gl.uniform1f(g.u('cutout'), 0); touch.say(g, layerOf(it.built), 2);
+        if (it.built.worn) { hung(g, it); gl.uniform1f(g.u('ahead'), it.built.ahead ?? 0.035); }
+        for (const p of it.parts) if (!isClear(p) && !isAir(p) && !p.sway && !['light', 'liquid', 'fish',
+            'bat'].includes(p.mat.kind)) see(p);
+      }
+    },
     solid(scene, items) { gl.disable(gl.CULL_FACE);
         for (const g of [paint, worn]) if (items.some((it) => !!it.built.worn === (g === worn))) each(scene, items, g,
             (p, it) => { if (isClear(p)) return; stuff(g, it, p.mat); const lace = p.mat.fabric === 'lace';
               if (lace) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); } see(p);
-            if (lace) gl.disable(gl.BLEND); }); },
+            if (lace) gl.disable(gl.BLEND); });
+        edges(scene, items); },
     clear(scene, items) { const { x, y, w, h } = scene,
         all = items.filter((it) => it.parts.some((p) => isClear(p) || p.mat.kind === 'light' || isAir(p)) || it.drips);
         if (!all.length) return;
