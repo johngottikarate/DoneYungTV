@@ -321,6 +321,29 @@ Do this for each part of step 3, starting with the face:
 
 **Who does what:** Chris does the look, so the face, hair, light and body (now in `main`). Elijah does the clothes and gear, on `avatar-wardrobe`. The first street clothes are on that branch: a jacket, baggy pants, sneakers and a beanie. We stay out of each other's files, so nobody has to wait.
 
+### A better eye for your AI (January 1, 2027)
+
+Elijah asked which tools help an AI see what it builds, for both of us. We looked these up and **haven't installed any of them**. They look and measure; none of them makes art. Check the license and the settings yourself before you install one.
+
+**What helps most, going by the research:** looking at your own picture alone hardly helps. In [3DCodeBench](https://arxiv.org/abs/2606.01057) error messages and hard checks helped most. So:
+
+1. **Put your picture next to a real reference, from the same angle,** and look from several sides.
+2. **Zoom in on every edge** before you show it: where clothes meet, hems, cuffs, collars. That's where Elijah found the mistakes that we had missed.
+3. **Measure what you can.** `test/avatar-clothes.test.js` (on `avatar-wardrobe`) measures the overlap of every short top and every pair of trousers in the wardrobe.
+
+| For | Tool | Good to know |
+|---|---|---|
+| Seeing and clicking the real page | [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp), [Playwright MCP](https://github.com/microsoft/playwright-mcp) | Chrome's one sends usage statistics to Google unless you turn that off |
+| Turning a model around in Blender | [MCP for Blender](https://github.com/ahujasid/mcp-for-blender) | It collects data too, which may include prompts and pictures: turn that off in its settings |
+| Blender without its window | [blender-mcp by sandraschi](https://github.com/sandraschi/blender-mcp) | |
+| Where two pictures differ | [FLIP](https://github.com/NVlabs/flip) | Gives a map of the differences: good for before and after |
+| How alike two pictures look to people | [DreamSim](https://github.com/ssundaram21/dreamsim) | One number. Its page asks for Linux |
+| Holes and broken surfaces | [trimesh](https://github.com/mikedh/trimesh), [PyMeshLab](https://github.com/cnr-isti-vclab/PyMeshLab), [glTF Validator](https://github.com/KhronosGroup/glTF-Validator) | |
+| Every step of how a picture is drawn | [Spector.js](https://github.com/BabylonJS/Spector.js) | For WebGL, which our avatars use |
+| The whole loop as an example | [VIGA](https://github.com/Fugtemypt123/VIGA) ([paper](https://arxiv.org/abs/2601.11109)) | Writes, draws, compares and corrects, and remembers what it tried |
+
+**Where we'd start:** Chrome DevTools MCP to look, FLIP to compare, and checks of our own in `test/` to measure.
+
 ## Where Elijah is at (December 31, 2026)
 
 **In `main` today, so your TV gets it by itself:**
