@@ -9,8 +9,11 @@ import { put } from './gear-drips.js';
 const FACE = {
   shades(G, c, body) {
     const J = body.joints.head, E = body.joints['eye.L'], fz = faceOf(body), S = skullOf(body), silver = metal('second', 0.08),
-      lens = glass('main', { dense: 0.5, dark: c.dark, bend: 0.006 }), put = (p) => plus(p, J, -1),
-      ear = S.pts.filter((q) => abs(q.az) > 1.2 && abs(q.az) < 2.1 && q.el > -0.2 && q.el < 0.35).reduce((m, q) => max(m, abs(q.p[0])), 0);
+      lens = glass('main', { dense: 0.5, dark: c.dark, bend: 0.006 }), put = (p) => plus(p, J, -1);
+    /** A place on the side of the head, `off` away from the skin. `y` and `z` are from the middle of the head. */
+    const beside = (s, y, z, off) => { let x = 0.07;
+      for (let i = 0; i < 8; i++) x = Math.sqrt(max(S.far(unit([s * x, y, z])) ** 2 - y * y - z * z, 1e-6));
+      return [s * (x + off), S.c[1] + y, S.c[2] + z]; };
     const bent = c.shape === 'wrap' ? 6.2 : 2.4, W = c.shape === 'wrap' ? 0.069 : 0.060; let ahead = -9;
       for (let x = -W + 0.008; x <= W - 0.008; x += 0.004) for (let y = -0.02; y <= 0.016;
         y += 0.004) if (abs(x) > 0.014 || y > -0.004) ahead = max(ahead, fz(x, E[1] + y) + bent * x * x);
@@ -37,8 +40,9 @@ const FACE = {
           }); }
     for (const s of [-1, 1]) { const y = c.shape === 'wrap' ? 0.0125 : 0.004, w = c.shape === 'wrap' ? W - 0.001 : 0.0575;
         G.add(silver, sweep(curve([[s * w, E[1] + y, z(w, y) - 0.001], [s * (w + 0.006), E[1] + y, z(w, y) - 0.016],
-                [s * (ear * 0.90), E[1] + y - 0.001, S.c[2] + 0.030], [s * (ear * 0.94), E[1] + y - 0.003, S.c[2] - 0.004],
-                [s * (ear * 0.93), E[1] + y - 0.022, S.c[2] - 0.022]], 22),
+                // along the head, over the ear, and down behind it
+                beside(s, E[1] - S.c[1] + y - 0.001, 0.036, 0.0035), beside(s, E[1] - S.c[1] + mix(y, 0.011, 0.5), 0.008, 0.0035),
+                beside(s, E[1] - S.c[1] + 0.0105, -0.02, 0.0035), beside(s, E[1] - S.c[1] + 0.002, -0.042, 0.0015)], 28),
             (t) => block(mix(0.0068, 0.0038, t), 0.0024, 0.0009, 3).map(([a, b]) => [b, a]), { up: [0, 1, 0] }), { map: put }); }
     return { bone: 'head', weight: 0.05 };
   },
@@ -80,12 +84,12 @@ const FACE = {
         let cutAt = 0, widest = 0; edge.forEach((p, i) => { const g = i ? hypot(p[0] - edge[i - 1][0], p[1] - edge[i - 1][1]) : 0;
             if (g > widest && p[0] < 0.03) { widest = g; cutAt = i; } }); const run = [...edge.slice(cutAt), ...edge.slice(0, cutAt)];
         G.add(metal('second', 0.1), tube(run.map(([x, y, d]) => put([s * x, E[1] + y, fz(x, y) + d])), 0.0014, 4)); }
-    const y = E[1] - S.c[1] + 0.006, half = (s) => count(14,
-        (i, t) => { const az = mix(1.02, PI, t), d = [sin(az), y / 0.1, cos(az)], u = unit(d), r = S.far(u) + 0.0035;
+    const y = E[1] - S.c[1] + 0.012, half = (s) => count(14,
+        (i, t) => { const az = mix(0.86, PI, t), d = [sin(az), y / 0.1, cos(az)], u = unit(d), r = S.far(u) + 0.0035;
           return put([s * u[0] * r, S.c[1] + u[1] * r, S.c[2] + u[2] * r]); });
       for (const s of [-1, 1]) G.add(leather('#17120f'),
         sweep(half(s), [[0.005, 0.0012], [-0.005, 0.0012], [-0.005, -0.0008], [0.005, -0.0008]],
-          { fixed: true, up: (i) => { const az = mix(1.02, PI, i / 13); return [s * sin(az), 0, cos(az)]; } }));
+          { fixed: true, up: (i) => { const az = mix(0.86, PI, i / 13); return [s * sin(az), 0, cos(az)]; } }));
     return { bone: 'head', weight: 0.05, cover: { kind: 'strap', y } };
   },
 };
