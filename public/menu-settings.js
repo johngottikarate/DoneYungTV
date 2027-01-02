@@ -7,6 +7,7 @@
 import { SOUNDS, hear, hum, makeRoom, newSounds, soundNow } from './ball-sounds.js';
 import { esc } from './html.js';
 import { keyOf } from './keys.js';
+import { menuKey } from './menu-keys.js';
 import { playSong, songNow } from './menu-song.js';
 import { menuLook } from './menu-style.js';
 import { BARS, menuLevel, menuVolumeKey, menuWords, setMenuLevel } from './menu-volume.js';
@@ -121,7 +122,7 @@ addEventListener('keydown', (e) => {
     else open('main');
   } else if (pressed === 'menu') toMenu();
   else if (menuVolumeKey(pressed)) draw();
-  else return;
+  else if (e.repeat || !(menuKey(pressed) || presence?.press(pressed))) return;
   e.preventDefault();
 });
 
@@ -129,9 +130,10 @@ const fit = () => setScreen(document.getElementById('tv'), settings);
 addEventListener('resize', fit);
 fit();
 wearMenu();
-const events = stayOn();
+const events = stayOn(() => 'settings');
+let presence = null;
 import('./menu-presence.js').then(({ createPresence }) => { // you're on for your friends here too
-  createPresence({ app: 'settings', events, open: comeBack });
+  presence = createPresence({ app: 'settings', events, open: comeBack });
 });
 draw();
 document.body.append(el);

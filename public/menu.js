@@ -10,15 +10,17 @@ import { createDance } from './menu-dance.js';
 import { createDancePanel } from './menu-dance-panel.js';
 import { createDancer } from './menu-dancer.js';
 import { createDrawing, edgeOf, nearer, radiansPerDot, spotAt } from './menu-draw.js';
+import { menuKey } from './menu-keys.js';
 import { bassNow, beatsNow, getSong, playSong, songNow, stopSong } from './menu-song.js';
 import { drawStickers } from './menu-stickers.js';
 import { AIR, MOTION, RINGS, menuLook, SIZES, styleNow } from './menu-style.js';
 import { menuVolumeKey, menuWords } from './menu-volume.js';
 import { stayOn } from './menu-way.js';
 import { wearMenu } from './menu-wear.js';
-import { createOurWindow } from './our-window.js';
+import { paint } from './page.js';
 import { setScreen } from './screen.js';
 import { save, settings } from './settings.js';
+import { restartTv, updateButton } from './updates.js';
 import { itFailed, tvWorks } from './works.js';
 
 const CLICK = 6; //       dots. Further than this and you're dragging
@@ -37,8 +39,7 @@ const colorOf = (name) => [1, 3, 5].map((i) => parseInt(css(name).slice(i, i + 2
 export async function openMenu(el, { panel } = {}) {
   const [canvas, name] = ['canvas', '.name'].map((what) => el.querySelector(what));
   const fit = () => setScreen(document.getElementById('tv'), settings);
-  const ourWindow = createOurWindow();
-  const events = stayOn();
+  const events = stayOn(() => Object.keys(panels).find((one) => panels[one].isOpen()) ?? 'menu');
   const ball = createBall(SLIDES);
   const dance = createDance();
   const dancer = createDancer(el.querySelector('.dancer'), () => settings.menuDancer);
@@ -134,13 +135,17 @@ export async function openMenu(el, { panel } = {}) {
   follow();
   getting.then(() => { if (dances.isOpen()) { dances.draw(); follow(); } }); // the first song came in
 
-  // ---- your friends ----
+  // ---- an update, and your friends ----
+
+  const corner = el.querySelector('.update');
+  const told = () => paint(corner, updateButton());
+  corner.addEventListener('click', restartTv);
 
   /** You're on for them in the menu too. It's nothing to wait for, and without it the menu works as well. */
   let presence = null;
   const openById = (id) => open(APPS.find((app) => app.id === id));
   import('./menu-presence.js').then(({ createPresence }) => {
-    if (!opening) presence = createPresence({ app: 'menu', events, open: openById });
+    if (!opening) presence = createPresence({ app: 'menu', events, open: openById, told });
   });
 
   // ---- opening an app ----
@@ -239,13 +244,14 @@ export async function openMenu(el, { panel } = {}) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.tagName === 'INPUT' && e.key !== 'Escape') return; // you're typing in it
     const pressed = keyOf(e);
-    if (pressed === 'fullscreen') ourWindow.fullScreen();
+    const answers = !e.repeat && !opening && presence?.press(pressed); // first, so it also works next to an open panel
+    if (answers || menuKey(pressed)) { /* that was all */ }
     else if (menuVolumeKey(pressed)) say(`Menu sounds: ${menuWords()}`);
     else if (openPanel()) openPanel().press(pressed);
     else if (pressed === 'settings') customize.open();
     else if (['left', 'right', 'up', 'down'].includes(pressed)) ball.turnTo(ball.beside(pressed));
     else if (pressed === 'select') { if (!e.repeat) open(ON_BALL[ball.slide]); }
-    else if (e.repeat || opening || !presence?.press(pressed)) return;
+    else return;
     e.preventDefault();
   }
   addEventListener('keydown', key);

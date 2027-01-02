@@ -9,6 +9,7 @@ import { createGifs } from './gifs.js';
 import { icons } from './icons.js';
 import { button, esc } from './html.js';
 import { keyOf } from './keys.js';
+import { menuKey } from './menu-keys.js';
 import { createPresence } from './menu-presence.js';
 import { menuVolumeKey, menuWords } from './menu-volume.js';
 import { comeBack, stayOn, toMenu } from './menu-way.js';
@@ -55,7 +56,7 @@ title.innerHTML = `${icons.chat}<span>${button('data-room="chat"', 'Chat')}${but
 panel.prepend(title);
 
 const go = (name) => (name === 'menu' ? toMenu() : comeBack(name));
-const presence = createPresence({ app: 'chat', events: stayOn(), open: go, heard, changed: draw });
+const presence = createPresence({ app: 'chat', events: stayOn(() => 'chat'), open: go, heard, changed: draw });
 const { room, together } = presence;
 const username = createUsername({ share: together.tell, drawPanel: draw, drawFriends: draw });
 const reactions = createReactions(tv, { send: room.say, ready: () => Boolean(settings.name) });
@@ -180,6 +181,7 @@ addEventListener('keydown', (e) => {
   if (!key) return;
   e.preventDefault();
   if (reactions.press(key)) return;
+  if (menuKey(key)) return;
   if (menuVolumeKey(key)) toast(`Menu sounds: ${menuWords()}`);
   else if (key === 'select') words.focus();
   else if (Object.hasOwn(ways, key)) go(ways[key]);
