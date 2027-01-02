@@ -105,10 +105,30 @@ export function settle(list) {
   }
   return list;
 }
+const isEnd = ({ id }) => /^(gloves|boots|kicks)$/.test(id);
+/**
+ * What's left to draw of a suit under the gear on top of it: plates of armor are too thick to push under a sleeve. Gives for each part the
+ * triangles that can be seen. wares: everything somebody wears. What a piece covers is in its `hides`. With `bare` the suit is all
+ * there again, but not its plates: those are left out because they don't fit, and that's no hole.
+ */
+export function shownOf(parts, wares, bare = false) {
+  const hides = wares.filter(({ built }) => built.hides && built.slot !== 'suit' && !isEnd(built)).map(({ built }) => built.hides);
+  return parts.map(({ P, J, W, I, mat, loose }) => {
+    if (loose && wares.some(({ built }) => built.slot === 'over')) return []; // a jacket, a coat or another cape goes where its cape was
+    if (loose || !hides.length || (bare && mat.kind === 'suit')) return I;
+    const piece = mat.kind === 'suit' ? 'suit' : 'plate'; // plates stick out, so the others cover a bit more of them
+    const gone = Uint8Array.from({ length: P.length / 3 }, (_, i) => {
+      let b = 0; for (let k = 1; k < 4; k++) if (W[i * 4 + k] > W[i * 4 + b]) b = k;
+      return hides.some((f) => f(P[i * 3], P[i * 3 + 1], P[i * 3 + 2], J[i * 4 + b], 'cloth', piece)) ? 1 : 0;
+    });
+    const most = piece === 'suit' ? 3 : 1; // and one corner is enough
+    return I.filter((_, i) => { const t = i - i % 3; return gone[I[t]] + gone[I[t + 1]] + gone[I[t + 2]] < most; });
+  });
+}
 /** A piece of gear the way settle() wants it, or null for what other clothes don't go under. */
-export const layered = (built, layer, parts) => !built.worn || /^(gloves|boots|kicks)$/.test(built.id) ? null : {
+export const layered = (built, layer, parts) => !built.worn || isEnd(built) ? null : {
   name: 'gear', layer, parts: parts.map((p) => ({
     // of a suit everything goes under a coat, also the armor
-    p, P: p.P, N: p.N, I: p.I, felt: built.slot === 'suit' || p.mat.kind === 'cloth' && p.mat.fabric !== 'lace',
+    p, P: p.P, N: p.N, I: p.shown ?? p.I, felt: built.slot === 'suit' || p.mat.kind === 'cloth' && p.mat.fabric !== 'lace',
   })),
 };

@@ -11,6 +11,7 @@ Open your avatar from your Profile, then Clothes, Suits. There are 12 of them.
 - **Armor:** Paladin Plate, Storm Samurai, Dragon Armor, Star Trooper, Reactor Suit, and Moonwalker, a real space suit.
 - **Superheroes:** Captain Comet, Voltage, Nightfall, Inferno, Feral and Mister Channel. Pick the colors, the sign on the chest, and if there's a cape.
 - **Wear all of it, or only a piece:** the top, legs, boots and gloves are also under Top, Trousers, Shoes and Gloves. Mix them, or wear a jacket over your armor.
+- **Fixed:** baggies go over a suit, and armor stays inside your jacket or coat. With a jacket or coat on, a hero's cape comes off.
 
 ### Updates and messages in the main menu too (January 1, 2027)
 

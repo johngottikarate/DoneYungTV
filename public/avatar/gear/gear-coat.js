@@ -122,8 +122,10 @@ function coat(G, c, body, held, others = []) {
     handBone = new Set(Object.entries(T.bone).filter(([n]) => /^(wrist|finger|metacarpal)/.test(n)).map(([, i]) => i)),
     far = { L: limbOf(T.arms.L), R: limbOf(T.arms.R) }, ends = { L: far.L.mid(0.78), R: far.R.mid(0.78) };
   const frontY = S.at(0.3, top).p[1] - 0.004, neckY = S.at(PI, rowAt(PI)).p[1] - 0.004,
-    hides = (x, y, z, bone, name) => { if (armBone.has(bone)) { const e = ends[x > 0 ? 'L' : 'R'];
+    hides = (x, y, z, bone, name, piece) => { if (armBone.has(bone)) { const e = ends[x > 0 ? 'L' : 'R'];
         return abs(x) < abs(e[0]) && y > e[1] - 0.05; }
+    // plates of armor on the hips and thighs come through when somebody dances
+    if (piece === 'plate' && y < hip + 0.06 && y > hip - 0.36 && !handBone.has(bone)) return true;
     // at the back of the neck, the collar of a shirt is behind ours
     if (name === 'cloth' && !handBone.has(bone) && y > neckY - 0.03 &&
       abs(facing(x, z - S.rings.at(-1).m[2])) > 1.7) return y < neckY + 0.1;

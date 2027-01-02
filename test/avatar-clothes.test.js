@@ -10,7 +10,7 @@ import { GEAR, build } from '../public/avatar/gear/gear.js';
 import { layerOf, layerOn } from '../public/avatar/imprint.js';
 import { load } from '../public/avatar/kit.js';
 import { cuts, holes } from '../public/avatar/seams.js';
-import { feel, layered, settle } from '../public/avatar/under.js';
+import { feel, layered, settle, shownOf } from '../public/avatar/under.js';
 
 const FILES = new URL('../public/avatar/files/', import.meta.url);
 const files = () => load(FILES.href, async (url) => new Uint8Array(await readFile(new URL(url))).buffer);
@@ -98,6 +98,24 @@ test('avatar: every suit can be made whole and in pieces, for everybody', async 
         if (/Top|Hands/.test(piece) && !isLong) assert.ok(low > knee, `${name}, ${id}: ${piece} stays above the knees`);
       }
     }
+  }
+});
+
+test('avatar: a suit goes under a jacket, a coat and baggies', async () => {
+  const kit = await files(), { body } = await full(kit, personOf(cleanAvatar(STARTS.find((one) => one.name === 'Jack').avatar)));
+  const count = (lists) => lists.reduce((sum, I) => sum + I.length, 0);
+  const [jacket, coat, baggy] = ['jacket', 'coat', 'baggy'].map((id) => build(id, {}, body));
+  for (const { id } of GEAR.filter(({ slot }) => slot === 'suit')) {
+    const suit = build(id, {}, body, null, [baggy]), all = count(suit.parts.map(({ I }) => I)), shown = (...others) => (
+      shownOf(suit.parts, [suit, ...others].map((built) => ({ built }))));
+    assert.ok(layerOf(suit) < layerOf(baggy), `${id}: baggies lie over it`);
+    assert.ok(layerOf(build(id, {}, body)) > layerOf(baggy), `${id}: without baggies it lies over the trousers`);
+    assert.equal(count(shown()), all, `${id}: all of it is there when nothing is over it`);
+    for (const other of [jacket, coat, baggy]) {
+      const left = count(shown(other));
+      assert.ok(left > 0 && left < all * 0.8, `${id}: what's under the ${other.id} isn't drawn (${left} of ${all})`);
+    }
+    suit.parts.forEach(({ loose }, i) => assert.ok(!loose || !shown(coat)[i].length, `${id}: no cape through a coat`));
   }
 });
 

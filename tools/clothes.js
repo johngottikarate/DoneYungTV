@@ -1,6 +1,7 @@
 // Looks for clothes that cut through each other, and for holes between them: on four people, in all the gear, while they stand and dance.
-//   npm run clothes                 everybody, about a minute and a half
+//   npm run clothes                 everybody, about two minutes
 //   npm run clothes -- coat Walter  only what has all of these words in it
+//   npm run clothes -- suit         every suit with everything that goes over it
 //
 // It prints the worst ones first. Pictures with the spots in pink go in dist/clothes. Look at the real thing before you change something:
 // a collar that touches a collar counts too. How it finds them is in public/avatar/seams.js. Needs Node.js 22 or newer.
@@ -10,6 +11,8 @@ import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openWindow } from '../lib/window.js';
+import { SUIT_PARTS } from '../public/avatar-choices.js';
+import { GEAR } from '../public/avatar/gear/gear-list.js';
 import { closeChrome, connect, freePort, until, wait } from './hidden-window.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url)), PICTURES = join(ROOT, 'dist', 'clothes'), AT_ONCE = 3;
@@ -20,12 +23,21 @@ const WHO = ['Jack', 'Zara', 'Walter', 'Mei'], MOVES = [null, 'disco', 'wave'], 
 const OUTFITS = [['jacket'], ['jacket:bomber'], ['jacket:racer'], ['coat'], ['coat:open'], ['cape'], ['jacket', 'baggy', 'kicks'],
   ['coat', 'baggy'], ['skirt']];
 const CHOICES = { bomber: { kind: 'bomber', front: 'open' }, racer: { kind: 'racer' }, open: { front: 'open' } };
+const SUITS = GEAR.filter(({ slot }) => slot === 'suit').map(({ id }) => id), PIECES = Object.keys(SUIT_PARTS);
+const OVER_SUITS = [['jacket'], ['coat'], ['baggy', 'kicks'], ['jacket:open', 'baggy'], ['skirt'], ['coat:open']];
 const words = process.argv.slice(2).map((word) => word.toLowerCase());
-const all = WHO.flatMap((who, i) => OUTFITS.map((outfit, k) => {
+const gearOf = (outfit) => outfit.map((name) => ({ id: name.split(':')[0], choices: CHOICES[name.split(':')[1]] ?? {} }));
+/** Every suit once, or with everything when you ask for suits. */
+const suited = SUITS.flatMap((suit, i) => OVER_SUITS.filter((_, k) => words.includes('suit') || k === i % OVER_SUITS.length)
+  .map((outfit, k) => {
+    const who = WHO[(i + k) % 4], emote = MOVES[(i + k) % 3];
+    const gear = [{ id: suit, choices: {}, parts: PIECES, all: PIECES }, ...gearOf(outfit)];
+    return { name: `${who}, suit ${suit}, ${outfit.join(' + ')}, ${emote ?? 'standing'}`, who, top: TOPS[(i + k) % 4], gear, emote };
+  }));
+const all = [...WHO.flatMap((who, i) => OUTFITS.map((outfit, k) => {
   const emote = MOVES[(i + k) % 3], top = TOPS[(i + k) % 4];
-  const gear = outfit.map((name) => ({ id: name.split(':')[0], choices: CHOICES[name.split(':')[1]] ?? {} }));
-  return { name: `${who}, ${top}, ${outfit.join(' + ')}, ${emote ?? 'standing'}`, who, top, gear, emote };
-})).filter(({ name }) => words.every((word) => name.toLowerCase().includes(word)));
+  return { name: `${who}, ${top}, ${outfit.join(' + ')}, ${emote ?? 'standing'}`, who, top, gear: gearOf(outfit), emote };
+})), ...suited].filter(({ name }) => words.every((word) => name.toLowerCase().includes(word)));
 if (!all.length) { console.log('Nothing has all of those words in it.'); process.exit(1); }
 
 const server = createServer((req, res) => {

@@ -4,7 +4,8 @@
 // It's done anew for every picture, so it follows whatever somebody does. First everything is drawn out of sight, as "who is here and how
 // far away". Then each spot of cloth looks around in that picture: is something lying on me, and on which side?
 
-/** Who lies on whom: a higher number lies on a lower one. A sleeve lies on the jacket it belongs to, so it's one higher
+/** Who lies on whom: a higher number lies on a lower one. A piece can say it itself, with `lies`.
+ *  A sleeve lies on the jacket it belongs to, so it's one higher
  *  (gear-cloth.js). */
 const LAYER = { skin: 1, gloves: 2, feet: 3, shoes: 3, waist: 4, legs: 5, boots: 5, under: 6, top: 7, whole: 8, skirt: 8, suit: 8,
   over: 9, hair: 11, cape: 12, head: 15, face: 2, back: 14 };
@@ -13,7 +14,7 @@ const REACH = 0.028; //       how far from an edge cloth still gives way, in met
 const LOOKS = 44; //          how many times each spot looks around
 const SHARP = 1000; //        the picture out of sight is at most this high
 
-export const layerOf = (built) => LAYER[built.id] ?? LAYER[built.slot] ?? 9;
+export const layerOf = (built) => built.lies ?? LAYER[built.id] ?? LAYER[built.slot] ?? 9;
 /** For a part of a person. `item` is what wardrobe says about a piece of clothing. */
 export const layerOn = (name, item) => name === 'cloth' ? LAYER[item?.waist ? 'waist' : item?.on] ?? 6 : LAYER[name] ?? LAYER.skin;
 

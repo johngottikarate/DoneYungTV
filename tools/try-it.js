@@ -42,7 +42,8 @@ async function useIt(page) {
   await step('the TV', () => page.see("!document.querySelector('#menu') && window.tvWorks === true"));
   await step('the guide', async () => {
     const screen = await page.see("document.querySelector('#tv').dataset.screen");
-    if (screen === 'startup') await page.press('Enter'); // any key skips the rest of the checks
+    // Any key skips the rest of the checks. Not Enter: when the guide comes just before it, that opens a channel, and the guide is gone.
+    if (screen === 'startup') await page.press('ArrowUp');
     return screen === 'guide';
   });
 }

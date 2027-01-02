@@ -4,8 +4,8 @@ import { STARTS } from '/avatar-starts.js';
 import { avatar } from '/avatar/avatar.js';
 import { cuts, holes, mayTouch } from '/avatar/seams.js';
 
-const NAMES = ['', 'skin', 'gloves', 'shoes', 'trousers', 'legs', 'undershirt', 'top', 'skirt', 'jacket', 'sleeve', 'hair', 'cape', 'hood',
-  'back', 'head', 'head'];
+const NAMES = ['', 'skin', 'gloves', 'shoes', 'trousers', 'legs', 'undershirt', 'top', 'skirt or suit', 'jacket', 'sleeve', 'hair',
+  'cape', 'hood', 'back', 'head', 'head'];
 const BARE = Object.fromEntries(['over', 'legs', 'feet', 'head', 'hands', 'hand', 'face', 'back'].map((slot) => [slot, '']));
 const TURNS = [0, 1.57, 3.14, 4.71], SHOWN = 6, wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 

@@ -258,7 +258,7 @@ export function jacket(G, chosen, body, held, others = []) {
   const ends = { L: limbOf(T.arms.L).mid(0.82), R: limbOf(T.arms.R).mid(0.82) }; // the cuff of a shirt stays: there is no skin under it
   const front = S.at(0.3, top).p[1] - 0.004;
   const back = S.at(PI, rowAt(PI)).p[1] - 0.004;
-  const hides = (x, y, z, bone, name) => {
+  const hides = (x, y, z, bone, name, piece) => {
     if (armBones.has(bone)) {
       const end = ends[x > 0 ? 'L' : 'R'];
       return abs(x) < abs(end[0]) && y > end[1] - 0.05;
@@ -266,7 +266,7 @@ export function jacket(G, chosen, body, held, others = []) {
     const neck = mix(front, back, soft(0.02, -0.05, z - S.rings.at(-1).m[2]));
     // the collar of a shirt would come through ours
     const high = name === 'cloth' && !open ? neck + 0.09 : neck;
-    if (handBones.has(bone) || y > high || y < hem + 0.022) return false;
+    if (handBones.has(bone) || y > high || y < hem + (piece === 'plate' ? -0.015 : 0.022)) return false;
     if (!open) return true;
     return abs(facing(x, z - S.rings[6].m[2])) > gapAt(rowOf(y)) * 1.5 + 0.2;
   };

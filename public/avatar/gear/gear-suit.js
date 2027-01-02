@@ -327,7 +327,7 @@ function hero(G, c, body, held, others = []) {
   const caped = c.cape && on.top
     ? cape(G, { hood: 'bare', length: 0.8, wide: 0.45, trim: 'none', fabric: 'satin' }, on.bare ? bare : body, held, others) : null;
   const caping = (mat) => (mat.kind === 'cloth' ? { ...mat, paint: 'second', calm: true } : metal('glow', 0.25));
-  if (caped) parts.push(...remade(caped.parts, caping));
+  if (caped) parts.push(...remade(caped.parts, caping).map((p) => ({ ...p, loose: true })));
   return { worn: true, parts, net: caped?.net, bone: null, ahead: 0.006, hides: hidesUnder(m, on, hidden) };
 }
 /** Boots and gloves, unless there are others. Gives what they hide. */

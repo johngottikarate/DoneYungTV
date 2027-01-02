@@ -79,7 +79,7 @@ export function avatar(canvas, { files = new URL('./files/', import.meta.url).hr
     if (!made) return; const now = wear(wares, wanted, made.body, paint); wares = now.list; stale = true;
     life.hold(now.held ? 'R' : null, now.long);
     life.wide(Math.max(0, ...wares.map((it) => it.built.room ?? 0))); const hair = made.parts.find((p) => p.name === 'hair' && !p.still);
-    if (fresh || now.changed) paint.conceal(made, wares.map((it) => it.built.hides).filter(Boolean));
+    if (fresh || now.changed) paint.conceal(made, wares);
     if (fresh || now.changed) paint.tuck(made, wares);
     if (hair && (fresh || now.changed)) paint.hair(hair, ...flatten(hair, wares, made.body));
   }
@@ -214,11 +214,11 @@ export function avatar(canvas, { files = new URL('./files/', import.meta.url).hr
         gl.getExtension('WEBGL_lose_context')?.loseContext(); },
     /** For tools/clothes.js: who lies on whom right now, seen from `turn`. { dots, w, h, mm }, and mm is how big a dot is. */
     layers(turn = angle, bare = false) {
-      if (bare) paint.conceal(made, []); // also what's left out because nobody should see it
+      if (bare) paint.conceal(made, wares, true); // also what's left out because nobody should see it
       const was = angle, { width: w, height: h } = canvas, cam = cameraFor('full'); let seenNow; angle = turn;
       paint.peek((dots, a, b) => { seenNow = { dots, w: a, h: b, mm: cam.tall * 1000 / b }; });
       paint.picture(made, person, [...wares], cam, { turn, w, h, time: now, back: stage, glass: null }); angle = was;
-      if (bare) paint.conceal(made, wares.map((it) => it.built.hides).filter(Boolean));
+      if (bare) paint.conceal(made, wares);
       return seenNow;
     },
     /** For tests: how it is going. */

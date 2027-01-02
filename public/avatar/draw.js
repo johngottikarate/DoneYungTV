@@ -1,5 +1,5 @@
 // Draws one person: puts the parts on the graphics card, bends them with the bones, moves the face, and lights it all.
-import { layered, settle } from './under.js';
+import { layered, settle, shownOf } from './under.js';
 import { BONES, places, matrices, frame } from './life.js';
 import { maker, pictures, times, lookAt, lens, flatLens, norm, rgb } from './gl.js';
 import * as S from './shaders.js';
@@ -176,24 +176,35 @@ export function drawing(gl, files, changed) {
           q.mesh === p.mesh)?.on?.slice(); },
     moved(made, parts) { for (const p of parts) { refill(p.gl.P, p.P); if (!p.off) refill(p.gl.N, p.N); } },
     /** Leaves out the triangles that are under something worn. hides(x, y, z, bone, name, piece) says which points those are,
-     *  and `piece` is 'top', 'legs' or 'shoes' for the clothes: that's how wearOf() in avatar-wardrobe.js puts them. */
-    conceal(made, list) {
+     *  and `piece` is 'top', 'legs' or 'shoes' for the clothes: that's how wearOf() in avatar-wardrobe.js puts them. With `bare`
+     *  everything is there again, except for the clothes that a suit takes the place of. */
+    conceal(made, wares, bare = false) {
+      const list = wares.filter(({ built }) => built.hides && (!bare || built.slot === 'suit')).map(({ built }) => built.hides);
+      const few = (q, I) => { gl.bindVertexArray(q.vao); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW);
+        gl.bindVertexArray(null); q.count = I.length; };
+      for (const { built, parts } of wares) {
+        if (built.slot !== 'suit') continue;
+        shownOf(parts, wares, bare).forEach((I, i) => {
+          const p = parts[i]; if (I.length !== p.count) few(p, I); p.shown = I;
+        });
+      }
       const last = Math.max(...made.parts.map((p) => (p.name === 'cloth' ? p.index : 0)));
       for (const p of made.parts) {
         if (!p.gl || !/skin|cloth/.test(p.name)) continue;
-        const I = p.fine.I, n = p.P.length / 3; let few = I;
+        const I = p.fine.I, n = p.P.length / 3; let left = I;
         const piece = p.name !== 'cloth' ? null : p.index === last ? 'shoes' : p.index === last - 1 ? 'legs' : 'top';
         if (list.length) {
           const gone = new Uint8Array(n);
           for (let i = 0; i < n; i++) {
             let b = 0; for (let k = 1; k < 8; k++) if (p.W[i * 8 + k] > p.W[i * 8 + b]) b = k;
-            if (p.name === 'cloth' && pit(p, i)) continue;
-            const o = i * 3; gone[i] = list.some((f) => f(p.P[o], p.P[o + 1], p.P[o + 2], p.J[i * 8 + b], p.name, piece)) ? 1 : 0;
+            const o = i * 3, suit = p.name === 'cloth' && wares.some(({ built }) => built.slot === 'suit' &&
+              built.hides(p.P[o], p.P[o + 1], p.P[o + 2], p.J[i * 8 + b], p.name, piece)); // it takes the place of all of it
+            if (p.name === 'cloth' && !suit && pit(p, i)) continue;
+            gone[i] = suit || list.some((f) => f(p.P[o], p.P[o + 1], p.P[o + 2], p.J[i * 8 + b], p.name, piece)) ? 1 : 0;
           }
-          few = I.filter((_, i) => { const t = i - i % 3; return !(gone[I[t]] && gone[I[t + 1]] && gone[I[t + 2]]); });
+          left = I.filter((_, i) => { const t = i - i % 3; return !(gone[I[t]] && gone[I[t + 1]] && gone[I[t + 2]]); });
         } else if (I.length === p.gl.count) continue;
-        gl.bindVertexArray(p.gl.vao); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, few, gl.STATIC_DRAW); gl.bindVertexArray(null);
-        p.gl.count = few.length;
+        few(p.gl, left);
       }
     },
     /** Keeps every layer under the ones on top of it (under.js): trousers under a shirt, and both under a jacket. */

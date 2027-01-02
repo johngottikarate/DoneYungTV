@@ -105,7 +105,9 @@ export function baggy(G, c, body) {
       onto(T.low - 0.014, 0.004, 0.85),
       onto(T.low - 0.036, 0.002, 0.45)];
     const last = ring(2, -0.008).map((q) => ({ ...q, p: plus(q.p, [0, 1, 0], 0.012), x: plain(0.4) }));
-    C.sheet(main, [...start, ...ts.map((t) => ring(t)), last], { closed: true });
+    // short hips: a ring that starts above the last one of these would fold the cloth inside out
+    const rest = ts.map((t) => ring(t)).filter((row) => Math.max(...row.map((q) => q.p[1])) < T.low - 0.041);
+    C.sheet(main, [...start, ...rest, last], { closed: true });
     end[s] = ankle[1];
 
     if (!jeans) {
@@ -127,6 +129,7 @@ export function baggy(G, c, body) {
 
   const ofArm = ([name]) => /^(upperarm|lowerarm|wrist|finger|metacarpal)/.test(name);
   const arms = new Set(Object.entries(T.bone).filter(ofArm).map(([, i]) => i));
-  const hides = (x, y, z, bone) => !arms.has(bone) && y < belt - 0.014 && y > end[x > 0 ? 'L' : 'R'] + 0.01;
+  const hides = (x, y, z, bone, name, piece) => !arms.has(bone) && y < belt + (piece === 'plate' ? 0.02 : -0.014) &&
+    y > end[x > 0 ? 'L' : 'R'] + 0.01;
   return { worn: true, parts: C.done(), hides, bone: null, ahead: 0.012 };
 }
