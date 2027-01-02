@@ -160,9 +160,20 @@ const offForehead = (skull, lower) => (p) => {
   return around > 52 || skull.height(p) > 0.07 || Math.asin(d[1]) * 180 / Math.PI > skull.line(around) - lower;
 };
 
+/** And so do the ears: `free` says how far a place is from one. */
+function offEars(field, skull, free) {
+  const { all, size, step, from } = field;
+  for (let z = 0; z < size[2]; z++) for (let y = 0; y < size[1]; y++) {
+    const off = soft(1, 1.45, free([0, from[1] + y * CELL, from[2] + z * CELL]));
+    if (off === 1) continue;
+    for (let x = 0; x < size[0]; x++) if (Math.abs(from[0] + x * CELL - skull.c[0]) > 0.035) all[x + y * step[1] + z * step[2]] *= off;
+  }
+  return field;
+}
+
 /** `hair` is what grow() of hair.js gives, and `skull` the head it grows on. Gives the same kind of lists, but as one solid thing. */
-export function clay(hair, skull, { lower = 0, curly = false, tight = 0.004 } = {}) {
-  const { points, I } = wrap(fill(hair.P, offForehead(skull, lower), curly ? 2 : 6), (p) => skull.height(p) > -0.003);
+export function clay(hair, skull, { lower = 0, curly = false, tight = 0.004, free = () => 9 } = {}) {
+  const { points, I } = wrap(offEars(fill(hair.P, offForehead(skull, lower), curly ? 2 : 6), skull, free), (p) => skull.height(p) > -0.003);
   smooth(points, I, curly ? 2 : 10);
   const out = normalsOf(points, I);
   const T = [];
@@ -172,7 +183,8 @@ export function clay(hair, skull, { lower = 0, curly = false, tight = 0.004 } = 
     const { inside, way, across } = lockAt(p, out[i], hair.locks, curly);
     const low = soft(0.05, -0.02, p[1] - skull.c[1]); // tighter at the sides
     const move = curly ? inside * 0.0045 - 0.0035 : inside * 0.0018 - 0.002 - tight * (1 - 0.35 * low);
-    const least = Math.max(0, 0.0035 + inside * 0.002 - skull.height(p) - move); // but it always covers the head
+    const ear = soft(1.05, 1.5, free(p)); // nothing gets pushed over an ear
+    const least = ear * Math.max(0, 0.0035 + inside * 0.002 - skull.height(p) - move); // but it always covers the head
     for (let k = 0; k < 3; k++) p[k] += out[i][k] * (move + Math.min(least, 0.02));
     T.push(...way);
     // in the light or between two locks; whether it can swing; how far down it hangs; and whether you see it at all

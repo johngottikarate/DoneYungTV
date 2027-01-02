@@ -27,10 +27,16 @@ export const SKINS = {
   tan: skin('Tan', ...TAN, '#6d6763'),
   deep: skin('Deep', ...DEEP, '#78757a', '#75757b'),
 };
+/** How it's made is in avatar/cuts.js and avatar/hair.js. */
 export const HAIR = {
-  none: 'None', buzz: 'Buzz cut', swept: 'Swept', fringe: 'Fringe', slick: 'Slicked back', quiff: 'Quiff', curls: 'Curls',
-  shortafro: 'Short afro', afro: 'Afro', bob: 'Bob', lob: 'To the shoulders', mane: 'Loose', straight: 'Long', wavy: 'Long waves',
-  bigcurls: 'Long curls', ponytail: 'Ponytail', highpony: 'High ponytail', bun: 'Bun', manbun: 'Top knot',
+  none: 'None', buzz: 'Buzz cut', crew: 'Crew cut', hightight: 'High and tight', fade: 'Fade', crop: 'Crop', waves: 'Waves',
+  swept: 'Swept', sidepart: 'Side part', slick: 'Slicked back', undercut: 'Undercut', quiff: 'Quiff', pompadour: 'Pompadour',
+  fauxhawk: 'Fauxhawk', mohawk: 'Mohawk', liberty: 'Liberty spikes', spiky: 'Spiky', spikytop: 'Spiky on top', messy: 'Messy',
+  flattop: 'Flat top', hightop: 'High top', fringe: 'Fringe', moptop: 'Mop top', curtains: 'Curtains', skater: 'Skater',
+  curls: 'Curls', curlytop: 'Curly top', shortafro: 'Short afro', afro: 'Afro', twists: 'Twists', cornrows: 'Cornrows',
+  locs: 'Short dreads', longlocs: 'Long dreads', mullet: 'Mullet', manbun: 'Top knot', viking: 'Viking braid', peak: 'Widow\'s peak',
+  receding: 'Receding', balding: 'Bald on top', mane: 'Loose', lob: 'To the shoulders', straight: 'Long', wavy: 'Long waves',
+  bigcurls: 'Long curls', bob: 'Bob', ponytail: 'Ponytail', highpony: 'High ponytail', bun: 'Bun',
 };
 export const BEARDS = {
   none: 'None', stubble: 'Stubble', short: 'Short', full: 'Full', long: 'Long', goatee: 'Goatee', mustache: 'Mustache', strap: 'Chin strap',

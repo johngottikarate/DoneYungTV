@@ -34,12 +34,18 @@ function line(points) {
   };
 }
 // from the chin (0) to the top (1): half as wide, how far ahead, and how far back, all as part of how tall it is
-const WIDE = line([[0, 0.088], [0.035, 0.15], [0.09, 0.208], [0.18, 0.262], [0.3, 0.303], [0.42, 0.33], [0.56, 0.349], [0.7, 0.344],
-  [0.83, 0.288], [0.92, 0.203], [0.97, 0.122], [0.99, 0.07], [1, 0.02]]);
-const AHEAD = line([[0, 0.27], [0.035, 0.33], [0.09, 0.352], [0.18, 0.352], [0.3, 0.354], [0.42, 0.358], [0.56, 0.376], [0.7, 0.36],
-  [0.83, 0.29], [0.92, 0.205], [0.97, 0.124], [0.99, 0.072], [1, 0.02]]);
-const BEHIND = line([[0, -0.1], [0.05, -0.05], [0.13, 0.06], [0.25, 0.22], [0.4, 0.35], [0.55, 0.42], [0.7, 0.42], [0.83, 0.345],
+const WIDE = line([[0, 0.088], [0.035, 0.15], [0.09, 0.208], [0.18, 0.262], [0.3, 0.303], [0.42, 0.33], [0.52, 0.346], [0.6, 0.35],
+  [0.69, 0.341], [0.77, 0.318], [0.84, 0.28], [0.92, 0.203], [0.97, 0.122], [0.99, 0.07], [1, 0.02]]);
+const AHEAD = line([[0, 0.27], [0.035, 0.33], [0.09, 0.352], [0.18, 0.352], [0.3, 0.354], [0.42, 0.358], [0.53, 0.37], [0.61, 0.374],
+  [0.69, 0.363], [0.77, 0.334], [0.84, 0.288], [0.92, 0.205], [0.97, 0.124], [0.99, 0.072], [1, 0.02]]);
+const BEHIND = line([[0, -0.1], [0.05, -0.05], [0.13, 0.06], [0.25, 0.212], [0.35, 0.318], [0.45, 0.39], [0.54, 0.424], [0.61, 0.43],
+  [0.69, 0.417], [0.77, 0.386], [0.84, 0.338],
   [0.92, 0.24], [0.97, 0.145], [0.99, 0.083], [1, 0.02]]);
+
+const RING = 28;
+/** An ear from its middle to the rim, and behind it back to the head: how far out, how high, and how much it stands off the head. */
+const EAR = [[0, -0.0052, 1], [0.25, -0.005, 1], [0.45, -0.004, 1], [0.6, -0.002, 1], [0.72, 0, 1], [0.82, 0.0011, 1],
+  [0.91, 0.001, 1], [0.97, 0.0001, 1], [1, -0.0014, 1], [1, -0.003, 0.9], [0.97, -0.0045, 0.7], [0.91, -0.005, 0.4], [0.82, -0.005, 0]];
 
 /** The head shapes you can pick, as changes to the sliders. */
 const SHAPES = {
@@ -114,21 +120,31 @@ export function egg(drawn, { eye, back, neck }) {
   }
   const around = P.length / 3;
 
-  // ears: a round shell with an edge, half in the head
-  const RING = 18;
-  const DEEP = [[0, 0.001], [0.35, 0.0015], [0.6, 0.0045], [0.78, 0.0085], [0.92, 0.0075], [1, 0.002], [0.9, -0.005], [0.6, -0.012]];
+  // ears: they come out of the cheek without an edge, and stand off the head at the back, with a soft rim
   const big = (1 + 0.3 * of('earSize')) * (0.94 + 0.06 * man);
-  const out = 0.35 + 0.3 * of('earOut');
+  const ear = { y: eye - 0.021, z: back - 0.03, tall: 0.0265 * big, wide: 0.02 * big };
+  const sideAt = (y, z) => { // the side of the head there
+    const t = y < eye ? 0.47 * (1 - (eye - y) / below) : 0.47 + 0.53 * (y - eye) / above;
+    const [front, rear] = [aheadAt(t), BEHIND(t) * TALL];
+    const far = Math.min(1, Math.abs(z - back - (front - rear) / 2) / ((front + rear) / 2));
+    return wideAt(t) * (1 - far ** 2.15) ** (1 / 2.15);
+  };
+  const lift = 0.0085 + 0.007 * of('earOut');
   for (const side of [1, -1]) {
     const first = P.length / 3;
-    const at = [side * (wideAt(0.44) - 0.001), eye - 0.012, back - 0.006];
-    DEEP.forEach(([far, high], j) => {
+    EAR.forEach(([far, high, off], j) => {
       for (let i = 0; i < RING; i++) {
         const a = i / RING * 2 * Math.PI;
-        const up = Math.sin(a) * far * 0.031 * big * (Math.sin(a) > 0 ? 1 + 0.7 * Math.max(0, of('earPoint')) * Math.sin(a) ** 6 : 1);
-        const narrow = Math.sin(a) < 0 ? 1 - (0.38 - 0.25 * of('earLobe')) * (Math.sin(a) * far) ** 2 : 1;
-        const along = Math.cos(a) * far * 0.02 * big * narrow; // ahead
-        put([at[0] + side * (high * big - along * out + 0.004), at[1] + up, at[2] + along], [0.6, MIDDLE + side * 0.17]);
+        const point = Math.sin(a) > 0 ? 1 + 0.7 * Math.max(0, of('earPoint')) * Math.sin(a) ** 6 : 1;
+        const up = Math.sin(a) * far * point;
+        const lobe = up < 0 ? 1 - (0.26 - 0.2 * of('earLobe')) * up * up : 1;
+        const along = Math.cos(a) * far * lobe; // ahead
+        const y = ear.y + up * ear.tall;
+        const z = ear.z + along * ear.wide - up * ear.wide * 0.22; // it leans back
+        const rear = soft(0.95, -0.55, along);
+        const flat = mix(sideAt(y, z), sideAt(y, ear.z + ear.wide * 0.5), rear * 0.75);
+        const out = mix(sideAt(y, z) - 0.004, flat - 0.0016 * (1 - rear) + rear * (lift * (1 - 0.45 * up * up) + high * big), off);
+        put([side * out, y, z], [0.6, MIDDLE + side * 0.17]);
         if (!j) continue;
         const [k, l] = [first + (j - 1) * RING, (i + 1) % RING];
         const four = [k + i, k + l, k + RING + l, k + RING + i];
@@ -163,7 +179,8 @@ export function egg(drawn, { eye, back, neck }) {
     return P.slice(is * 3, is * 3 + 3);
   };
   const eyes = [1, -1].map((side) => z(side * 0.052, EYES)).map(([x, , deep]) => [x, eye, deep - 0.014]);
-  return { ...mesh, neckFrom, eyes, chin: eye - below, top: eye + above, lo: [-wideAt(0.6), eye, back - BEHIND(0.6) * TALL],
+  return { ...mesh, earsFrom: around, neckFrom, ear, eyes, chin: eye - below, top: eye + above, lo: [-wideAt(0.6), eye,
+    back - BEHIND(0.6) * TALL],
     hi: [wideAt(0.6), eye + above, back + aheadAt(0.6)] };
 }
 
@@ -219,7 +236,7 @@ export function neckInto(kit, rest, neck, chin) {
     const deep = mix(neck.low[2], neck.high[2], t) * 10;
     const away = [rest[o], rest[o + 2] - deep];
     const far = Math.hypot(...away);
-    if (t > 0.22 && far < neck.round * 16) gone[i] = 1;
+    if (t > 0.22 && (far < neck.round * 16 || (away[1] > 0 && Math.abs(rest[o]) < 1))) gone[i] = 1; // also its own chin
     const close = far < neck.round * 16 && t > 0 ? mix(far, neck.round * 10.4, soft(0, 0.3, t)) : far;
     worn[o] = away[0] / (far || 1) * close;
     worn[o + 2] = deep + away[1] / (far || 1) * close;

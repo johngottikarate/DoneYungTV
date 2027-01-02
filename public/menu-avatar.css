@@ -202,7 +202,16 @@
 
 /* ---- what there is to pick ---- */
 
-#menu-avatar .options { flex: none; margin-top: .4rem; padding-top: .5rem; border-top: .08rem solid var(--menu-pill-edge); }
+#menu-avatar .options {
+  flex: none;
+  max-height: 58%; /* a long list, like the hair, scrolls */
+  margin-top: .4rem;
+  padding-top: .5rem;
+  overflow: hidden auto;
+  border-top: .08rem solid var(--menu-pill-edge);
+  scrollbar-color: var(--menu-pill-edge) transparent;
+  scrollbar-width: thin;
+}
 #menu-avatar .options:empty { display: none; }
 #menu-avatar .options p { margin: 0 .3rem .4rem; font-size: 1.05rem; line-height: 1.25; }
 #menu-avatar .options:has([data-clear]) > p:last-of-type { display: none; } /* you know how it works by then */

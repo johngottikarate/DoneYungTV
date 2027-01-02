@@ -4,9 +4,9 @@ const { min, max, abs } = Math, clamp = (x, a = 0, b = 1) => min(max(x, a), b), 
 /** How much beard grows at a place on the head (U of egg.js): [sides, mustache, chin]. The shader has the same one (BEARD). */
 export function beardAt(u, v) {
   const d = abs(u - 0.5168);
-  if (d > 0.17 || v < 0.84) return [0, 0, 0];
-  const top = mix(0.94, 0.862, soft(0.03, 0.14, d));
-  const sides = soft(top - 0.005, top + 0.005, v) * soft(0.03, 0.046, d) * (1 - soft(0.152, 0.164, d));
+  if (d > 0.195 || v < 0.82) return [0, 0, 0];
+  const top = mix(0.94, 0.868, soft(0.03, 0.13, d)) - 0.04 * soft(0.126, 0.15, d); // up to the sideburns
+  const sides = soft(top - 0.005, top + 0.005, v) * soft(0.03, 0.046, d) * (1 - soft(0.172, 0.184, d));
   const ring = 1 - soft(0.13, 0.27, abs(Math.hypot(d / 0.041, (v - 0.9345) / 0.0215) - 1.06)); // around the mouth
   const must = ring * (1 - soft(0.953, 0.962, v));
   const chin = soft(0.945, 0.953, v + 3 * d * d) * (1 - soft(0.042, 0.052, d));
@@ -40,7 +40,7 @@ export function beardShell(skin, { style = 'full', length = 1 }) {
   const T = [];
   for (let k = 0; k < I.length; k += 3) {
     const three = [I[k], I[k + 1], I[k + 2]];
-    if (!three.some((i) => abs(U[i * 2 + 1] - 0.5168) < 0.17 && U[i * 2] > 0.8 && highOf(i) > 0)) continue;
+    if (!three.some((i) => abs(U[i * 2 + 1] - 0.5168) < 0.195 && U[i * 2] > 0.8 && highOf(i) > 0)) continue;
     for (const i of three) {
       if (!at.has(i)) { at.set(i, on.length); on.push(i); }
       T.push(at.get(i));

@@ -131,7 +131,7 @@ export function drawing(gl, files, changed) {
       if (g === prog.skin) { gl.uniform1f(g.u('isHead'), p.name === 'head' ? 1 : 0); gl.uniform3fv(g.u('hairTint'), hue);
         gl.uniform3fv(g.u('skull'), made.skull);
           gl.uniform1fv(g.u('line'), made.line);
-          gl.uniform1f(g.u('hairy'), made.hairy ? 1 : 0); makeup(g, r, hue, made.pose); }
+          gl.uniform2fv(g.u('hairy'), made.hairy); makeup(g, r, hue, made.pose); }
       see(p); }
     if (wares.length) gearing.solid(scene, wares);
 
