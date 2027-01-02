@@ -4,6 +4,13 @@ Every version of DoneYungTV, newest first. 1.0.0 will be the final build. How th
 
 ## Next
 
+### Beards that stay on your face (January 1, 2027)
+
+Seen from the side, a beard hung loose from the chin. Now it's really on there.
+
+- Every beard joins the skin all the way around, also under the chin.
+- A long beard hangs down, instead of sticking out in front.
+
 ### Avatars have a new look, and live in your Profile (January 1, 2027)
 
 Avatars are cartoons now, like the ones from the Xbox 360 days, and no longer realistic people.
