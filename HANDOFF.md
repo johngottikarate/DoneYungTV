@@ -133,6 +133,7 @@ This is a shared project. Nobody has a fixed job: build whatever you see fit, in
 - **The head is our own** (`egg.js`): smooth, and only the nose, chin and ears are real shapes. There are no cheekbones or eye sockets on purpose: Chris tried those and didn't want them.
 - **The eyes, brows and mouth are drawn flat on it,** in code (`face-draw.js`): no pictures. `feature()` turns the sliders into sizes, `now()` turns a smile or a wink into shapes, and `FACE` draws them. Places on the face are in the numbers at the top of `egg.js`.
 - **The light is matte** (`matte` in `shaders.js`): one warm light, more from above than below, and a soft bright edge. No shine on skin, hair and cloth. Gear of metal and glass still shines.
+- **A beard is the skin, a bit further out** (`beard.js`). At its edge and under the chin it goes back into the skin, so it never hangs loose: `test/avatar-head.test.js` checks that for every style. What's longer than 12 mm hangs down from the chin. Its light comes from its own shape (`normalsOf`), not from the skin under it.
 - **Hair comes in two kinds** (`barber.js` puts it on). A **cut** is a smooth shape around the head, a few numbers in `cuts.js`: most guy hair. Long hair is clay (`clay.js`) around the falling strands of `hair.js`. A new one is a line in `cuts.js` and its name in `HAIR` in `public/avatar-choices.js`. **Short hair stays off the ears, long hair covers them** (`OVER_EARS`): Chris wants exactly that, no holes and no tucking. Beards are a layer on the skin (`beard.js`), and go up to the sideburns.
 - **The ears** are smooth in front and lie close to the head. Chris found them too big from behind once, so look there too when you change them.
 - **What Chris compared it with:** pictures of the real ones and [360sona](https://360sona.com/), from the same angle. To look at only. Nothing of theirs is in here.
@@ -319,6 +320,37 @@ Do this for each part of step 3, starting with the face:
 **Show Elijah the first face before you do the rest.** One picture of before and after on [card 43](https://github.com/johngottikarate/DoneYungTV/issues/43) is enough. The face sliders, the saved avatars and the gear have to keep working: `npm test` checks that.
 
 **Who does what:** Chris does the look, so the face, hair, light and body (now in `main`). Elijah does the clothes and gear, on `avatar-wardrobe`. The first street clothes are on that branch: a jacket, baggy pants, sneakers and a beanie. We stay out of each other's files, so nobody has to wait.
+
+**How the clothes sit on each other (on `avatar-wardrobe`, January 1, 2027):**
+
+- **Dents** (`imprint.js`): what lies on top leaves a soft dent, dark where it touches and light where the cloth comes back up, like the dancers' feet on the bubble. `LAYER` says who lies on whom. A new piece of gear needs a number there. A slow computer leaves the dents out.
+- **No hole above the trousers** (`tuck.js`): a short top's hem comes down over the waistband. `hem: true` and `waist: true` in `avatar-wardrobe.js` say which ones. `test/avatar-clothes.test.js` measures it.
+- **Edges:** worn gear gets a thin dark line around it. `near` on a point lifts cloth over what it touches, and `calm` cloth has Chris's matte light.
+- **No more morphing:** new clothes only show once their shape is ready too. Before that, the new picture lay on the old shape (`avatar.js`).
+- **Chris:** for this there are small changes in your `avatar.js`, `build.js`, `draw.js` and `shaders.js`.
+
+### A better eye for your AI (January 1, 2027)
+
+Elijah asked which tools help an AI see what it builds, for both of us. We looked these up and **haven't installed any of them**. They look and measure; none of them makes art. Check the license and the settings yourself before you install one.
+
+**What helps most, going by the research:** looking at your own picture alone hardly helps. In [3DCodeBench](https://arxiv.org/abs/2606.01057) error messages and hard checks helped most. So:
+
+1. **Put your picture next to a real reference, from the same angle,** and look from several sides.
+2. **Zoom in on every edge** before you show it: where clothes meet, hems, cuffs, collars. That's where Elijah found the mistakes that we had missed.
+3. **Measure what you can.** `test/avatar-clothes.test.js` (on `avatar-wardrobe`) measures the overlap of every short top and every pair of trousers in the wardrobe.
+
+| For | Tool | Good to know |
+|---|---|---|
+| Seeing and clicking the real page | [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp), [Playwright MCP](https://github.com/microsoft/playwright-mcp) | Chrome's one sends usage statistics to Google unless you turn that off |
+| Turning a model around in Blender | [MCP for Blender](https://github.com/ahujasid/mcp-for-blender) | It collects data too, which may include prompts and pictures: turn that off in its settings |
+| Blender without its window | [blender-mcp by sandraschi](https://github.com/sandraschi/blender-mcp) | |
+| Where two pictures differ | [FLIP](https://github.com/NVlabs/flip) | Gives a map of the differences: good for before and after |
+| How alike two pictures look to people | [DreamSim](https://github.com/ssundaram21/dreamsim) | One number. Its page asks for Linux |
+| Holes and broken surfaces | [trimesh](https://github.com/mikedh/trimesh), [PyMeshLab](https://github.com/cnr-isti-vclab/PyMeshLab), [glTF Validator](https://github.com/KhronosGroup/glTF-Validator) | |
+| Every step of how a picture is drawn | [Spector.js](https://github.com/BabylonJS/Spector.js) | For WebGL, which our avatars use |
+| The whole loop as an example | [VIGA](https://github.com/Fugtemypt123/VIGA) ([paper](https://arxiv.org/abs/2601.11109)) | Writes, draws, compares and corrects, and remembers what it tried |
+
+**Where we'd start:** Chrome DevTools MCP to look, FLIP to compare, and checks of our own in `test/` to measure.
 
 ## Where Elijah is at (December 31, 2026)
 

@@ -10,6 +10,16 @@ Open your avatar from your Profile, then Clothes. Everything you wear is in ther
 
 - **New:** a street jacket (varsity, bomber or racer), baggies or track pants, chunky sneakers, and a beanie.
 - Pick the colors, how wide they are, and what's on your chest.
+- Clothes press into each other: a hem leaves a soft dent in what's under it.
+- Seams and edges are clear, and no top leaves a hole above your trousers.
+- **Fixed:** your clothes don't morph anymore when you pick something else.
+
+### Beards that stay on your face (January 1, 2027)
+
+Seen from the side, a beard hung loose from the chin. Now it's really on there.
+
+- Every beard joins the skin all the way around, also under the chin.
+- A long beard hangs down, instead of sticking out in front.
 
 ### Avatars have a new look, and live in your Profile (January 1, 2027)
 

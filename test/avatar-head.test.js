@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { cleanAvatar, HAIR, personOf } from '../public/avatar-choices.js';
 import { STARTS } from '../public/avatar-starts.js';
+import { beardAt, beardShell, BEARDS } from '../public/avatar/beard.js';
 import { hairOn, scalpOf } from '../public/avatar/barber.js';
 import { CUTS } from '../public/avatar/cuts.js';
 import { egg } from '../public/avatar/egg.js';
@@ -42,6 +43,26 @@ test('face: the drawing gets every size it asks for, and a wink closes one eye',
   }
   pose.faces[SHAPES.indexOf('eye-left-closure')] = 1;
   assert.deepEqual(now(pose).shut, [1, 0]);
+});
+
+test('beard: where it ends, and under the chin, it touches the skin', () => {
+  const { P } = headOf({});
+  const skin = headOf({});
+  const under = Math.max(...skin.U.filter((_, i) => i % 2 === 0));
+  for (const [style, { at }] of Object.entries(BEARDS)) for (const length of [0.5, 1, 1.5]) {
+    const beard = beardShell(skin, { style, length });
+    assert.ok(beard.N.every(Number.isFinite), style);
+    let ends = 0;
+    beard.on.forEach((from, i) => {
+      const [v, u] = [skin.U[from * 2], skin.U[from * 2 + 1]];
+      const grows = Math.max(...beardAt(u, v).map((b, k) => b * at[k]));
+      if (grows >= 0.42 && v < under - 1e-6) return;
+      ends++;
+      const off = Math.hypot(...[0, 1, 2].map((k) => beard.P[i * 3 + k] - P[from * 3 + k]));
+      assert.ok(off < 0.0015, `${style} is ${(off * 1000).toFixed(1)} mm off the skin`);
+    });
+    assert.ok(ends > 20, style);
+  }
 });
 
 // ---- hair ----
