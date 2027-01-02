@@ -71,11 +71,12 @@ export function tucked(parts, near) {
   return parts.map(({ P }) => {
     const out = Float32Array.from(P);
     for (let o = 0; o < P.length; o += 3) {
-      const l = boxes.get(key(...[0, 1, 2].map((k) => Math.floor(P[o + k] / AROUND)))); if (!l) continue;
+      const l = boxes.get(key(Math.floor(P[o] / AROUND), Math.floor(P[o + 1] / AROUND), Math.floor(P[o + 2] / AROUND))); if (!l) continue;
       let most = 0, x = 0, y = 0, z = 0;
       for (const s of l) {
-        const d = Math.hypot(P[o] - s[0], P[o + 1] - s[1], P[o + 2] - s[2]); if (d >= AROUND) continue;
-        const near = Math.min(1, (AROUND - d) / (AROUND - FINE * 2)), w = near * near * (3 - 2 * near), f = w * w * w;
+        const a = P[o] - s[0], b = P[o + 1] - s[1], c = P[o + 2] - s[2], q = a * a + b * b + c * c;
+        if (q >= AROUND * AROUND) continue;
+        const d = Math.sqrt(q), near = Math.min(1, (AROUND - d) / (AROUND - FINE * 2)), w = near * near * (3 - 2 * near), f = w * w * w;
         most = Math.max(most, s[6] * w); x += s[3] * f; y += s[4] * f; z += s[5] * f;
       }
       const long = Math.hypot(x, y, z); if (long < 1e-9) continue;
@@ -90,16 +91,19 @@ export function tucked(parts, near) {
  * list: [{ name: 'skin', 'cloth' or 'gear', layer, parts }]. Every part that has to move gets its new places in `to`.
  */
 export function settle(list) {
-  const above = [], known = new Map();
+  const above = [];
+  const felt = (one) => one.near ??= feel(one.parts.filter((p) => p.felt).map((p) => ({ P: p.to ?? p.P, I: p.I }))); // each once
   for (const one of [...list].sort((a, b) => b.layer - a.layer)) {
     // skin only makes room for gear: under their own clothes it's already right
-    const on = above.filter((o) => o.layer > one.layer && (o.name === 'gear' || one.name !== 'skin')), id = on.length + one.name;
-    if (on.length && !known.has(id)) {
-      known.set(id, feel(on.flatMap((o) => o.parts.filter((p) => p.felt).map((p) => ({ P: p.to ?? p.P, I: p.I })))));
-    }
-    let to = on.length ? tucked(one.parts, known.get(id)) : null;
+    const on = above.filter((o) => o.layer > one.layer && (o.name === 'gear' || one.name !== 'skin'));
+    const nears = on.map(felt), near = (...at) => {
+      let least = null;
+      for (const f of nears) { const far = f(...at); if (far !== null && (least === null || far < least)) least = far; }
+      return least;
+    };
+    let to = on.length ? tucked(one.parts, near) : null;
     // once more, for what was only just under after the first time
-    if (to) to = tucked(one.parts.map((p, i) => ({ ...p, P: to[i] })), known.get(id)) ?? to;
+    if (to) to = tucked(one.parts.map((p, i) => ({ ...p, P: to[i] })), near) ?? to;
     one.parts.forEach((p, i) => { p.to = to?.[i] ?? null; });
     if (one.name !== 'skin') above.push(one);
   }

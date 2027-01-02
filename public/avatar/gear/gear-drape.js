@@ -22,9 +22,14 @@ function bent(rows, x, y, z, B, o, out, q) {
  */
 class Drape {
   constructor(net) { const n = net.cols * net.rows;
-      Object.assign(this, { net, n, now: new Float32Array(n * 3), was: new Float32Array(n * 3), home: new Float32Array(n * 3),
+      Object.assign(this, { n, now: new Float32Array(n * 3), was: new Float32Array(n * 3), home: new Float32Array(n * 3),
           off: new Float32Array(MOST * 4), turn: new Float32Array(MOST * 4), on: false });
-      this.ends = new Float32Array(net.things.length * 6);
+      this.ends = new Float32Array(net.things.length * 6); this.fit(net); }
+  /** The same net, in another shape. */
+  fit(net) { const { n } = this, was = this.net; this.net = net; this.span = null;
+    if (was && this.on) for (const l of [this.now, this.was, this.top]) { // it goes along, instead of falling there
+      for (let i = 0; i < l.length; i++) l[i] += net.P[i] - was.P[i];
+    }
     this.drop = new Float32Array(n * 3); this.long = new Float32Array(n);
       for (let i = net.cols; i < n; i++) { for (let k = 0; k < 3;
           k++) this.drop[i * 3 + k] = net.P[i * 3 + k] - net.P[(i - net.cols) * 3 + k];

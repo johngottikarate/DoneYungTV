@@ -131,7 +131,8 @@ export function tabsFor(me, { emotes, start }) {
         list('top', 'Top', TOPS),
         color('topColor', 'Top color'),
         ...when(top.trim, color('trimColor', 'Edges')),
-        ...when(top.under, color('underColor', 'Shirt under it')),
+        ...when(top.under || top.shirt, color('underColor', 'Shirt under it')),
+        ...when(top.shirt, color('tieColor', 'Tie')),
       ];
     }
     if (part === 'legs') {

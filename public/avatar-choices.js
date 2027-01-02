@@ -62,7 +62,8 @@ const AMOUNTS = [
 /** From -1 to 1. */
 const SIDES = ['shade', 'warm', 'neck', ...SLIDERS.map(([key]) => key)];
 export const COLORED = [
-  'iris', 'hairColor', 'beardColor', 'blush', 'lips', 'lids', 'liner', 'topColor', 'trimColor', 'underColor', 'bottomColor', 'shoesColor',
+  'iris', 'hairColor', 'beardColor', 'blush', 'lips', 'lids', 'liner', 'topColor', 'trimColor', 'underColor', 'tieColor', 'bottomColor',
+  'shoesColor',
 ];
 export const PLAIN = {
   ...Object.fromEntries([...AMOUNTS, ...SIDES].map((key) => [key, 0])),

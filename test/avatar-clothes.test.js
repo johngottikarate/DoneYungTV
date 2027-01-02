@@ -4,9 +4,10 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { cleanAvatar, personOf } from '../public/avatar-choices.js';
 import { STARTS } from '../public/avatar-starts.js';
-import { BOTTOMS, TOPS, fits } from '../public/avatar-wardrobe.js';
-import { facesOf, full, pieceOf, worns } from '../public/avatar/build.js';
+import { BOTTOMS, TOPS, fits, wearOf } from '../public/avatar-wardrobe.js';
+import { facesOf, full, pieceOf, quick, worns } from '../public/avatar/build.js';
 import { GEAR, build } from '../public/avatar/gear/gear.js';
+import { grown, growth } from '../public/avatar/grow.js';
 import { layerOf, layerOn } from '../public/avatar/imprint.js';
 import { load } from '../public/avatar/kit.js';
 import { cuts, holes } from '../public/avatar/seams.js';
@@ -117,6 +118,44 @@ test('avatar: a suit goes under a jacket, a coat and baggies', async () => {
     }
     suit.parts.forEach(({ loose }, i) => assert.ok(!loose || !shown(coat)[i].length, `${id}: no cape through a coat`));
   }
+});
+
+test('avatar: what you wear goes along with every step of a slider', async () => {
+  const kit = await files(), walter = STARTS.find((one) => one.name === 'Walter').avatar;
+  const who = (more) => personOf(cleanAvatar({ ...walter, ...more }));
+  const made = await full(kit, who({ height: 0.3 }), { rays: 2 }), worn = GEAR.map(({ id }) => build(id, {}, made.body));
+  const beard = made.parts.find((p) => p.off), head = () => made.parts.find((p) => p.name === 'head').P;
+  const middle = (P) => P.reduce((sum, v, i) => sum + (i % 3 === 1 ? v : 0), 0) / P.length * 3;
+  const hung = middle(beard.P) - middle(head());
+  made.of = who({ height: 0.3 });
+  quick(kit, who({ height: 0.9 }), made);
+  assert.ok(Math.abs(middle(beard.P) - middle(head()) - hung) < 0.002, 'the beard stays on the face');
+
+  const was = made.grown, field = growth(was.skin), up = made.body.joints.head[1] - was.body.joints.head[1];
+  assert.ok(up > 0.2, 'they grew');
+  field.to(made.skin);
+  for (const one of worn) {
+    const { parts, net, fit } = grown(one, field, was.body, made.body, made.stretch);
+    if (!one.worn) { assert.ok(!fit || fit.every(Number.isFinite), one.id); continue; }
+    one.parts.forEach(({ P }, i) => assert.ok(parts[i].length === P.length && parts[i].every(Number.isFinite), one.id));
+    if (one.net) assert.equal(net.P.length, one.net.P.length, one.id);
+  }
+  // a jacket goes as far up as the shoulders, and is where it would be when it's made again
+  const jacket = worn.find(({ id }) => id === 'jacket'), tall = await full(kit, who({ height: 0.9 }), { rays: 2 });
+  const again = build('jacket', {}, tall.body);
+  const top = (lists) => Math.max(...lists.map((P) => P.reduce((most, v, i) => (i % 3 === 1 ? Math.max(most, v) : most), -9)));
+  const now = top(grown(jacket, field, was.body, made.body, made.stretch).parts), there = top(again.parts.map(({ P }) => P));
+  assert.ok(Math.abs(now - there) < 0.03, `the collar is ${Math.round((now - there) * 1000)} mm from where it belongs`);
+  // and back again it's as it was
+  field.to(was.skin);
+  assert.ok(field.of(jacket.parts[0].P).every((v, i) => Math.abs(v - jacket.parts[0].P[i]) < 1e-5));
+});
+
+test('avatar: the jacket, shirt and tie of a suit each have their own color', () => {
+  const [suit] = wearOf(cleanAvatar({ top: 'suit', topColor: '#111111', underColor: '#222222', tieColor: '#333333' }), (color) => color);
+  assert.deepEqual([suit.dye, suit.shirt, suit.tie], ['#111111', '#222222', '#333333']);
+  const [plain] = wearOf(cleanAvatar({ top: 'suit', topColor: '#111111' }), (color) => color);
+  assert.deepEqual([plain.dye, plain.shirt, plain.tie], ['#111111', '', ''], 'the others stay as they came');
 });
 
 test('avatar: clothes that cut through each other are found, and so are holes', () => {

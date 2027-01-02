@@ -136,7 +136,30 @@ float other(vec3 c, float lo, float hi) { return smoothstep(lo, hi,
 // Cloth in any color: only how light the picture is counts. What has another hue than the cloth is a print (gone, inside marks) or piping
 // (gets its own color).
 float lightness(vec3 c) { const vec3 W = vec3(.25, .6, .15); return clamp(pow(dot(c, W) / dot(cloth.rgb, W), 1.3), .3, 1.7); }
-vec3 dyed(vec3 c) { if (cloth.a < .5) return lin(c); if (cloth.a > 2.5) return lin(dye); float shade = lightness(c);
+// The suit jacket has a shirt, a tie and cuffs in the same picture. "picked" says which of the three got a color: jacket, shirt, tie.
+// TIE: from how high, and where the tie starts and ends there.
+uniform vec3 shirt, tie, picked;
+const vec3 TIE[12] = vec3[12](vec3(.0825, .398, .406), vec3(.09, .3845, .4096), vec3(.1, .3808, .411), vec3(.106, .381, .4095),
+  vec3(.11, .3795, .406), vec3(.115, .3772, .402), vec3(.125, .372, .3995), vec3(.131, .367, .3972), vec3(.134, .35, .396),
+  vec3(.143, .35, .3932), vec3(.151, .35, .3895), vec3(.19, .35, .3895));
+float within(vec2 p, vec4 box) { vec2 a = step(box.xy, p) * step(p, box.zw); return a.x * a.y; }
+vec3 suited(vec3 c) {
+  float light = dot(c, vec3(.25, .6, .15)), end = uv.y < .12 ? mix(.494, .4205, (uv.y - .072) / .048)
+    : mix(.4205, .367, (uv.y - .12) / .062);
+  float front = within(uv, vec4(.345, .015, max(end, .345), .187)), cuffs = within(uv, vec4(.325, .106, .3885, .46)) * (1. - front);
+  float knot = 0.;
+  for (int i = 0; i < 11; i++) {
+    if (uv.y < TIE[i].x || uv.y >= TIE[i + 1].x) continue;
+    vec2 side = mix(TIE[i].yz, TIE[i + 1].yz, (uv.y - TIE[i].x) / (TIE[i + 1].x - TIE[i].x));
+    knot = front * smoothstep(-.0004, .0004, uv.x - side.x) * smoothstep(-.0004, .0004, side.y - uv.x);
+  }
+  vec3 stripes = mix(lin(tie) * clamp(light / .28, .3, 1.), mix(lin(tie), vec3(.75), .7), smoothstep(.4, .65, light));
+  vec3 body = mix(lin(c), lin(dye), picked.x);
+  vec3 linen = mix(lin(c), lin(shirt) * min(pow(light / .8, 1.6), 1.1), picked.y);
+  return mix(mix(body, linen, max(front, cuffs)), mix(lin(c), stripes, picked.z), knot);
+}
+vec3 dyed(vec3 c) { if (cloth.a < .5) return lin(c); if (cloth.a > 3.5) return suited(c);
+    if (cloth.a > 2.5) return lin(dye); float shade = lightness(c);
     if (cloth.a < 1.5) return lin(dye) * shade;
   float mark = 0.; for (int i = 0; i < 2; i++) {
       vec2 a = smoothstep(vec2(0.), vec2(.02), uv - marks[i].xy) * smoothstep(vec2(0.), vec2(.02), marks[i].zw - uv);

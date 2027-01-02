@@ -20,6 +20,7 @@ import { EMOTES, FACES, SHAPES, BONES, Life } from './life.js';
 import { drawing } from './draw.js';
 import { rgb } from './gl.js';
 import { wear, flatten } from './wares.js';
+import { growth, grown } from './grow.js';
 
 const SLOW = 14, REST = 160, LEVELS = [1, 0.8, 0.64, 0.5]; // ms for a picture, ms a slider rests, how fine we draw
 const VIEWS = { face: { far: 1.5, tall: 0.36, reach: 0.24 }, bust: { far: 1.9, tall: 0.62, reach: 0.42 }, full: { far: 4.6, reach: 1.15 } };
@@ -56,6 +57,16 @@ export function avatar(canvas, { files = new URL('./files/', import.meta.url).hr
     if (life) life.body = made.body; else { life = new Life(made.body, { seed: Math.random() }); life.face(mood); }
     arm(true); if (data.last) settle();
   });
+  /** The shape follows a slider: the body at once, and what they wear goes along (grow.js) until it's made again. */
+  function move() {
+    if (!made || meshKey(person) !== made.key) return;
+    paint.moved(made, quick(kit, person, made)); life.body = made.body; along(); stale = true;
+  }
+  function along() {
+    if (!made.grown) return; const { skin, body } = made.grown; made.field ??= growth(skin); made.field.to(made.skin);
+    if (wares.some(({ built }) => built.worn)) paint.underGear(made, made.field.of);
+    for (const it of wares) paint.grow(it, grown(it.built, made.field, body, made.body, made.stretch));
+  }
   const full = async (r) => r.look ? { ...r, wear: (await outfits(files))[r.look]?.wear ?? [] } : r;
   let turnOf = 0;
   async function show(given) {
@@ -66,9 +77,10 @@ export function avatar(canvas, { files = new URL('./files/', import.meta.url).hr
     if (made && was && meshKey(r) === made.key) { // same meshes: move what is there
       const worn = made.parts.filter((p) => p.name === 'cloth').map((p) => p.mesh);
       if (kit?.missing && worn.some((name) => !kit.things[name])) kit.wear(...new Set(worn)); // other clothes than last time
-      else if (kit?.missing) { if (shapeKey(r) !== shapeKey(was)) { paint.moved(made, quick(kit, r, made)); life.body = made.body; }
+      else if (kit?.missing) { if (shapeKey(r) !== shapeKey(was)) move();
         } else kit ??= shapes(files).then(async (k) => {
-            await k.wear(...new Set(made.parts.filter((p) => p.name === 'cloth').map((p) => p.mesh))); kit = k; });
+            await k.wear(...new Set(made.parts.filter((p) => p.name === 'cloth').map((p) => p.mesh))); kit = k;
+            if (!gone && doneKey !== keyOf(person)) move(); }); // the steps it missed
       clearTimeout(due); asked++; due = setTimeout(ask, hairKey(r) === hairKey(was) ? REST : 0);
     } else { clearTimeout(due); ask(); }
     return done;
@@ -76,12 +88,14 @@ export function avatar(canvas, { files = new URL('./files/', import.meta.url).hr
 
   // ---- gear ----
   function arm(fresh = false) {
-    if (!made) return; const now = wear(wares, wanted, made.body, paint); wares = now.list; stale = true;
+    // on a body that moved since, it's made for how that was, and goes along like the rest
+    if (!made) return; const body = made.grown?.body ?? made.body, now = wear(wares, wanted, body, paint); wares = now.list; stale = true;
     life.hold(now.held ? 'R' : null, now.long);
     life.wide(Math.max(0, ...wares.map((it) => it.built.room ?? 0))); const hair = made.parts.find((p) => p.name === 'hair' && !p.still);
     if (fresh || now.changed) paint.conceal(made, wares);
     if (fresh || now.changed) paint.tuck(made, wares);
-    if (hair && (fresh || now.changed)) paint.hair(hair, ...flatten(hair, wares, made.body));
+    if (hair && (fresh || now.changed)) paint.hair(hair, ...flatten(hair, wares, body));
+    along();
   }
 
   // ---- looking ----
@@ -214,11 +228,12 @@ export function avatar(canvas, { files = new URL('./files/', import.meta.url).hr
         gl.getExtension('WEBGL_lose_context')?.loseContext(); },
     /** For tools/clothes.js: who lies on whom right now, seen from `turn`. { dots, w, h, mm }, and mm is how big a dot is. */
     layers(turn = angle, bare = false) {
-      if (bare) paint.conceal(made, wares, true); // also what's left out because nobody should see it
+      const again = (all) => { paint.conceal(made, wares, all); paint.tuck(made, wares); };
+      if (bare) again(true); // also what's left out because nobody should see it
       const was = angle, { width: w, height: h } = canvas, cam = cameraFor('full'); let seenNow; angle = turn;
       paint.peek((dots, a, b) => { seenNow = { dots, w: a, h: b, mm: cam.tall * 1000 / b }; });
       paint.picture(made, person, [...wares], cam, { turn, w, h, time: now, back: stage, glass: null }); angle = was;
-      if (bare) paint.conceal(made, wares);
+      if (bare) again(false);
       return seenNow;
     },
     /** For tests: how it is going. */

@@ -109,7 +109,8 @@ function painter(gl, { common, make, touch }) {
         if (rows) for (const it of items.filter((q) => q.drape).sort((a, b) => layer(a) - layer(b))) {
           it.drape.step(dt, rows, low, under, turn);
             under = it.drape; }
-        for (const it of items) { if (it.built.worn) { continue; } it.matrix = times(frame(it.built.bone), hang(it.built));
+        for (const it of items) { if (it.built.worn) { continue; } const at = frame(it.built.bone);
+          it.matrix = times(it.fit ? times(at, it.fit) : at, hang(it.built));
           it.fall = it.matrix[5] > 0.15 ? -1 : 1; if (it.drips) it.drips.step(Math.min(dt, 0.05), it.matrix, low, wildOf(it)); } },
     /** Into the shadow map. `depth` is the person's own shader for that. */
     shadow(scene, items, depth, sun = null) { const l = items.filter((it) => it.built.worn);

@@ -93,7 +93,15 @@ export function createStage(el, { viewed = () => {} } = {}) {
 
   // ---- who ----
 
-  let busy = null; // gear is made again a moment after the last change, as it takes a while
+  let busy = null; // gear is made again with every step of a slider, or with as many of them as this computer can make
+  let next = null;
+  let took = 0;
+  function dress() {
+    const began = performance.now();
+    busy = null;
+    person.gear(next);
+    took = performance.now() - began;
+  }
   let moving = null;
   let playing = '';
   function play(id) {
@@ -110,13 +118,14 @@ export function createStage(el, { viewed = () => {} } = {}) {
   }
   /** Puts this avatar on the stage, and answers when they stand there. */
   function wear(avatar) {
-    const wanted = gearOf(avatar);
-    const code = JSON.stringify(wanted);
+    next = gearOf(avatar);
+    const code = JSON.stringify(next);
     if (code !== gear) {
       gear = code;
-      clearTimeout(busy);
-      if (shown) busy = setTimeout(() => person.gear(wanted), 120);
-      else person.gear(wanted);
+      if (!shown) {
+        clearTimeout(busy);
+        dress();
+      } else busy ??= setTimeout(dress, Math.min(took / 2, 120)); // and time in between for the picture and the mouse
     }
     person.face({ kind: Math.min(1, avatar.smile * 2), smile: Math.max(0, avatar.smile - 0.5) * 1.8 }); // a big smile shows teeth
     const there = person.show(personOf(avatar));

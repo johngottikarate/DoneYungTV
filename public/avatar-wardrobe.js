@@ -1,6 +1,7 @@
 // What an avatar can wear. Everything is from MakeHuman's own clothes, which are free for everyone (CC0). `part` says which piece of
 // the clothes it is and how it takes a color: 'tint' puts any color over the cloth, 'plain' does too and covers the print with real
-// cloth, and 'flat' leaves only the folds. `dye` is the color it has until you pick one.
+// cloth, 'flat' leaves only the folds, and 'suit' has a shirt and a tie with colors of their own. `dye` is
+// the color it has until you pick one.
 
 const LOGO = { how: 'plain', cloth: '#2c568c', marks: [[0.485, 0.09, 0.635, 0.25]], patch: [-0.375, 0], dye: '#39424f' };
 const HER_LOGO = { ...LOGO, marks: [[0.69, 0.13, 0.89, 0.33]], patch: [-0.5, 0] };
@@ -15,7 +16,7 @@ export const TOPS = {
   striped: { name: 'Striped shirt', from: 'male_casualsuit03', part: tint('#1f1a1b', [0]) },
   blouse: { name: 'Blouse', from: 'female_elegantsuit01', part: tint('#201b1b', [395], { hem: true }) },
   jacket: { name: 'Field jacket', from: 'male_casualsuit05', part: tint('#3e423d', [0, 236], { room: 3 }), under: true },
-  suit: { name: 'Suit jacket', from: 'male_elegantsuit01', part: { how: 'flat', pieces: [1357] } },
+  suit: { name: 'Suit jacket', from: 'male_elegantsuit01', part: { how: 'suit', pieces: [1357] }, shirt: true },
   overalls: {
     name: 'Overalls', from: 'male_worksuit01', part: tint('#ffffff', [0]), whole: tint('#5e87c6', [1115, 1119, 3616, 3665, 3714]),
   },
@@ -57,7 +58,10 @@ export function wearOf(avatar, hex) {
   const top = TOPS[avatar.top];
   const bottom = BOTTOMS[fits(avatar.bottom, avatar.top) ? avatar.bottom : 'blue'];
   return [
-    { ...item(top, hex(avatar.topColor), top.trim ? hex(avatar.trimColor) : ''), on: 'top' },
+    {
+      ...item(top, hex(avatar.topColor), top.trim ? hex(avatar.trimColor) : ''), on: 'top',
+      ...(top.shirt ? { shirt: hex(avatar.underColor), tie: hex(avatar.tieColor) } : {}),
+    },
     top.under && item(UNDER, hex(avatar.underColor)),
     top.whole ? { ...item({ from: top.from, part: top.whole }, hex(avatar.bottomColor)), on: 'whole' } : { ...item(bottom,
         hex(avatar.bottomColor)), waist: true },

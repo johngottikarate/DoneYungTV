@@ -223,16 +223,24 @@ function lightOf(rough, body, rays) {
 function beardOn(skin, b) {
   const h = beardShell({ ...skin, I: skin.fine.I }, b); if (!h || !h.on.length) return null;
   const { I, ...p } = h, n = p.on.length, on = Uint32Array.from({ length: n * 3 }, (_, i) => p.on[Math.floor(i / 3)]),
-    share = Float32Array.from({ length: n * 3 }, (_, i) => i % 3 ? 0 : 1), J = new Uint8Array(n * 8), W = new Float32Array(n * 8),
+    J = new Uint8Array(n * 8), W = new Float32Array(n * 8),
     off = p.P.map((v, i) => v - skin.P[on[i] * 3 + i % 3]);
   for (let i = 0; i < n * 8; i++) { const from = p.on[i >> 3] * 8 + (i & 7); J[i] = skin.J[from]; W[i] = skin.W[from]; }
   const X = Float32Array.from({ length: n * 4 }, (_, i) => i % 4 ? 1 : 0.8), T = Float32Array.from(p.P, (_, i) => i % 3 === 1 ? -1 : 0);
-  return { name: 'hair', still: true, ...p, X, T, fine: { I }, J, W, on, share, off };
+  return { name: 'hair', still: true, ...p, X, T, fine: { I }, J, W, roots: on, off };
 }
 
-/** Only the places and normals, for a person whose meshes are there already. Changes `old` and says which parts moved. */
+/** The skin of somebody in meters, for what they wear (grow.js). */
+const skinOf = (kit, v) => { const P = new Float32Array(kit.skin.length * 3);
+  kit.skin.forEach((i, n) => { for (let a = 0; a < 3; a++) P[n * 3 + a] = v[i * 3 + a] * 0.1; }); return P; };
+/**
+ * Only the places and normals, for a person whose meshes are there already. Changes `old` and says which parts moved. `old.grown` is how
+ * they were when everything was made, and every part keeps that in `first`.
+ */
 export function quick(kit, r, old) {
   const { rest, worn, head } = person(kit, r), moved = [], on = worns(kit, wearOf(r), worn);
+  const was = old.grown ??= { head: old.head, skull: old.skull, body: old.body, skin: skinOf(kit, person(kit, old.of ?? r).worn) };
+  for (const p of old.parts) p.first ??= { P: p.P, N: p.N };
   for (const p of old.parts) {
     if (p.name === 'head') { p.P = head.P; p.N = head.N; moved.push(p); }
     if (!p.mesh) continue;
@@ -240,12 +248,10 @@ export function quick(kit, r, old) {
     Object.assign(p, finer(p.fine, P, N)); moved.push(p);
   }
   const facts = factsOf(kit, rest, old.parts, head), skin = old.parts.find((p) => p.name === 'head'), own = old.parts.find((p) => p.off);
-  if (own) { const { on, share, off } = own; own.P = Float32Array.from(off);
-      for (let i = 0; i < on.length; i++) for (let a = 0; a < 3; a++) own.P[Math.floor(i / 3) * 3 + a] += skin.P[on[i] * 3 + a] * share[i];
-      moved.push(own); }
-  const was = old.grown ??= { head: old.head, skull: old.skull, body: old.body
-    }, k = [0, 1, 2].map((a) => (facts.head.hi[a] - facts.head.lo[a]) / (was.head.hi[a] - was.head.lo[a]));
+  if (own) { own.P = own.off.map((v, i) => v + skin.P[own.roots[i] * 3 + i % 3]); moved.push(own); } // the beard goes along with the skin
+  const k = [0, 1, 2].map((a) => (facts.head.hi[a] - facts.head.lo[a]) / (was.head.hi[a] - was.head.lo[a]));
   const stretch = { scale: k, move: k.map((s, a) => facts.head.lo[a] - was.head.lo[a] * s) };
-  Object.assign(old, facts, { stretch, skull: was.skull.map((v, a) => v * k[a] + stretch.move[a]), body: { ...was.body, ...facts.body } });
+  Object.assign(old, facts, { stretch, skin: skinOf(kit, worn),
+    skull: was.skull.map((v, a) => v * k[a] + stretch.move[a]), body: { ...was.body, ...facts.body } });
   return moved;
 }

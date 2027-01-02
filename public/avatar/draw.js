@@ -56,6 +56,8 @@ export function drawing(gl, files, changed) {
   }
   const drop = (p) => { if (!p.gl) return; for (const b of p.gl.buffers) gl.deleteBuffer(b); gl.deleteVertexArray(p.gl.vao); p.gl = null; };
   const see = (p) => { gl.bindVertexArray(p.gl.vao); gl.drawElements(gl.TRIANGLES, p.gl.count, gl.UNSIGNED_INT, 0); };
+  /** Where a part goes: what lies under something else stays that much further in. */
+  const under = (p, P) => (p.tucked ? P.map((v, i) => v + p.tucked[i]) : P);
   const refill = (b, data) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data); };
 
   // ---- one moment ----
@@ -82,9 +84,13 @@ export function drawing(gl, files, changed) {
     for (const [n, v] of Object.entries({ ...feature(r.drawn), ...faceNow(pose) })) gl[`uniform${v.length}fv`](g.u(n), v);
   }
   function cloth(g, item) {
-    const d = item?.dye; gl.uniform1f(g.u('fuzz'), item ? item.fuzz ?? 1 : 0);
-      gl.uniform4f(g.u('cloth'), ...(item?.cloth ? rgb(item.cloth) : [1, 1, 1]), !d ? 0 : { tint: 1, plain: 2, flat: 3
+    const d = item?.dye, suit = item?.how === 'suit'; gl.uniform1f(g.u('fuzz'), item ? item.fuzz ?? 1 : 0);
+      gl.uniform4f(g.u('cloth'), ...(item?.cloth ? rgb(item.cloth) : [1, 1, 1]), suit ? 4 : !d ? 0 : { tint: 1, plain: 2, flat: 3
         }[item.how ?? 'tint']);
+    if (suit) {
+      gl.uniform3fv(g.u('shirt'), rgb(item.shirt || '#ffffff')); gl.uniform3fv(g.u('tie'), rgb(item.tie || '#ffffff'));
+      gl.uniform3fv(g.u('picked'), [d, item.shirt, item.tie].map((one) => (one ? 1 : 0)));
+    }
     gl.uniform3fv(g.u('dye'), rgb(d ?? '#ffffff')); gl.uniform3fv(g.u('trim'), rgb(item?.trim ?? d ?? '#ffffff'));
       gl.uniform2fv(g.u('patchAt'), item?.patch ?? [0, 0]);
       gl.uniform4fv(g.u('marks'), [0, 1].flatMap((i) => item?.marks?.[i] ?? [2, 2, 2, 2]));
@@ -174,7 +180,17 @@ export function drawing(gl, files, changed) {
     swap(made, old) { for (const p of made.parts) load(p); for (const p of old?.parts ?? []) drop(p); made.swing = old?.swing;
         if (old) for (const p of made.parts) p.on = old.parts.find((q) => q.name === p.name && q.index === p.index &&
           q.mesh === p.mesh)?.on?.slice(); },
-    moved(made, parts) { for (const p of parts) { refill(p.gl.P, p.P); if (!p.off) refill(p.gl.N, p.N); } },
+    moved(made, parts) { for (const p of parts) { refill(p.gl.P, under(p, p.P)); if (!p.off) refill(p.gl.N, p.N); } },
+    /** The clothes under gear go along in the same way as the gear, so they don't come through it. */
+    underGear(made, of) {
+      for (const p of made.parts) if (p.name === 'cloth') refill(p.gl.P, under(p, of(p.first.P)));
+    },
+    /** Gear on a body that isn't the one it was made for (grow.js). */
+    grow(it, { parts, net, fit }) {
+      it.parts.forEach((p) => { if (parts) refill(p.at, under(p, parts[it.built.parts.findIndex((q) => q.P === p.P)])); });
+      if (net) it.drape?.fit(net);
+      it.fit = fit;
+    },
     /** Leaves out the triangles that are under something worn. hides(x, y, z, bone, name, piece) says which points those are,
      *  and `piece` is 'top', 'legs' or 'shoes' for the clothes: that's how wearOf() in avatar-wardrobe.js puts them. With `bare`
      *  everything is there again, except for the clothes that a suit takes the place of. */
@@ -191,31 +207,33 @@ export function drawing(gl, files, changed) {
       const last = Math.max(...made.parts.map((p) => (p.name === 'cloth' ? p.index : 0)));
       for (const p of made.parts) {
         if (!p.gl || !/skin|cloth/.test(p.name)) continue;
-        const I = p.fine.I, n = p.P.length / 3; let left = I;
+        const { P } = p.first ?? p, I = p.fine.I, n = P.length / 3; let left = I;
         const piece = p.name !== 'cloth' ? null : p.index === last ? 'shoes' : p.index === last - 1 ? 'legs' : 'top';
         if (list.length) {
           const gone = new Uint8Array(n);
           for (let i = 0; i < n; i++) {
             let b = 0; for (let k = 1; k < 8; k++) if (p.W[i * 8 + k] > p.W[i * 8 + b]) b = k;
             const o = i * 3, suit = p.name === 'cloth' && wares.some(({ built }) => built.slot === 'suit' &&
-              built.hides(p.P[o], p.P[o + 1], p.P[o + 2], p.J[i * 8 + b], p.name, piece)); // it takes the place of all of it
+              built.hides(P[o], P[o + 1], P[o + 2], p.J[i * 8 + b], p.name, piece)); // it takes the place of all of it
             if (p.name === 'cloth' && !suit && pit(p, i)) continue;
-            gone[i] = suit || list.some((f) => f(p.P[o], p.P[o + 1], p.P[o + 2], p.J[i * 8 + b], p.name, piece)) ? 1 : 0;
+            gone[i] = suit || list.some((f) => f(P[o], P[o + 1], P[o + 2], p.J[i * 8 + b], p.name, piece)) ? 1 : 0;
           }
           left = I.filter((_, i) => { const t = i - i % 3; return !(gone[I[t]] && gone[I[t + 1]] && gone[I[t + 2]]); });
-        } else if (I.length === p.gl.count) continue;
-        few(p.gl, left);
+        }
+        p.left = left; // and only what's left has to go under something
+        if (list.length || I.length !== p.gl.count) few(p.gl, left);
       }
     },
     /** Keeps every layer under the ones on top of it (under.js): trousers under a shirt, and both under a jacket. */
     tuck(made, wares) {
       const own = made.parts.filter((p) => p.gl && /^(skin|cloth)$/.test(p.name)).map((p) => ({
-        name: p.name, layer: layerOn(p.name, made.of?.wear?.[p.index]), parts: [{ p, P: p.P, N: p.N, I: p.fine.I, felt: true }],
+        name: p.name, layer: layerOn(p.name, made.of?.wear?.[p.index]),
+        parts: [{ p, ...(p.first ?? { P: p.P, N: p.N }), I: p.left ?? p.fine.I, felt: true }],
       }));
       const gear = wares.map(({ built, parts }) => layered(built, layerOf(built), parts)).filter(Boolean);
       for (const { p, P, to } of settle([...own, ...gear]).flatMap((one) => one.parts)) {
         if (to || p.tucked) refill(p.gl?.P ?? p.at, to ?? P);
-        p.tucked = !!to;
+        p.tucked = to && to.map((v, i) => v - P[i]);
       }
     },
     /** Hair pressed down under something on the head. */
