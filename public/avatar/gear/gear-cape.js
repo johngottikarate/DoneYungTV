@@ -7,10 +7,10 @@ import { cloth, metal } from './gear-matter.js';
 
 function cape(G, c, body, held, others = []) {
   const T = body.cloth, S = trunkOf(body, 'trunk'), id = T.bone, low = body.low ?? 0,
-    thick = others.some((b) => b.id === 'coat') ? 0.030 : 0.013, chest = [id.spine01, 1, 0, 0, 0, 0, 0, 0],
+    plain = c.hood === 'bare', thick = others.some((b) => b.id === 'coat') ? 0.030 : plain ? 0.021 : 0.013, chest = [id.spine01, 1, 0, 0, 0, 0, 0, 0],
     head = [id.head, 1, 0, 0, 0, 0, 0, 0];
-  const wall = body.joints['upperarm01.L'][0] + 0.03, { row: top, rowAt
-    } = neckOf(body, S), COLS = 15, ROWS = 8, hang = T.pit + 0.035, hem = mix(low + 0.75, low + 0.045, c.length), z0 = S.rings[S.flat].m[2];
+  const wall = body.joints['upperarm01.L'][0] + (plain ? -0.012 : 0.03), { row: top, rowAt
+    } = neckOf(body, S), COLS = 15, ROWS = 8, hang = T.pit + (plain ? -0.015 : 0.035), hem = mix(low + 0.75, low + 0.045, c.length), z0 = S.rings[S.flat].m[2];
   const spots = [0, 0.012, 0.035, ...count(37, (i, t) => mix(0.06, 0.94, t)), 0.965, 0.988, 1], FOLDS = 10;
   // ---- on the shoulders: from the neck to where it starts to fall; the front edge runs from the clasp over the shoulder ----
   const lie = count(7, (i, t) => t), edgeAt = (t) => mix(0.34, 1.52, soft(0, 1, t) * 0.8 + t * 0.2);
@@ -38,7 +38,8 @@ function cape(G, c, body, held, others = []) {
         x: [0.6 + 0.4 * soft(-0.9, 0.5, f), clamp(from(t)), 1, 1 + clamp((1 - s) * (hang - hem) * 10)], u: [(a - PI) * 0.3, y] }; }));
   C.sheet(main, [...upper, ...falls]);
   // ---- the hood ----
-  if (c.hood === 'none') collar(C, main, c, body, S, { half: 0.42, tall: 0.085, lean: 1.1 });
+  if (c.hood === 'bare') ; // a hero's cape: only the cloth and the clasp
+  else if (c.hood === 'none') collar(C, main, c, body, S, { half: 0.42, tall: 0.085, lean: 1.1 });
   else { const skull = skullOf(body), sc = skull.c, N = 23, up = c.hood === 'up', neckY = S.at(PI, rowAt(PI)).p[1];
     /** Around the head from one side of the face over the top to the other, in arches from the forehead to the neck. */
     const arch = (k, t) => { const e = (t - 0.5) * 2, back = mix(-1.0, 1.56, k ** 0.9), az = e * PI / 2 * 0.97;

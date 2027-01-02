@@ -2,6 +2,7 @@
 import { clamp } from './gear-kit.js';
 import { finish } from './gear-matter.js';
 import { GOTHIC } from './gear-gothic.js';
+import { more } from './gear-more.js';
 
 const color = (key, label, value) => ({ key, label, type: 'color', value }),
   range = (key, label, value, low = 0, high = 1, step = 0.05) => ({ key, label, type: 'range', value, low, high, step });
@@ -99,6 +100,7 @@ const GEAR = [
       }, [pick('live', 'In the mist', 'bats', 'bats,embers,both,none:Nothing'), range('many', 'How many', 5, 1, 8, 1)]),
   piece('charge', 'Charge', 'effect', 'Light that burns along whatever you hold, or around your fist.',
       { main: '#7dff3a', second: '#ffffff', glow: '#7dff3a', power: 0.7, size: null }),
+  ...more({ piece, pick, range, color }),
 ];
 const byId = new Map(GEAR.map((g) => [g.id, g]));
 const defaultsOf = (id) => Object.fromEntries(byId.get(id).choices.map((c) => [c.key, c.value]));
@@ -115,7 +117,7 @@ const surprise = (id, colors, rnd = Math.random) => Object.fromEntries(byId.get(
 function themeOf(get) { const first = (n, other) => /#[0-9a-f]{6}/i.exec(get(n) ?? '')?.[0] ?? other;
     return { main: first('--bg', '#003a78'), second: first('--edge', '#5f8fc4'), glow: first('--select', '#c47512') }; }
 const colorsOf = (built, theme) => (paint) => paint[0] === '#' ? paint : built.choices.match &&
-  theme ? theme[paint] : built.choices[paint];
+  theme && paint in theme ? theme[paint] : built.choices[paint];
 export { GOTHIC };
 
 export { GEAR, byId, choicesOf, colorsOf, defaultsOf, surprise, themeOf };

@@ -44,6 +44,8 @@ export const BEARDS = {
 const numbered = (word, many) => Object.fromEntries(Array.from({ length: many }, (_, i) => [String(i + 1), `${word} ${i + 1}`]));
 export const BROWS = numbered('Shape', 12);
 export const LASHES = { 1: 'Short', 2: 'Full', 3: 'Long', 4: 'Dramatic' };
+/** A suit comes in pieces, and every piece can be from another suit. They go over the clothes. */
+export const SUIT_PARTS = { suitTop: 'Suit top', suitLegs: 'Suit legs', suitFeet: 'Boots', suitHands: 'Gloves' };
 export const SLOTS = { hand: 'Hand', head: 'Head', face: 'Face', over: 'Coat', legs: 'Skirt', feet: 'Boots', hands: 'Gloves', back: 'Back',
   effect: 'Around you' };
 
@@ -65,7 +67,7 @@ export const COLORED = [
 export const PLAIN = {
   ...Object.fromEntries([...AMOUNTS, ...SIDES].map((key) => [key, 0])),
   ...Object.fromEntries(COLORED.map((key) => [key, ''])),
-  ...Object.fromEntries(Object.keys(SLOTS).map((key) => [key, ''])),
+  ...Object.fromEntries(Object.keys({ ...SUIT_PARTS, ...SLOTS }).map((key) => [key, ''])),
   male: 1, height: 0.55, muscle: 0.5, weight: 0.45, european: 1, beardLong: 0.5, lipGloss: 0.3, smile: 0.35, headMuch: 0.3,
   tone: 'light', headShape: 'oval', hair: 'swept', beard: 'none', brows: '12', lashes: '1', top: 'tee', bottom: 'blue', shoes: 'brown',
   iris: '#5a3616', hairColor: '#33241a', blush: '#c0584a', lips: '#b55a58', lids: '#1a0f1e', liner: '#0a0606',
@@ -104,7 +106,8 @@ export function cleanAvatar(from) {
   for (const key of SIDES) clean[key] = within(from[key], -1, 1, 0);
   for (const key of COLORED) if (typeof from[key] === 'string' && isColor(from[key])) clean[key] = from[key];
   for (const [key, all] of Object.entries(PICKS)) if (Object.hasOwn(all, from[key] ?? '')) clean[key] = from[key];
-  for (const key of [...Object.keys(SLOTS), 'greeting']) if (from[key] === '' || NAME.test(from[key] ?? '')) clean[key] = from[key];
+  const worn = Object.keys({ ...SUIT_PARTS, ...SLOTS });
+  for (const key of [...worn, 'greeting']) if (from[key] === '' || NAME.test(from[key] ?? '')) clean[key] = from[key];
   return clean;
 }
 /** Without everything that is as it comes, to save and send less. */
@@ -172,9 +175,16 @@ export function personOf(avatar) {
     pose: 'stand',
   };
 }
+const ownOf = (avatar, id) => Object.fromEntries(Object.entries(avatar.own[id] ?? {})
+  .map(([key, value]) => [key, typeof value === 'string' && colorOf(value) ? hexOf(value) : value]));
+/** The suits they wear, each once, with the pieces of it: `parts` is this one's, and `all` what any suit covers. */
+function suitsOf(avatar) {
+  const worn = Object.keys(SUIT_PARTS).filter((part) => avatar[part]);
+  return [...new Set(worn.map((part) => avatar[part]))]
+    .map((id) => ({ id, choices: ownOf(avatar, id), parts: worn.filter((part) => avatar[part] === id), all: worn }));
+}
 /** What they wear on top and hold, for gear() of avatar.js. */
-export const gearOf = (avatar) => Object.keys(SLOTS).filter((slot) => avatar[slot]).map((slot) => ({
-  id: avatar[slot],
-  choices: Object.fromEntries(Object.entries(avatar.own[avatar[slot]] ?? {})
-    .map(([key, value]) => [key, typeof value === 'string' && colorOf(value) ? hexOf(value) : value])),
-}));
+export const gearOf = (avatar) => [
+  ...suitsOf(avatar),
+  ...Object.keys(SLOTS).filter((slot) => avatar[slot]).map((slot) => ({ id: avatar[slot], choices: ownOf(avatar, avatar[slot]) })),
+];

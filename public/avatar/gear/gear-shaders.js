@@ -1,4 +1,5 @@
 // How gear looks in the light, for the graphics card.
+import { SUITED } from './gear-suit-shader.js';
 
 const VERTEX = `#version 300 es
 precision highp float;
@@ -164,7 +165,7 @@ vec3 picture(vec2 a) { float line = .82 + .18 * sin(a.y * 620.); vec3 o;
       float on = smoothstep(.062, .05, e) + smoothstep(.032, .02, m) * smoothstep(-.08, -.11, b.y); o = glow * (on * 1.5 + .05) + on * .25;
     }
   return o * line; }
-uniform vec3 second, lining; uniform vec4 weave; // weave: wool 0, velvet 1, leather 2, satin 3; pattern: plain 0, damask 1, stripes 2
+uniform vec3 second, lining; uniform vec4 weave; // weave: wool 0, velvet 1, leather 2, satin 3; pattern: plain 0, damask 1, stripes 2; even
 float shown = 1.;
 /** Like the stone of a church window: a net of curved lines, and a flower of four circles in every opening. */
 float leafy(vec2 u) { vec2 k = vec2(.046, .074), g = u / k, a = g - floor(g + .5), b = g - floor(g) - .5,
@@ -186,7 +187,7 @@ vec3 clothed(vec3 N, vec3 V, float sh) { bool inner = !gl_FrontFacing; vec3 base
   if (weave.x > 3.5) { shown = x.y < .03 ? 1. : mix(laced(uv), .72, smoothstep(.004, .009, fwidth(uv.x) + fwidth(uv.y))); kind = 0.; }
   // wrinkles: soft ones everywhere, and the fine grain of the weave only up close
   float wide = bumpy(local * vec3(13., 7., 13.)) * .5 + bumpy(local * vec3(31., 15., 31.) + 4.) * .28;
-    N = bumps3(N, wide * (kind == 2. ? .0075 : .0062));
+    N = bumps3(N, wide * (kind == 2. ? .0075 : .0062) * (1. - weave.w * .85));
   if (kind == 2.) { float g = bumpy(local * 330.) * .6 + bumpy(local * 760.) * .4; N = bumps3(N, g * .00016);
     } else if (kind != 3.) { vec2 q = uv * 950.; N = bumps3(N, (sin(q.x + q.y) * .5 + bumpy(local * 420.)) * .00009 * (1. - far)); }
   float orn = 0.; if (!inner && x.w > .5) orn = weave.y > 1.5 ? smoothstep(.0011, .0005, abs(fract(uv.x / .022) - .5) * .022) * .5 :
@@ -196,7 +197,7 @@ vec3 clothed(vec3 N, vec3 V, float sh) { bool inner = !gl_FrontFacing; vec3 base
   float nv = max(dot(N, V), 0.), metalish = max(hem, line) * weave.z;
     base = mix(base, kind == 3. ? base * 1.9 + second * .05 : mix(base, second, .22), orn);
     base = mix(base, second, max(hem, line) * weave.z);
-  base *= mix(.82, 1.12, bumpy(local * 60.)) * (1. - .45 * seam); float r = kind == 0. ? .72 : kind == 1. ? .62 : kind == 2. ? .36 : .33;
+  base *= mix(mix(.82, 1.12, bumpy(local * 60.)), 1., weave.w) * (1. - .45 * seam); float r = kind == 0. ? .72 : kind == 1. ? .62 : kind == 2. ? .36 : .33;
     r = mix(r, .3, orn * .5); float open = x.x * (inner ? .55 : 1.);
   vec3 L = normalize(sunAt), R1 = normalize(vec3(.95, .35, -.8)), R2 = normalize(vec3(-1., .3, -.7));
     float k = kind == 2. ? .05 : kind == 3. ? .07 : .03;
@@ -207,8 +208,10 @@ vec3 clothed(vec3 N, vec3 V, float sh) { bool inner = !gl_FrontFacing; vec3 base
     if (kind > 1.5) a += studio(reflect(-V, N), r) * (.03 + .35 * pow(1. - nv, 5.)) * open * (kind == 3. ? mix(vec3(1.), base * 4., .6) :
       vec3(1.));
   float fuzz = kind == 1. ? 3.4 : kind == 0. ? .9 : 0.; a += fuzz * (base + .012) * (below(N) + KEY * .35 * sh) * pow(1. - nv, 2.4) * open;
-  a += metalish * second * KEY * spec(N, L, V, .35, .6) * sh; a += glow * weave.w * power * 0.; return a; }
+  a += metalish * second * KEY * spec(N, L, V, .35, .6) * sh; return a; }
+` + SUITED + `
 void main() { vec3 V = normalize(eye - p), N = normalize(n); if (!gl_FrontFacing && kind != 7) N = -N; float open = x.x; vec3 a;
+  if (kind == 11) { color = vec4(suited(N), 1.); return; }
   if (halo > 0.) { float f = pow(max(dot(normalize(n), V), 0.), 2.4); color = vec4(glow * f * (.12 + .5 * power) * fade, 0.); return; }
   float sh = shadow(4., .002);
   if (kind == 0) { float r = rough; if (look.x > .5) { float g = bumpy(local * vec3(900., 14., 900.)); N = bumps3(N, (g - .5) * .00006);

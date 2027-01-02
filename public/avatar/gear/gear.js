@@ -15,6 +15,7 @@ import { EFFECT } from './gear-air.js';
 import { cape } from './gear-cape.js';
 import { coat } from './gear-coat.js';
 import { skirt } from './gear-skirt.js';
+import { SUIT } from './gear-suits.js';
 
 const OVER = { coat, cape }, LEGS = { skirt }, FEET = { boots }, HANDS = { gloves };
 
@@ -24,9 +25,9 @@ export { GEAR, GOTHIC, defaultsOf, choicesOf, surprise, themeOf, colorsOf } from
  * hand, for the glow.
  */
 function build(id, given, body, held = null, others = []) {
-  const g = byId.get(id), c = choicesOf(id, given), G = gather(),
+  const g = byId.get(id), c = { ...choicesOf(id, given), ...(given?.parts && { parts: given.parts, all: given.all }) }, G = gather(),
     more = Object.fromEntries(Object.entries({
-            hand: HAND, head: HEAD, face: FACE, back: BACK, effect: EFFECT, over: OVER, legs: LEGS, feet: FEET, hands: HANDS
+            hand: HAND, head: HEAD, face: FACE, back: BACK, effect: EFFECT, over: OVER, legs: LEGS, feet: FEET, hands: HANDS, suit: SUIT
         }[g.slot][id](G, c, body, held, others) ?? {}).filter(([, v]) => v !== undefined)), parts = more.parts ?? G.done();
   return { id, slot: g.slot, choices: c, bone: g.slot === 'hand' ? 'wrist.R' : null, at: [0, 0, 0], turn: [0, 0, 0], ...more, parts,
       triangles: parts.reduce((s, p) => s + p.I.length / 3, 0) };

@@ -153,16 +153,19 @@ export function drawing(gl, files, changed) {
         if (old) for (const p of made.parts) p.on = old.parts.find((q) => q.name === p.name && q.index === p.index &&
           q.mesh === p.mesh)?.on?.slice(); },
     moved(made, parts) { for (const p of parts) { refill(p.gl.P, p.P); if (!p.off) refill(p.gl.N, p.N); } },
-    /** Leaves out the triangles that are under something worn. hides(x, y, z, bone, name) says which points those are. */
+    /** Leaves out the triangles that are under something worn. hides(x, y, z, bone, name, piece) says which points those are,
+     *  and `piece` is 'top', 'legs' or 'shoes' for the clothes: that's how wearOf() in avatar-wardrobe.js puts them. */
     conceal(made, list) {
+      const last = Math.max(...made.parts.map((p) => (p.name === 'cloth' ? p.index : 0)));
       for (const p of made.parts) {
         if (!p.gl || !/skin|cloth/.test(p.name)) continue;
         const I = p.fine.I, n = p.P.length / 3; let few = I;
+        const piece = p.name !== 'cloth' ? null : p.index === last ? 'shoes' : p.index === last - 1 ? 'legs' : 'top';
         if (list.length) {
           const gone = new Uint8Array(n);
           for (let i = 0; i < n; i++) {
             let b = 0; for (let k = 1; k < 8; k++) if (p.W[i * 8 + k] > p.W[i * 8 + b]) b = k;
-            const o = i * 3; gone[i] = list.some((f) => f(p.P[o], p.P[o + 1], p.P[o + 2], p.J[i * 8 + b], p.name)) ? 1 : 0;
+            const o = i * 3; gone[i] = list.some((f) => f(p.P[o], p.P[o + 1], p.P[o + 2], p.J[i * 8 + b], p.name, piece)) ? 1 : 0;
           }
           few = I.filter((_, i) => { const t = i - i % 3; return !(gone[I[t]] && gone[I[t + 1]] && gone[I[t + 2]]); });
         } else if (I.length === p.gl.count) continue;

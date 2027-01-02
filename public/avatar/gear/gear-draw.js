@@ -11,7 +11,7 @@ import { Drape, MOST } from './gear-drape.js';
 
 const AIRS = { bubbles: 0, aurora: 1, ring: 2, flame: 3, sparks: 4, mist: 5, embers: 6 };
 const KIND = { fill: 8, fish: 1, bat: 6, metal: 0, paint: 1, leather: 2, light: 4, screen: 5, matte: 6, liquid: 8, glass: 3, wave: 9,
-    cloth: 10
+    cloth: 10, suit: 11
   }, SHOW = ['bars', 'aurora', 'static', 'smile'];
 const WEAVE = { wool: 0, velvet: 1, leather: 2, satin: 3, lace: 4 }, PATTERN = { plain: 0, damask: 1, stripes: 2
   }, STILL = new Float32Array(MOST * 4);
@@ -51,10 +51,14 @@ function painter(gl, { common, make }) {
       gl.uniform1i(g.u('mode'), mat.kind === 'liquid' ? 1 : mat.kind === 'wave' ? 2 : mat.kind === 'fish' ? 3 : mat.kind === 'bat' ? 4 : 0);
       gl.uniform3fv(g.u('tone'), linear(it.color(mat.paint))); gl.uniform1f(g.u('rough'), mat.rough ?? 0.3);
       gl.uniform1i(g.u('show'), Math.max(0, SHOW.indexOf(mat.show))); gl.uniform1f(g.u('halo'), 0); gl.uniform1f(g.u('fade'), 1);
+    if (mat.kind === 'suit') { gl.uniform3fv(g.u('second'), linear(it.color('second')));
+        gl.uniform3fv(g.u('lining'), linear(it.color('glow'))); }
     if (mat.kind === 'cloth') { gl.uniform3fv(g.u('second'), linear(it.color('second')));
         gl.uniform3fv(g.u('lining'), linear(it.color('glow')));
-        gl.uniform4f(g.u('weave'), WEAVE[mat.fabric] ?? 0, PATTERN[mat.pattern] ?? 0, it.built.choices.trim === 'none' ? 0 : 1, 0); }
-    gl.uniform4f(g.u('look'), ...(mat.kind === 'metal' ? [mat.brushed ?? 0, mat.aged ?? 0, mat.lit ?? 0, 0] : mat.kind === 'leather' ?
+        gl.uniform4f(g.u('weave'), WEAVE[mat.fabric] ?? 0, PATTERN[mat.pattern] ?? 0, it.built.choices.trim === 'none' || mat.plain ? 0 : 1,
+            mat.plain ?? 0); }
+    gl.uniform4f(g.u('look'), ...(mat.kind === 'suit' ? [mat.sign, mat.badge, mat.cloth,
+      mat.trim] : mat.kind === 'metal' ? [mat.brushed ?? 0, mat.aged ?? 0, mat.lit ?? 0, 0] : mat.kind === 'leather' ?
           [mat.wrap ?? 0, 0, 0, 0] : mat.kind === 'fill' ? [0, 1, 0, 0] : mat.kind === 'glass' ?
           [mat.dense ?? 0.3, mat.bend ?? 0.03, mat.bubbles ?? 0, mat.dark ?? 0] : [mat.core ?? mat.wood ?? 0, 0, 0, 0])); }
   const see = (p) => { gl.bindVertexArray(p.vao); gl.drawElements(gl.TRIANGLES, p.count, gl.UNSIGNED_INT, 0);

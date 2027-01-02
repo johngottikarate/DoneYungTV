@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { PLAIN, SLOTS, cleanAvatar, gearOf, hexOf, isColor, isSame, packed, personOf } from '../public/avatar-choices.js';
+import { PLAIN, SLOTS, SUIT_PARTS, cleanAvatar, gearOf, hexOf, isColor, isSame, packed, personOf } from '../public/avatar-choices.js';
 import { colorsFor } from '../public/avatar-colors.js';
 import { createAvatarPanel } from '../public/avatar-panel.js';
 import { cameAs, tabsFor } from '../public/avatar-rows.js';
@@ -95,12 +95,14 @@ test('avatar: every row of every tab works, with every piece of gear', () => {
   };
   for (const tab of tabs) for (const part of Object.keys(tab.parts ?? { only: 1 })) every(tab.rows(part));
   for (const { id, slot, choices } of GEAR) {
-    assert.ok(slot in SLOTS, `${id} goes somewhere`);
-    me.wear({ [slot]: id, own: {} });
+    const isSuit = slot === 'suit';
+    assert.ok(isSuit || slot in SLOTS, `${id} goes somewhere`);
+    me.wear({ ...Object.fromEntries((isSuit ? Object.keys(SUIT_PARTS) : [slot]).map((key) => [key, id])), own: {} });
     for (const style of choices.find(({ key }) => key === 'style')?.options ?? [{}]) {
       me.wear({ own: style.id ? { [id]: { style: style.id } } : {} });
       assert.deepEqual(Object.keys(cameAs(now, id)).sort(), choices.map(({ key }) => key).sort());
-      every(tabs.find((tab) => tab.id === 'gear').rows(slot));
+      if (!isSuit) every(tabs.find((tab) => tab.id === 'gear').rows(slot));
+      else for (const part of ['suit', ...Object.keys(SUIT_PARTS)]) every(tabs.find((tab) => tab.id === 'clothes').rows(part));
     }
   }
   assert.equal(typeof createAvatarPanel, 'function');

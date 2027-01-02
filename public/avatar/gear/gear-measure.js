@@ -102,12 +102,15 @@ function measureCloth(joints, skin, bare, worn, bones) {
           l: out(hit, p, x.map((v, k) => v * Math.sin(a) + z[k] * Math.cos(a)), gap, most), most }; }, (b) => only.has(b));
     g.from = from; g.to = to; g.axis = Array.from({ length: rows }, (_, j) => line(mix(from, to, j / (rows - 1))).p.map(R)).flat();
       return g; };
-  const arms = {}, legs = {}, shins = {}, hands = {};
+  const arms = {}, legs = {}, thin = {}, shins = {}, hands = {};
   for (const s of ['L', 'R']) {
     arms[s] = limb([`upperarm01.${s}`, `upperarm02.${s}`, `lowerarm01.${s}`, `lowerarm02.${s}`, `wrist.${s}`], 17, 0.02, 1, bare, 0.012,
         0.11, new RegExp(`(upperarm|lowerarm|wrist|shoulder).*${s}$`));
     legs[s] = limb([`upperleg01.${s}`, `upperleg02.${s}`, `lowerleg01.${s}`, `lowerleg02.${s}`, `foot.${s}`], 16, 0.1, 0.98, worn, 0.05,
         0.2, new RegExp(`(upperleg|lowerleg|foot).*${s}$`));
+    // the same without trousers, for suits
+    thin[s] = limb([`upperleg01.${s}`, `upperleg02.${s}`, `lowerleg01.${s}`, `lowerleg02.${s}`, `foot.${s}`], 16, 0.1, 0.98, bare, 0.01,
+        0.16, new RegExp(`(upperleg|lowerleg|foot).*${s}$`));
     shins[s] = limb([`upperleg01.${s}`, `upperleg02.${s}`, `lowerleg01.${s}`, `lowerleg02.${s}`, `foot.${s}`], 12, 0.5, 1, bare, 0.01, 0.16,
         new RegExp(`(upperleg|lowerleg|foot).*${s}$`));
   }
@@ -135,7 +138,8 @@ function measureCloth(joints, skin, bare, worn, bones) {
           for (let k = 0; k < 3; k++) { h.P.push(R(skin.P[q * 3 + k])); h.N.push(R(skin.N[q * 3 + k])); } h.U.push(R(far(q)));
             h.B.push(...best.flatMap(([v, b]) => [b, v / all])); } h.I.push(id.get(q)); } }
     h.tips = bones.flatMap((b, i) => new RegExp(`finger[1-5]-3.${s}$|finger[2-5]-2.${s}$`).test(b) ? [i] : []); hands[s] = fewer(h, 940); }
-  return { flat: FLAT, low: R(low), pit: R(pit), side: R(side), trunk: ring(worn), figure: ring(bare), arms, legs, shins, feet, hands,
+  return { flat: FLAT, low: R(low), pit: R(pit), side: R(side), trunk: ring(worn), figure: ring(bare), arms, legs, thin, shins, feet,
+    hands, skin,
       bone: Object.fromEntries(bones.map((b, i) => [b, i])) };
 }
 
