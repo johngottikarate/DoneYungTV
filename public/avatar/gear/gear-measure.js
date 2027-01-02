@@ -75,7 +75,8 @@ function measureCloth(joints, skin, bare, worn, bones) {
             g.B.push(...near(p, only).map(R)); }); }
     return g; };
   const hip = at('upperleg01.L'), arm = at('upperarm01.L'), neck = at('neck01'), chest = at('spine01'),
-    zOf = (y) => { const l = ['root', 'spine05', 'spine04', 'spine03', 'spine02', 'spine01', 'neck01'].map(at);
+    // without the root: that bone lies at the very back, and from there you don't see all of somebody with thin legs
+    zOf = (y) => { const l = ['spine05', 'spine04', 'spine03', 'spine02', 'spine01', 'neck01'].map(at);
     for (let i = 1; i < l.length; i++) if (y < l[i][1]) return mix(l[i - 1][2], l[i][2],
         clamp((y - l[i - 1][1]) / (l[i][1] - l[i - 1][1]))); return neck[2]; };
   // ---- the trunk: rings up to under the arms, then over the shoulders to the neck ----

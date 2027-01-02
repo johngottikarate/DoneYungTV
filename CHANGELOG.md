@@ -11,6 +11,7 @@ Move a slider of your avatar, and everything you wear moves along.
 - **Fixed:** make somebody taller, heavier or older, and jackets, pants, shoes, hats and wings stay on them while you drag. They used to hang in the old place for a moment.
 - **How wide** and **Length** of clothes change while you drag, not after.
 - **Fixed:** a beard stays on while you move a slider.
+- **Fixed:** baggies don't cave in at the top anymore on somebody with very little muscle.
 - **New:** the Suit jacket has a color for the jacket, the shirt and the tie. They used to get one color together.
 
 ### Suits of armor and superheroes (January 1, 2027)

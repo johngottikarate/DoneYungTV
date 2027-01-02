@@ -9,6 +9,7 @@
 
 // In meters: the grid, how coarse the skin may be, and how near counts as the same. SHARP: how much more the nearest skin counts.
 const CELL = 0.03, SKIN = 0.02, NEAR = 0.01, SHARP = 4, LITTLE = 0.02;
+const BACK = 0.06; // and how far behind the spine things on the back are all stiff
 const key = (x, y, z) => (x + 200) * 160801 + (y + 200) * 401 + z + 200;
 
 export function growth(skin) {
@@ -103,15 +104,31 @@ export function grown(built, field, was, now, stretch) {
   if (built.worn) return { parts: built.parts.map((p) => field.of(p.P)), net: built.net && netOf(built.net, field) };
   const { bone } = built, a = was.joints[bone], b = now.joints[bone];
   if (!a || /^wrist/.test(bone)) return {}; // a hand stays as big as it is
-  let size = [1, 1, 1], by;
+  let size = [1, 1, 1], by, parts;
   if (bone === 'head') {
     size = stretch.scale;
     by = a.map((v, k) => v * size[k] + stretch.move[k] - b[k]);
   } else { // on the back: as far as the skin under it
-    const { at = [0, 0, 0] } = built, spot = Float32Array.from(a, (v, k) => v + at[k]), to = field.of(spot);
-    by = a.map((v, k) => to[k] - spot[k] - (b[k] - v));
+    const { at = [0, 0, 0] } = built, spot = a.map((v, k) => v + at[k]), skin = Float32Array.from(spot);
+    skin[2] -= BACK * 1.5;
+    const to = field.of(skin);
+    by = a.map((v, k) => to[k] - skin[k] - (b[k] - v));
+    parts = straps(built, field, spot, by.map((v, k) => v + b[k] + at[k]));
   }
-  return { fit: new Float32Array([size[0], 0, 0, 0, 0, size[1], 0, 0, 0, 0, size[2], 0, ...by, 1]) };
+  return { parts, fit: new Float32Array([size[0], 0, 0, 0, 0, size[1], 0, 0, 0, 0, size[2], 0, ...by, 1]) };
+}
+/**
+ * Something on the back is stiff, but its straps go over the shoulders and lie on the chest: what's in front of the back goes along
+ * with the skin there. `spot` is where the piece was, and `there` where it is now.
+ */
+function straps(built, field, spot, there) {
+  const ahead = (z) => Math.min(1, Math.max(0, 1 + z / BACK));
+  if (!built.parts.some(({ P }) => P.some((v, i) => i % 3 === 2 && ahead(v)))) return undefined;
+  built.worldly ??= built.parts.map(({ P }) => Float32Array.from(P, (v, i) => v + spot[i % 3]));
+  return built.parts.map(({ P }, n) => {
+    const on = field.of(built.worldly[n]);
+    return Float32Array.from(P, (v, i) => v + (on[i] - there[i % 3] - v) * ahead(P[i - i % 3 + 2]));
+  });
 }
 /** The net of something that hangs (gear-drape.js). */
 function netOf(net, field) {

@@ -151,6 +151,34 @@ test('avatar: what you wear goes along with every step of a slider', async () =>
   assert.ok(field.of(jacket.parts[0].P).every((v, i) => Math.abs(v - jacket.parts[0].P[i]) < 1e-5));
 });
 
+test('avatar: straps follow the chest, and what they carry stays stiff', async () => {
+  const kit = await files(), jack = STARTS.find((one) => one.name === 'Jack').avatar;
+  const who = (weight) => personOf(cleanAvatar({ ...jack, weight }));
+  const made = await full(kit, who(0), { rays: 2 }), tanks = build('tanks', {}, made.body);
+  made.of = who(0);
+  quick(kit, who(1), made);
+  const field = growth(made.grown.skin);
+  field.to(made.skin);
+  const { parts, fit } = grown(tanks, field, made.grown.body, made.body, made.stretch);
+  const ahead = (P) => P.reduce((most, v, i) => (i % 3 === 2 ? Math.max(most, v) : most), -9);
+  tanks.parts.forEach(({ P, mat }, i) => {
+    const moved = ahead(parts[i]) + fit[14] + made.body.joints.spine01[2] - ahead(P) - made.grown.body.joints.spine01[2];
+    if (mat.kind === 'leather') assert.ok(moved > 0.01, `straps go out with the belly: ${Math.round(moved * 1000)} mm`);
+    if (mat.kind === 'glass') assert.ok(parts[i].every((v, k) => Math.abs(v - P[k]) < 1e-6), 'the tanks keep their shape');
+  });
+});
+
+test('avatar: clothes are measured from inside the body, also with very thin legs', async () => {
+  const kit = await files();
+  for (const { name, avatar } of STARTS.slice(0, 4)) {
+    const { body: { cloth: { figure } } } = await full(kit, personOf(cleanAvatar({ ...avatar, muscle: 0, weight: 0 })), { rays: 2 });
+    for (let row = 0; row < 4; row++) {
+      const middle = figure.mid[row * 3 + 2], front = figure.P[row * figure.cols * 3 + 2];
+      assert.ok(front - middle > 0.03, `${name}, row ${row}: the front is ${Math.round((front - middle) * 1000)} mm from the middle`);
+    }
+  }
+});
+
 test('avatar: the jacket, shirt and tie of a suit each have their own color', () => {
   const [suit] = wearOf(cleanAvatar({ top: 'suit', topColor: '#111111', underColor: '#222222', tieColor: '#333333' }), (color) => color);
   assert.deepEqual([suit.dye, suit.shirt, suit.tie], ['#111111', '#222222', '#333333']);

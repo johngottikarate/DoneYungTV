@@ -99,7 +99,8 @@ function painter(gl, { common, make, touch }) {
                     if (k === 'J' || k === 'D') gl.vertexAttribIPointer(j, 4, gl.UNSIGNED_BYTE, n, a);
                     else gl.vertexAttribPointer(j, Math.min(n, 4), gl.FLOAT, false, n * 4, a * 4); } });
             } else [['P', 3], ['N', 3], ['U', 2], ['X', 4], ['T', 3],
-              ['Q', 3]].forEach(([k, n], i) => { if (!q[k]) return; fills(q[k]); gl.enableVertexAttribArray(i);
+              ['Q', 3]].forEach(([k, n], i) => { if (!q[k]) return; const own = fills(q[k]); if (k === 'P') at = own;
+                gl.enableVertexAttribArray(i);
                 gl.vertexAttribPointer(i, n, gl.FLOAT, false, 0, 0); }); fills(q.I, gl.ELEMENT_ARRAY_BUFFER); gl.bindVertexArray(null);
             return { ...q, vao, at, count: q.I.length }; }); it.parts.sort((a, b) => (b.mat.kind === 'wave') - (a.mat.kind === 'wave'));
         return it; },
