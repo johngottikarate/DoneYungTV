@@ -81,7 +81,8 @@ const GEAR = [
   street('jacket', 'Street Jacket', 'over', 'Short and wide. A varsity jacket, a leather bomber or a racer.',
       [['Body', '#b3202c'], ['Sleeves and stripes', '#f2ede2'], ['Ribs and sign', '#1d2b52']],
       [pick('kind', 'Kind', 'varsity', 'varsity,bomber,racer'), pick('front', 'Front', 'closed', 'closed,open'),
-        pick('sign', 'On the chest', 'tv', 'tv:TV,star,bubble,bolt,none'), { ...FABRIC, value: 'wool', options: FABRIC.options.filter((o) => o.id !== 'satin') },
+        pick('sign', 'On the chest', 'tv', 'tv:TV,star,bubble,bolt,none'), { ...FABRIC, value: 'wool',
+            options: FABRIC.options.filter((o) => o.id !== 'satin') },
         range('wide', 'How wide', 0.6), range('length', 'Length', 0.4)]),
   sewn('coat', 'Night Coat', 'over', 'A long coat with a high collar, close at the waist and heavy with folds below it.',
       { main: '#201e26', second: '#8d8b96', glow: '#4a1030'

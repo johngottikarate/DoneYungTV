@@ -1,4 +1,5 @@
 import { FACE } from './face-draw.js';
+import { PRESS } from './imprint.js';
 // How everything looks: skin, eyes, cloth, hair and the light of the studio. Written in the language of the graphics card.
 export const VS = `#version 300 es
 precision highp float; precision highp int;
@@ -85,6 +86,8 @@ float spots(vec2 q, float many, float how) { vec2 c = q * many, i = floor(c); fl
     for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 k = i + vec2(x, y);
       float a = hash(k), b = hash(k + 7.3), e = hash(k + 19.1); if (e > how) continue; float r = mix(.12, .36, b * b);
       s = max(s, (1. - smoothstep(r * .35, r, length(c - k - vec2(a, fract(a * 17.7 + b)) * .8 - .1))) * mix(.35, 1., a)); } return s; }
+uniform mat4 cam;
+${PRESS}
 uniform vec3 hairTint, skull; uniform float line[37]; uniform vec2 hairy;
 ${FACE}
 // The scalp: where hair grows, as a soft edge.
@@ -122,8 +125,12 @@ void main() {
     wet *= lipGloss.x;
   }
   base = mix(base, lin(hairTint) * .8, scalp);
-  color = vec4(matte(base * mix(vec3(.93, 1., .86), vec3(1.), min(glow * 4., 1.)) * (1. + glow), N, shadow(12., .004), open), 1.); }`;
-export const PLAIN = COMMON + `uniform float fuzz; uniform vec4 cloth, marks[2]; uniform vec3 dye, trim; uniform vec2 patchAt;
+  vec2 how = press(N, lay.x);
+  base *= mix(vec3(.93, 1., .86), vec3(1.), min(glow * 4., 1.)) * (1. + glow);
+  color = vec4(marked(matte(base, N, shadow(12., .004), open), how), 1.); }`;
+export const PLAIN = COMMON + `uniform mat4 cam;
+${PRESS}
+uniform float fuzz; uniform vec4 cloth, marks[2]; uniform vec3 dye, trim; uniform vec2 patchAt;
 float other(vec3 c, float lo, float hi) { return smoothstep(lo, hi,
       length(c / max(c.r + c.g + c.b, .05) - cloth.rgb / (cloth.r + cloth.g + cloth.b))); }
 // Cloth in any color: only how light the picture is counts. What has another hue than the cloth is a print (gone, inside marks) or piping
@@ -142,7 +149,7 @@ void main() { vec3 V = normalize(eye - p), N = normalize(n), L = normalize(sunAt
     if (texture(tex, uv).a < .4) discard; vec3 m = has > .5 ? texture(bumps, uv, 1.5).xyz * 2. - 1. : vec3(0, 0, 1); m.xy *= .4;
       m.y = -m.y; N = bumped(N, normalize(m));
   vec3 base = clay > .5 ? vec3(.3) : dyed(a.rgb); base = mix(vec3(dot(base, vec3(.3, .55, .15))), base, 1.05) * tint * 1.1;
-  color = vec4(matte(base, N, shadow(8., .003), x.x), 1.); }`;
+  vec2 how = press(N, lay.x); color = vec4(marked(matte(base, N, shadow(8., .003), x.x), how), 1.); }`;
 export const HAIR = COMMON + `
 // Hair like clay (clay.js): smooth, with big locks. x.x is how far into a lock, and x.w < .5 is pressed away under something.
 // A beard is a layer on the skin, and ends where the map says.

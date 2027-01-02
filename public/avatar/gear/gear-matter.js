@@ -6,7 +6,8 @@ const leather = (paint = '#1b1512', more) => ({ kind: 'leather', paint, rough: 0
 const light = (more) => ({ kind: 'light', paint: 'glow', ...more });
 const glass = (paint = 'main', more) => ({ kind: 'glass', paint, dense: 0.35, ...more });
 const dark = { kind: 'matte', paint: '#0c0d0e', rough: 0.9 };
-/** Cloth: the outside is `paint`, piping and pattern have the second color, the lining the glow color. `calm`: without any shine, like the rest of
+/** Cloth: the outside is `paint`, piping and pattern have the second color, the lining the glow color. `calm`: without any shine, like
+ *  the rest of
  *  the avatar. */
 const cloth = (c, paint = 'main') => ({ kind: 'cloth', paint, fabric: c.fabric ?? 'wool', pattern: c.pattern ?? 'plain',
   ...(c.calm ? { calm: true } : {}) });

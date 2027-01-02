@@ -57,9 +57,10 @@ export function wearOf(avatar, hex) {
   const top = TOPS[avatar.top];
   const bottom = BOTTOMS[fits(avatar.bottom, avatar.top) ? avatar.bottom : 'blue'];
   return [
-    item(top, hex(avatar.topColor), top.trim ? hex(avatar.trimColor) : ''),
+    { ...item(top, hex(avatar.topColor), top.trim ? hex(avatar.trimColor) : ''), on: 'top' },
     top.under && item(UNDER, hex(avatar.underColor)),
-    top.whole ? item({ from: top.from, part: top.whole }, hex(avatar.bottomColor)) : { ...item(bottom, hex(avatar.bottomColor)), waist: true },
-    item(SHOES[avatar.shoes], hex(avatar.shoesColor)),
+    top.whole ? { ...item({ from: top.from, part: top.whole }, hex(avatar.bottomColor)), on: 'whole' } : { ...item(bottom,
+        hex(avatar.bottomColor)), waist: true },
+    { ...item(SHOES[avatar.shoes], hex(avatar.shoesColor)), on: 'shoes' },
   ].filter(Boolean);
 }

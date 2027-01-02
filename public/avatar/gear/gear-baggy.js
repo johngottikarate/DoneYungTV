@@ -30,7 +30,7 @@ export function baggy(G, c, body) {
     return { ...q, p: [m[0] + (q.p[0] - m[0]) * k, y, m[2] + (q.p[2] - m[2]) * k] };
   };
   const loose = 0.018 + 0.01 * c.wide;
-  const down = [[belt - 0.03, 0.010], [belt - 0.05, 0.013], [belt - 0.075, loose], [T.low + 0.005, loose + 0.003],
+  const down = [[belt - 0.03, 0.010], [belt - 0.05, 0.013], [belt - 0.075, loose - 0.004], [T.low + 0.005, loose],
     ...[0.02, 0.045, 0.07, 0.092, 0.108, 0.1149].map((under) => [T.low - under, loose + 0.003])];
   C.sheet(main, down.map(([y, gap]) => turns.map((a) => ({ ...hip(a, y, gap), x: plain(mix(1, 0.6, soft(T.low, T.low - 0.1, y))) }))),
     { closed: true });

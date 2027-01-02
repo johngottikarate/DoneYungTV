@@ -1,6 +1,6 @@
 // The tailor: cuts cloth to somebody's measures (gear-measure.js). Every point knows the bones it goes along with, and below the waist or
 // the shoulders also its place in the falling net (gear-drape.js).
-import { PI, abs, atan2, clamp, cross, gather, hypot, max, min, mix, plus, soft, unit } from './gear-kit.js';
+import { PI, abs, atan2, clamp, cross, gather, hypot, max, min, mix, plus, soft, tube, unit } from './gear-kit.js';
 const TURN = PI * 2;
 
 /** Bones for a place between others: [[bones, share], ...] with at most four left. */
@@ -97,11 +97,13 @@ function tailor(net = null) {
   const by = new Map(), one = (mat) => { const k = JSON.stringify(mat);
       if (!by.has(k)) by.set(k, { mat, P: [], N: [], U: [], X: [], J: [], W: [], D: [], E: [], I: [] }); return by.get(k); };
   const tie = (o, q) => { for (let k = 0; k < 4; k++) { o.J.push(q.b[k * 2]); o.W.push(q.b[k * 2 + 1]); }
-      const [D, E] = q.net ? inNet(net, ...q.net) : [[0, 0, 0, 0, 0, 0, 0, 0], [q.near ?? 0, 0, 0, 0, 0, 0, 0, 0]]; o.D.push(...D); o.E.push(...E); };
+      const [D, E] = q.net ? inNet(net, ...q.net) : [[0, 0, 0, 0, 0, 0, 0, 0], [q.near ?? 0, 0, 0, 0, 0, 0, 0, 0]]; o.D.push(...D);
+          o.E.push(...E); };
   return {
     /**
      * rows of points { p, b, net?: [column, row], x?: [open, edge, seam, hem + 1 or 0 for no pattern] (edge, seam and hem: how far, in
-     * units of 10 cm), u?: [x, y], near?: 0 to 2 }. What is near is drawn over what it touches, so its edge stays clean. The outside is where the rows turn to the right going down.
+     * units of 10 cm), u?: [x, y], near?: 0 to 2 }. hem -1: a sleeve, that lies on the rest (imprint.js). What is near is drawn over
+      *  what it touches, so its edge stays clean. The outside is where the rows turn to the right going down.
      */
     sheet(mat, rows, { closed = false, flip = false, soft: even = null } = {}) {
         const o = one(mat), base = o.P.length / 3, n = rows[0].length, m = rows.length,
@@ -127,6 +129,12 @@ function tailor(net = null) {
             J: new Uint8Array(o.J), W: new Float32Array(o.W), D: new Uint8Array(o.D), E: new Float32Array(o.E), I: new Uint32Array(o.I) })),
   };
 }
+/** A thick thread along a line of spots on the cloth. light and seam: see sheet(). */
+function cord(C, mat, spots, r, { ring = false, near = 0, light = 0.8, seam = 0 } = {}) {
+  const far = (q, p) => hypot(...plus(q.p, p, -1)), like = (p) => spots.reduce((best, q) => far(q, p) < far(best, p) ? q : best);
+  C.solid(mat, tube(spots.map((q) => q.p), r, 6, { ring }), (p) => ({ ...like(p), near }), { crease: 80, extra: () => [light, 1, seam,
+      0] });
+}
 /** From flat to standing on a surface: x is `right`, y is `up`, z is out of it. */
 const placed = (at, out, up = [0, 1, 0]) => { const z = unit(out), x = unit(cross(up, z)), y = cross(z, x);
     return (p) => plus(plus(plus(at, x, p[0]), y, p[1]), z, p[2]); };
@@ -135,4 +143,4 @@ const facing = (x, z) => atan2(x, z);
 const fold = (a) => { const s = Math.sin(a); return s * 0.75 + 0.25 * Math.sin(a * 2 + 0.7) * abs(s); };
 export { soft, TURN };
 
-export { blendBones, facing, fold, limbOf, neckOf, placed, pushers, tailor, trunkOf };
+export { blendBones, cord, facing, fold, limbOf, neckOf, placed, pushers, tailor, trunkOf };

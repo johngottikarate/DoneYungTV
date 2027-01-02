@@ -1,6 +1,6 @@
 // A hooded cape. Cut like a real cloak: it lies on the shoulders, closes with a clasp at the neck and falls behind the arms.
 import { PI, abs, clamp, count, hoop, hypot, max, min, mix, plus, sin, cos, soft, unit } from './gear-kit.js';
-import { TURN, blendBones, fold, neckOf, placed, pushers, tailor, trunkOf } from './gear-cloth.js';
+import { TURN, blendBones, cord, fold, neckOf, placed, pushers, tailor, trunkOf } from './gear-cloth.js';
 import { skullOf } from './gear-fit.js';
 import { collar, knob } from './gear-coat.js';
 import { cloth, metal } from './gear-matter.js';
@@ -15,7 +15,8 @@ function cape(G, c, body, held, others = []) {
   // ---- on the shoulders: from the neck to where it starts to fall; the front edge runs from the clasp over the shoulder ----
   const lie = count(7, (i, t) => t), edgeAt = (t) => mix(0.34, 1.52, soft(0, 1, t) * 0.8 + t * 0.2);
   const onBack = (a, t) => mix(rowAt(a), S.flat - 0.2, t),
-    shoulder = (t, k) => { const g = edgeAt(k), a = g + (TURN - 2 * g) * t, v = onBack(a, k), side = abs(sin(a)) ** 3 * k, q = S.at(a, v, thick + 0.004 + 0.010 * k + 0.016 * side);
+    shoulder = (t, k) => { const g = edgeAt(k), a = g + (TURN - 2 * g) * t, v = onBack(a, k), side = abs(sin(a)) ** 3 * k, q = S.at(a, v,
+        thick + 0.004 + 0.010 * k + 0.016 * side);
       q.p[0] = clamp(q.p[0], -wall, wall); return { ...q, a }; };
   /** Where it would hang if nobody was in it: a wide arc behind the shoulders. */
   const fallAt = (t, y) => { const s = clamp((hang - y) / (hang - hem)), q = shoulder(t, 1), a = q.a,
@@ -28,7 +29,8 @@ function cape(G, c, body, held, others = []) {
   const C = tailor(net), main = cloth(c, 'main'), trim = metal('second', 0.2, { aged: 1 }), from = (t) => min(t, 1 - t) * 10 * 1.3;
   const upper = lie.map((k) => spots.map((t) => {
           const q = shoulder(t, k), f = fold((q.a - PI) * FOLDS + 1.3), d = unit([q.p[0], 0.4, q.p[2] - z0]);
-          return { p: plus(q.p, d, 0.014 * f * k * k * soft(0, 0.08, min(t, 1 - t))), b: q.b, near: 2, x: [0.85 + 0.15 * f * k, clamp(from(t) * 0.6), 1, 2],
+          return { p: plus(q.p, d, 0.014 * f * k * k * soft(0, 0.08, min(t, 1 - t))), b: q.b, near: 2, x: [0.85 + 0.15 * f * k,
+              clamp(from(t) * 0.6), 1, 2],
             u: [(q.a - PI) * 0.17, q.p[1]] }; }));
   const falls = [0.02, 0.07, 0.15, 0.26, 0.39, 0.53, 0.68, 0.85, 0.93,
       1].map((s) => spots.map((t) => { const y = mix(hang, hem, s), p = fallAt(t, y), a = shoulder(t, 1).a,
@@ -36,7 +38,12 @@ function cape(G, c, body, held, others = []) {
     return { p: plus(p, d, f * mix(0.014, 0.026 + 0.050 * c.wide, s) * soft(0, 0.05, min(t, 1 - t))),
         b: blendBones([[sh, 1 - into], [chest, into]]), net: [t * (COLS - 1), s * (ROWS - 1)],
         x: [0.6 + 0.4 * soft(-0.9, 0.5, f), clamp(from(t)), 1, 1 + clamp((1 - s) * (hang - hem) * 10)], u: [(a - PI) * 0.3, y] }; }));
-  C.sheet(main, [...upper, ...falls]);
+  const all = [...upper, ...falls];
+  for (const row of all) for (const q of row) q.x[1] = 1;
+  C.sheet(main, all);
+  // a cord along both edges in front, so you see where the cape ends
+  for (const i of [0, spots.length - 1]) cord(C, cloth({ fabric: 'wool', calm: true }, 'second'), all.map((r) => r[i]), 0.0042,
+      { near: 2, light: 1, seam: 1 });
   // ---- the hood ----
   if (c.hood === 'none') collar(C, main, c, body, S, { half: 0.42, tall: 0.085, lean: 1.1 });
   else { const skull = skullOf(body), sc = skull.c, N = 23, up = c.hood === 'up', neckY = S.at(PI, rowAt(PI)).p[1];

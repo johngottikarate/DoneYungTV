@@ -1,7 +1,7 @@
 // Short, wide jackets: a varsity jacket, a bomber and a racer. They fall straight down from the chest, and a ribbed band holds them on
 // the hips. Angles go around the body: 0 is the front, a quarter of TURN is their left side.
 import { PI, abs, block, clamp, count, curve, hypot, max, min, mix, plus, sin, cos, soft, sweep, tube, unit } from './gear-kit.js';
-import { TURN, blendBones, facing, limbOf, neckOf, placed, tailor, trunkOf } from './gear-cloth.js';
+import { TURN, blendBones, cord, facing, limbOf, neckOf, placed, tailor, trunkOf } from './gear-cloth.js';
 import { collar, knob } from './gear-coat.js';
 import { cloth, metal } from './gear-matter.js';
 
@@ -64,13 +64,7 @@ function sign(C, c, on) {
   }
 }
 
-/** A thick thread along a line of spots on the cloth. */
-function cord(C, mat, spots, r, { ring: closed = false, near = 0, light = 0.8, seam = 0 } = {}) {
-  const near1 = (p) => spots.reduce((best, q) => (hypot(...plus(q.p, p, -1)) < hypot(...plus(best.p, p, -1)) ? q : best));
-  C.solid(mat, tube(spots.map((q) => q.p), r, 6, { ring: closed }), (p) => ({ ...near1(p), near }), { crease: 80, extra: () => plain(light, seam) });
-}
-
-export function jacket(G, chosen, body) {
+export function jacket(G, chosen, body, held, others = []) {
   const c = { ...chosen, calm: true };
   const T = body.cloth;
   const S = trunkOf(body, 'trunk');
@@ -90,14 +84,15 @@ export function jacket(G, chosen, body) {
   const rowOf = (y) => S.rowOf(y);
   const gapAt = (v) => (open ? 0.42 - 0.1 * soft(2, S.flat, v) : -0.035);
   const loose = 0.019 + 0.014 * c.wide;
+  const room = others.some((b) => b.slot === 'legs') ? 0.016 : 0; // wide pants fit under it
   const { row: top, rowAt } = neckOf(body, S);
   const reach = (a, v) => (v > S.flat ? mix(S.flat, rowAt(a), (v - S.flat) / (top - S.flat)) : v);
 
   // ---- the body ----
   const low = rowOf(band);
-  const off = (v) => mix(loose, 0.012, soft(S.flat - 1, S.flat + 5, v));
+  const off = (v) => mix(loose, 0.012, soft(S.flat - 1, S.flat + 5, v)) + room * soft(low + 3, low, v);
   const rows = [
-    ...[[low - 0.05, 0.010], [low - 0.25, 0.022], [low + 0.15, loose * 0.8], [low + 0.9, loose]],
+    ...[[low - 0.05, 0.010], [low - 0.25, 0.022], [low + 0.15, loose * 0.8 + room], [low + 0.9, loose + room]],
     ...count(7, (i, t) => mix(low + 1.8, S.flat, t)).map((v) => [v, off(v)]),
     ...count(8, (i, t) => mix(S.flat + 1, top - 0.7, t)).map((v) => [v, off(v)]),
     [top, 0.008],
@@ -123,7 +118,7 @@ export function jacket(G, chosen, body) {
 
   // ---- the band on the hips, and the collar ----
   const edge = open ? gapAt(0) : 0;
-  const onHips = (a, y, gap) => ({ ...S.at(a, max(rowOf(y), 0), gap), u: [a * 0.2, y] });
+  const onHips = (a, y, gap) => ({ ...S.at(a, max(rowOf(y), 0), gap + room), u: [a * 0.2, y] });
   const hips = [[band + 0.006, 0.009], [band - 0.004, 0.013], [hem + 0.030, 0.014], [hem + 0.006, 0.013],
     [hem, 0.008], [hem + 0.01, 0.003]];
   ribbed(C, knit, hips, onHips, { from: edge, to: TURN - edge, closed: !open });
@@ -150,13 +145,13 @@ export function jacket(G, chosen, body) {
       const a = f * TURN;
       const crease = sin(a * 2 + t * 34) * 0.0034 * soft(0.12, 0.3, t) + sin(t * 62 + sin(a + 1) * 1.5) * 0.0026 * soft(0.55, 0.8, t);
       const q = arm.at(a, t, gap + crease);
-      return { ...q, x: x ?? plain(0.95), u: [a * 0.055 * k, q.p[0] * k], near: near(t) };
+      return { ...q, x: [...(x ?? plain(0.95)).slice(0, 3), -1], u: [a * 0.055 * k, q.p[0] * k], near: near(t) };
     });
     const fat = (t) => loose + 0.004 + 0.011 * c.wide * soft(0.2, 0.8, t) + 0.006 * soft(0.6, 0.88, t);
     const axis = unit(plus(arm.mid(0.1), arm.mid(0), -1));
     const rides = [T.bone[`shoulder01.${s}`], 1, 0, 0, 0, 0, 0, 0];
     // the head of the sleeve is set into the shoulder: it starts inside the body and goes along with the shoulder there
-    const head = [[-0.055, -0.010, 0.95, 1], [-0.024, 0.026, 0.7, 0], [-0.004, 0.029, 0.35, 1]].map(([back, gap, hold, seam]) => (
+    const head = [[-0.055, -0.014, 0.95, 1], [-0.024, 0.006, 0.7, 0], [-0.004, 0.022, 0.35, 1]].map(([back, gap, hold, seam]) => (
       row(0, gap, plain(0.9, seam)).map((q) => ({
         ...q,
         p: plus(plus(q.p, axis, back), [0, 1, 0], back < -0.05 ? 0 : 0.006),
@@ -175,8 +170,8 @@ export function jacket(G, chosen, body) {
     });
     cord(C, main, hole, 0.0042, { ring: true });
     const onArm = (a, t, gap) => ({ ...arm.at(a, t, gap), u: [a * 0.06, t], near: 2 });
-    ribbed(C, knit, [[0.895, 0.010], [0.905, 0.014], [0.97, 0.013], [0.998, 0.011], [0.999, 0.004]], onArm, { many: 20 });
-    if (varsity) stripes((a, t, gap) => onArm(a, t, gap + 0.0136), [[0.932, 0.008], [0.962, 0.008]], light, { many: 20 });
+    ribbed(C, knit, [[0.895, 0.010], [0.905, 0.015], [0.97, 0.018], [0.998, 0.017], [0.999, 0.007]], onArm, { many: 20 });
+    if (varsity) stripes((a, t, gap) => onArm(a, t, gap + 0.0158), [[0.932, 0.008], [0.962, 0.008]], light, { many: 20 });
     if (racer) {
       // two lines from the shoulder to the cuff
       for (const [at, wide] of [[-0.34, 0.15], [0.34, 0.15]]) {
@@ -186,7 +181,7 @@ export function jacket(G, chosen, body) {
           const u = ((a / TURN) % 1 + 1) % 1 * 20;
           const j = min(Math.floor(u), 19);
           const lift = i % 4 ? 0 : -0.003;
-          return { ...q[min(j, 19)], p: plus(q[j].p.map((v, n) => mix(v, q[j + 1].p[n], u - j)), q[j].d, lift), x: plain() };
+          return { ...q[min(j, 19)], p: plus(q[j].p.map((v, n) => mix(v, q[j + 1].p[n], u - j)), q[j].d, lift), x: [1, 1, 1, -1] };
         })));
       }
     }
@@ -202,7 +197,7 @@ export function jacket(G, chosen, body) {
     for (const v of count(6, (i, t) => mix(low + 0.5, S.flat + 4.2, t))) {
       for (const s of spots) {
         const a = open ? Math.sign(s) * gapAt(v) + s : 0;
-        const q = open ? onBody(a, v, off(v) + 0.002) : middle(v, off(v) + 0.006);
+        const q = open ? onBody(a, v, off(v) + 0.002) : middle(v, off(v) - 0.001);
         C.solid(shiny, knob(0.0145), q, { map: placed(q.p, q.d ?? [sin(a), 0, cos(a)]) });
       }
     }

@@ -7,6 +7,8 @@ import { painter } from './gear/gear-draw.js';
 import { stand } from './stand.js';
 import { props } from './props.js';
 import { follow } from './follow.js';
+import { imprints, layerOn } from './imprint.js';
+import { VERTEX, WORN } from './gear/gear-shaders.js';
 
 const SHADOW = 1024, SUN = norm([-0.75, 0.62, 0.9]), HEAD = BONES.indexOf('head'),
   PLACE = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
@@ -17,7 +19,8 @@ export function drawing(gl, files, changed) {
   const make = maker(gl), images = pictures(gl, files, changed);
   const prog = { skin: make(S.VS, S.SKIN), plain: make(S.VS, S.PLAIN),
       hair: make(S.VS, S.HAIR), depth: make(S.VS, S.DEPTH), back: make(S.SCREEN, S.BACK), gear: make(S.GEAR_DEPTH, S.NOTHING) };
-  const gearing = painter(gl, { common: S.COMMON, make }), room = gl.createFramebuffer(), far = gl.createTexture(),
+  const touch = imprints(gl, make, { person: S.VS, worn: WORN, solid: VERTEX });
+  const gearing = painter(gl, { common: S.COMMON, make, touch }), room = gl.createFramebuffer(), far = gl.createTexture(),
     bonesAt = gl.createBuffer();
   gl.bindBuffer(gl.UNIFORM_BUFFER, bonesAt); gl.bufferData(gl.UNIFORM_BUFFER, 240 * 16, gl.DYNAMIC_DRAW);
     gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, bonesAt);
@@ -86,7 +89,7 @@ export function drawing(gl, files, changed) {
     p.on ??= []; want.forEach((path, i) => { const t = images.get(path); if (t || !path) p.on[i] = t; }); return item; }
 
   /** camera: { at, far, tall, reach }: what is in the middle, from how far, how many meters are in view, how far shadows reach. */
-  function picture(made, r, wares, camera, { turn, w, h, time, back, calm = false, glass = null }) {
+  function picture(made, r, wares, camera, { turn, w, h, time, back, calm = false, glass = null, marks = true }) {
     const t = camera.at, up = 0.03, eye = [t[0], t[1] + camera.far * Math.sin(up), t[2] + camera.far * Math.cos(up)],
       V = times(lens(2 * Math.atan(camera.tall / 2 / camera.far), w / h, 0.2, 12), lookAt(eye, t)), c = Math.cos(turn), s = Math.sin(turn);
     const spin = new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, -s * t[2], 0, t[2] - c * t[2], 1]),
@@ -96,7 +99,7 @@ export function drawing(gl, files, changed) {
         gl.uniform1f(g.u('texel'), 1 / 2048 * 0.24 / camera.reach * 1.6);
       ['tex', 'bumps', 'shines', 'shade'].forEach((n, i) => gl.uniform1i(g.u(n), i)); gl.uniform2fv(g.u('raised'), made.pose.raised);
         gl.uniform1f(g.u('isHair'), 0); gl.uniform3f(g.u('hem'), 0, 0, 0); gl.uniform3f(g.u('stretch'), 1, 1, 1);
-          gl.uniform3f(g.u('shift'), 0, 0, 0); };
+          gl.uniform3f(g.u('shift'), 0, 0, 0); touch.use(g, w, h); };
     const swing = (g, p) => { const loose = p.name === 'hair' && !p.still; gl.uniform1f(g.u('isHair'), loose ? 1 : 0);
         gl.uniform3fv(g.u('sway'), made.sway); gl.uniform3fv(g.u('twirl'), loose ? made.twirl : [0, 0, 0]);
         gl.uniform3fv(g.u('hem'), p.hem ? made.hem : [0, 0, 0]);
@@ -116,6 +119,18 @@ export function drawing(gl, files, changed) {
     if (wares.length) { gl.useProgram(prog.gear.g); gl.uniformMatrix4fv(prog.gear.u('cam'), false, L);
         gearing.shadow(scene, wares, prog.gear, L); } gl.disable(gl.POLYGON_OFFSET_FILL); }
 
+    // who lies on whom, for the marks that clothes leave (imprint.js)
+    if (!marks) touch.rest(); else touch.look(w, h, camera.far, () => {
+      const g = touch.g.person;
+      for (const [p, item] of parts) {
+        if (p.name === 'cloth' && !p.on[0]) continue;
+        use(g, V); swing(g, p); touch.say(g, layerOn(p.name, item), 1);
+        gl.uniform1f(g.u('cutout'), { cloth: 0.4, hair: -1 }[p.name] ?? 0);
+        texture(0, p.name === 'cloth' ? p.on[0] : null); see(p);
+      }
+      if (wares.length) gearing.mark(scene, wares);
+    });
+
     // the room, and everything you can't see through
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
       gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST);
@@ -132,7 +147,7 @@ export function drawing(gl, files, changed) {
         gl.uniform3fv(g.u('skull'), made.skull);
           gl.uniform1fv(g.u('line'), made.line);
           gl.uniform2fv(g.u('hairy'), made.hairy); makeup(g, r, hue, made.pose); }
-      see(p); }
+      touch.say(g, layerOn(p.name, item), g === prog.skin ? 0.7 : 1); see(p); }
     if (wares.length) gearing.solid(scene, wares);
 
     const hair = parts.filter(([p]) => p.name === 'hair'),

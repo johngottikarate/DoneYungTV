@@ -55,15 +55,18 @@ const allOn = (bone, n) => { const J = new Uint8Array(n * 8), W = new Float32Arr
 // ---- clothes ----
 const nearest = new Map(), used = new Map();
 /** Which points of an outfit belong to the pieces that are worn. */
-function pointsOf(kit, w) {
-  const name = pieceOf(w), key = JSON.stringify([name, w.pieces, w.uv]);
-  if (used.has(key)) return used.get(key);
-  const pieces = kit.things[name].pieces, [names, of] = pieces[w.uv ? 'place' : 'point'], want = new Set(w.pieces);
-  const mine = [...new Set(kit.layout(name, { keep: (face) => !w.pieces || want.has(names[of[face]]) }).from)];
-  used.set(key, mine); return mine;
+export function pointsOf(kit, w) {
+  const key = JSON.stringify([pieceOf(w), w.pieces, w.uv]);
+  if (!used.has(key)) used.set(key, [...new Set(facesOf(kit, w).from)]);
+  return used.get(key);
+}
+/** The faces of a piece that are really worn. */
+export function facesOf(kit, w) {
+  const name = pieceOf(w), [names, of] = kit.things[name].pieces[w.uv ? 'place' : 'point'], want = new Set(w.pieces);
+  return kit.layout(name, { keep: (face) => !w.pieces || want.has(names[of[face]]) });
 }
 /** Every piece on the body, and no hole between a short top and the trousers (tuck.js). */
-const worns = (kit, wear, body) => dressed(wear, wear.map((w) => kit.fit(pieceOf(w), body).v), (w) => pointsOf(kit, w));
+export const worns = (kit, wear, body) => dressed(wear, wear.map((w) => kit.fit(pieceOf(w), body).v), (w) => pointsOf(kit, w));
 /** Only some pieces of an outfit: which faces, and which points of the body they hide. */
 function chosen(kit, w, f, rest) {
   const name = pieceOf(w), t = kit.things[name], gone = [];

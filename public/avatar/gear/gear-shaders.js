@@ -1,4 +1,5 @@
 // How gear looks in the light, for the graphics card.
+import { PRESS } from '../imprint.js';
 
 const VERTEX = `#version 300 es
 precision highp float;
@@ -87,10 +88,11 @@ void main() { vec4 a = vec4(0), b = vec4(0), c = vec4(0), o = vec4(0), r = vec4(
   vec4 q = vec4(P, 1.); q = vec4(dot(a, q) + o.x, dot(b, q) + o.y, dot(c, q) + o.z, 1.);
     vec3 m = vec3(dot(a.xyz, N), dot(b.xyz, N), dot(c.xyz, N));
   if (r.w > .01) { r = normalize(r); m += 2. * cross(r.xyz, cross(r.xyz, m) + r.w * m); }
-  local = P; uv = U; x = X; t = vec3(0); vec4 w = spin * q; p = w.xyz; n = mat3(spin) * m; s = sun * w;
+  local = P; uv = U; x = X; t = vec3(dot(E0, vec4(1.)) + dot(E1, vec4(1.)), 0, 0); vec4 w = spin * q; p = w.xyz; n = mat3(spin) * m;
+      s = sun * w;
   // hanging cloth is drawn a little nearer than it is, so a knee that comes a bit too far stays under it
   vec3 V = normalize(eye - p); float all = dot(E0, vec4(1.)) + dot(E1, vec4(1.)), hangs = clamp(all, 0., 1.);
-  s = sun * vec4(p + sunAt * ahead * hangs, 1.);
+  s = sun * vec4(p + sunAt * ahead * hangs * (all > 1. ? .3 : 1.), 1.);
     w.xyz += V * ahead * mix(.15, 1., hangs) *
       max(smoothstep(-.1, .25, dot(normalize(n), V)), clamp(all - 1., 0., 1.)); gl_Position = cam * w;
   if (line.x > 0.) { // the back of it, a bit bigger: what shows is a thin edge
@@ -152,7 +154,7 @@ vec4 liquid(vec3 N, vec3 V, float thick, bool clear) {
     if (clear) { float w = max(wet.r, max(wet.g, wet.b));
       wet *= mix(mix(glow, vec3(1.), .45), vec3(1.), smoothstep(.2, 1., rim)) / (1. + w * 2.2); } a += wet; return vec4(a, 1.); }
 `;
-const PAINT = SHARED + `
+const PAINT = SHARED + PRESS + `
 vec3 picture(vec2 a) { float line = .82 + .18 * sin(a.y * 620.); vec3 o;
     if (show == 0) { float k = floor(a.x * 7.); vec3 c = vec3(step(k, 0.) + step(1., k) * step(k, 1.) + step(4., k) * step(k, 5.),
         step(k, 3.), step(k, 0.) + step(2., k) * step(k, 2.) + step(4., k) * step(k, 4.) + step(6., k));
@@ -217,7 +219,8 @@ vec3 clothed(vec3 N, vec3 V, float sh) { bool inner = !gl_FrontFacing; vec3 base
 void main() { vec3 V = normalize(eye - p), N = normalize(n); if (!gl_FrontFacing && kind != 7) N = -N; float open = x.x; vec3 a;
   if (halo > 0.) { float f = pow(max(dot(normalize(n), V), 0.), 2.4); color = vec4(glow * f * (.12 + .5 * power) * fade, 0.); return; }
   if (edge > .5) { vec3 c = pow(tone, vec3(1. / 2.2)); color = vec4(dot(tone, vec3(.33)) < .03 ? c + .17 : c * .42, 1.); return; }
-  float sh = shadow(4., .002);
+  float sh = kind == 10 && weave.w > .5 ? shadow(9., .004) : shadow(4., .002); vec2 how = kind == 10 || kind == 2 ? press(N,
+      lay.x + (x.w < -.5 ? 1. : 0.)) : vec2(0.);
   if (kind == 0) { float r = rough; if (look.x > .5) { float g = bumpy(local * vec3(900., 14., 900.)); N = bumps3(N, (g - .5) * .00006);
         r += (g - .5) * .12; } vec3 f0 = tone;
     if (look.y > 1.5) { float g = bumpy(local * 90.) * .6 + bumpy(local * 260.) * .4, w = pow(x.z, 2.6) * mix(.35, 1.1, g);
@@ -247,7 +250,7 @@ void main() { vec3 V = normalize(eye - p), N = normalize(n); if (!gl_FrontFacing
       if (look.y > .5) { float up = bumpy(vec3(N.x * 2.5, local.y * 16. - time * .5, N.z * 2.5));
         a = a * (.35 + 1.1 * up * up) + mix(glow, vec3(1.), .5) * bubbles(vec2(atan(N.x, N.z) * .055, local.y), 3.) * .75 * (.4 + power);
         if (N.y > .5) a += glow * .6; } }
-  color = vec4(calm.x < 0. ? film(a) : calm, shown); }`;
+  color = vec4(marked(calm.x < 0. ? film(a) : calm, how), shown); }`;
 // Glass bends what's behind it, colors it by how thick it is, and mirrors the studio.
 const CLEAR = SHARED + `
 uniform int pass; uniform vec2 steel; uniform float crystal;
