@@ -22,7 +22,8 @@ function boxOf(S, wide) {
     if (v >= chest) return q;
     const here = far(a, v);
     const above = max(...[7, 9, chest].map((row) => far(a, max(row, v))));
-    const more = max(above - here, 0) * mix(0.6, 1, wide);
+    // less at the sides, where the arms hang, and less near the band
+    const more = max(above - here, 0) * mix(0.6, 1, wide) * (1 - 0.8 * soft(0.55, 1, abs(sin(a)))) * mix(0.5, 1, soft(1, 5, v));
     return { ...q, p: plus(q.p, [sin(a), 0, cos(a)], more) };
   };
 }
@@ -58,12 +59,19 @@ function sign(C, c, on) {
       const shape = sweep(spots.map((q) => q.p), block(wide, high, high * 0.45, 3), {
         ring: closed, fixed: true, up: (i) => spots[i].d,
       });
-      C.solid(cloth({ fabric: 'wool' }, paint), shape, spots[0], { crease: 50, extra: () => plain() });
+      C.solid(cloth({ fabric: 'wool', calm: true }, paint), shape, spots[0], { crease: 50, extra: () => plain() });
     }
   }
 }
 
-export function jacket(G, c, body) {
+/** A thick thread along a line of spots on the cloth. */
+function cord(C, mat, spots, r, { ring: closed = false, near = 0, light = 0.8, seam = 0 } = {}) {
+  const near1 = (p) => spots.reduce((best, q) => (hypot(...plus(q.p, p, -1)) < hypot(...plus(best.p, p, -1)) ? q : best));
+  C.solid(mat, tube(spots.map((q) => q.p), r, 6, { ring: closed }), (p) => ({ ...near1(p), near }), { crease: 80, extra: () => plain(light, seam) });
+}
+
+export function jacket(G, chosen, body) {
+  const c = { ...chosen, calm: true };
   const T = body.cloth;
   const S = trunkOf(body, 'trunk');
   const C = tailor();
@@ -71,10 +79,10 @@ export function jacket(G, c, body) {
   const open = c.front === 'open';
   const varsity = c.kind === 'varsity';
   const racer = c.kind === 'racer';
-  const main = cloth({ fabric: varsity ? c.fabric : 'leather' }, 'main');
-  const arms = cloth({ fabric: 'leather' }, varsity ? 'second' : 'main');
-  const knit = cloth({ fabric: 'wool' }, varsity ? 'glow' : 'main');
-  const shiny = varsity ? { kind: 'paint', paint: 'second', rough: 0.25 } : metal('#d9dde2', 0.16);
+  const main = cloth({ fabric: varsity ? c.fabric : 'leather', calm: true }, 'main');
+  const arms = cloth({ fabric: 'leather', calm: true }, varsity ? 'second' : 'main');
+  const knit = cloth({ fabric: 'wool', calm: true }, varsity ? 'glow' : 'main');
+  const shiny = varsity ? { kind: 'matte', paint: 'second', rough: 0.7 } : metal('#b9bdc4', 0.42);
 
   // ---- where it ends ----
   const hem = T.low + mix(0.075, 0.015, c.length);
@@ -89,7 +97,7 @@ export function jacket(G, c, body) {
   const low = rowOf(band);
   const off = (v) => mix(loose, 0.012, soft(S.flat - 1, S.flat + 5, v));
   const rows = [
-    ...[[low - 0.05, 0.010], [low - 0.25, 0.022], [low + 0.15, loose + 0.009], [low + 0.9, loose + 0.006]],
+    ...[[low - 0.05, 0.010], [low - 0.25, 0.022], [low + 0.15, loose * 0.8], [low + 0.9, loose]],
     ...count(7, (i, t) => mix(low + 1.8, S.flat, t)).map((v) => [v, off(v)]),
     ...count(8, (i, t) => mix(S.flat + 1, top - 0.7, t)).map((v) => [v, off(v)]),
     [top, 0.008],
@@ -98,14 +106,17 @@ export function jacket(G, c, body) {
   const wall = body.joints['upperarm01.L'][0] + 0.006;
   const onBody = (a, v, gap) => {
     const q = box(a, reach(a, v), gap);
-    if (abs(q.p[0]) > wall && v > S.flat - 4) q.p[0] = Math.sign(q.p[0]) * wall; // the sleeves begin here
+    // the sleeves begin here. Under the arms it is as wide as the body is, and it gets there without a step
+    const own = abs(S.at(a, reach(a, v), 0.01).p[0]);
+    const most = mix(max(wall - 0.012, own), wall, soft(S.flat - 3, S.flat, v)) * 1.03;
+    q.p[0] /= (1 + abs(q.p[0] / most) ** 12) ** (1 / 12);
     return q;
   };
   C.sheet(main, rows.map(([v, gap], j) => around.map((t) => {
     const a = gapAt(v) + (TURN - 2 * gapAt(v)) * t;
     const q = onBody(a, v, gap);
     // it lies in soft folds where the band pulls it together
-    const folds = sin(a * 15 + sin(a * 4)) * 0.0035 * soft(low + 3, low, v) * (j < rows.length - 1 ? 1 : 0);
+    const folds = sin(a * 15 + sin(a * 4)) * 0.0022 * soft(low + 3, low, v) * (j < rows.length - 1 ? 1 : 0);
     const side = v < S.flat ? abs(abs(a - PI) - PI / 2) : 1;
     return { ...q, p: plus(q.p, [sin(a), 0, cos(a)], folds), x: plain(0.94, clamp(side * 2)), u: [(a - PI) * 0.15, q.p[1]] };
   })));
@@ -122,7 +133,7 @@ export function jacket(G, c, body) {
       ribbed(C, mat, list, point, more);
     }
   };
-  const light = cloth({ fabric: 'wool' }, 'second');
+  const light = cloth({ fabric: 'wool', calm: true }, 'second');
   if (varsity) {
     stripes((a, y, gap) => onHips(a, y, gap + 0.0132), [[hem + 0.021, 0.0045], [hem + 0.037, 0.0045]], light,
       { from: edge, to: TURN - edge, closed: !open });
@@ -134,11 +145,12 @@ export function jacket(G, c, body) {
     const arm = limbOf(T.arms[s]);
     const k = s === 'R' ? -1 : 1;
     const outer = k * PI / 2;
-    const row = (t, gap, x) => count(17, (i, f) => {
+    const near = (t) => 2 * soft(0.1, 0.3, t); // an arm that hangs down lies over the body, never half in it
+    const row = (t, gap, x) => count(21, (i, f) => {
       const a = f * TURN;
-      const crease = sin(a * 2 + t * 34) * 0.0034 * soft(0.12, 0.3, t) + sin(t * 62 + sin(a + 1) * 1.5) * 0.0042 * soft(0.55, 0.8, t);
+      const crease = sin(a * 2 + t * 34) * 0.0034 * soft(0.12, 0.3, t) + sin(t * 62 + sin(a + 1) * 1.5) * 0.0026 * soft(0.55, 0.8, t);
       const q = arm.at(a, t, gap + crease);
-      return { ...q, x: x ?? plain(0.95), u: [a * 0.055 * k, q.p[0] * k] };
+      return { ...q, x: x ?? plain(0.95), u: [a * 0.055 * k, q.p[0] * k], near: near(t) };
     });
     const fat = (t) => loose + 0.004 + 0.011 * c.wide * soft(0.2, 0.8, t) + 0.006 * soft(0.6, 0.88, t);
     const axis = unit(plus(arm.mid(0.1), arm.mid(0), -1));
@@ -151,8 +163,18 @@ export function jacket(G, c, body) {
         b: blendBones([[q.b, 1 - hold], [rides, hold]]),
       }))));
     const ts = [0, 0.05, 0.11, 0.18, 0.26, 0.34, 0.42, 0.5, 0.57, 0.64, 0.71, 0.77, 0.82, 0.865, 0.895];
-    C.sheet(arms, [...head, ...ts.map((t) => row(t, fat(t))), row(0.905, 0.012, plain(0.6))], { closed: true });
-    const onArm = (a, t, gap) => ({ ...arm.at(a, t, gap), u: [a * 0.06, t] });
+    const tubes = [...head, ...ts.map((t) => row(t, fat(t)))];
+    C.sheet(arms, [...tubes, row(0.905, 0.012, plain(0.6))], { closed: true });
+    // the seam around the armhole: where the sleeve comes out of the body
+    const hole = count(20, (i) => {
+      const line = tubes.map((l) => l[i]);
+      const j = clamp(line.findIndex((q) => abs(q.p[0]) > wall + 0.002), 1, line.length - 1);
+      const [q, r] = [line[j - 1], line[j]];
+      const t = clamp((wall + 0.002 - abs(q.p[0])) / max(abs(r.p[0]) - abs(q.p[0]), 1e-4));
+      return { p: q.p.map((v, n) => mix(v, r.p[n], t)), b: blendBones([[q.b, 1 - t], [r.b, t]]) };
+    });
+    cord(C, main, hole, 0.0042, { ring: true });
+    const onArm = (a, t, gap) => ({ ...arm.at(a, t, gap), u: [a * 0.06, t], near: 2 });
     ribbed(C, knit, [[0.895, 0.010], [0.905, 0.014], [0.97, 0.013], [0.998, 0.011], [0.999, 0.004]], onArm, { many: 20 });
     if (varsity) stripes((a, t, gap) => onArm(a, t, gap + 0.0136), [[0.932, 0.008], [0.962, 0.008]], light, { many: 20 });
     if (racer) {
@@ -161,10 +183,10 @@ export function jacket(G, c, body) {
         C.sheet(light, ts.slice(1, -1).map((t) => count(5, (i, f) => {
           const a = outer + at + (f * 2 - 1) * wide;
           const q = row(t, fat(t) + 0.0028);
-          const u = ((a / TURN) % 1 + 1) % 1 * 16;
-          const j = min(Math.floor(u), 15);
+          const u = ((a / TURN) % 1 + 1) % 1 * 20;
+          const j = min(Math.floor(u), 19);
           const lift = i % 4 ? 0 : -0.003;
-          return { ...q[j], p: plus(q[j].p.map((v, n) => mix(v, q[j + 1].p[n], u - j)), q[j].d, lift), x: plain() };
+          return { ...q[min(j, 19)], p: plus(q[j].p.map((v, n) => mix(v, q[j + 1].p[n], u - j)), q[j].d, lift), x: plain() };
         })));
       }
     }
@@ -196,11 +218,17 @@ export function jacket(G, c, body) {
       { map: placed(pull.p, pull.d) });
   }
 
+  // ---- two slanted pockets, and the seams over the shoulders ----
+  for (const s of [-1, 1]) {
+    const pocket = count(9, (i, t) => onBody(s * mix(0.86, 0.62, t), mix(low + 0.9, low + 3.5, t), loose + 0.0015));
+    cord(C, varsity ? knit : main, pocket, 0.0042, { seam: varsity ? 1 : 0 });
+  }
+
   // ---- on the chest ----
   if (racer) {
     for (const [v0, high, paint] of [[9.1, 0.62, 'second'], [10.35, 0.3, 'glow']]) {
       const from = gapAt(v0) + 0.01;
-      C.sheet(cloth({ fabric: 'leather' }, paint), [1, 0.9, -0.9, -1].map((e) => count(49, (i, t) => {
+      C.sheet(cloth({ fabric: 'leather', calm: true }, paint), [1, 0.9, -0.9, -1].map((e) => count(49, (i, t) => {
         const v = v0 + e * high;
         const q = onBody(from + (TURN - 2 * from) * t, v, off(v) + (abs(e) < 1 ? 0.0048 : 0.001));
         return { ...q, x: plain() };
@@ -233,9 +261,11 @@ export function jacket(G, c, body) {
       return abs(x) < abs(end[0]) && y > end[1] - 0.05;
     }
     const neck = mix(front, back, soft(0.02, -0.05, z - S.rings.at(-1).m[2]));
-    if (handBones.has(bone) || y > neck || y < hem + 0.022) return false;
+    // the collar of a shirt would come through ours
+    const high = name === 'cloth' && !open ? neck + 0.09 : neck;
+    if (handBones.has(bone) || y > high || y < hem + 0.022) return false;
     if (!open) return true;
     return abs(facing(x, z - S.rings[6].m[2])) > gapAt(rowOf(y)) * 1.5 + 0.2;
   };
-  return { worn: true, parts: C.done(), hides, bone: null, ahead: 0.02, cover: { kind: 'tuck', top: back + 0.02 } };
+  return { worn: true, parts: C.done(), hides, bone: null, ahead: 0.05, cover: { kind: 'tuck', top: back + 0.02 } };
 }

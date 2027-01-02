@@ -9,11 +9,11 @@ const tint = (cloth, pieces, more) => ({ how: 'tint', cloth, pieces, ...more });
 
 export const TOPS = {
   tee: { name: 'T-shirt', from: 'male_casualsuit04', part: { ...LOGO, pieces: [0] }, trim: true },
-  fitted: { name: 'Fitted T-shirt', from: 'female_casualsuit01', part: { ...HER_LOGO, pieces: [0] }, trim: true },
+  fitted: { name: 'Fitted T-shirt', from: 'female_casualsuit01', part: { ...HER_LOGO, pieces: [0], hem: true }, trim: true },
   long: { name: 'Long sleeves', from: 'male_casualsuit02', part: { ...LOGO, pieces: [886] }, trim: true },
-  shirt: { name: 'Shirt', from: 'male_casualsuit01', part: tint('#3e4861', [0, 89, 7011, 7902], { uv: true }) },
+  shirt: { name: 'Shirt', from: 'male_casualsuit01', part: tint('#3e4861', [0, 89, 7011, 7902], { uv: true, hem: true }) },
   striped: { name: 'Striped shirt', from: 'male_casualsuit03', part: tint('#1f1a1b', [0]) },
-  blouse: { name: 'Blouse', from: 'female_elegantsuit01', part: tint('#201b1b', [395]) },
+  blouse: { name: 'Blouse', from: 'female_elegantsuit01', part: tint('#201b1b', [395], { hem: true }) },
   jacket: { name: 'Field jacket', from: 'male_casualsuit05', part: tint('#3e423d', [0, 236], { room: 3 }), under: true },
   suit: { name: 'Suit jacket', from: 'male_elegantsuit01', part: { how: 'flat', pieces: [1357] } },
   overalls: {
@@ -59,7 +59,7 @@ export function wearOf(avatar, hex) {
   return [
     item(top, hex(avatar.topColor), top.trim ? hex(avatar.trimColor) : ''),
     top.under && item(UNDER, hex(avatar.underColor)),
-    top.whole ? item({ from: top.from, part: top.whole }, hex(avatar.bottomColor)) : item(bottom, hex(avatar.bottomColor)),
+    top.whole ? item({ from: top.from, part: top.whole }, hex(avatar.bottomColor)) : { ...item(bottom, hex(avatar.bottomColor)), waist: true },
     item(SHOES[avatar.shoes], hex(avatar.shoesColor)),
   ].filter(Boolean);
 }

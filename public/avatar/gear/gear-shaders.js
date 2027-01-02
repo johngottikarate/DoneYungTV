@@ -79,7 +79,7 @@ layout(location=0) in vec3 P; layout(location=1) in vec3 N; layout(location=2) i
 layout(location=4) in uvec4 J; layout(location=5) in vec4 W; layout(location=6) in uvec4 D0; layout(location=7) in uvec4 D1;
 layout(location=8) in vec4 E0; layout(location=9) in vec4 E1;
 layout(std140) uniform Bones { vec4 bone[240]; }; uniform vec4 off[128], turn[128]; uniform mat4 cam, sun, spin;
-  uniform vec3 eye, sunAt; uniform float ahead;
+  uniform vec3 eye, sunAt; uniform float ahead; uniform vec3 line; // line: how wide the edge around it is, in meters, and 2 / the picture
 out vec3 p, n, t, local; out vec2 uv; out vec4 x, s;
 void main() { vec4 a = vec4(0), b = vec4(0), c = vec4(0), o = vec4(0), r = vec4(0);
   for (int i = 0; i < 4; i++) { int k = int(J[i]) * 3; a += bone[k] * W[i]; b += bone[k + 1] * W[i]; c += bone[k + 2] * W[i];
@@ -89,9 +89,14 @@ void main() { vec4 a = vec4(0), b = vec4(0), c = vec4(0), o = vec4(0), r = vec4(
   if (r.w > .01) { r = normalize(r); m += 2. * cross(r.xyz, cross(r.xyz, m) + r.w * m); }
   local = P; uv = U; x = X; t = vec3(0); vec4 w = spin * q; p = w.xyz; n = mat3(spin) * m; s = sun * w;
   // hanging cloth is drawn a little nearer than it is, so a knee that comes a bit too far stays under it
-  vec3 V = normalize(eye - p); float hangs = clamp(dot(E0, vec4(1.)) + dot(E1, vec4(1.)), 0., 1.);
+  vec3 V = normalize(eye - p); float all = dot(E0, vec4(1.)) + dot(E1, vec4(1.)), hangs = clamp(all, 0., 1.);
   s = sun * vec4(p + sunAt * ahead * hangs, 1.);
-    w.xyz += V * ahead * mix(.15, 1., hangs) * smoothstep(-.1, .25, dot(normalize(n), V)); gl_Position = cam * w; }
+    w.xyz += V * ahead * mix(.15, 1., hangs) *
+      max(smoothstep(-.1, .25, dot(normalize(n), V)), clamp(all - 1., 0., 1.)); gl_Position = cam * w;
+  if (line.x > 0.) { // the back of it, a bit bigger: what shows is a thin edge
+    vec2 o = (cam * vec4(normalize(n), 0.)).xy / line.yz, d = o / max(length(o), 1e-5);
+    float px = max(line.x * length(vec3(cam[0][1], cam[1][1], cam[2][1])) / gl_Position.w / line.z, 1.1);
+    gl_Position.xy += d * px * line.yz * gl_Position.w; gl_Position.z += .0006 * gl_Position.w; } }
 `;
 const NOTHING = `#version 300 es
 precision mediump float; void main() {}`;
@@ -165,7 +170,7 @@ vec3 picture(vec2 a) { float line = .82 + .18 * sin(a.y * 620.); vec3 o;
     }
   return o * line; }
 uniform vec3 second, lining; uniform vec4 weave; // weave: wool 0, velvet 1, leather 2, satin 3; pattern: plain 0, damask 1, stripes 2
-float shown = 1.;
+float shown = 1.; vec3 calm = vec3(-1.); uniform float edge;
 /** Like the stone of a church window: a net of curved lines, and a flower of four circles in every opening. */
 float leafy(vec2 u) { vec2 k = vec2(.046, .074), g = u / k, a = g - floor(g + .5), b = g - floor(g) - .5,
     q = abs((abs(a.x) + abs(a.y) < abs(b.x) + abs(b.y) ? a : b) * k); if (q.y > q.x) q = q.yx;
@@ -198,6 +203,7 @@ vec3 clothed(vec3 N, vec3 V, float sh) { bool inner = !gl_FrontFacing; vec3 base
     base = mix(base, second, max(hem, line) * weave.z);
   base *= mix(.82, 1.12, bumpy(local * 60.)) * (1. - .45 * seam); float r = kind == 0. ? .72 : kind == 1. ? .62 : kind == 2. ? .36 : .33;
     r = mix(r, .3, orn * .5); float open = x.x * (inner ? .55 : 1.);
+  if (weave.w > .5) { calm = matte(base * 1.1, N, sh, open); return vec3(0.); }
   vec3 L = normalize(sunAt), R1 = normalize(vec3(.95, .35, -.8)), R2 = normalize(vec3(-1., .3, -.7));
     float k = kind == 2. ? .05 : kind == 3. ? .07 : .03;
   open *= mix(.55, 1., smoothstep(.3, 1., x.x));
@@ -210,6 +216,7 @@ vec3 clothed(vec3 N, vec3 V, float sh) { bool inner = !gl_FrontFacing; vec3 base
   a += metalish * second * KEY * spec(N, L, V, .35, .6) * sh; a += glow * weave.w * power * 0.; return a; }
 void main() { vec3 V = normalize(eye - p), N = normalize(n); if (!gl_FrontFacing && kind != 7) N = -N; float open = x.x; vec3 a;
   if (halo > 0.) { float f = pow(max(dot(normalize(n), V), 0.), 2.4); color = vec4(glow * f * (.12 + .5 * power) * fade, 0.); return; }
+  if (edge > .5) { vec3 c = pow(tone, vec3(1. / 2.2)); color = vec4(dot(tone, vec3(.33)) < .03 ? c + .17 : c * .42, 1.); return; }
   float sh = shadow(4., .002);
   if (kind == 0) { float r = rough; if (look.x > .5) { float g = bumpy(local * vec3(900., 14., 900.)); N = bumps3(N, (g - .5) * .00006);
         r += (g - .5) * .12; } vec3 f0 = tone;
@@ -240,7 +247,7 @@ void main() { vec3 V = normalize(eye - p), N = normalize(n); if (!gl_FrontFacing
       if (look.y > .5) { float up = bumpy(vec3(N.x * 2.5, local.y * 16. - time * .5, N.z * 2.5));
         a = a * (.35 + 1.1 * up * up) + mix(glow, vec3(1.), .5) * bubbles(vec2(atan(N.x, N.z) * .055, local.y), 3.) * .75 * (.4 + power);
         if (N.y > .5) a += glow * .6; } }
-  color = vec4(film(a), shown); }`;
+  color = vec4(calm.x < 0. ? film(a) : calm, shown); }`;
 // Glass bends what's behind it, colors it by how thick it is, and mirrors the studio.
 const CLEAR = SHARED + `
 uniform int pass; uniform vec2 steel; uniform float crystal;

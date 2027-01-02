@@ -53,7 +53,7 @@ function painter(gl, { common, make }) {
       gl.uniform1i(g.u('show'), Math.max(0, SHOW.indexOf(mat.show))); gl.uniform1f(g.u('halo'), 0); gl.uniform1f(g.u('fade'), 1);
     if (mat.kind === 'cloth') { gl.uniform3fv(g.u('second'), linear(it.color('second')));
         gl.uniform3fv(g.u('lining'), linear(it.color('glow')));
-        gl.uniform4f(g.u('weave'), WEAVE[mat.fabric] ?? 0, PATTERN[mat.pattern] ?? 0, it.built.choices.trim === 'none' ? 0 : 1, 0); }
+        gl.uniform4f(g.u('weave'), WEAVE[mat.fabric] ?? 0, PATTERN[mat.pattern] ?? 0, it.built.choices.trim === 'none' ? 0 : 1, mat.calm ? 1 : 0); }
     gl.uniform4f(g.u('look'), ...(mat.kind === 'metal' ? [mat.brushed ?? 0, mat.aged ?? 0, mat.lit ?? 0, 0] : mat.kind === 'leather' ?
           [mat.wrap ?? 0, 0, 0, 0] : mat.kind === 'fill' ? [0, 1, 0, 0] : mat.kind === 'glass' ?
           [mat.dense ?? 0.3, mat.bend ?? 0.03, mat.bubbles ?? 0, mat.dark ?? 0] : [mat.core ?? mat.wood ?? 0, 0, 0, 0])); }
@@ -70,6 +70,12 @@ function painter(gl, { common, make }) {
       const a = side * deg * Math.PI / 180 * (Math.sin((time * hz - late) * 6.283) + 0.25 * Math.sin((time * hz - late) * 12.566)),
       c = Math.cos(a), s = Math.sin(a), [x, , z] = at;
       return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, x - c * x - s * z, 0, z + s * x - c * z, 1]); };
+  /** A thin edge around every piece of cloth, so you see where one ends and the next begins. */
+  const edges = (scene, items) => { if (!items.some((it) => it.built.worn)) return; gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT);
+      each(scene, items, worn, (p, it) => { if (p.mat.kind !== 'cloth' || p.mat.fabric === 'lace' || p.mat.bare) return; stuff(worn, it, p.mat);
+          gl.uniform3f(worn.u('line'), 0.0024, 2 / scene.w, 2 / scene.h); gl.uniform1f(worn.u('edge'), 1); see(p); });
+      gl.useProgram(worn.g); gl.uniform3f(worn.u('line'), 0, 0, 0); gl.uniform1f(worn.u('edge'), 0); gl.cullFace(gl.BACK);
+      gl.disable(gl.CULL_FACE); };
   const lights = (scene, items, which) => { for (const it of items) for (const p of it.parts) { if (!which.includes(p.mat.kind)) continue;
         scene.use(airy); const g = airy; gl.uniform1i(g.u('kind'), AIRS[p.mat.kind]);
         gl.uniform1i(g.u('style'), p.mat.style === 'ripple' ? 1 : 0); gl.uniform1f(g.u('time'), scene.time);
@@ -111,7 +117,8 @@ function painter(gl, { common, make }) {
         for (const g of [paint, worn]) if (items.some((it) => !!it.built.worn === (g === worn))) each(scene, items, g,
             (p, it) => { if (isClear(p)) return; stuff(g, it, p.mat); const lace = p.mat.fabric === 'lace';
               if (lace) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); } see(p);
-            if (lace) gl.disable(gl.BLEND); }); },
+            if (lace) gl.disable(gl.BLEND); });
+        edges(scene, items); },
     clear(scene, items) { const { x, y, w, h } = scene,
         all = items.filter((it) => it.parts.some((p) => isClear(p) || p.mat.kind === 'light' || isAir(p)) || it.drips);
         if (!all.length) return;

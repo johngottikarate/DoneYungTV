@@ -97,11 +97,11 @@ function tailor(net = null) {
   const by = new Map(), one = (mat) => { const k = JSON.stringify(mat);
       if (!by.has(k)) by.set(k, { mat, P: [], N: [], U: [], X: [], J: [], W: [], D: [], E: [], I: [] }); return by.get(k); };
   const tie = (o, q) => { for (let k = 0; k < 4; k++) { o.J.push(q.b[k * 2]); o.W.push(q.b[k * 2 + 1]); }
-      const [D, E] = q.net ? inNet(net, ...q.net) : [[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]]; o.D.push(...D); o.E.push(...E); };
+      const [D, E] = q.net ? inNet(net, ...q.net) : [[0, 0, 0, 0, 0, 0, 0, 0], [q.near ?? 0, 0, 0, 0, 0, 0, 0, 0]]; o.D.push(...D); o.E.push(...E); };
   return {
     /**
      * rows of points { p, b, net?: [column, row], x?: [open, edge, seam, hem + 1 or 0 for no pattern] (edge, seam and hem: how far, in
-     * units of 10 cm), u?: [x, y] }. The outside is where the rows turn to the right going down.
+     * units of 10 cm), u?: [x, y], near?: 0 to 2 }. What is near is drawn over what it touches, so its edge stays clean. The outside is where the rows turn to the right going down.
      */
     sheet(mat, rows, { closed = false, flip = false, soft: even = null } = {}) {
         const o = one(mat), base = o.P.length / 3, n = rows[0].length, m = rows.length,

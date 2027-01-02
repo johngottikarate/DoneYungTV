@@ -9,13 +9,13 @@ function cape(G, c, body, held, others = []) {
   const T = body.cloth, S = trunkOf(body, 'trunk'), id = T.bone, low = body.low ?? 0,
     thick = others.some((b) => b.id === 'coat') ? 0.030 : 0.013, chest = [id.spine01, 1, 0, 0, 0, 0, 0, 0],
     head = [id.head, 1, 0, 0, 0, 0, 0, 0];
-  const wall = body.joints['upperarm01.L'][0] + 0.03, { row: top, rowAt
+  const wall = body.joints['upperarm01.L'][0] + 0.046, { row: top, rowAt
     } = neckOf(body, S), COLS = 15, ROWS = 8, hang = T.pit + 0.035, hem = mix(low + 0.75, low + 0.045, c.length), z0 = S.rings[S.flat].m[2];
   const spots = [0, 0.012, 0.035, ...count(37, (i, t) => mix(0.06, 0.94, t)), 0.965, 0.988, 1], FOLDS = 10;
   // ---- on the shoulders: from the neck to where it starts to fall; the front edge runs from the clasp over the shoulder ----
   const lie = count(7, (i, t) => t), edgeAt = (t) => mix(0.34, 1.52, soft(0, 1, t) * 0.8 + t * 0.2);
   const onBack = (a, t) => mix(rowAt(a), S.flat - 0.2, t),
-    shoulder = (t, k) => { const g = edgeAt(k), a = g + (TURN - 2 * g) * t, v = onBack(a, k), q = S.at(a, v, thick + 0.004 + 0.010 * k);
+    shoulder = (t, k) => { const g = edgeAt(k), a = g + (TURN - 2 * g) * t, v = onBack(a, k), side = abs(sin(a)) ** 3 * k, q = S.at(a, v, thick + 0.004 + 0.010 * k + 0.016 * side);
       q.p[0] = clamp(q.p[0], -wall, wall); return { ...q, a }; };
   /** Where it would hang if nobody was in it: a wide arc behind the shoulders. */
   const fallAt = (t, y) => { const s = clamp((hang - y) / (hang - hem)), q = shoulder(t, 1), a = q.a,
@@ -28,7 +28,7 @@ function cape(G, c, body, held, others = []) {
   const C = tailor(net), main = cloth(c, 'main'), trim = metal('second', 0.2, { aged: 1 }), from = (t) => min(t, 1 - t) * 10 * 1.3;
   const upper = lie.map((k) => spots.map((t) => {
           const q = shoulder(t, k), f = fold((q.a - PI) * FOLDS + 1.3), d = unit([q.p[0], 0.4, q.p[2] - z0]);
-          return { p: plus(q.p, d, 0.014 * f * k * k), b: q.b, x: [0.85 + 0.15 * f * k, clamp(from(t) * 0.6), 1, 2],
+          return { p: plus(q.p, d, 0.014 * f * k * k * soft(0, 0.08, min(t, 1 - t))), b: q.b, near: 2, x: [0.85 + 0.15 * f * k, clamp(from(t) * 0.6), 1, 2],
             u: [(q.a - PI) * 0.17, q.p[1]] }; }));
   const falls = [0.02, 0.07, 0.15, 0.26, 0.39, 0.53, 0.68, 0.85, 0.93,
       1].map((s) => spots.map((t) => { const y = mix(hang, hem, s), p = fallAt(t, y), a = shoulder(t, 1).a,
