@@ -43,6 +43,13 @@ export const BEARDS = {
 };
 const numbered = (word, many) => Object.fromEntries(Array.from({ length: many }, (_, i) => [String(i + 1), `${word} ${i + 1}`]));
 export const BROWS = numbered('Shape', 12);
+/** How they're drawn is in avatar/mouth-draw.js. */
+export const MOUTHS = {
+  plain: 'Plain', straight: 'Straight', small: 'Small', wide: 'Wide', frown: 'Frown', smirk: 'Smirk, left', smirkright: 'Smirk, right',
+  cat: 'Cat', full: 'Full lips', pout: 'Pout', grin: 'Grin', halfgrin: 'Half grin', laugh: 'Laugh', gritted: 'Gritted teeth', oh: 'Oh',
+  gap: 'Gap tooth', missing: 'Missing tooth', goldtooth: 'Gold tooth', grill: 'Gold grill', braces: 'Braces', buck: 'Buck teeth',
+  fangs: 'Fangs', vampire: 'Vampire', tongue: 'Tongue out',
+};
 export const LASHES = { 1: 'Short', 2: 'Full', 3: 'Long', 4: 'Dramatic' };
 /** A suit comes in pieces, and every piece can be from another suit. They go over the clothes. */
 export const SUIT_PARTS = { suitTop: 'Suit top', suitLegs: 'Suit legs', suitFeet: 'Suit boots', suitHands: 'Suit gloves' };
@@ -52,7 +59,8 @@ export const SLOTS = { hand: 'Hand', head: 'Head', face: 'Face', over: 'Jacket',
 // ---- what there is ----
 
 const PICKS = {
-  tone: SKINS, headShape: HEADS, hair: HAIR, beard: BEARDS, brows: BROWS, lashes: LASHES, top: TOPS, bottom: BOTTOMS, shoes: SHOES,
+  tone: SKINS, headShape: HEADS, hair: HAIR, beard: BEARDS, brows: BROWS, lashes: LASHES, mouth: MOUTHS,
+  top: TOPS, bottom: BOTTOMS, shoes: SHOES,
 };
 /** From 0 to 1. */
 const AMOUNTS = [
@@ -69,7 +77,8 @@ export const PLAIN = {
   ...Object.fromEntries(COLORED.map((key) => [key, ''])),
   ...Object.fromEntries(Object.keys({ ...SUIT_PARTS, ...SLOTS }).map((key) => [key, ''])),
   male: 1, height: 0.55, muscle: 0.5, weight: 0.45, european: 1, beardLong: 0.5, lipGloss: 0.3, smile: 0.35, headMuch: 0.3,
-  tone: 'light', headShape: 'oval', hair: 'swept', beard: 'none', brows: '12', lashes: '1', top: 'tee', bottom: 'blue', shoes: 'brown',
+  tone: 'light', headShape: 'oval', hair: 'swept', beard: 'none', brows: '12', lashes: '1', mouth: 'plain',
+  top: 'tee', bottom: 'blue', shoes: 'brown',
   iris: '#5a3616', hairColor: '#33241a', blush: '#c0584a', lips: '#b55a58', lids: '#1a0f1e', liner: '#0a0606',
   greeting: 'wave',
   own: {}, // what you changed about your gear, as { nocturne: { glow: 'violet' } }
@@ -141,8 +150,8 @@ function beardOf({ beard, beardLong, beardColor, hairColor }) {
 }
 
 /** The head and the face on it: made by avatar/egg.js and avatar/face-draw.js, straight from the sliders. */
-const drawnOf = (avatar) => Object.fromEntries(['male', 'old', 'headShape', 'headMuch', 'brows', 'lashes', ...SLIDERS.map(([key]) => key)]
-  .map((key) => [key, avatar[key]]));
+const DRAWN = ['male', 'old', 'headShape', 'headMuch', 'brows', 'lashes', 'mouth', ...SLIDERS.map(([key]) => key)];
+const drawnOf = (avatar) => Object.fromEntries(DRAWN.map((key) => [key, avatar[key]]));
 
 /** What avatar.js draws for these choices. */
 export function personOf(avatar) {

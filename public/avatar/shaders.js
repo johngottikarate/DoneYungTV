@@ -120,7 +120,7 @@ void main() {
     base = mix(base, lin(blush.rgb) * mix(.6, 1.3, lum), blob(c, vec2(.064, .884), vec2(.026, .016)) * blush.a * .9);
     vec3 b3 = beardAt(c) * beard.xyz;
     base = mix(base, lin(beardTint) * .75 + base * .16, smoothstep(.15, .75, max(b3.x, max(b3.y, b3.z))) * beard.w * .72);
-    base *= 1. - .5 * blob(c, vec2(.0078, .9035), vec2(.0032, .0022)); // nostrils
+    base *= 1. - .5 * blob(c, nostril.xy, nostril.zw); // nostrils
     base = face(base, c, lin(hairTint), wet, glow);
     wet *= lipGloss.x;
   }

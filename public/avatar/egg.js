@@ -55,6 +55,17 @@ const SHAPES = {
   invertedtriangular: { jaw: -0.7, chinWide: -0.6, forehead: 0.5 },
 };
 
+/** How wide and how long the nose is, for these sliders. */
+const thickOf = ({ noseWide = 0, male = 1 }) => (1 + 0.35 * noseWide) * (0.88 + 0.12 * male);
+const longOf = ({ noseLong = 0 }) => 1 + 0.25 * noseLong;
+/** Where the nostrils are drawn, so they stay under the nose: [across from the middle, down, how wide, how high]. */
+export function nostrilsOf(drawn) {
+  const { nostrils = 0, noseTip = 0, noseTipUp = 0 } = drawn;
+  const thick = thickOf(drawn) * (1 + 0.15 * noseTip);
+  const big = 1 + 0.4 * nostrils;
+  return [0.0078 * thick * (1 + 0.12 * nostrils), EYES + (0.0685 - 0.005 * noseTipUp) * longOf(drawn), 0.0032 * thick * big, 0.0022 * big];
+}
+
 /** `drawn` has the sliders of the face (personOf in avatar-choices.js), `eye` is how high the eyes are, `back` the middle of the head. */
 export function egg(drawn, { eye, back, neck }) {
   const shape = SHAPES[drawn.headShape] ?? {};
@@ -70,8 +81,8 @@ export function egg(drawn, { eye, back, neck }) {
   const aheadAt = (t) => AHEAD(t) * TALL + 0.009 * of('chinOut') * bell(t, 0.04, 0.09);
 
   /** How much further ahead the nose makes it. */
-  const thick = (1 + 0.35 * of('noseWide')) * (0.88 + 0.12 * man);
-  const long = 1 + 0.25 * of('noseLong');
+  const thick = thickOf(drawn);
+  const long = longOf(drawn);
   function nose(x, v) {
     const n = (v - EYES) / long;
     if (n < -0.04 || n > 0.1) return 0;

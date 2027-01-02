@@ -4,7 +4,7 @@
 // `me` is the avatar you're making: get(), wear(changes), and play(emote).
 
 import { FACE, HEADS } from './avatar-face.js';
-import { BEARDS, BROWS, HAIR, LASHES, SKINS, SLOTS, SUIT_PARTS } from './avatar-choices.js';
+import { BEARDS, BROWS, HAIR, LASHES, MOUTHS, SKINS, SLOTS, SUIT_PARTS } from './avatar-choices.js';
 import { nameOf } from './avatar-colors.js';
 import { BOTTOMS, SHOES, TOPS, fits } from './avatar-wardrobe.js';
 import { GEAR, choicesOf } from './avatar/gear/gear.js';
@@ -187,6 +187,7 @@ export function tabsFor(me, { emotes, start }) {
       rows: (part) => [
         ...when(part === 'head', list('headShape', 'Shape', HEADS), range('headMuch', 'How much', 'A bit', 'A lot')),
         ...when(part === 'eyes', color('iris', 'Color')),
+        ...when(part === 'mouth', list('mouth', 'Mouth', MOUTHS)),
         ...FACE[part].rows.map(([key, label]) => both(key, label)),
       ],
     },

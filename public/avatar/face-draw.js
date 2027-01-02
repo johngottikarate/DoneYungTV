@@ -1,8 +1,9 @@
 // The face: eyes, brows and a mouth, drawn flat on the head. feature() turns the sliders into sizes, now() the moment into how the
 // face looks right now, and FACE is the part of the shader that draws them. Sizes are in the numbers of egg.js: U of the head.
 
-import { EYES, MOUTH } from './egg.js';
+import { EYES, nostrilsOf } from './egg.js';
 import { BONES, SHAPES } from './life.js';
+import { MOUTH_DRAW, mouthOf } from './mouth-draw.js';
 
 /** The twelve kinds of eyebrows: how thick at the nose and at the end, how round, how much they go up, and how long. */
 const BROWS = {
@@ -26,10 +27,8 @@ export function feature(drawn = {}) {
       Math.max(0, of('eyeBags')) * 0.7 + (drawn.old ?? 0) * 0.5],
     browAt: [0.0262 + 0.008 * of('browHigh'), up + 0.007 * of('browTilt'), round, 0.0365 * long],
     browThick: [inner * thin, outer * thin],
-    mouthAt: [MOUTH - 0.007 * of('mouthHigh'), 0.035 * (1 + 0.28 * of('mouthWide')), 0.2 + 0.35 * of('mouthCorners'),
-      Math.max(0, of('laughLines')) * 0.5 + (drawn.old ?? 0) * 0.55],
-    lipAt: [(0.0034 + 0.0016 * woman) * (1 + 0.6 * of('lipTop')), (0.0052 + 0.002 * woman) * (1 + 0.6 * of('lipBottom')),
-      0.35 + 0.35 * of('lipBow'), 0.3 * woman],
+    ...mouthOf(drawn, of, { old: drawn.old ?? 0, woman }),
+    nostril: nostrilsOf(drawn),
   };
 }
 
@@ -55,15 +54,15 @@ export function now(pose) {
 
 /** Draws them: give it the color of the skin and the place on the face, and it gives the color there, and how much it shines. */
 export const FACE = `
-uniform vec4 eyeAt, eyeMore, browAt, mouthAt, lipAt, mouthNow, lipstick, lids, liner;
+uniform vec4 eyeAt, eyeMore, browAt, nostril, lids, liner;
 uniform vec3 iris; uniform vec2 browThick, shut, wide, browUp, browIn, gaze;
 float band(float y, float middle, float thick, float soft) { return 1. - smoothstep(thick - soft, thick + soft, abs(y - middle)); }
-vec3 face(vec3 skin, vec2 c, vec3 hair, out float shine, out float glow) {
+${MOUTH_DRAW}vec3 face(vec3 skin, vec2 c, vec3 hair, out float shine, out float glow) {
   float x = c.x - .5168, across = abs(x), soft = max(fwidth(c.y), fwidth(c.x)) * .8 + .0002, side = sign(x);
   float lum = dot(skin, vec3(.3, .5, .2));
   vec3 a = skin, ink = mix(vec3(.012, .008, .008), lin(liner.rgb), liner.a * .6);
   shine = 0.; glow = 0.;
-  if (across > .11 || c.y < .74 || c.y > .96) return a;
+  if (across > .11 || c.y < .74 || c.y > .99) return a;
 
   // ---- an eye ----
   float closed = x > 0. ? shut.x : shut.y, open = x > 0. ? wide.x : wide.y;
@@ -109,29 +108,10 @@ vec3 face(vec3 skin, vec2 c, vec3 hair, out float shine, out float glow) {
   float much = mix(browThick.x, browThick.y, clamp(b * .5 + .5, 0., 1.)) * sqrt(smoothstep(1.02, .8, abs(b)));
   a = mix(a, hair * .55 + .004, band(eyeAt.y - c.y, line, much, soft) * smoothstep(1. + soft * 20., 1., abs(b)));
 
-  // ---- the mouth ----
-  a *= 1. - .2 * exp(-pow(across / .02, 2.) - pow((c.y - mouthAt.x - .0115) / .0035, 2.)); // the shade under it
-  float w = mouthAt.y * mouthNow.z, q = x / w, in2 = max(1. - q * q, 0.);
-  float smile = mouthNow.x + mouthAt.z, middle = mouthAt.x - smile * .0125 * (q * q - .4);
-  float gap = mouthNow.y * .021 * pow(in2, .55), top = middle - gap * .3, bottom = middle + gap * .7;
-  float bow = 1. - lipAt.z * exp(-pow(x / .006, 2.));
-  float lipU = top - lipAt.x * pow(in2, .6) * bow, lipL = bottom + lipAt.y * pow(in2, .75);
-  float lip = smoothstep(-soft, soft, c.y - lipU) * smoothstep(-soft, soft, lipL - c.y) * step(abs(q), 1.);
-  vec3 rosy = mix(skin * vec3(.86, .56, .52), lin(lipstick.rgb) * mix(.8, 1.5, clamp(lum * 2., 0., 1.)), lipstick.a);
-  a = mix(a, rosy, lip * max(lipAt.w, lipstick.a));
-  a *= 1. + .16 * exp(-pow(x / .01, 2.) - pow((c.y - bottom - lipAt.y * .45) / .002, 2.));
-  shine = lip * lipstick.a;
-  float hole = smoothstep(-soft, soft, c.y - top) * smoothstep(-soft, soft, bottom - c.y) * step(abs(q), 1.) * smoothstep(.0005, .002, gap);
-  float down = (c.y - top) / max(gap, .0001);
-  vec3 mouth = mix(vec3(.09, .012, .014), vec3(.42, .09, .09), smoothstep(.6, .75, down + q * q * .3) * smoothstep(.006, .012, gap));
-  mouth = mix(mouth, vec3(.86, .85, .82), 1. - smoothstep(.0068 - soft, .0068 + soft, c.y - top + q * q * .002));
-  a = mix(a, mouth, hole);
-  float stroke = band(c.y, abs(c.y - top) < abs(c.y - bottom) ? top : bottom, .0012 + .0014 * smoothstep(0., .5, in2), soft)
-    * (1. - smoothstep(.98, 1.03, abs(q)));
-  a = mix(a, mix(skin * vec3(.26, .13, .12), vec3(.03, .01, .01), .4), stroke);
+  a = mouthOn(a, skin, x, c.y, soft, shine);
   // lines from the nose to the mouth
-  float fromNose = (c.y - .893) / .03;
-  a = mix(a, a * vec3(.78, .68, .64), band(across, .019 + .017 * fromNose, .0009, soft) * smoothstep(0., .3, fromNose)
+  float fromNose = (c.y - nostril.y + .0105) / .03;
+  a = mix(a, a * vec3(.78, .68, .64), band(across, .0112 + nostril.x + .017 * fromNose, .0009, soft) * smoothstep(0., .3, fromNose)
     * smoothstep(1., .6, fromNose) * mouthAt.w);
   return a;
 }

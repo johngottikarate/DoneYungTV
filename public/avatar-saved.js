@@ -1,6 +1,6 @@
 // The avatars you saved, the codes to share one, and a new one by chance. See avatar-choices.js for what an avatar is.
 
-import { BEARDS, BROWS, HAIR, LASHES, PLAIN, cleanAvatar, isSame, packed } from './avatar-choices.js';
+import { BEARDS, BROWS, HAIR, LASHES, MOUTHS, PLAIN, cleanAvatar, isSame, packed } from './avatar-choices.js';
 import { HEADS, SLIDERS } from './avatar-face.js';
 import { BOTTOMS, SHOES, TOPS, fits } from './avatar-wardrobe.js';
 import { colorsFor } from './avatar-colors.js';
@@ -53,6 +53,7 @@ const FOR_MEN = new Set([
 ]);
 const FOR_WOMEN = new Set(['lob', 'straight', 'wavy', 'bigcurls', 'bob', 'ponytail', 'highpony', 'bun']);
 const FOR_OLD = new Set(['receding', 'balding']);
+const ODD_MOUTHS = ['missing', 'grill', 'buck', 'fangs', 'vampire', 'tongue', 'cat', 'gritted', 'oh', 'frown'];
 const COILED = /afro|waves|cornrows|twists|locs|hightop/;
 /** What goes together: the skin, where someone's from, and the hair that grows there. */
 const PEOPLE = [
@@ -83,6 +84,7 @@ export function surprise() {
     hair: anyOf(styles), hairColor: dark ? anyOf(colorsFor('hairColor').slice(0, 4)).id : real('hairColor'),
     beard: man && Math.random() < 0.5 ? idOf(BEARDS, ['none', 'long']) : 'none',
     brows: man ? anyOf(['12', '9', '10', '6']) : anyOf(Object.keys(BROWS).slice(0, 5)), lashes: man ? '1' : idOf(LASHES, ['1']),
+    mouth: Math.random() < 0.5 ? 'plain' : idOf(MOUTHS, ODD_MOUTHS),
     lips: real('lips'), lipMuch: made ? 0.5 : 0, lids: real('lids'), lidMuch: made ? 0.3 : 0, linerMuch: made ? 0.6 : 0,
     top, topColor: colored ? real('topColor') : '', bottom: anyOf(Object.keys(BOTTOMS).filter((id) => fits(id, top))), shoes: idOf(SHOES),
     smile: about(0.45, 0.2),

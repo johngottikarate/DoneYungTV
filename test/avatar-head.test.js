@@ -1,13 +1,14 @@
 // The cartoon head of the avatars, and the face that's drawn on it.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cleanAvatar, HAIR, personOf } from '../public/avatar-choices.js';
+import { cleanAvatar, HAIR, MOUTHS, personOf } from '../public/avatar-choices.js';
 import { STARTS } from '../public/avatar-starts.js';
 import { beardAt, beardShell, BEARDS } from '../public/avatar/beard.js';
 import { hairOn, scalpOf } from '../public/avatar/barber.js';
 import { CUTS } from '../public/avatar/cuts.js';
-import { egg } from '../public/avatar/egg.js';
+import { egg, nostrilsOf } from '../public/avatar/egg.js';
 import { FACE, feature, now } from '../public/avatar/face-draw.js';
+import { MOUTHS as DRAWN } from '../public/avatar/mouth-draw.js';
 import { skullOf } from '../public/avatar/hair.js';
 import { BONES, SHAPES } from '../public/avatar/life.js';
 import { tree } from '../public/avatar/rays.js';
@@ -43,6 +44,40 @@ test('face: the drawing gets every size it asks for, and a wink closes one eye',
   }
   pose.faces[SHAPES.indexOf('eye-left-closure')] = 1;
   assert.deepEqual(now(pose).shut, [1, 0]);
+});
+test('face: every mouth you can pick is drawn, and each is different', () => {
+  assert.deepEqual(Object.keys(MOUTHS), Object.keys(DRAWN));
+  const seen = new Set();
+  for (const mouth of Object.keys(MOUTHS)) {
+    const { drawn } = personOf(cleanAvatar({ mouth }));
+    assert.equal(drawn.mouth, mouth);
+    const { mouthAt, lipAt, mouthKind, mouthTeeth, tongueOut } = feature(drawn);
+    const sizes = [mouthAt, lipAt, mouthKind, mouthTeeth, tongueOut].flat();
+    assert.ok(sizes.every(Number.isFinite), mouth);
+    seen.add(JSON.stringify(sizes));
+  }
+  assert.equal(seen.size, Object.keys(MOUTHS).length);
+  assert.equal(cleanAvatar({ mouth: 'constructor' }).mouth, 'plain');
+});
+test('face: the nostrils stay under the nose with every slider, and the mouth stays under them', () => {
+  for (const noseLong of [-1, 0, 1]) for (const noseWide of [-1, 0, 1]) for (const noseTipUp of [-1, 0, 1]) {
+    const drawn = { noseLong, noseWide, noseTipUp };
+    const at = JSON.stringify(drawn);
+    const [across, down] = nostrilsOf(drawn);
+    const [nose, without] = [headOf(drawn), headOf({ ...drawn, noseOut: -2.6 })]; // that far back there is hardly a nose
+    const out = (x, v) => {
+      let [best, far] = [0, Infinity];
+      for (let i = 0; i < nose.U.length / 2; i++) {
+        const off = Math.hypot(nose.U[i * 2] - v, nose.U[i * 2 + 1] - 0.5168 - x);
+        if (off < far) [best, far] = [nose.P[i * 3 + 2] - without.P[i * 3 + 2], off];
+      }
+      return best;
+    };
+    assert.ok(out(across, down) > 0.003, `${at}: not on the nose`);
+    assert.ok(out(across, down) < out(0, down - 0.016), `${at}: not under the tip`);
+    assert.ok(out(across, down + 0.02) < 0.002, `${at}: the nose goes on below`);
+    assert.ok(feature({ ...drawn, mouthHigh: 1 }).mouthAt[0] >= down + 0.02, at);
+  }
 });
 
 test('beard: where it ends, and under the chin, it touches the skin', () => {
