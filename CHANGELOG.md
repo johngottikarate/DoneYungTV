@@ -14,6 +14,15 @@ Move a slider of your avatar, and everything you wear moves along.
 - **Fixed:** baggies don't cave in at the top anymore on somebody with very little muscle.
 - **New:** the Suit jacket has a color for the jacket, the shirt and the tie. They used to get one color together.
 
+### 24 mouths for your avatar (January 1, 2027)
+
+Open your avatar from your Profile, then Face, Mouth.
+
+- **New:** smirks, grins, a frown, a pout, full lips, gritted teeth, a laugh, a cat mouth and your tongue out.
+- **Teeth:** a gap, one missing, a gold tooth, a gold grill, braces, buck teeth, fangs or a vampire.
+- The sliders, lipstick and smiling work on every one of them.
+- **Fixed:** the nostrils stay under the nose when you make it longer, shorter or wider. A long nose doesn't lie on the mouth anymore.
+
 ### Suits of armor and superheroes (January 1, 2027)
 
 Open your avatar from your Profile, then Clothes, Suits. There are 12 of them.
